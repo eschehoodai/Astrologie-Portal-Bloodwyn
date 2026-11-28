@@ -34,6 +34,8 @@ const tzInput = document.getElementById("tz-input");
 const errorBox = document.getElementById("form-error");
 const submitBtn = document.getElementById("submit-btn");
 const reinterpretBtn = document.getElementById("reinterpret-btn");
+const emptyState = document.getElementById("empty-state");
+const resultsColumn = document.getElementById("results-column");
 
 let searchTimer = null;
 let lastCalculatedData = null;
@@ -46,9 +48,6 @@ function escapeHtml(text) {
     .replace(/"/g, "&quot;");
 }
 
-/**
- * Konvertiert Markdown-Abschnitte (### Überschriften, **fett**, - Listen) sicher in strukturierte Karten.
- */
 function renderMarkdownSafe(mdText) {
   const lines = String(mdText || "").split(/\r?\n/);
   const out = [];
@@ -486,6 +485,9 @@ function renderSummaryCards(data) {
 }
 
 function renderResults(data) {
+  emptyState.classList.add("hidden");
+  resultsColumn.classList.remove("hidden");
+
   const titleEl = document.getElementById("chart-heading");
   const subEl = document.getElementById("chart-subheading");
   const inp = data.input;
@@ -586,6 +588,7 @@ async function fetchInterpretation(chartData) {
   const noticeEl = document.getElementById("ai-notice");
   const metaEl = document.getElementById("ai-meta");
 
+  contentEl.innerHTML = "";
   loadingEl.classList.remove("hidden");
   noticeEl.classList.add("hidden");
   reinterpretBtn.disabled = true;
@@ -663,6 +666,9 @@ async function performGeocode(query) {
 }
 
 searchInput.addEventListener("input", () => {
+  latInput.value = "";
+  lonInput.value = "";
+  tzInput.value = "";
   clearTimeout(searchTimer);
   searchTimer = setTimeout(() => performGeocode(searchInput.value), 380);
 });
@@ -676,29 +682,61 @@ document.addEventListener("click", (evt) => {
 async function calculateAndRender(evt) {
   if (evt) evt.preventDefault();
   errorBox.classList.add("hidden");
+  clearTimeout(searchTimer);
+  searchResults.classList.add("hidden");
+
+  const dayVal = document.getElementById("day-input").value.trim();
+  const monthVal = document.getElementById("month-input").value.trim();
+  const yearVal = document.getElementById("year-input").value.trim();
+  const hourVal = document.getElementById("hour-input").value.trim();
+  const minuteVal = document.getElementById("minute-input").value.trim();
+  const queryCity = searchInput.value.trim();
+
+  if (!dayVal || !monthVal || !yearVal || hourVal === "" || minuteVal === "") {
+    errorBox.textContent = "Bitte gib Tag, Monat, Jahr, Stunde und Minute ein.";
+    errorBox.classList.remove("hidden");
+    return;
+  }
+
   submitBtn.disabled = true;
   submitBtn.textContent = "Berechne…";
 
-  const selectedHouse = document.querySelector('input[name="house_system"]:checked')?.value || "P";
-
-  const body = {
-    name: document.getElementById("name-input").value,
-    location_label: searchInput.value,
-    day: Number(document.getElementById("day-input").value),
-    month: Number(document.getElementById("month-input").value),
-    year: Number(document.getElementById("year-input").value),
-    hour: Number(document.getElementById("hour-input").value),
-    minute: Number(document.getElementById("minute-input").value),
-    latitude: Number(latInput.value),
-    longitude: Number(lonInput.value),
-    timezone: tzInput.value.trim(),
-    house_system: selectedHouse,
-    include_chiron: document.getElementById("opt-chiron").checked,
-    include_pholus: document.getElementById("opt-pholus").checked,
-    include_lilith: document.getElementById("opt-lilith").checked,
-  };
-
   try {
+    if (!latInput.value.trim() || !lonInput.value.trim() || !tzInput.value.trim()) {
+      if (queryCity.length < 2) {
+        throw new Error("Bitte gib einen Geburts- oder Ereignisort ein.");
+      }
+      const geoRes = await fetch(`/api/geocode?q=${encodeURIComponent(queryCity)}`);
+      const geoPayload = await geoRes.json();
+      if (!geoRes.ok || !geoPayload.results?.length) {
+        throw new Error(`Ort „${queryCity}“ konnte nicht gefunden werden. Bitte wähle einen Vorschlag aus.`);
+      }
+      const first = geoPayload.results[0];
+      searchInput.value = `${first.city}${first.country ? `, ${first.country}` : ""}`;
+      latInput.value = first.latitude;
+      lonInput.value = first.longitude;
+      tzInput.value = first.timezone;
+      searchResults.classList.add("hidden");
+    }
+
+    const selectedHouse = document.querySelector('input[name="house_system"]:checked')?.value || "P";
+    const body = {
+      name: document.getElementById("name-input").value,
+      location_label: searchInput.value,
+      day: Number(dayVal),
+      month: Number(monthVal),
+      year: Number(yearVal),
+      hour: Number(hourVal),
+      minute: Number(minuteVal),
+      latitude: Number(latInput.value),
+      longitude: Number(lonInput.value),
+      timezone: tzInput.value.trim(),
+      house_system: selectedHouse,
+      include_chiron: document.getElementById("opt-chiron").checked,
+      include_pholus: document.getElementById("opt-pholus").checked,
+      include_lilith: document.getElementById("opt-lilith").checked,
+    };
+
     const res = await fetch("/api/calculate", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -725,8 +763,4 @@ reinterpretBtn.addEventListener("click", () => {
   if (lastCalculatedData) {
     fetchInterpretation(lastCalculatedData);
   }
-});
-
-window.addEventListener("DOMContentLoaded", () => {
-  calculateAndRender();
 });

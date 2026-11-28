@@ -12,7 +12,7 @@
       <div class="brand-inline">
         <span class="brand-glyph" aria-hidden="true">☉</span>
         <h1>Dein Persönliches Horoskop</h1>
-        <span class="header-sep" aria-hidden="true">·</span>
+        <span class="header-sep" aria-hidden="true">✦</span>
         <p class="subtitle">Verständliche psychologische Deutung auf Basis astronomisch exakter NASA-/Swiss-Ephemeris-Daten</p>
       </div>
       <div class="source-pill" title="Berechnet mit offiziellen NASA-JPL-/Swiss-Ephemeris-Tabellen und historischen IANA-Zeitzonen">
@@ -49,12 +49,12 @@
   </section>
 
   <main class="layout">
-    <!-- Kompakte waagerechte Eingabezeile über die volle Breite -->
+    <!-- Kompakte waagerechte Eingabezeile über die volle Breite (leer beim Start) -->
     <section class="panel form-panel" aria-labelledby="form-title">
       <div class="form-top-bar">
         <div class="form-title-group">
           <h2 id="form-title">Geburts- &amp; Ereignisdaten</h2>
-          <span class="muted">Datum, Uhrzeit und Ort eintragen – Beispiel ist vorausgefüllt.</span>
+          <span class="muted">Trage Datum, Uhrzeit und Ort ein, um dein persönliches Horoskop zu berechnen.</span>
         </div>
       </div>
 
@@ -62,27 +62,27 @@
         <div class="form-main-row">
           <div class="field">
             <label for="name-input">Name <span class="muted">(opt.)</span></label>
-            <input id="name-input" name="name" type="text" placeholder="z. B. Max Mustermann" />
+            <input id="name-input" name="name" type="text" placeholder="z. B. Max Mustermann" value="" />
           </div>
           <div class="field">
             <label for="day-input">Tag</label>
-            <input id="day-input" name="day" type="number" min="1" max="31" value="15" required />
+            <input id="day-input" name="day" type="number" min="1" max="31" placeholder="TT" value="" required />
           </div>
           <div class="field">
             <label for="month-input">Monat</label>
-            <input id="month-input" name="month" type="number" min="1" max="12" value="5" required />
+            <input id="month-input" name="month" type="number" min="1" max="12" placeholder="MM" value="" required />
           </div>
           <div class="field">
             <label for="year-input">Jahr</label>
-            <input id="year-input" name="year" type="number" min="1800" max="2399" value="1990" required />
+            <input id="year-input" name="year" type="number" min="1800" max="2399" placeholder="JJJJ" value="" required />
           </div>
           <div class="field">
             <label for="hour-input">Std.</label>
-            <input id="hour-input" name="hour" type="number" min="0" max="23" value="14" required />
+            <input id="hour-input" name="hour" type="number" min="0" max="23" placeholder="HH" value="" required />
           </div>
           <div class="field">
             <label for="minute-input">Min.</label>
-            <input id="minute-input" name="minute" type="number" min="0" max="59" value="30" required />
+            <input id="minute-input" name="minute" type="number" min="0" max="59" placeholder="MM" value="" required />
           </div>
           <div class="field search-field">
             <label for="location-search">
@@ -94,8 +94,8 @@
                 id="location-search"
                 type="text"
                 autocomplete="off"
-                placeholder="Stadt eingeben, z. B. Zürich, Berlin..."
-                value="Zürich, Schweiz"
+                placeholder="Stadt eingeben, z. B. Berlin, Zürich, Wien..."
+                value=""
               />
               <span id="search-spinner" class="spinner hidden" aria-hidden="true"></span>
             </div>
@@ -152,15 +152,15 @@
             <div class="coords-inline-fields">
               <div class="field">
                 <label for="lat-input">Breitengrad (°)</label>
-                <input id="lat-input" name="latitude" type="number" step="0.000001" min="-89.9" max="89.9" value="47.374449" required />
+                <input id="lat-input" name="latitude" type="number" step="0.000001" min="-89.9" max="89.9" placeholder="z. B. 52.5200" value="" />
               </div>
               <div class="field">
                 <label for="lon-input">Längengrad (°)</label>
-                <input id="lon-input" name="longitude" type="number" step="0.000001" min="-180" max="180" value="8.541042" required />
+                <input id="lon-input" name="longitude" type="number" step="0.000001" min="-180" max="180" placeholder="z. B. 13.4050" value="" />
               </div>
               <div class="field">
                 <label for="tz-input">Zeitzone (IANA)</label>
-                <input id="tz-input" name="timezone" type="text" value="Europe/Zurich" placeholder="z. B. Europe/Berlin" required />
+                <input id="tz-input" name="timezone" type="text" placeholder="z. B. Europe/Berlin" value="" />
               </div>
             </div>
           </details>
@@ -170,14 +170,21 @@
       </form>
     </section>
 
-    <!-- Ergebnis-Fläche über die gesamte Breite -->
-    <section class="results-column">
+    <!-- Leerer Startzustand vor der ersten Berechnung -->
+    <section id="empty-state" class="panel empty-state">
+      <div class="empty-glyph" aria-hidden="true">☉ ☽ ✦</div>
+      <h2>Bereit für dein persönliches Horoskop</h2>
+      <p>Gib oben dein Geburtsdatum, deine Geburtsuhrzeit und deinen Geburtsort ein und klicke auf <strong>„Horoskop berechnen &amp; auswerten“</strong>.</p>
+    </section>
+
+    <!-- Ergebnis-Fläche über die gesamte Breite (erscheint nach Berechnung) -->
+    <section id="results-column" class="results-column hidden">
       <!-- 1. Die 3 Hauptsäulen + Elemente-Balance -->
       <div class="panel summary-hero-panel">
         <div class="panel-header">
           <div>
             <h2 id="chart-heading">Deine Horoskop-Zusammenfassung</h2>
-            <p id="chart-subheading" class="muted">Wird aus deinen Geburtsdaten berechnet…</p>
+            <p id="chart-subheading" class="muted"></p>
           </div>
           <div id="status-pills" class="axes-badges"></div>
         </div>
