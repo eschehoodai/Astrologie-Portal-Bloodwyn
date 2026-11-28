@@ -3,6 +3,6 @@
 __pycache__/
 .pytest_cache/
 .serena/
-ephe/
-tests/
-main.py
+/ephe/
+/tests/
+/main.py

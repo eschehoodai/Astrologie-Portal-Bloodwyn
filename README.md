@@ -17,14 +17,14 @@ Astronomisch exakte Horoskopberechnung auf Basis echter Primärquellen (**Swiss 
    - `NEAR_AI_API_KEY`: Dein NEAR-AI-API-Key
    - `NEAR_AI_BASE_URL`: `https://cloud-api.near.ai/v1`
    - `NEAR_AI_MODEL`: `openai/gpt-4.1-mini`
-3. Auf **Deploy** klicken. Vercel nutzt automatisch Python `3.11` (`.python-version`), `requirements.txt`, `vercel.json` und `api/index.py`.
+3. Auf **Deploy** klicken. Vercel nutzt Python `3.12` (`.python-version`), `requirements.txt`, `vercel.json` und `api/index.py`.
 
 ---
 
 ## Lokale Entwicklung & Tests
 
 ```powershell
-# Virtuelle Umgebung (Python 3.11)
+# Virtuelle Umgebung (Python 3.11 unter Windows für vorkompiliertes pyswisseph-Wheel)
 uv venv --python 3.11 .venv
 uv pip install --python .venv\Scripts\python.exe -r requirements-dev.txt
 
