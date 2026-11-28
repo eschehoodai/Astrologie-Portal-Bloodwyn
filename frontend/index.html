@@ -9,12 +9,11 @@
 <body>
   <header class="app-header">
     <div class="header-inner">
-      <div class="brand">
+      <div class="brand-inline">
         <span class="brand-glyph" aria-hidden="true">☉</span>
-        <div>
-          <h1>Dein Persönliches Horoskop</h1>
-          <p class="subtitle">Verständliche psychologische Deutung auf Basis astronomisch exakter NASA-/Swiss-Ephemeris-Daten</p>
-        </div>
+        <h1>Dein Persönliches Horoskop</h1>
+        <span class="header-sep" aria-hidden="true">·</span>
+        <p class="subtitle">Verständliche psychologische Deutung auf Basis astronomisch exakter NASA-/Swiss-Ephemeris-Daten</p>
       </div>
       <div class="source-pill" title="Berechnet mit offiziellen NASA-JPL-/Swiss-Ephemeris-Tabellen und historischen IANA-Zeitzonen">
         <span class="dot"></span>
@@ -25,21 +24,21 @@
 
   <section class="intro-strip" aria-label="Kurzanleitung">
     <div class="intro-inner">
-      <div class="intro-step">
+      <div class="intro-step step-1">
         <span class="step-num">1</span>
         <div>
           <strong>Geburtsdaten &amp; Ort eingeben</strong>
           <span>Wir ermitteln automatisch die historische Zeitzone samt damaliger Sommerzeit.</span>
         </div>
       </div>
-      <div class="intro-step">
+      <div class="intro-step step-2">
         <span class="step-num">2</span>
         <div>
           <strong>Exaktes Radix-Rad berechnen</strong>
           <span>Alle Planeten &amp; 12 Lebensbereiche (Häuser) werden sekundengenau bestimmt.</span>
         </div>
       </div>
-      <div class="intro-step">
+      <div class="intro-step step-3">
         <span class="step-num">3</span>
         <div>
           <strong>Persönliche Auswertung lesen</strong>
@@ -50,18 +49,21 @@
   </section>
 
   <main class="layout">
-    <!-- Eingabe-Spalte -->
+    <!-- Kompakte waagerechte Eingabezeile über die volle Breite -->
     <section class="panel form-panel" aria-labelledby="form-title">
-      <h2 id="form-title">Geburts- &amp; Ereignisdaten</h2>
-      <p class="panel-intro">Trage Datum, Uhrzeit und Geburtsort ein. Für einen schnellen Test ist bereits ein Beispiel vorausgefüllt.</p>
+      <div class="form-top-bar">
+        <div class="form-title-group">
+          <h2 id="form-title">Geburts- &amp; Ereignisdaten</h2>
+          <span class="muted">Datum, Uhrzeit und Ort eintragen – Beispiel ist vorausgefüllt.</span>
+        </div>
+      </div>
 
       <form id="chart-form" novalidate>
-        <div class="field">
-          <label for="name-input">Name / Bezeichnung <span class="muted">(optional)</span></label>
-          <input id="name-input" name="name" type="text" placeholder="z. B. Max Mustermann" />
-        </div>
-
-        <div class="field-row three-cols">
+        <div class="form-main-row">
+          <div class="field">
+            <label for="name-input">Name <span class="muted">(opt.)</span></label>
+            <input id="name-input" name="name" type="text" placeholder="z. B. Max Mustermann" />
+          </div>
           <div class="field">
             <label for="day-input">Tag</label>
             <input id="day-input" name="day" type="number" min="1" max="31" value="15" required />
@@ -71,112 +73,104 @@
             <input id="month-input" name="month" type="number" min="1" max="12" value="5" required />
           </div>
           <div class="field">
-            <label for="year-input">Jahr (1800–2399)</label>
+            <label for="year-input">Jahr</label>
             <input id="year-input" name="year" type="number" min="1800" max="2399" value="1990" required />
           </div>
-        </div>
-
-        <div class="field-row two-cols">
           <div class="field">
-            <label for="hour-input">Stunde (Ortszeit)</label>
+            <label for="hour-input">Std.</label>
             <input id="hour-input" name="hour" type="number" min="0" max="23" value="14" required />
           </div>
           <div class="field">
-            <label for="minute-input">Minute</label>
+            <label for="minute-input">Min.</label>
             <input id="minute-input" name="minute" type="number" min="0" max="59" value="30" required />
           </div>
-        </div>
-
-        <div class="divider"></div>
-
-        <div class="field search-field">
-          <label for="location-search">
-            Geburts- oder Ereignisort
-            <span class="info-tip" tabindex="0" data-tip="Die Ortssuche bestimmt automatisch Breitengrad, Längengrad und die exakte Zeitzone dieses Ortes.">?</span>
-          </label>
-          <div class="search-wrap">
-            <input
-              id="location-search"
-              type="text"
-              autocomplete="off"
-              placeholder="Stadt eingeben, z. B. Zürich, Berlin, Wien..."
-              value="Zürich, Schweiz"
-            />
-            <span id="search-spinner" class="spinner hidden" aria-hidden="true"></span>
+          <div class="field search-field">
+            <label for="location-search">
+              Geburts- oder Ereignisort
+              <span class="info-tip" tabindex="0" data-tip="Die Ortssuche bestimmt automatisch Breitengrad, Längengrad und die exakte Zeitzone dieses Ortes.">?</span>
+            </label>
+            <div class="search-wrap">
+              <input
+                id="location-search"
+                type="text"
+                autocomplete="off"
+                placeholder="Stadt eingeben, z. B. Zürich, Berlin..."
+                value="Zürich, Schweiz"
+              />
+              <span id="search-spinner" class="spinner hidden" aria-hidden="true"></span>
+            </div>
+            <ul id="location-results" class="suggestions hidden" role="listbox"></ul>
           </div>
-          <ul id="location-results" class="suggestions hidden" role="listbox"></ul>
-          <p id="search-hint" class="field-hint">Tippe einen Ortsnamen und wähle einen Vorschlag aus der Liste.</p>
+          <div class="field submit-field">
+            <button id="submit-btn" type="submit" class="btn-primary">
+              Horoskop berechnen &amp; auswerten
+            </button>
+          </div>
         </div>
 
-        <details class="coords-details">
-          <summary>Koordinaten &amp; Zeitzone manuell prüfen / anpassen</summary>
-          <div class="details-body">
-            <div class="field-row two-cols">
+        <div class="form-options-row">
+          <div class="option-cluster">
+            <span class="option-label">
+              Häusersystem
+              <span class="info-tip" tabindex="0" data-tip="Häuser teilen das Horoskop in 12 Lebensbereiche. Placidus ist weltweit Standard, Koch in der psychologischen Astrologie beliebt.">?</span>
+            </span>
+            <div class="segmented-inline" role="radiogroup" aria-label="Haussystem">
+              <label class="seg-option">
+                <input type="radio" name="house_system" value="P" checked />
+                <span>Placidus (Standard)</span>
+              </label>
+              <label class="seg-option">
+                <input type="radio" name="house_system" value="K" />
+                <span>Koch (Psychologisch)</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="option-cluster">
+            <span class="option-label">
+              Zusatzpunkte
+              <span class="info-tip" tabindex="0" data-tip="Chiron (Heilkraft), Pholus (Wendepunkte) und Lilith (Unabhängigkeit) ergänzen die Hauptplaneten.">?</span>
+            </span>
+            <div class="checkbox-inline">
+              <label class="check-item">
+                <input id="opt-chiron" type="checkbox" checked />
+                <span>⚷ Chiron</span>
+              </label>
+              <label class="check-item">
+                <input id="opt-pholus" type="checkbox" checked />
+                <span>Φ Pholus</span>
+              </label>
+              <label class="check-item">
+                <input id="opt-lilith" type="checkbox" checked />
+                <span>⚸ Wahre Lilith</span>
+              </label>
+            </div>
+          </div>
+
+          <details class="coords-details-inline">
+            <summary>Koordinaten &amp; Zeitzone manuell prüfen</summary>
+            <div class="coords-inline-fields">
               <div class="field">
-                <label for="lat-input">Breitengrad (° N+/S-)</label>
+                <label for="lat-input">Breitengrad (°)</label>
                 <input id="lat-input" name="latitude" type="number" step="0.000001" min="-89.9" max="89.9" value="47.374449" required />
               </div>
               <div class="field">
-                <label for="lon-input">Längengrad (° O+/W-)</label>
+                <label for="lon-input">Längengrad (°)</label>
                 <input id="lon-input" name="longitude" type="number" step="0.000001" min="-180" max="180" value="8.541042" required />
               </div>
+              <div class="field">
+                <label for="tz-input">Zeitzone (IANA)</label>
+                <input id="tz-input" name="timezone" type="text" value="Europe/Zurich" placeholder="z. B. Europe/Berlin" required />
+              </div>
             </div>
-            <div class="field" style="margin-bottom:0;">
-              <label for="tz-input">Zeitzone (IANA)</label>
-              <input id="tz-input" name="timezone" type="text" value="Europe/Zurich" placeholder="z. B. Europe/Berlin" required />
-            </div>
-          </div>
-        </details>
-
-        <div class="divider"></div>
-
-        <div class="field">
-          <label>
-            Häusersystem
-            <span class="info-tip" tabindex="0" data-tip="Häuser teilen das Horoskop in 12 Lebensbereiche (z. B. Beruf, Familie, Liebe). Placidus ist weltweit Standard, Koch ist in der psychologischen Astrologie beliebt.">?</span>
-          </label>
-          <div class="segmented" role="radiogroup" aria-label="Haussystem">
-            <label class="seg-option">
-              <input type="radio" name="house_system" value="P" checked />
-              <span>Placidus <small>(Standard)</small></span>
-            </label>
-            <label class="seg-option">
-              <input type="radio" name="house_system" value="K" />
-              <span>Koch <small>(Psychologisch)</small></span>
-            </label>
-          </div>
-        </div>
-
-        <div class="field">
-          <label>
-            Zusätzliche Deutungspunkte
-            <span class="info-tip" tabindex="0" data-tip="Neben Sonne, Mond und den Hauptplaneten geben Chiron, Pholus und Lilith tiefere psychologische Hinweise zu Heilung, Wendepunkten und innerer Freiheit.">?</span>
-          </label>
-          <div class="checkbox-group">
-            <label class="check-item">
-              <input id="opt-chiron" type="checkbox" checked />
-              <span>⚷ Chiron <small class="muted">· Wunde &amp; Heilkraft</small></span>
-            </label>
-            <label class="check-item">
-              <input id="opt-pholus" type="checkbox" checked />
-              <span>Φ Pholus <small class="muted">· Auslöser &amp; Wendepunkte</small></span>
-            </label>
-            <label class="check-item">
-              <input id="opt-lilith" type="checkbox" checked />
-              <span>⚸ Wahre Lilith <small class="muted">· Unabhängigkeit &amp; Schattenkraft</small></span>
-            </label>
-          </div>
+          </details>
         </div>
 
         <div id="form-error" class="alert-error hidden" role="alert"></div>
-
-        <button id="submit-btn" type="submit" class="btn-primary">
-          Horoskop berechnen &amp; auswerten
-        </button>
       </form>
     </section>
 
-    <!-- Ergebnis-Spalte -->
+    <!-- Ergebnis-Fläche über die gesamte Breite -->
     <section class="results-column">
       <!-- 1. Die 3 Hauptsäulen + Elemente-Balance -->
       <div class="panel summary-hero-panel">
@@ -199,7 +193,7 @@
         </div>
       </div>
 
-      <!-- 2. Ausführliche KI-Auswertung -->
+      <!-- 2. Ausführliche KI-Auswertung (strukturiert über volle Breite) -->
       <article class="panel ai-panel" aria-labelledby="ai-title">
         <div class="panel-header">
           <div>

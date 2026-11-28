@@ -47,52 +47,64 @@ function escapeHtml(text) {
 }
 
 /**
- * Konvertiert einfaches Markdown (### Überschriften, **fett**, - Listen) sicher in HTML.
+ * Konvertiert Markdown-Abschnitte (### Überschriften, **fett**, - Listen) sicher in strukturierte Karten.
  */
 function renderMarkdownSafe(mdText) {
   const lines = String(mdText || "").split(/\r?\n/);
   const out = [];
   let inList = false;
+  let inCard = false;
 
   const formatInline = (str) =>
     escapeHtml(str).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
 
+  const closeList = () => {
+    if (inList) {
+      out.push("</ul>");
+      inList = false;
+    }
+  };
+
+  const closeCard = () => {
+    closeList();
+    if (inCard) {
+      out.push("</div>");
+      inCard = false;
+    }
+  };
+
   for (const raw of lines) {
     const line = raw.trim();
     if (!line) {
-      if (inList) {
-        out.push("</ul>");
-        inList = false;
-      }
+      closeList();
       continue;
     }
-    if (line.startsWith("### ")) {
-      if (inList) {
-        out.push("</ul>");
-        inList = false;
-      }
-      out.push(`<h3>${formatInline(line.slice(4))}</h3>`);
-    } else if (line.startsWith("## ")) {
-      if (inList) {
-        out.push("</ul>");
-        inList = false;
-      }
-      out.push(`<h3>${formatInline(line.slice(3))}</h3>`);
+    if (line.startsWith("### ") || line.startsWith("## ")) {
+      closeCard();
+      const heading = line.startsWith("### ") ? line.slice(4) : line.slice(3);
+      out.push('<div class="ai-section-card">');
+      inCard = true;
+      out.push(`<h3>${formatInline(heading)}</h3>`);
     } else if (line.startsWith("- ") || line.startsWith("* ")) {
+      if (!inCard) {
+        out.push('<div class="ai-section-card">');
+        inCard = true;
+      }
       if (!inList) {
         out.push("<ul>");
         inList = true;
       }
       out.push(`<li>${formatInline(line.slice(2))}</li>`);
     } else {
-      if (inList) {
-        out.push("</ul>");
-        inList = false;
+      if (!inCard) {
+        out.push('<div class="ai-section-card">');
+        inCard = true;
       }
+      closeList();
       out.push(`<p>${formatInline(line)}</p>`);
     }
   }
-  if (inList) out.push("</ul>");
+  closeCard();
   return out.join("\n");
 }
 
@@ -665,7 +677,7 @@ async function calculateAndRender(evt) {
   if (evt) evt.preventDefault();
   errorBox.classList.add("hidden");
   submitBtn.disabled = true;
-  submitBtn.textContent = "Berechne & werte aus…";
+  submitBtn.textContent = "Berechne…";
 
   const selectedHouse = document.querySelector('input[name="house_system"]:checked')?.value || "P";
 
@@ -698,7 +710,6 @@ async function calculateAndRender(evt) {
     }
     lastCalculatedData = payload;
     renderResults(payload);
-    // KI-Auswertung direkt im Anschluss laden (blockiert Radix/Tabellen nicht)
     fetchInterpretation(payload);
   } catch (err) {
     errorBox.textContent = err.message;
