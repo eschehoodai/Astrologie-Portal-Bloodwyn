@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dein Persönliches Horoskop · Psychologische Auswertung &amp; Radix</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-glyph" aria-hidden="true">☉</span>
+        <div>
+          <h1>Dein Persönliches Horoskop</h1>
+          <p class="subtitle">Verständliche psychologische Deutung auf Basis astronomisch exakter NASA-/Swiss-Ephemeris-Daten</p>
+        </div>
+      </div>
+      <div class="source-pill" title="Berechnet mit offiziellen NASA-JPL-/Swiss-Ephemeris-Tabellen und historischen IANA-Zeitzonen">
+        <span class="dot"></span>
+        <span>Astronomisch exakt</span>
+      </div>
+    </div>
+  </header>
+
+  <section class="intro-strip" aria-label="Kurzanleitung">
+    <div class="intro-inner">
+      <div class="intro-step">
+        <span class="step-num">1</span>
+        <div>
+          <strong>Geburtsdaten &amp; Ort eingeben</strong>
+          <span>Wir ermitteln automatisch die historische Zeitzone samt damaliger Sommerzeit.</span>
+        </div>
+      </div>
+      <div class="intro-step">
+        <span class="step-num">2</span>
+        <div>
+          <strong>Exaktes Radix-Rad berechnen</strong>
+          <span>Alle Planeten &amp; 12 Lebensbereiche (Häuser) werden sekundengenau bestimmt.</span>
+        </div>
+      </div>
+      <div class="intro-step">
+        <span class="step-num">3</span>
+        <div>
+          <strong>Persönliche Auswertung lesen</strong>
+          <span>Du erhältst eine verständliche psychologische Gesamtzusammenfassung deines Horoskops.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main class="layout">
+    <!-- Eingabe-Spalte -->
+    <section class="panel form-panel" aria-labelledby="form-title">
+      <h2 id="form-title">Geburts- &amp; Ereignisdaten</h2>
+      <p class="panel-intro">Trage Datum, Uhrzeit und Geburtsort ein. Für einen schnellen Test ist bereits ein Beispiel vorausgefüllt.</p>
+
+      <form id="chart-form" novalidate>
+        <div class="field">
+          <label for="name-input">Name / Bezeichnung <span class="muted">(optional)</span></label>
+          <input id="name-input" name="name" type="text" placeholder="z. B. Max Mustermann" />
+        </div>
+
+        <div class="field-row three-cols">
+          <div class="field">
+            <label for="day-input">Tag</label>
+            <input id="day-input" name="day" type="number" min="1" max="31" value="15" required />
+          </div>
+          <div class="field">
+            <label for="month-input">Monat</label>
+            <input id="month-input" name="month" type="number" min="1" max="12" value="5" required />
+          </div>
+          <div class="field">
+            <label for="year-input">Jahr (1800–2399)</label>
+            <input id="year-input" name="year" type="number" min="1800" max="2399" value="1990" required />
+          </div>
+        </div>
+
+        <div class="field-row two-cols">
+          <div class="field">
+            <label for="hour-input">Stunde (Ortszeit)</label>
+            <input id="hour-input" name="hour" type="number" min="0" max="23" value="14" required />
+          </div>
+          <div class="field">
+            <label for="minute-input">Minute</label>
+            <input id="minute-input" name="minute" type="number" min="0" max="59" value="30" required />
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="field search-field">
+          <label for="location-search">
+            Geburts- oder Ereignisort
+            <span class="info-tip" tabindex="0" data-tip="Die Ortssuche bestimmt automatisch Breitengrad, Längengrad und die exakte Zeitzone dieses Ortes.">?</span>
+          </label>
+          <div class="search-wrap">
+            <input
+              id="location-search"
+              type="text"
+              autocomplete="off"
+              placeholder="Stadt eingeben, z. B. Zürich, Berlin, Wien..."
+              value="Zürich, Schweiz"
+            />
+            <span id="search-spinner" class="spinner hidden" aria-hidden="true"></span>
+          </div>
+          <ul id="location-results" class="suggestions hidden" role="listbox"></ul>
+          <p id="search-hint" class="field-hint">Tippe einen Ortsnamen und wähle einen Vorschlag aus der Liste.</p>
+        </div>
+
+        <details class="coords-details">
+          <summary>Koordinaten &amp; Zeitzone manuell prüfen / anpassen</summary>
+          <div class="details-body">
+            <div class="field-row two-cols">
+              <div class="field">
+                <label for="lat-input">Breitengrad (° N+/S-)</label>
+                <input id="lat-input" name="latitude" type="number" step="0.000001" min="-89.9" max="89.9" value="47.374449" required />
+              </div>
+              <div class="field">
+                <label for="lon-input">Längengrad (° O+/W-)</label>
+                <input id="lon-input" name="longitude" type="number" step="0.000001" min="-180" max="180" value="8.541042" required />
+              </div>
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label for="tz-input">Zeitzone (IANA)</label>
+              <input id="tz-input" name="timezone" type="text" value="Europe/Zurich" placeholder="z. B. Europe/Berlin" required />
+            </div>
+          </div>
+        </details>
+
+        <div class="divider"></div>
+
+        <div class="field">
+          <label>
+            Häusersystem
+            <span class="info-tip" tabindex="0" data-tip="Häuser teilen das Horoskop in 12 Lebensbereiche (z. B. Beruf, Familie, Liebe). Placidus ist weltweit Standard, Koch ist in der psychologischen Astrologie beliebt.">?</span>
+          </label>
+          <div class="segmented" role="radiogroup" aria-label="Haussystem">
+            <label class="seg-option">
+              <input type="radio" name="house_system" value="P" checked />
+              <span>Placidus <small>(Standard)</small></span>
+            </label>
+            <label class="seg-option">
+              <input type="radio" name="house_system" value="K" />
+              <span>Koch <small>(Psychologisch)</small></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>
+            Zusätzliche Deutungspunkte
+            <span class="info-tip" tabindex="0" data-tip="Neben Sonne, Mond und den Hauptplaneten geben Chiron, Pholus und Lilith tiefere psychologische Hinweise zu Heilung, Wendepunkten und innerer Freiheit.">?</span>
+          </label>
+          <div class="checkbox-group">
+            <label class="check-item">
+              <input id="opt-chiron" type="checkbox" checked />
+              <span>⚷ Chiron <small class="muted">· Wunde &amp; Heilkraft</small></span>
+            </label>
+            <label class="check-item">
+              <input id="opt-pholus" type="checkbox" checked />
+              <span>Φ Pholus <small class="muted">· Auslöser &amp; Wendepunkte</small></span>
+            </label>
+            <label class="check-item">
+              <input id="opt-lilith" type="checkbox" checked />
+              <span>⚸ Wahre Lilith <small class="muted">· Unabhängigkeit &amp; Schattenkraft</small></span>
+            </label>
+          </div>
+        </div>
+
+        <div id="form-error" class="alert-error hidden" role="alert"></div>
+
+        <button id="submit-btn" type="submit" class="btn-primary">
+          Horoskop berechnen &amp; auswerten
+        </button>
+      </form>
+    </section>
+
+    <!-- Ergebnis-Spalte -->
+    <section class="results-column">
+      <!-- 1. Die 3 Hauptsäulen + Elemente-Balance -->
+      <div class="panel summary-hero-panel">
+        <div class="panel-header">
+          <div>
+            <h2 id="chart-heading">Deine Horoskop-Zusammenfassung</h2>
+            <p id="chart-subheading" class="muted">Wird aus deinen Geburtsdaten berechnet…</p>
+          </div>
+          <div id="status-pills" class="axes-badges"></div>
+        </div>
+
+        <div id="big-three-grid" class="big-three-grid"></div>
+
+        <div class="elements-section">
+          <div class="elements-header">
+            <strong>Deine Elemente-Balance</strong>
+            <span class="muted">Zeigt, welche Grundenergien (Feuer, Erde, Luft, Wasser) besonders stark in dir wirken.</span>
+          </div>
+          <div id="elements-bars" class="elements-bars"></div>
+        </div>
+      </div>
+
+      <!-- 2. Ausführliche KI-Auswertung -->
+      <article class="panel ai-panel" aria-labelledby="ai-title">
+        <div class="panel-header">
+          <div>
+            <h2 id="ai-title">Ausführliche Psychologische Auswertung</h2>
+            <p id="ai-meta" class="muted">Individuelle Gesamtsynthese aller Planeten, Häuser, Rückläufigkeiten und Übergänge</p>
+          </div>
+          <button id="reinterpret-btn" type="button" class="btn-secondary">
+            Neu auswerten
+          </button>
+        </div>
+
+        <div id="ai-loading" class="ai-loading hidden">
+          <span class="spinner-inline"></span>
+          <span>KI erstellt gerade deine persönliche psychologische Zusammenfassung…</span>
+        </div>
+
+        <div id="ai-notice" class="ai-notice hidden"></div>
+        <div id="ai-content" class="ai-content"></div>
+
+        <div id="special-highlights" class="special-highlights hidden"></div>
+      </article>
+
+      <!-- 3. Interaktives Radix + Erklärung + Technik-Drawer -->
+      <div class="top-grid">
+        <div class="panel radix-panel">
+          <div class="panel-header">
+            <div>
+              <h2>Dein Horoskop-Rad (Radix)</h2>
+              <p class="muted">Momentaufnahme des Himmels bei deiner Geburt · Fahre mit der Maus über ein Symbol für Details.</p>
+            </div>
+            <div class="axes-badges" id="axes-badges"></div>
+          </div>
+
+          <div class="radix-legend">
+            <span><strong>AC (links):</strong> Auftreten</span>
+            <span><strong>MC (oben):</strong> Berufung</span>
+            <span><strong>DC (rechts):</strong> Beziehungen</span>
+            <span><strong>IC (unten):</strong> Wurzeln</span>
+            <span class="legend-gold"><strong>Goldener Ring:</strong> Übergang ins nächste Haus (1/6-Regel)</span>
+          </div>
+
+          <div class="radix-stage">
+            <svg id="radix-svg" viewBox="0 0 720 720" role="img" aria-label="Interaktives Horoskop-Radix"></svg>
+            <div id="radix-tooltip" class="radix-tooltip hidden"></div>
+          </div>
+        </div>
+
+        <aside class="panel guide-panel">
+          <h2>So liest du dein Horoskop</h2>
+          <div class="guide-cards">
+            <div class="guide-card">
+              <strong>Was bedeuten die 12 Häuser?</strong>
+              <p>Die Zahlen <code>1–12</code> im inneren Ring sind deine 12 Lebensbereiche (z. B. 1 = Persönlichkeit, 4 = Familie, 7 = Partnerschaft, 10 = Berufung).</p>
+            </div>
+            <div class="guide-card">
+              <strong>Was heißt „Rückläufig (R)“?</strong>
+              <p>Ein rosa <code>R</code> bedeutet, dass der Planet von der Erde aus scheinbar rückwärts läuft. Psychologisch richtet sich diese Energie stärker nach innen zur Reflexion.</p>
+            </div>
+            <div class="guide-card">
+              <strong>Was ist die 1/6-Hausregel?</strong>
+              <p>Steht ein Planet ganz am Ende eines Hauses (ab 83,3 %), wirkt er bereits spürbar in das folgende Haus hinein. Wir zeigen dir daher sowohl das geometrische als auch das Deutungshaus.</p>
+            </div>
+          </div>
+
+          <details class="tech-drawer">
+            <summary>Technische Rechendaten &amp; NASA-Gegenprüfung (für Experten)</summary>
+            <div class="tech-drawer-body">
+              <dl id="protocol-list" class="protocol-list"></dl>
+              <div class="nasa-box">
+                <p class="nasa-desc">
+                  Überprüfe diesen exakten UTC-Zeitstempel direkt bei der NASA JPL Horizons API:
+                </p>
+                <a id="nasa-verify-btn" class="btn-nasa" href="#" target="_blank" rel="noopener noreferrer">
+                  Bei NASA JPL Horizons gegenprüfen ↗
+                </a>
+                <div id="nasa-quick-links" class="nasa-quick-links"></div>
+              </div>
+            </div>
+          </details>
+        </aside>
+      </div>
+
+      <!-- 4. Verständliche Ergebnistabellen -->
+      <div class="tables-grid">
+        <div class="panel table-panel">
+          <div class="panel-header">
+            <div>
+              <h2>Alle Gestirne im Detail</h2>
+              <p class="muted">Was jeder Planet in seinem Zeichen und Lebensbereich für dich bedeutet</p>
+            </div>
+            <span class="badge-info">inkl. 1/6-Hausregel</span>
+          </div>
+          <div class="table-scroll">
+            <table id="planets-table">
+              <thead>
+                <tr>
+                  <th>Gestirn</th>
+                  <th>Zeichen &amp; Position</th>
+                  <th>R</th>
+                  <th>Lebensbereich</th>
+                  <th>Psychologische Bedeutung</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel table-panel">
+          <div class="panel-header">
+            <div>
+              <h2>Die 12 Lebensbereiche (Häuser)</h2>
+              <p class="muted">Beginn jedes Lebensbereichs im Tierkreis</p>
+            </div>
+            <span id="house-sys-badge" class="badge-info">Placidus</span>
+          </div>
+          <div class="table-scroll">
+            <table id="houses-table">
+              <thead>
+                <tr>
+                  <th>Haus</th>
+                  <th>Zeichen &amp; Spitze</th>
+                  <th>Thema / Lebensbereich</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
