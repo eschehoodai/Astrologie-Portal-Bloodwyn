@@ -1,4 +1,4 @@
-"""Psychologische Horoskop-Auswertung & KI-Synthese über NEAR AI Cloud."""
+"""Psychologische Auswertung & KI-Synthese (Westliche Astrologie, Human Design, BaZi & Feng Shui) über NEAR AI Cloud."""
 
 from __future__ import annotations
 
@@ -129,7 +129,7 @@ def _describe_planet_short(planet: dict[str, Any]) -> str:
 
 
 def build_structured_summary(chart_data: dict[str, Any]) -> dict[str, Any]:
-    """Erstellt eine strukturierte, kundenverständliche psychologische Grundauswertung."""
+    """Erstellt eine strukturierte, kundenverständliche psychologische Grundauswertung (Westlich)."""
     planets = chart_data["planets"]
     angles = chart_data["angles"]
     planets_by_key = {p["key"]: p for p in planets}
@@ -267,8 +267,69 @@ def build_structured_summary(chart_data: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _call_near_ai(
+    system_prompt: str,
+    user_prompt: str,
+    fallback_text: str,
+    timeout: int = 45,
+) -> dict[str, Any]:
+    api_key = os.getenv("NEAR_AI_API_KEY", "").strip()
+    base_url = os.getenv("NEAR_AI_BASE_URL", DEFAULT_NEAR_AI_BASE_URL).rstrip("/")
+    model = os.getenv("NEAR_AI_MODEL", DEFAULT_NEAR_AI_MODEL).strip() or DEFAULT_NEAR_AI_MODEL
+
+    if not api_key or api_key == "dein_near_ai_api_key_hier":
+        return {
+            "used_ai": False,
+            "provider": "Regelbasierte Engine",
+            "model": None,
+            "summary_markdown": fallback_text,
+            "notice": "Kein NEAR_AI_API_KEY konfiguriert – es wird die lokale Grundauswertung angezeigt.",
+        }
+
+    try:
+        resp = requests.post(
+            f"{base_url}/chat/completions",
+            headers={
+                "Content-Type": "application/json",
+                "Authorization": f"Bearer {api_key}",
+            },
+            json={
+                "model": model,
+                "messages": [
+                    {"role": "system", "content": system_prompt},
+                    {"role": "user", "content": user_prompt},
+                ],
+                "temperature": 0.65,
+                "max_tokens": 3500,
+            },
+            timeout=timeout,
+        )
+        resp.raise_for_status()
+        payload = resp.json()
+        choice = payload["choices"][0]
+        content = (choice["message"].get("content") or "").strip()
+        if not content:
+            raise ValueError("Leere Antwort von NEAR AI Cloud.")
+        if choice.get("finish_reason") == "length":
+            raise ValueError("Antwort wegen Token-Limit abgeschnitten.")
+        return {
+            "used_ai": True,
+            "provider": "NEAR AI Cloud",
+            "model": payload.get("model", model),
+            "summary_markdown": content,
+            "notice": None,
+        }
+    except Exception as exc:
+        return {
+            "used_ai": False,
+            "provider": "Regelbasierte Engine (Fallback)",
+            "model": model,
+            "summary_markdown": fallback_text,
+            "notice": f"KI-Abruf fehlgeschlagen ({type(exc).__name__}), lokale Auswertung wird angezeigt.",
+        }
+
+
 def _build_fallback_narrative(chart_data: dict[str, Any], structured: dict[str, Any]) -> str:
-    """Erstellt eine ausführliche regelbasierte Zusammenfassung als Fallback ohne externe KI."""
     lines = ["### 1. Deine drei Hauptsäulen im Zusammenspiel"]
     for pillar in structured["big_three"]:
         lines.append(f"- **{pillar['title']} ({pillar['badge']})**: {pillar['text']}")
@@ -278,8 +339,7 @@ def _build_fallback_narrative(chart_data: dict[str, Any], structured: dict[str, 
     lines.append("\n### 2. Dein inneres Gleichgewicht (Elemente-Mix)")
     lines.append(
         f"Dein Horoskop wird besonders vom Element **{dom['element']}** ({dom['percent']}%) geprägt – "
-        f"das steht für {dom['description']}. Weniger stark vertreten ist **{weak['element']}** ({weak['percent']}%), "
-        f"was ein wertvolles Lernfeld für bewussten Ausgleich darstellt."
+        f"das steht für {dom['description']}. Weniger stark vertreten ist **{weak['element']}** ({weak['percent']}%)."
     )
 
     lines.append("\n### 3. Berufung, Beziehungen & Alltag")
@@ -345,15 +405,10 @@ def _format_chart_prompt(chart_data: dict[str, Any], structured: dict[str, Any])
         f"Häuserspitzen:\n{houses_block}\n\n"
         f"Gliedere deine Auswertung klar in genau diese 5 Markdown-Abschnitte (mit ### Überschriften):\n"
         f"### 1. Persönlichkeitskern & Gesamtbild\n"
-        f"(Zusammenspiel von Sonne, Mond und Aszendent plus Elemente-Balance)\n"
         f"### 2. Gefühlswelt, Kommunikation & Beziehungen\n"
-        f"(Mond, Merkur, Venus, Mars inkl. Häusern und eventuellen Rückläufigkeiten)\n"
         f"### 3. Berufung, Wachstum & Lebensweg\n"
-        f"(MC, Jupiter, Saturn und Wahrer Mondknoten)\n"
         f"### 4. Tiefe Wandlungs- & Schwellenimpulse\n"
-        f"(Uranus, Neptun, Pluto, Chiron/Lilith/Pholus sowie besonders die Gestirne der 1/6-Hausregel, falls vorhanden)\n"
-        f"### 5. Drei konkrete Stärken & Alltagsimpulse\n"
-        f"(3 kurze, motivierende Bullet-Points für den Alltag)\n\n"
+        f"### 5. Drei konkrete Stärken & Alltagsimpulse\n\n"
         f"Wichtige Regeln: Erfinde KEINE anderen Zeichen- oder Hauspositionen als oben angegeben. "
         f"Erkläre astrologische Begriffe kurz in Alltagssprache, schreibe warmherzig, psychologisch fundiert und ohne Fatalismus."
     )
@@ -364,69 +419,154 @@ def generate_ai_interpretation(
     structured: dict[str, Any] | None = None,
     timeout: int = 45,
 ) -> dict[str, Any]:
-    """Erstellt eine psychologische Gesamtauswertung über NEAR AI Cloud (mit Fallback)."""
     if structured is None:
         structured = build_structured_summary(chart_data)
+    return _call_near_ai(
+        system_prompt=(
+            "Du bist ein erfahrener, einfühlsamer psychologischer Astrologe. "
+            "Du übersetzt astronomisch exakt berechnete Horoskopdaten in klare, "
+            "wertschätzende und tiefgehende Alltagssprache auf Deutsch."
+        ),
+        user_prompt=_format_chart_prompt(chart_data, structured),
+        fallback_text=_build_fallback_narrative(chart_data, structured),
+        timeout=timeout,
+    )
 
-    api_key = os.getenv("NEAR_AI_API_KEY", "").strip()
-    base_url = os.getenv("NEAR_AI_BASE_URL", DEFAULT_NEAR_AI_BASE_URL).rstrip("/")
-    model = os.getenv("NEAR_AI_MODEL", DEFAULT_NEAR_AI_MODEL).strip() or DEFAULT_NEAR_AI_MODEL
 
-    if not api_key or api_key == "dein_near_ai_api_key_hier":
-        return {
-            "used_ai": False,
-            "provider": "Regelbasierte Engine",
-            "model": None,
-            "summary_markdown": _build_fallback_narrative(chart_data, structured),
-            "notice": "Kein NEAR_AI_API_KEY konfiguriert – es wird die lokale psychologische Grundauswertung angezeigt.",
-        }
+def generate_human_design_interpretation(hd_data: dict[str, Any]) -> dict[str, Any]:
+    hd = hd_data.get("human_design", hd_data)
+    channels_str = ", ".join(f"{c['id']} ({c['name']})" for c in hd.get("active_channels", [])) or "Keine definierten Kanäle"
+    defined_str = ", ".join(c["name"] for c in hd.get("centers", []) if c["defined"]) or "Keine (Reflektor)"
+    open_str = ", ".join(c["name"] for c in hd.get("centers", []) if not c["defined"]) or "Keine"
 
-    prompt = _format_chart_prompt(chart_data, structured)
-    try:
-        resp = requests.post(
-            f"{base_url}/chat/completions",
-            headers={
-                "Content-Type": "application/json",
-                "Authorization": f"Bearer {api_key}",
-            },
-            json={
-                "model": model,
-                "messages": [
-                    {
-                        "role": "system",
-                        "content": (
-                            "Du bist ein erfahrener, einfühlsamer psychologischer Astrologe. "
-                            "Du übersetzt astronomisch exakt berechnete Horoskopdaten in klare, "
-                            "wertschätzende und tiefgehende Alltagssprache auf Deutsch."
-                        ),
-                    },
-                    {"role": "user", "content": prompt},
-                ],
-                "temperature": 0.65,
-                "max_tokens": 3500,
-            },
-            timeout=timeout,
-        )
-        resp.raise_for_status()
-        payload = resp.json()
-        choice = payload["choices"][0]
-        content = (choice["message"].get("content") or "").strip()
-        if not content:
-            raise ValueError("Leere Antwort von NEAR AI Cloud.")
-        if choice.get("finish_reason") == "length":
-            raise ValueError("Antwort wegen Token-Limit abgeschnitten.")
-        return {
-            "used_ai": True,
-            "provider": "NEAR AI Cloud",
-            "model": payload.get("model", model),
-            "summary_markdown": content,
-            "notice": None,
-        }
-    except Exception as exc:
-        return {
-            "used_ai": False,
-            "provider": "Regelbasierte Engine (Fallback)",
-            "model": model,
-            "summary_markdown": _build_fallback_narrative(chart_data, structured),
-            "notice": f"KI-Abruf fehlgeschlagen ({type(exc).__name__}), lokale Auswertung wird angezeigt.",
-        }
+    fallback = (
+        f"### 1. Dein Energietyp: {hd['type']}\n"
+        f"{hd['type_summary']}\n\n"
+        f"### 2. Strategie & Innere Autorität\n"
+        f"- **Strategie**: {hd['strategy']}\n"
+        f"- **Autorität**: {hd['authority']}\n"
+        f"- **Signatur / Nicht-Selbst**: {hd['signature']} vs. {hd['not_self']}\n\n"
+        f"### 3. Profil {hd['profile']} & Definition\n"
+        f"**{hd['profile_name']}**: {hd['profile_description']} ({hd['definition']})\n\n"
+        f"### 4. Deine aktiven Kanäle & Zentren\n"
+        f"- **Definierte Zentren**: {defined_str}\n"
+        f"- **Offene Zentren**: {open_str}\n"
+        f"- **Kanäle**: {channels_str}"
+    )
+
+    prompt = (
+        f"Erstelle eine einfühlsame, leicht verständliche Human-Design-Auswertung auf Deutsch (Du-Form).\n\n"
+        f"Exakte berechnete Daten:\n"
+        f"- Typ: {hd['type']}\n"
+        f"- Strategie: {hd['strategy']}\n"
+        f"- Innere Autorität: {hd['authority']}\n"
+        f"- Profil: {hd['profile']} ({hd['profile_name']})\n"
+        f"- Definition: {hd['definition']}\n"
+        f"- Inkarnationskreuz: {hd['incarnation_cross']}\n"
+        f"- Definierte Zentren: {defined_str}\n"
+        f"- Offene Zentren: {open_str}\n"
+        f"- Aktive Kanäle: {channels_str}\n\n"
+        f"Gliedere in genau diese 5 Abschnitte mit ### Überschriften:\n"
+        f"### 1. Dein Energietyp & deine Aura\n"
+        f"### 2. Richtige Entscheidungen (Strategie & Autorität)\n"
+        f"### 3. Dein Lebensprofil & Inkarnationskreuz\n"
+        f"### 4. Deine definierten Stärken & offenen Lernfelder\n"
+        f"### 5. Drei konkrete Alltagstipps für dein Human Design\n"
+        f"Erfinde keine anderen Daten als oben angegeben."
+    )
+    return _call_near_ai(
+        system_prompt="Du bist ein erfahrener Human-Design-Coach und übersetzt BodyGraph-Daten klar, warmherzig und praxisnah auf Deutsch.",
+        user_prompt=prompt,
+        fallback_text=fallback,
+    )
+
+
+def generate_bazi_interpretation(bazi_data: dict[str, Any]) -> dict[str, Any]:
+    bz = bazi_data.get("bazi", bazi_data)
+    pillars_str = "\n".join(
+        f"- {p['label']} ({p['domain']}): {p['chinese']} ({p['stem']['name_de']} / {p['branch']['animal']} · {p['branch']['element']}) · {p['ten_god']}"
+        for p in bz.get("pillars", [])
+    )
+    el_str = ", ".join(f"{e['element']} {e['percent']}%" for e in bz.get("elements", []))
+    luck_str = ", ".join(
+        f"{lp['start_year']}–{lp['end_year']} (ab {lp['start_age']} J.): {lp['chinese']} ({lp['stem_de']} / {lp['animal']})"
+        for lp in bz.get("luck_pillars", [])[:5]
+    )
+
+    dm = bz["day_master"]
+    fallback = (
+        f"### 1. Dein Tagesmeister: {dm['name_de']} ({dm['char']})\n"
+        f"Dein Tagesmeister prägt deinen Wesenskern im BaZi ({dm['polarity']}-{dm['element']}).\n\n"
+        f"### 2. Deine Vier Säulen\n{pillars_str}\n\n"
+        f"### 3. Deine 5-Elemente-Balance\n{el_str}\n"
+        f"Besonders stark ist **{bz['dominant_element']['element']}** ({bz['dominant_element']['percent']}%), "
+        f"am schwächsten **{bz['weakest_element']['element']}** ({bz['weakest_element']['percent']}%)."
+    )
+
+    prompt = (
+        f"Erstelle eine tiefgehende, verständliche BaZi-Auswertung (Vier Säulen des Schicksals) auf Deutsch (Du-Form).\n\n"
+        f"Exakte berechnete Daten:\n"
+        f"- Geschlecht: {bz['gender']}\n"
+        f"- Wahre Sonnenzeit: {bz['true_solar_time']['display']}\n"
+        f"- Tagesmeister (Day Master): {dm['char']} · {dm['name_de']}\n"
+        f"- Vier Säulen:\n{pillars_str}\n"
+        f"- 5-Elemente-Verteilung: {el_str}\n"
+        f"- Nächste 10-Jahres-Glückszyklen (Da Yun): {luck_str}\n\n"
+        f"Gliedere in genau diese 5 Abschnitte mit ### Überschriften:\n"
+        f"### 1. Dein Tagesmeister & Kerncharakter\n"
+        f"### 2. Zusammenspiel der Vier Säulen (Wurzeln, Beruf, Partnerschaft, Zukunft)\n"
+        f"### 3. Deine 5-Elemente-Balance & fehlende Energien\n"
+        f"### 4. Deine 10-Jahres-Glückszyklen (Da Yun)\n"
+        f"### 5. Drei konkrete Empfehlungen zur Elemente-Harmonisierung im Alltag\n"
+        f"Erfinde keine anderen Säulen oder Elemente als oben angegeben."
+    )
+    return _call_near_ai(
+        system_prompt="Du bist ein erfahrener BaZi-Meister und erklärst chinesische Vier-Säulen-Astrologie modern, psychologisch und verständlich auf Deutsch.",
+        user_prompt=prompt,
+        fallback_text=fallback,
+    )
+
+
+def generate_fengshui_interpretation(fs_data: dict[str, Any]) -> dict[str, Any]:
+    fs = fs_data.get("feng_shui", fs_data)
+    bz = fs["ba_zhai"]
+    fl = fs["flying_stars"]
+
+    good_dirs = ", ".join(f"{d['name_de']} ({d['star']} · {d['label_de']})" for d in bz["auspicious_directions"])
+    bad_dirs = ", ".join(f"{d['name_de']} ({d['star']} · {d['label_de']})" for d in bz["inauspicious_directions"])
+    palaces_str = "\n".join(
+        f"- {p['name_de']} ({p['direction']}): Basis {p['base_star']} | Berg {p['mountain_star']} | Wasser {p['facing_star']} | Jahr {fl['target_year']}: {p['annual_star']}"
+        for p in fl["palaces"]
+    )
+
+    fallback = (
+        f"### 1. Deine persönliche Kua-Zahl {bz['kua']} ({bz['group']})\n"
+        f"{bz['trigram']} · Element **{bz['element']}**: {bz['summary']}\n\n"
+        f"### 2. Deine günstigen Ba-Zhai-Richtungen\n{good_dirs}\n\n"
+        f"### 3. Fliegende Sterne ({fl['period']['label']}, Blickrichtung {fl['facing']['degree']}° {fl['facing']['mountain']})\n"
+        f"{palaces_str}"
+    )
+
+    prompt = (
+        f"Erstelle eine praxisnahe, moderne Feng-Shui-Auswertung aus Ba Zhai (Kua-Zahl) und Xuan Kong Fliegenden Sternen auf Deutsch (Du-Form).\n\n"
+        f"Exakte berechnete Daten:\n"
+        f"- Persönliche Kua-Zahl: {bz['kua']} ({bz['trigram']}, Element {bz['element']}, {bz['group']})\n"
+        f"- 4 günstige Richtungen: {good_dirs}\n"
+        f"- 4 ungünstige Richtungen: {bad_dirs}\n"
+        f"- Gebäude-Periode: {fl['period']['label']} (Baujahr {fl['building_year']})\n"
+        f"- Haus-Blickrichtung (Facing): {fl['facing']['degree']}° ({fl['facing']['mountain']} · {fl['facing']['label_de']})\n"
+        f"- Haus-Sitzrichtung (Sitting): {fl['sitting']['degree']}° ({fl['sitting']['mountain']} · {fl['sitting']['label_de']})\n"
+        f"- 9-Paläste-Matrix (inkl. Jahresstern {fl['target_year']}):\n{palaces_str}\n\n"
+        f"Gliedere in genau diese 5 Abschnitte mit ### Überschriften:\n"
+        f"### 1. Deine persönliche Kua-Energie & Raumwirkung\n"
+        f"### 2. Beste Ausrichtungen für Schreibtisch, Bett & Eingang (Ba Zhai)\n"
+        f"### 3. Die stärksten Wohlstands- & Harmoniesektoren deines Hauses (Fliegende Sterne)\n"
+        f"### 4. Sektoren zum Beruhigen & Ausgleichen im Jahr {fl['target_year']}\n"
+        f"### 5. Drei sofort umsetzbare Feng-Shui-Maßnahmen für dein Zuhause\n"
+        f"Erfinde keine anderen Sternzahlen oder Richtungen als oben angegeben."
+    )
+    return _call_near_ai(
+        system_prompt="Du bist ein moderner Feng-Shui-Berater (Ba Zhai & Xuan Kong) und gibst klare, realistische, bodenständige Raumtipps auf Deutsch.",
+        user_prompt=prompt,
+        fallback_text=fallback,
+    )

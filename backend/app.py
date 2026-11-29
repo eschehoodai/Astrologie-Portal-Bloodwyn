@@ -1,4 +1,4 @@
-"""FastAPI-Backend für die astronomisch exakte Horoskopberechnung und psychologische KI-Deutung."""
+"""FastAPI-Backend für Westliche Astrologie, Human Design, BaZi, Feng Shui (Ba Zhai & Fliegende Sterne) & KI-Deutung."""
 
 from __future__ import annotations
 
@@ -14,14 +14,24 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+from src.bazi import calculate_bazi
 from src.calculator import (
     build_horizons_verification_url,
     calculate_chart,
     normalize_house_system,
 )
 from src.ephemeris_setup import ensure_ephemeris_files
+from src.fengshui import calculate_feng_shui
 from src.geocoding import convert_local_to_utc_and_jd, search_locations
-from src.interpreter import build_structured_summary, generate_ai_interpretation
+from src.human_design import calculate_human_design
+from src.interpreter import (
+    DEFAULT_NEAR_AI_MODEL,
+    build_structured_summary,
+    generate_ai_interpretation,
+    generate_bazi_interpretation,
+    generate_fengshui_interpretation,
+    generate_human_design_interpretation,
+)
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 BACKEND_EPHE_DIR = PROJECT_ROOT / "backend" / "ephe"
@@ -54,8 +64,8 @@ async def lifespan(_app: FastAPI):
 
 
 app = FastAPI(
-    title="Präzisions-Horoskop API (Swiss Ephemeris & NASA JPL)",
-    version="1.1.0",
+    title="Astrologie- & Metaphysik-Portal API (Swiss Ephemeris, Human Design, BaZi & Feng Shui)",
+    version="2.0.0",
     lifespan=lifespan,
 )
 
@@ -63,7 +73,7 @@ if FRONTEND_DIR.is_dir():
     app.mount("/static", StaticFiles(directory=str(FRONTEND_DIR)), name="static")
 
 
-class CalculateRequest(BaseModel):
+class BaseBirthRequest(BaseModel):
     name: str = Field(default="", max_length=120)
     day: int = Field(..., ge=1, le=31)
     month: int = Field(..., ge=1, le=12)
@@ -73,15 +83,53 @@ class CalculateRequest(BaseModel):
     latitude: float = Field(..., ge=-89.9, le=89.9)
     longitude: float = Field(..., ge=-180.0, le=180.0)
     timezone: str = Field(..., min_length=1, max_length=80)
+    location_label: str = Field(default="", max_length=200)
+
+
+class CalculateRequest(BaseBirthRequest):
     house_system: str = Field(default="P")
     include_chiron: bool = Field(default=True)
     include_pholus: bool = Field(default=True)
     include_lilith: bool = Field(default=True)
-    location_label: str = Field(default="", max_length=200)
+
+
+class BaZiRequest(BaseBirthRequest):
+    gender: str = Field(default="female")
+
+
+class FengShuiRequest(BaseBirthRequest):
+    gender: str = Field(default="female")
+    building_year: int = Field(default=2024, ge=1864, le=2200)
+    facing_degree: float = Field(default=180.0, ge=0.0, lt=360.0)
+    target_year: int = Field(default=2026, ge=1900, le=2200)
 
 
 class InterpretRequest(BaseModel):
+    module: str = Field(default="western")
     chart_data: dict[str, Any]
+
+
+def _validate_and_convert_time(req: BaseBirthRequest) -> dict[str, Any]:
+    try:
+        datetime(req.year, req.month, req.day, req.hour, req.minute)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=f"Ungültiges Datum oder Uhrzeit: {exc}") from exc
+
+    try:
+        ZoneInfo(req.timezone)
+    except (ZoneInfoNotFoundError, KeyError, ValueError) as exc:
+        raise HTTPException(
+            status_code=422, detail=f"Unbekannte IANA-Zeitzone: '{req.timezone}'"
+        ) from exc
+
+    return convert_local_to_utc_and_jd(
+        year=req.year,
+        month=req.month,
+        day=req.day,
+        hour=req.hour,
+        minute=req.minute,
+        timezone_name=req.timezone,
+    )
 
 
 @app.get("/")
@@ -101,7 +149,8 @@ def health_check() -> dict[str, Any]:
         "ephe_dir": str(BACKEND_EPHE_DIR),
         "ephemeris_files": {k: v.stat().st_size for k, v in paths.items()},
         "ai_configured": bool(api_key and api_key != "dein_near_ai_api_key_hier"),
-        "ai_model": os.getenv("NEAR_AI_MODEL", "google/gemini-2.5-flash"),
+        "ai_model": os.getenv("NEAR_AI_MODEL", DEFAULT_NEAR_AI_MODEL),
+        "modules": ["western", "human_design", "bazi", "fengshui"],
     }
 
 
@@ -119,31 +168,12 @@ def geocode_endpoint(q: str = Query(..., min_length=1, max_length=120)) -> dict[
 
 @app.post("/api/calculate")
 def calculate_endpoint(req: CalculateRequest) -> dict[str, Any]:
-    try:
-        datetime(req.year, req.month, req.day, req.hour, req.minute)
-    except ValueError as exc:
-        raise HTTPException(status_code=422, detail=f"Ungültiges Datum oder Uhrzeit: {exc}") from exc
-
-    try:
-        ZoneInfo(req.timezone)
-    except (ZoneInfoNotFoundError, KeyError, ValueError) as exc:
-        raise HTTPException(
-            status_code=422, detail=f"Unbekannte IANA-Zeitzone: '{req.timezone}'"
-        ) from exc
+    time_info = _validate_and_convert_time(req)
 
     try:
         hsys_bytes = normalize_house_system(req.house_system)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
-
-    time_info = convert_local_to_utc_and_jd(
-        year=req.year,
-        month=req.month,
-        day=req.day,
-        hour=req.hour,
-        minute=req.minute,
-        timezone_name=req.timezone,
-    )
 
     try:
         chart = calculate_chart(
@@ -204,15 +234,87 @@ def calculate_endpoint(req: CalculateRequest) -> dict[str, Any]:
     return response_payload
 
 
+@app.post("/api/human-design")
+def human_design_endpoint(req: BaseBirthRequest) -> dict[str, Any]:
+    time_info = _validate_and_convert_time(req)
+    try:
+        hd = calculate_human_design(jd_ut=time_info["jd_ut"], ephe_path=BACKEND_EPHE_DIR)
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Human-Design-Fehler: {exc}") from exc
+
+    return {
+        "input": req.model_dump(),
+        "metadata": {**time_info, "latitude": req.latitude, "longitude": req.longitude},
+        "human_design": hd,
+    }
+
+
+@app.post("/api/bazi")
+def bazi_endpoint(req: BaZiRequest) -> dict[str, Any]:
+    time_info = _validate_and_convert_time(req)
+    try:
+        bazi = calculate_bazi(
+            utc_iso=time_info["utc_iso"],
+            jd_ut=time_info["jd_ut"],
+            longitude=req.longitude,
+            gender=req.gender,
+            ephe_path=BACKEND_EPHE_DIR,
+        )
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"BaZi-Fehler: {exc}") from exc
+
+    return {
+        "input": req.model_dump(),
+        "metadata": {**time_info, "latitude": req.latitude, "longitude": req.longitude},
+        "bazi": bazi,
+    }
+
+
+@app.post("/api/fengshui")
+def fengshui_endpoint(req: FengShuiRequest) -> dict[str, Any]:
+    time_info = _validate_and_convert_time(req)
+    try:
+        fs = calculate_feng_shui(
+            utc_iso=time_info["utc_iso"],
+            jd_ut=time_info["jd_ut"],
+            gender=req.gender,
+            building_year=req.building_year,
+            facing_degree=req.facing_degree,
+            target_year=req.target_year,
+            ephe_path=BACKEND_EPHE_DIR,
+        )
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Feng-Shui-Fehler: {exc}") from exc
+
+    return {
+        "input": req.model_dump(),
+        "metadata": {**time_info, "latitude": req.latitude, "longitude": req.longitude},
+        "feng_shui": fs,
+    }
+
+
 @app.post("/api/interpret")
 def interpret_endpoint(req: InterpretRequest) -> dict[str, Any]:
+    module = req.module.strip().lower()
     chart_data = req.chart_data
-    if "planets" not in chart_data or "houses" not in chart_data or "angles" not in chart_data:
-        raise HTTPException(status_code=422, detail="Unvollständige Horoskopdaten für die Auswertung.")
 
-    structured = chart_data.get("structured_summary") or build_structured_summary(chart_data)
-    ai_result = generate_ai_interpretation(chart_data, structured=structured)
-    return {
-        "structured_summary": structured,
-        "ai_interpretation": ai_result,
-    }
+    if module == "western":
+        if "planets" not in chart_data or "houses" not in chart_data or "angles" not in chart_data:
+            raise HTTPException(status_code=422, detail="Unvollständige Horoskopdaten für die Auswertung.")
+        structured = chart_data.get("structured_summary") or build_structured_summary(chart_data)
+        ai_result = generate_ai_interpretation(chart_data, structured=structured)
+        return {"structured_summary": structured, "ai_interpretation": ai_result}
+
+    if module == "human_design":
+        ai_result = generate_human_design_interpretation(chart_data)
+        return {"ai_interpretation": ai_result}
+
+    if module == "bazi":
+        ai_result = generate_bazi_interpretation(chart_data)
+        return {"ai_interpretation": ai_result}
+
+    if module == "fengshui":
+        ai_result = generate_fengshui_interpretation(chart_data)
+        return {"ai_interpretation": ai_result}
+
+    raise HTTPException(status_code=422, detail=f"Unbekanntes Modul: '{req.module}'")

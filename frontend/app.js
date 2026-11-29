@@ -22,6 +22,29 @@ const ELEMENT_COLORS = {
   Wasser: "#68b5e8",
 };
 
+const MODULE_COPY = {
+  western: {
+    hint: "Trage Datum, Uhrzeit und Ort ein, um dein persönliches Horoskop zu berechnen.",
+    emptyTitle: "Bereit für dein persönliches Horoskop",
+    emptyDesc: "Gib oben dein Geburtsdatum, deine Geburtsuhrzeit und deinen Geburtsort ein und klicke auf „Berechnen & auswerten“.",
+  },
+  human_design: {
+    hint: "Berechnet dein Human Design (Typ, Strategie, Autorität, Profil & BodyGraph) über den exakten 88°-Sonnenbogen.",
+    emptyTitle: "Bereit für dein Human Design Chart",
+    emptyDesc: "Gib oben deine Geburtsdaten und deinen Geburtsort ein, um dein BodyGraph und deinen Energietyp zu berechnen.",
+  },
+  bazi: {
+    hint: "Berechnet deine Vier Säulen des Schicksals (BaZi) mit Wahrer Sonnenzeit, 5 Elementen und 10-Jahres-Glückszyklen.",
+    emptyTitle: "Bereit für deine Vier Säulen (BaZi)",
+    emptyDesc: "Gib oben Geburtsdaten, Ort und Geschlecht ein, um deinen Tagesmeister, deine 5 Elemente und Glückszyklen zu berechnen.",
+  },
+  fengshui: {
+    hint: "Kombiniert deine persönliche Kua-Zahl (Ba Zhai) mit den zeitlichen Fliegenden Sternen (Xuan Kong) deines Hauses.",
+    emptyTitle: "Bereit für dein Persönliches Feng Shui",
+    emptyDesc: "Gib Geburtsdaten, Geschlecht sowie Baujahr und Blickrichtung deines Hauses ein, um Kua-Richtungen & Fliegende Sterne zu berechnen.",
+  },
+};
+
 const SVG_NS = "http://www.w3.org/2000/svg";
 
 const form = document.getElementById("chart-form");
@@ -33,15 +56,19 @@ const lonInput = document.getElementById("lon-input");
 const tzInput = document.getElementById("tz-input");
 const errorBox = document.getElementById("form-error");
 const submitBtn = document.getElementById("submit-btn");
-const reinterpretBtn = document.getElementById("reinterpret-btn");
 const emptyState = document.getElementById("empty-state");
-const resultsColumn = document.getElementById("results-column");
 
+let activeModule = "western";
 let searchTimer = null;
-let lastCalculatedData = null;
+const moduleDataCache = {
+  western: null,
+  human_design: null,
+  bazi: null,
+  fengshui: null,
+};
 
 function escapeHtml(text) {
-  return String(text)
+  return String(text ?? "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
@@ -121,10 +148,7 @@ function eclipticToSvgDeg(lonDeg, acLonDeg) {
 
 function polarToCartesian(cx, cy, r, svgDeg) {
   const rad = (svgDeg * Math.PI) / 180;
-  return {
-    x: cx + r * Math.cos(rad),
-    y: cy + r * Math.sin(rad),
-  };
+  return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
 }
 
 function describeAnnularSector(cx, cy, rOuter, rInner, startSvgDeg, endSvgDeg) {
@@ -190,12 +214,7 @@ function renderRadix(data) {
 
   svg.appendChild(
     createSvgEl("circle", {
-      cx,
-      cy,
-      r: rOuter + 6,
-      fill: "#0d1326",
-      stroke: "#293860",
-      "stroke-width": 1.5,
+      cx, cy, r: rOuter + 6, fill: "#0d1326", stroke: "#293860", "stroke-width": 1.5,
     })
   );
 
@@ -209,10 +228,7 @@ function renderRadix(data) {
     svg.appendChild(
       createSvgEl("path", {
         d: describeAnnularSector(cx, cy, rOuter, rZodiacInner, startSvg, endSvg),
-        fill: sign.color,
-        "fill-opacity": 0.11,
-        stroke: "#2d3c66",
-        "stroke-width": 1.1,
+        fill: sign.color, "fill-opacity": 0.11, stroke: "#2d3c66", "stroke-width": 1.1,
       })
     );
 
@@ -223,12 +239,8 @@ function renderRadix(data) {
       const p2 = polarToCartesian(cx, cy, rZodiacInner + len, tickDeg);
       svg.appendChild(
         createSvgEl("line", {
-          x1: p1.x,
-          y1: p1.y,
-          x2: p2.x,
-          y2: p2.y,
-          stroke: "#526596",
-          "stroke-width": d % 10 === 0 ? 1.3 : 0.8,
+          x1: p1.x, y1: p1.y, x2: p2.x, y2: p2.y,
+          stroke: "#526596", "stroke-width": d % 10 === 0 ? 1.3 : 0.8,
         })
       );
     }
@@ -236,27 +248,16 @@ function renderRadix(data) {
     const midSvg = eclipticToSvgDeg(startLon + 15, acLon);
     const symPos = polarToCartesian(cx, cy, (rOuter + rZodiacInner) / 2 + 1, midSvg);
     const txt = createSvgEl("text", {
-      x: symPos.x,
-      y: symPos.y,
-      fill: sign.color,
-      "font-size": 21,
+      x: symPos.x, y: symPos.y, fill: sign.color, "font-size": 21,
       "font-family": '"Segoe UI Symbol", "Apple Symbols", "Noto Sans Symbols", sans-serif',
-      "text-anchor": "middle",
-      "dominant-baseline": "central",
+      "text-anchor": "middle", "dominant-baseline": "central",
     });
     txt.textContent = sign.symbol;
     svg.appendChild(txt);
   }
 
   svg.appendChild(
-    createSvgEl("circle", {
-      cx,
-      cy,
-      r: rInner,
-      fill: "#10172d",
-      stroke: "#2d3c66",
-      "stroke-width": 1.2,
-    })
+    createSvgEl("circle", { cx, cy, r: rInner, fill: "#10172d", stroke: "#2d3c66", "stroke-width": 1.2 })
   );
 
   const houses = data.houses;
@@ -271,10 +272,7 @@ function renderRadix(data) {
 
     svg.appendChild(
       createSvgEl("line", {
-        x1: pIn.x,
-        y1: pIn.y,
-        x2: pOut.x,
-        y2: pOut.y,
+        x1: pIn.x, y1: pIn.y, x2: pOut.x, y2: pOut.y,
         stroke: isMainAxis ? "#e6b85c" : "#3a4b7a",
         "stroke-width": isMainAxis ? 2.1 : 1,
         "stroke-dasharray": isMainAxis ? "none" : "4 3",
@@ -284,14 +282,9 @@ function renderRadix(data) {
     if (h.axis) {
       const labelPos = polarToCartesian(cx, cy, rOuter + 22, cuspSvg);
       const axTxt = createSvgEl("text", {
-        x: labelPos.x,
-        y: labelPos.y,
-        fill: "#e6b85c",
-        "font-size": 12.5,
-        "font-weight": 700,
-        "font-family": "var(--mono)",
-        "text-anchor": "middle",
-        "dominant-baseline": "central",
+        x: labelPos.x, y: labelPos.y, fill: "#e6b85c",
+        "font-size": 12.5, "font-weight": 700, "font-family": "var(--mono)",
+        "text-anchor": "middle", "dominant-baseline": "central",
       });
       axTxt.textContent = h.axis;
       svg.appendChild(axTxt);
@@ -302,36 +295,22 @@ function renderRadix(data) {
     const midSvg = eclipticToSvgDeg(midLon, acLon);
     const numPos = polarToCartesian(cx, cy, rInner - 18, midSvg);
     const numTxt = createSvgEl("text", {
-      x: numPos.x,
-      y: numPos.y,
-      fill: "#8f9ec4",
-      "font-size": 11.5,
-      "font-family": "var(--mono)",
-      "text-anchor": "middle",
-      "dominant-baseline": "central",
+      x: numPos.x, y: numPos.y, fill: "#8f9ec4",
+      "font-size": 11.5, "font-family": "var(--mono)",
+      "text-anchor": "middle", "dominant-baseline": "central",
     });
     numTxt.textContent = String(h.house);
     svg.appendChild(numTxt);
   }
 
   const centerTitle = createSvgEl("text", {
-    x: cx,
-    y: cy - 8,
-    fill: "#f3f5fa",
-    "font-size": 12.5,
-    "font-weight": 600,
-    "text-anchor": "middle",
+    x: cx, y: cy - 8, fill: "#f3f5fa", "font-size": 12.5, "font-weight": 600, "text-anchor": "middle",
   });
   centerTitle.textContent = data.house_system_name;
   svg.appendChild(centerTitle);
 
   const centerSub = createSvgEl("text", {
-    x: cx,
-    y: cy + 12,
-    fill: "#9aa7c7",
-    "font-size": 10.5,
-    "font-family": "var(--mono)",
-    "text-anchor": "middle",
+    x: cx, y: cy + 12, fill: "#9aa7c7", "font-size": 10.5, "font-family": "var(--mono)", "text-anchor": "middle",
   });
   centerSub.textContent = `JD ${data.metadata.jd_ut.toFixed(2)}`;
   svg.appendChild(centerSub);
@@ -349,57 +328,39 @@ function renderRadix(data) {
 
     svg.appendChild(
       createSvgEl("line", {
-        x1: pTickOuter.x,
-        y1: pTickOuter.y,
-        x2: pTickInner.x,
-        y2: pTickInner.y,
-        stroke: p.in_last_sixth ? "#e6b85c" : "#5fd4c3",
-        "stroke-width": 2,
+        x1: pTickOuter.x, y1: pTickOuter.y, x2: pTickInner.x, y2: pTickInner.y,
+        stroke: p.in_last_sixth ? "#e6b85c" : "#5fd4c3", "stroke-width": 2,
       })
     );
-
     svg.appendChild(
       createSvgEl("line", {
-        x1: pTickInner.x,
-        y1: pTickInner.y,
-        x2: pGlyph.x,
-        y2: pGlyph.y,
-        stroke: "rgba(154, 167, 199, 0.35)",
-        "stroke-width": 1,
+        x1: pTickInner.x, y1: pTickInner.y, x2: pGlyph.x, y2: pGlyph.y,
+        stroke: "rgba(154, 167, 199, 0.35)", "stroke-width": 1,
       })
     );
 
     const group = createSvgEl("g", { style: "cursor: pointer;" });
-    const bgCircle = createSvgEl("circle", {
-      cx: pGlyph.x,
-      cy: pGlyph.y,
-      r: 14,
-      fill: p.in_last_sixth ? "#2a2214" : "#151f3b",
-      stroke: p.is_retrograde ? "#f07b96" : p.in_last_sixth ? "#e6b85c" : "#5fd4c3",
-      "stroke-width": 1.4,
-    });
-    group.appendChild(bgCircle);
+    group.appendChild(
+      createSvgEl("circle", {
+        cx: pGlyph.x, cy: pGlyph.y, r: 14,
+        fill: p.in_last_sixth ? "#2a2214" : "#151f3b",
+        stroke: p.is_retrograde ? "#f07b96" : p.in_last_sixth ? "#e6b85c" : "#5fd4c3",
+        "stroke-width": 1.4,
+      })
+    );
 
     const glyphTxt = createSvgEl("text", {
-      x: pGlyph.x,
-      y: pGlyph.y,
-      fill: "#f3f5fa",
-      "font-size": 15,
+      x: pGlyph.x, y: pGlyph.y, fill: "#f3f5fa", "font-size": 15,
       "font-family": '"Segoe UI Symbol", "Apple Symbols", "Noto Sans Symbols", sans-serif',
-      "text-anchor": "middle",
-      "dominant-baseline": "central",
+      "text-anchor": "middle", "dominant-baseline": "central",
     });
     glyphTxt.textContent = p.symbol;
     group.appendChild(glyphTxt);
 
     const degLabel = createSvgEl("text", {
-      x: pDeg.x,
-      y: pDeg.y,
-      fill: p.is_retrograde ? "#f07b96" : "#b9c5e2",
-      "font-size": 9.8,
-      "font-family": "var(--mono)",
-      "text-anchor": "middle",
-      "dominant-baseline": "central",
+      x: pDeg.x, y: pDeg.y, fill: p.is_retrograde ? "#f07b96" : "#b9c5e2",
+      "font-size": 9.8, "font-family": "var(--mono)",
+      "text-anchor": "middle", "dominant-baseline": "central",
     });
     degLabel.textContent = `${String(p.degree).padStart(2, "0")}°${p.is_retrograde ? "R" : ""}`;
     group.appendChild(degLabel);
@@ -425,69 +386,11 @@ function renderRadix(data) {
     group.addEventListener("mouseenter", showTooltip);
     group.addEventListener("mousemove", showTooltip);
     group.addEventListener("mouseleave", () => tooltip.classList.add("hidden"));
-
     svg.appendChild(group);
   }
 }
 
-function renderSummaryCards(data) {
-  const summary = data.structured_summary;
-  if (!summary) return;
-
-  const bigThreeGrid = document.getElementById("big-three-grid");
-  bigThreeGrid.innerHTML = summary.big_three
-    .map(
-      (item) => `
-      <div class="pillar-card">
-        <div class="pillar-top">
-          <h3>${escapeHtml(item.title)}</h3>
-          <span class="pillar-badge">${escapeHtml(item.badge)}</span>
-        </div>
-        <div class="pillar-pos">${escapeHtml(item.position)}</div>
-        <p>${escapeHtml(item.text)}</p>
-      </div>
-    `
-    )
-    .join("");
-
-  const elementsBars = document.getElementById("elements-bars");
-  elementsBars.innerHTML = summary.elements
-    .map(
-      (el) => `
-      <div class="el-item" title="${escapeHtml(el.description)}">
-        <div class="el-label-row">
-          <strong>${escapeHtml(el.element)}</strong>
-          <span class="mono">${el.percent}%</span>
-        </div>
-        <div class="el-track">
-          <div class="el-fill" style="width:${el.percent}%;background:${ELEMENT_COLORS[el.element] || "#e6b85c"}"></div>
-        </div>
-      </div>
-    `
-    )
-    .join("");
-
-  const highlightsEl = document.getElementById("special-highlights");
-  const pills = [];
-  for (const s of summary.sixth_rule_highlights || []) {
-    pills.push(`<div class="highlight-pill"><strong>Schwellen-Impuls (1/6-Regel):</strong> ${escapeHtml(s.explanation)}</div>`);
-  }
-  for (const r of summary.retrogrades || []) {
-    pills.push(`<div class="highlight-pill retro"><strong>Rückläufigkeit (Innenschau):</strong> ${escapeHtml(r.explanation)}</div>`);
-  }
-  if (pills.length) {
-    highlightsEl.innerHTML = pills.join("");
-    highlightsEl.classList.remove("hidden");
-  } else {
-    highlightsEl.innerHTML = "";
-    highlightsEl.classList.add("hidden");
-  }
-}
-
-function renderResults(data) {
-  emptyState.classList.add("hidden");
-  resultsColumn.classList.remove("hidden");
-
+function renderWestern(data) {
   const titleEl = document.getElementById("chart-heading");
   const subEl = document.getElementById("chart-subheading");
   const inp = data.input;
@@ -499,18 +402,15 @@ function renderResults(data) {
   const locText = inp.location_label ? `${inp.location_label} · ` : "";
   subEl.textContent = `${locText}${dateStr} (${meta.dst_status}, UTC${meta.utc_offset}) · Haussystem ${data.house_system_name}`;
 
-  const statusPills = document.getElementById("status-pills");
-  statusPills.innerHTML = `
+  document.getElementById("status-pills").innerHTML = `
     <span class="tag-dst ${meta.is_dst ? "sommer" : "normal"}">${escapeHtml(meta.dst_status)} (${escapeHtml(meta.utc_offset)})</span>
     <span class="axis-pill">${escapeHtml(data.house_system_name)}</span>
   `;
 
-  const axesBadges = document.getElementById("axes-badges");
-  axesBadges.innerHTML = ["AC", "MC", "DC", "IC"]
+  document.getElementById("axes-badges").innerHTML = ["AC", "MC", "DC", "IC"]
     .map((ax) => `<span class="axis-pill">${ax}: ${data.angles[ax].dms} ${data.angles[ax].sign_symbol}</span>`)
     .join("");
 
-  const protocolList = document.getElementById("protocol-list");
   const rows = [
     ["Lokalzeit (ISO)", meta.local_iso],
     ["Weltzeit (UTC)", meta.utc_display],
@@ -521,7 +421,7 @@ function renderResults(data) {
     ["Primärquelle", meta.ephemeris_source],
     ["Swiss Ephemeris", `v${meta.swisseph_version} · ${meta.swisseph_flags.join(" | ")}`],
   ];
-  protocolList.innerHTML = rows
+  document.getElementById("protocol-list").innerHTML = rows
     .map(([k, v]) => `<div class="protocol-row"><dt>${escapeHtml(k)}</dt><dd>${escapeHtml(v)}</dd></div>`)
     .join("");
 
@@ -536,22 +436,16 @@ function renderResults(data) {
   const planetDescs = summary.planet_descriptions || {};
   const houseDescs = summary.house_descriptions || {};
 
-  const planetsBody = document.querySelector("#planets-table tbody");
-  planetsBody.innerHTML = data.planets
+  document.querySelector("#planets-table tbody").innerHTML = data.planets
     .map((p) => {
-      const retroCell = p.is_retrograde
-        ? `<span class="retro-badge" title="Rückläufig (${p.speed}°/d)">R</span>`
-        : "—";
+      const retroCell = p.is_retrograde ? `<span class="retro-badge" title="Rückläufig (${p.speed}°/d)">R</span>` : "—";
       const houseText = p.in_last_sixth
         ? `Haus ${p.geometric_house} <div class="sixth-badge">→ wirkt in Haus ${p.interpretation_house} (${(p.house_fraction * 100).toFixed(0)}%)</div>`
         : `Haus ${p.geometric_house}`;
       return `
         <tr>
           <td><strong>${escapeHtml(p.symbol)} ${escapeHtml(p.name)}</strong></td>
-          <td>
-            <div>${escapeHtml(p.sign_symbol)} ${escapeHtml(p.sign)}</div>
-            <div class="mono muted" style="font-size:0.77rem;">${escapeHtml(p.dms)}</div>
-          </td>
+          <td><div>${escapeHtml(p.sign_symbol)} ${escapeHtml(p.sign)}</div><div class="mono muted" style="font-size:0.77rem;">${escapeHtml(p.dms)}</div></td>
           <td>${retroCell}</td>
           <td>${houseText}</td>
           <td style="font-size:0.81rem;color:#d8e0f5;">${escapeHtml(planetDescs[p.key] || "")}</td>
@@ -561,52 +455,92 @@ function renderResults(data) {
     .join("");
 
   document.getElementById("house-sys-badge").textContent = data.house_system_name;
-  const housesBody = document.querySelector("#houses-table tbody");
-  housesBody.innerHTML = data.houses
+  document.querySelector("#houses-table tbody").innerHTML = data.houses
     .map((h) => {
       const axisBadge = h.axis ? `<span class="axis-tag">${escapeHtml(h.axis)}</span>` : "";
       return `
         <tr>
           <td><strong>Haus ${h.house}</strong>${axisBadge}</td>
-          <td>
-            <div>${escapeHtml(h.sign_symbol)} ${escapeHtml(h.sign)}</div>
-            <div class="mono muted" style="font-size:0.77rem;">${escapeHtml(h.dms)}</div>
-          </td>
+          <td><div>${escapeHtml(h.sign_symbol)} ${escapeHtml(h.sign)}</div><div class="mono muted" style="font-size:0.77rem;">${escapeHtml(h.dms)}</div></td>
           <td style="font-size:0.8rem;color:#d8e0f5;">${escapeHtml(houseDescs[h.house] || "")}</td>
         </tr>
       `;
     })
     .join("");
 
-  renderSummaryCards(data);
+  document.getElementById("big-three-grid").innerHTML = (summary.big_three || [])
+    .map(
+      (item) => `
+      <div class="pillar-card">
+        <div class="pillar-top">
+          <h3>${escapeHtml(item.title)}</h3>
+          <span class="pillar-badge">${escapeHtml(item.badge)}</span>
+        </div>
+        <div class="pillar-pos">${escapeHtml(item.position)}</div>
+        <p>${escapeHtml(item.text)}</p>
+      </div>
+    `
+    )
+    .join("");
+
+  document.getElementById("elements-bars").innerHTML = (summary.elements || [])
+    .map(
+      (el) => `
+      <div class="el-item" title="${escapeHtml(el.description)}">
+        <div class="el-label-row"><strong>${escapeHtml(el.element)}</strong><span class="mono">${el.percent}%</span></div>
+        <div class="el-track"><div class="el-fill" style="width:${el.percent}%;background:${ELEMENT_COLORS[el.element] || "#e6b85c"}"></div></div>
+      </div>
+    `
+    )
+    .join("");
+
+  const highlightsEl = document.getElementById("special-highlights");
+  const pills = [];
+  for (const s of summary.sixth_rule_highlights || []) {
+    pills.push(`<div class="highlight-pill"><strong>Schwellen-Impuls (1/6-Regel):</strong> ${escapeHtml(s.explanation)}</div>`);
+  }
+  for (const r of summary.retrogrades || []) {
+    pills.push(`<div class="highlight-pill retro"><strong>Rückläufigkeit (Innenschau):</strong> ${escapeHtml(r.explanation)}</div>`);
+  }
+  highlightsEl.innerHTML = pills.join("");
+  highlightsEl.classList.toggle("hidden", !pills.length);
+
   renderRadix(data);
 }
 
-async function fetchInterpretation(chartData) {
-  const loadingEl = document.getElementById("ai-loading");
-  const contentEl = document.getElementById("ai-content");
-  const noticeEl = document.getElementById("ai-notice");
-  const metaEl = document.getElementById("ai-meta");
+const AI_DOM = {
+  western: { loading: "ai-loading", content: "ai-content", notice: "ai-notice", meta: "ai-meta", btn: "reinterpret-btn" },
+  human_design: { loading: "hd-ai-loading", content: "hd-ai-content", notice: "hd-ai-notice", meta: "hd-ai-meta", btn: "hd-reinterpret-btn" },
+  bazi: { loading: "bazi-ai-loading", content: "bazi-ai-content", notice: "bazi-ai-notice", meta: "bazi-ai-meta", btn: "bazi-reinterpret-btn" },
+  fengshui: { loading: "fs-ai-loading", content: "fs-ai-content", notice: "fs-ai-notice", meta: "fs-ai-meta", btn: "fs-reinterpret-btn" },
+};
+
+async function fetchInterpretation(moduleName, chartData) {
+  const ids = AI_DOM[moduleName];
+  const loadingEl = document.getElementById(ids.loading);
+  const contentEl = document.getElementById(ids.content);
+  const noticeEl = document.getElementById(ids.notice);
+  const metaEl = document.getElementById(ids.meta);
+  const btnEl = document.getElementById(ids.btn);
 
   contentEl.innerHTML = "";
   loadingEl.classList.remove("hidden");
   noticeEl.classList.add("hidden");
-  reinterpretBtn.disabled = true;
+  btnEl.disabled = true;
 
   try {
     const res = await fetch("/api/interpret", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ chart_data: chartData }),
+      body: JSON.stringify({ module: moduleName, chart_data: chartData }),
     });
     const payload = await res.json();
-    if (!res.ok) {
-      throw new Error(payload.detail || "Auswertung fehlgeschlagen.");
-    }
+    if (!res.ok) throw new Error(payload.detail || "Auswertung fehlgeschlagen.");
+
     const ai = payload.ai_interpretation;
     contentEl.innerHTML = renderMarkdownSafe(ai.summary_markdown);
     metaEl.textContent = ai.used_ai
-      ? `Erstellt mit ${ai.provider} (${ai.model}) auf Basis deiner exakten Horoskopdaten`
+      ? `Erstellt mit ${ai.provider} (${ai.model}) auf Basis deiner exakten Berechnungsdaten`
       : `Erstellt mit ${ai.provider}`;
 
     if (ai.notice) {
@@ -618,9 +552,59 @@ async function fetchInterpretation(chartData) {
     noticeEl.classList.remove("hidden");
   } finally {
     loadingEl.classList.add("hidden");
-    reinterpretBtn.disabled = false;
+    btnEl.disabled = false;
   }
 }
+
+function updateViewVisibility() {
+  for (const mod of ["western", "human_design", "bazi", "fengshui"]) {
+    const section = document.getElementById(`view-${mod}`);
+    const isVisible = mod === activeModule && Boolean(moduleDataCache[mod]);
+    section.classList.toggle("hidden", !isVisible);
+  }
+  const hasDataForActive = Boolean(moduleDataCache[activeModule]);
+  emptyState.classList.toggle("hidden", hasDataForActive);
+}
+
+function switchModule(nextModule) {
+  activeModule = nextModule;
+  document.querySelectorAll(".mod-tab").forEach((btn) => {
+    const isAct = btn.dataset.module === nextModule;
+    btn.classList.toggle("active", isAct);
+    btn.setAttribute("aria-selected", String(isAct));
+  });
+
+  // Kontext-Optionen in der Eingabeleiste anpassen
+  document.getElementById("opts-western").classList.toggle("hidden", nextModule !== "western");
+  document.getElementById("opts-human-design").classList.toggle("hidden", nextModule !== "human_design");
+  document.getElementById("opts-gender").classList.toggle("hidden", !(nextModule === "bazi" || nextModule === "fengshui"));
+  document.getElementById("opts-fengshui").classList.toggle("hidden", nextModule !== "fengshui");
+
+  const copy = MODULE_COPY[nextModule];
+  document.getElementById("form-module-hint").textContent = copy.hint;
+  document.getElementById("empty-title").textContent = copy.emptyTitle;
+  document.getElementById("empty-desc").textContent = copy.emptyDesc;
+
+  errorBox.classList.add("hidden");
+  updateViewVisibility();
+
+  // Falls der Nutzer bereits gültige Geburtsdaten eingegeben hat, neuen Tab direkt automatisch berechnen
+  const hasInputs =
+    document.getElementById("day-input").value.trim() &&
+    document.getElementById("month-input").value.trim() &&
+    document.getElementById("year-input").value.trim() &&
+    document.getElementById("hour-input").value.trim() !== "" &&
+    document.getElementById("minute-input").value.trim() !== "" &&
+    searchInput.value.trim().length >= 2;
+
+  if (hasInputs && !moduleDataCache[nextModule]) {
+    calculateAndRender();
+  }
+}
+
+document.querySelectorAll(".mod-tab").forEach((btn) => {
+  btn.addEventListener("click", () => switchModule(btn.dataset.module));
+});
 
 async function performGeocode(query) {
   if (query.trim().length < 2) {
@@ -719,8 +703,7 @@ async function calculateAndRender(evt) {
       searchResults.classList.add("hidden");
     }
 
-    const selectedHouse = document.querySelector('input[name="house_system"]:checked')?.value || "P";
-    const body = {
+    const basePayload = {
       name: document.getElementById("name-input").value,
       location_label: searchInput.value,
       day: Number(dayVal),
@@ -731,36 +714,77 @@ async function calculateAndRender(evt) {
       latitude: Number(latInput.value),
       longitude: Number(lonInput.value),
       timezone: tzInput.value.trim(),
-      house_system: selectedHouse,
-      include_chiron: document.getElementById("opt-chiron").checked,
-      include_pholus: document.getElementById("opt-pholus").checked,
-      include_lilith: document.getElementById("opt-lilith").checked,
     };
 
-    const res = await fetch("/api/calculate", {
+    const gender = document.querySelector('input[name="gender"]:checked')?.value || "female";
+    let endpoint = "/api/calculate";
+    let reqBody = basePayload;
+
+    if (activeModule === "western") {
+      endpoint = "/api/calculate";
+      reqBody = {
+        ...basePayload,
+        house_system: document.querySelector('input[name="house_system"]:checked')?.value || "P",
+        include_chiron: document.getElementById("opt-chiron").checked,
+        include_pholus: document.getElementById("opt-pholus").checked,
+        include_lilith: document.getElementById("opt-lilith").checked,
+      };
+    } else if (activeModule === "human_design") {
+      endpoint = "/api/human-design";
+    } else if (activeModule === "bazi") {
+      endpoint = "/api/bazi";
+      reqBody = { ...basePayload, gender };
+    } else if (activeModule === "fengshui") {
+      endpoint = "/api/fengshui";
+      reqBody = {
+        ...basePayload,
+        gender,
+        building_year: Number(document.getElementById("fs-building-year").value) || 2024,
+        facing_degree: Number(document.getElementById("fs-facing-deg").value) || 0,
+        target_year: Number(document.getElementById("fs-target-year").value) || 2026,
+      };
+    }
+
+    const res = await fetch(endpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
+      body: JSON.stringify(reqBody),
     });
     const payload = await res.json();
     if (!res.ok) {
       throw new Error(payload.detail || "Berechnung fehlgeschlagen.");
     }
-    lastCalculatedData = payload;
-    renderResults(payload);
-    fetchInterpretation(payload);
+
+    // Bei neuer Geburtsdaten-Eingabe andere Modul-Caches leeren, damit beim Tab-Wechsel neu gerechnet wird
+    if (evt) {
+      for (const k of Object.keys(moduleDataCache)) {
+        if (k !== activeModule) moduleDataCache[k] = null;
+      }
+    }
+    moduleDataCache[activeModule] = payload;
+
+    if (activeModule === "western") renderWestern(payload);
+    else if (activeModule === "human_design") window.PortalModules.renderHumanDesign(payload);
+    else if (activeModule === "bazi") window.PortalModules.renderBaZi(payload);
+    else if (activeModule === "fengshui") window.PortalModules.renderFengShui(payload);
+
+    updateViewVisibility();
+    fetchInterpretation(activeModule, payload);
   } catch (err) {
     errorBox.textContent = err.message;
     errorBox.classList.remove("hidden");
   } finally {
     submitBtn.disabled = false;
-    submitBtn.textContent = "Horoskop berechnen & auswerten";
+    submitBtn.textContent = "Berechnen & auswerten";
   }
 }
 
 form.addEventListener("submit", calculateAndRender);
-reinterpretBtn.addEventListener("click", () => {
-  if (lastCalculatedData) {
-    fetchInterpretation(lastCalculatedData);
-  }
-});
+
+for (const [mod, ids] of Object.entries(AI_DOM)) {
+  document.getElementById(ids.btn).addEventListener("click", () => {
+    if (moduleDataCache[mod]) {
+      fetchInterpretation(mod, moduleDataCache[mod]);
+    }
+  });
+}

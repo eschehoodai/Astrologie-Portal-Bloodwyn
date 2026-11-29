@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dein Persönliches Horoskop · Psychologische Auswertung &amp; Radix</title>
+  <title>Dein Persönliches Horoskop · Astrologie, Human Design, BaZi &amp; Feng Shui</title>
   <link rel="stylesheet" href="/static/style.css" />
 </head>
 <body>
@@ -13,7 +13,7 @@
         <span class="brand-glyph" aria-hidden="true">☉</span>
         <h1>Dein Persönliches Horoskop</h1>
         <span class="header-sep" aria-hidden="true">✦</span>
-        <p class="subtitle">Verständliche psychologische Deutung auf Basis astronomisch exakter NASA-/Swiss-Ephemeris-Daten</p>
+        <p class="subtitle">Astrologie, Human Design, BaZi &amp; Feng Shui auf Basis astronomisch exakter NASA-/Swiss-Ephemeris-Daten</p>
       </div>
       <div class="source-pill" title="Berechnet mit offiziellen NASA-JPL-/Swiss-Ephemeris-Tabellen und historischen IANA-Zeitzonen">
         <span class="dot"></span>
@@ -22,27 +22,45 @@
     </div>
   </header>
 
+  <!-- Modul-Navigation -->
+  <nav class="module-nav" aria-label="Berechnungsmodule">
+    <div class="module-nav-inner" role="tablist">
+      <button type="button" class="mod-tab active" data-module="western" role="tab" aria-selected="true">
+        <span>☉</span> Westliches Horoskop
+      </button>
+      <button type="button" class="mod-tab" data-module="human_design" role="tab" aria-selected="false">
+        <span>🧬</span> Human Design
+      </button>
+      <button type="button" class="mod-tab" data-module="bazi" role="tab" aria-selected="false">
+        <span>📜</span> BaZi (Vier Säulen)
+      </button>
+      <button type="button" class="mod-tab" data-module="fengshui" role="tab" aria-selected="false">
+        <span>🏮</span> Feng Shui (Ba Zhai &amp; Fliegende Sterne)
+      </button>
+    </div>
+  </nav>
+
   <section class="intro-strip" aria-label="Kurzanleitung">
     <div class="intro-inner">
       <div class="intro-step step-1">
         <span class="step-num">1</span>
         <div>
           <strong>Geburtsdaten &amp; Ort eingeben</strong>
-          <span>Wir ermitteln automatisch die historische Zeitzone samt damaliger Sommerzeit.</span>
+          <span>Einmal eingeben und automatisch für Horoskop, Human Design, BaZi &amp; Feng Shui nutzen.</span>
         </div>
       </div>
       <div class="intro-step step-2">
         <span class="step-num">2</span>
         <div>
-          <strong>Exaktes Radix-Rad berechnen</strong>
-          <span>Alle Planeten &amp; 12 Lebensbereiche (Häuser) werden sekundengenau bestimmt.</span>
+          <strong>Exakte Primärquellen-Berechnung</strong>
+          <span>Swiss Ephemeris (NASA JPL), 88°-Sonnenbogen, Wahre Sonnenzeit &amp; Lo-Shu-Mathematik.</span>
         </div>
       </div>
       <div class="intro-step step-3">
         <span class="step-num">3</span>
         <div>
-          <strong>Persönliche Auswertung lesen</strong>
-          <span>Du erhältst eine verständliche psychologische Gesamtzusammenfassung deines Horoskops.</span>
+          <strong>Verständliche KI-Gesamtauswertung</strong>
+          <span>Klare Grafiken, Tabellen und eine persönliche psychologische Zusammenfassung je Modul.</span>
         </div>
       </div>
     </div>
@@ -54,7 +72,7 @@
       <div class="form-top-bar">
         <div class="form-title-group">
           <h2 id="form-title">Geburts- &amp; Ereignisdaten</h2>
-          <span class="muted">Trage Datum, Uhrzeit und Ort ein, um dein persönliches Horoskop zu berechnen.</span>
+          <span id="form-module-hint" class="muted">Trage Datum, Uhrzeit und Ort ein, um dein persönliches Horoskop zu berechnen.</span>
         </div>
       </div>
 
@@ -103,47 +121,94 @@
           </div>
           <div class="field submit-field">
             <button id="submit-btn" type="submit" class="btn-primary">
-              Horoskop berechnen &amp; auswerten
+              Berechnen &amp; auswerten
             </button>
           </div>
         </div>
 
         <div class="form-options-row">
-          <div class="option-cluster">
-            <span class="option-label">
-              Häusersystem
-              <span class="info-tip" tabindex="0" data-tip="Häuser teilen das Horoskop in 12 Lebensbereiche. Placidus ist weltweit Standard, Koch in der psychologischen Astrologie beliebt.">?</span>
-            </span>
-            <div class="segmented-inline" role="radiogroup" aria-label="Haussystem">
-              <label class="seg-option">
-                <input type="radio" name="house_system" value="P" checked />
-                <span>Placidus (Standard)</span>
-              </label>
-              <label class="seg-option">
-                <input type="radio" name="house_system" value="K" />
-                <span>Koch (Psychologisch)</span>
-              </label>
+          <!-- Optionen: Westliches Horoskop -->
+          <div id="opts-western" class="module-opts-group">
+            <div class="option-cluster">
+              <span class="option-label">
+                Häusersystem
+                <span class="info-tip" tabindex="0" data-tip="Häuser teilen das Horoskop in 12 Lebensbereiche. Placidus ist weltweit Standard, Koch in der psychologischen Astrologie beliebt.">?</span>
+              </span>
+              <div class="segmented-inline" role="radiogroup" aria-label="Haussystem">
+                <label class="seg-option">
+                  <input type="radio" name="house_system" value="P" checked />
+                  <span>Placidus (Standard)</span>
+                </label>
+                <label class="seg-option">
+                  <input type="radio" name="house_system" value="K" />
+                  <span>Koch (Psychologisch)</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="option-cluster">
+              <span class="option-label">
+                Zusatzpunkte
+                <span class="info-tip" tabindex="0" data-tip="Chiron (Heilkraft), Pholus (Wendepunkte) und Lilith (Unabhängigkeit) ergänzen die Hauptplaneten.">?</span>
+              </span>
+              <div class="checkbox-inline">
+                <label class="check-item">
+                  <input id="opt-chiron" type="checkbox" checked />
+                  <span>⚷ Chiron</span>
+                </label>
+                <label class="check-item">
+                  <input id="opt-pholus" type="checkbox" checked />
+                  <span>Φ Pholus</span>
+                </label>
+                <label class="check-item">
+                  <input id="opt-lilith" type="checkbox" checked />
+                  <span>⚸ Wahre Lilith</span>
+                </label>
+              </div>
             </div>
           </div>
 
-          <div class="option-cluster">
-            <span class="option-label">
-              Zusatzpunkte
-              <span class="info-tip" tabindex="0" data-tip="Chiron (Heilkraft), Pholus (Wendepunkte) und Lilith (Unabhängigkeit) ergänzen die Hauptplaneten.">?</span>
-            </span>
-            <div class="checkbox-inline">
-              <label class="check-item">
-                <input id="opt-chiron" type="checkbox" checked />
-                <span>⚷ Chiron</span>
+          <!-- Optionen: Human Design -->
+          <div id="opts-human-design" class="module-opts-group hidden">
+            <span class="badge-info">Primärquelle: Swiss Ephemeris · Persönlichkeit + exakter 88°-Sonnenbogen (Design) · Rave Mandala (Tor 41 ab 302°)</span>
+          </div>
+
+          <!-- Optionen: BaZi & Feng Shui (Geschlecht) -->
+          <div id="opts-gender" class="module-opts-group hidden">
+            <div class="option-cluster">
+              <span class="option-label">
+                Geschlecht
+                <span class="info-tip" tabindex="0" data-tip="Wird klassisch für die persönliche Kua-Zahl (Ba Zhai) und die Richtung der 10-Jahres-Glückszyklen (BaZi) benötigt.">?</span>
+              </span>
+              <div class="segmented-inline" role="radiogroup" aria-label="Geschlecht">
+                <label class="seg-option">
+                  <input type="radio" name="gender" value="female" checked />
+                  <span>Weiblich</span>
+                </label>
+                <label class="seg-option">
+                  <input type="radio" name="gender" value="male" />
+                  <span>Männlich</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Optionen: Feng Shui Fliegende Sterne -->
+          <div id="opts-fengshui" class="module-opts-group hidden">
+            <div class="option-cluster">
+              <label for="fs-building-year" class="option-label">Bau-/Einzugsjahr</label>
+              <input id="fs-building-year" type="number" class="compact-input" min="1864" max="2200" value="2024" />
+            </div>
+            <div class="option-cluster">
+              <label for="fs-facing-deg" class="option-label">
+                Haus-Blickrichtung (°)
+                <span class="info-tip" tabindex="0" data-tip="Kompassrichtung der Hauptfassade / Fensterfront deines Hauses: 0°=Nord, 90°=Ost, 180°=Süd, 270°=West.">?</span>
               </label>
-              <label class="check-item">
-                <input id="opt-pholus" type="checkbox" checked />
-                <span>Φ Pholus</span>
-              </label>
-              <label class="check-item">
-                <input id="opt-lilith" type="checkbox" checked />
-                <span>⚸ Wahre Lilith</span>
-              </label>
+              <input id="fs-facing-deg" type="number" class="compact-input" min="0" max="359" step="1" value="180" />
+            </div>
+            <div class="option-cluster">
+              <label for="fs-target-year" class="option-label">Jahresstern</label>
+              <input id="fs-target-year" type="number" class="compact-input" min="1900" max="2200" value="2026" />
             </div>
           </div>
 
@@ -170,16 +235,17 @@
       </form>
     </section>
 
-    <!-- Leerer Startzustand vor der ersten Berechnung -->
+    <!-- Leerer Startzustand -->
     <section id="empty-state" class="panel empty-state">
-      <div class="empty-glyph" aria-hidden="true">☉ ☽ ✦</div>
-      <h2>Bereit für dein persönliches Horoskop</h2>
-      <p>Gib oben dein Geburtsdatum, deine Geburtsuhrzeit und deinen Geburtsort ein und klicke auf <strong>„Horoskop berechnen &amp; auswerten“</strong>.</p>
+      <div class="empty-glyph" aria-hidden="true">☉ 🧬 📜 🏮</div>
+      <h2 id="empty-title">Bereit für dein persönliches Horoskop</h2>
+      <p id="empty-desc">Gib oben dein Geburtsdatum, deine Geburtsuhrzeit und deinen Geburtsort ein und klicke auf <strong>„Berechnen &amp; auswerten“</strong>.</p>
     </section>
 
-    <!-- Ergebnis-Fläche über die gesamte Breite (erscheint nach Berechnung) -->
-    <section id="results-column" class="results-column hidden">
-      <!-- 1. Die 3 Hauptsäulen + Elemente-Balance -->
+    <!-- =============================================================== -->
+    <!-- MODUL 1: WESTLICHES HOROSKOP                                    -->
+    <!-- =============================================================== -->
+    <section id="view-western" class="results-column hidden">
       <div class="panel summary-hero-panel">
         <div class="panel-header">
           <div>
@@ -200,30 +266,23 @@
         </div>
       </div>
 
-      <!-- 2. Ausführliche KI-Auswertung (strukturiert über volle Breite) -->
       <article class="panel ai-panel" aria-labelledby="ai-title">
         <div class="panel-header">
           <div>
             <h2 id="ai-title">Ausführliche Psychologische Auswertung</h2>
             <p id="ai-meta" class="muted">Individuelle Gesamtsynthese aller Planeten, Häuser, Rückläufigkeiten und Übergänge</p>
           </div>
-          <button id="reinterpret-btn" type="button" class="btn-secondary">
-            Neu auswerten
-          </button>
+          <button id="reinterpret-btn" type="button" class="btn-secondary">Neu auswerten</button>
         </div>
-
         <div id="ai-loading" class="ai-loading hidden">
           <span class="spinner-inline"></span>
           <span>KI erstellt gerade deine persönliche psychologische Zusammenfassung…</span>
         </div>
-
         <div id="ai-notice" class="ai-notice hidden"></div>
         <div id="ai-content" class="ai-content"></div>
-
         <div id="special-highlights" class="special-highlights hidden"></div>
       </article>
 
-      <!-- 3. Interaktives Radix + Erklärung + Technik-Drawer -->
       <div class="top-grid">
         <div class="panel radix-panel">
           <div class="panel-header">
@@ -270,9 +329,7 @@
             <div class="tech-drawer-body">
               <dl id="protocol-list" class="protocol-list"></dl>
               <div class="nasa-box">
-                <p class="nasa-desc">
-                  Überprüfe diesen exakten UTC-Zeitstempel direkt bei der NASA JPL Horizons API:
-                </p>
+                <p class="nasa-desc">Überprüfe diesen exakten UTC-Zeitstempel direkt bei der NASA JPL Horizons API:</p>
                 <a id="nasa-verify-btn" class="btn-nasa" href="#" target="_blank" rel="noopener noreferrer">
                   Bei NASA JPL Horizons gegenprüfen ↗
                 </a>
@@ -283,7 +340,6 @@
         </aside>
       </div>
 
-      <!-- 4. Verständliche Ergebnistabellen -->
       <div class="tables-grid">
         <div class="panel table-panel">
           <div class="panel-header">
@@ -332,8 +388,212 @@
         </div>
       </div>
     </section>
+
+    <!-- =============================================================== -->
+    <!-- MODUL 2: HUMAN DESIGN                                           -->
+    <!-- =============================================================== -->
+    <section id="view-human_design" class="results-column hidden">
+      <div class="panel summary-hero-panel">
+        <div class="panel-header">
+          <div>
+            <h2 id="hd-heading">Dein Human Design Chart</h2>
+            <p id="hd-subheading" class="muted"></p>
+          </div>
+          <div id="hd-pills" class="axes-badges"></div>
+        </div>
+        <div id="hd-summary-grid" class="big-three-grid"></div>
+      </div>
+
+      <article class="panel ai-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Persönliche Human-Design-Auswertung</h2>
+            <p id="hd-ai-meta" class="muted">Dein Energietyp, deine Entscheidungsstrategie, Autorität &amp; Potenziale</p>
+          </div>
+          <button id="hd-reinterpret-btn" type="button" class="btn-secondary">Neu auswerten</button>
+        </div>
+        <div id="hd-ai-loading" class="ai-loading hidden">
+          <span class="spinner-inline"></span>
+          <span>KI wertet dein Human Design Chart aus…</span>
+        </div>
+        <div id="hd-ai-notice" class="ai-notice hidden"></div>
+        <div id="hd-ai-content" class="ai-content"></div>
+      </article>
+
+      <div class="top-grid">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Dein BodyGraph (9 Zentren &amp; 36 Kanäle)</h2>
+              <p class="muted">Farbige Zentren = konstante eigene Energie · Offene Zentren = Empathie &amp; Lernfelder</p>
+            </div>
+          </div>
+          <div class="radix-legend">
+            <span><strong style="color:#e6b85c;">Gold/Schwarz:</strong> Persönlichkeit (Bewusst)</span>
+            <span><strong style="color:#f07b96;">Rosa/Rot:</strong> Design (Unbewusst, 88° vorher)</span>
+            <span><strong style="color:#5fd4c3;">Türkis:</strong> Beides aktiv</span>
+          </div>
+          <div class="bodygraph-stage">
+            <svg id="bodygraph-svg" viewBox="0 0 420 560" role="img" aria-label="Human Design BodyGraph"></svg>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Aktive Kanäle &amp; Zentren</h2>
+              <p class="muted">Verbindungen, die deine definierten Zentren prägen</p>
+            </div>
+          </div>
+          <div id="hd-channels-list" class="guide-cards"></div>
+          <h3 class="sub-heading">Zentren-Status</h3>
+          <div id="hd-centers-list" class="centers-chips"></div>
+        </div>
+      </div>
+
+      <div class="tables-grid">
+        <div class="panel table-panel">
+          <div class="panel-header">
+            <h2>Design (Unbewusst · 88° vor Geburt)</h2>
+            <span id="hd-design-utc" class="badge-info"></span>
+          </div>
+          <div class="table-scroll">
+            <table id="hd-design-table">
+              <thead><tr><th>Planet</th><th>Tor.Linie</th><th>Farbe / Ton</th><th>Länge</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="panel table-panel">
+          <div class="panel-header">
+            <h2>Persönlichkeit (Bewusst · Geburt)</h2>
+            <span class="badge-info">Rave Mandala</span>
+          </div>
+          <div class="table-scroll">
+            <table id="hd-personality-table">
+              <thead><tr><th>Planet</th><th>Tor.Linie</th><th>Farbe / Ton</th><th>Länge</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =============================================================== -->
+    <!-- MODUL 3: BAZI (VIER SÄULEN DES SCHICKSALS)                      -->
+    <!-- =============================================================== -->
+    <section id="view-bazi" class="results-column hidden">
+      <div class="panel summary-hero-panel">
+        <div class="panel-header">
+          <div>
+            <h2 id="bazi-heading">Deine Vier Säulen des Schicksals (BaZi)</h2>
+            <p id="bazi-subheading" class="muted"></p>
+          </div>
+          <div id="bazi-pills" class="axes-badges"></div>
+        </div>
+
+        <div id="bazi-pillars-grid" class="bazi-pillars-grid"></div>
+
+        <div class="elements-section">
+          <div class="elements-header">
+            <strong>Deine 5-Elemente-Verteilung (Wu Xing)</strong>
+            <span class="muted">Berechnet aus allen 8 Zeichen inklusive gewichteter verborgener Stämme.</span>
+          </div>
+          <div id="bazi-elements-bars" class="elements-bars five-cols"></div>
+        </div>
+      </div>
+
+      <article class="panel ai-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Persönliche BaZi-Auswertung</h2>
+            <p id="bazi-ai-meta" class="muted">Tagesmeister, 5 Elemente, Lebensbereiche &amp; 10-Jahres-Glückszyklen</p>
+          </div>
+          <button id="bazi-reinterpret-btn" type="button" class="btn-secondary">Neu auswerten</button>
+        </div>
+        <div id="bazi-ai-loading" class="ai-loading hidden">
+          <span class="spinner-inline"></span>
+          <span>KI wertet deine Vier Säulen des Schicksals aus…</span>
+        </div>
+        <div id="bazi-ai-notice" class="ai-notice hidden"></div>
+        <div id="bazi-ai-content" class="ai-content"></div>
+      </article>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>10-Jahres-Glückszyklen (Da Yun)</h2>
+            <p class="muted">Zeitliche Energie-Epochen im Verlauf deines Lebens</p>
+          </div>
+          <span id="bazi-tst-badge" class="badge-info"></span>
+        </div>
+        <div id="bazi-luck-grid" class="luck-grid"></div>
+      </div>
+    </section>
+
+    <!-- =============================================================== -->
+    <!-- MODUL 4: FENG SHUI (BA ZHAI & FLIEGENDE STERNE)                 -->
+    <!-- =============================================================== -->
+    <section id="view-fengshui" class="results-column hidden">
+      <div class="panel summary-hero-panel">
+        <div class="panel-header">
+          <div>
+            <h2 id="fs-heading">Dein Persönliches Feng Shui (Ba Zhai &amp; Fliegende Sterne)</h2>
+            <p id="fs-subheading" class="muted"></p>
+          </div>
+          <div id="fs-pills" class="axes-badges"></div>
+        </div>
+        <div id="fs-kua-hero" class="big-three-grid"></div>
+      </div>
+
+      <article class="panel ai-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Persönliche Feng-Shui-Raumauswertung</h2>
+            <p id="fs-ai-meta" class="muted">Synthese aus deiner Kua-Zahl (Ba Zhai) und den Fliegenden Sternen (Xuan Kong)</p>
+          </div>
+          <button id="fs-reinterpret-btn" type="button" class="btn-secondary">Neu auswerten</button>
+        </div>
+        <div id="fs-ai-loading" class="ai-loading hidden">
+          <span class="spinner-inline"></span>
+          <span>KI erstellt deine konkreten Feng-Shui-Raumempfehlungen…</span>
+        </div>
+        <div id="fs-ai-notice" class="ai-notice hidden"></div>
+        <div id="fs-ai-content" class="ai-content"></div>
+      </article>
+
+      <div class="top-grid">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Fliegende Sterne · 9-Paläste-Matrix (Xuan Kong)</h2>
+              <p id="fs-loshu-sub" class="muted">Klassische Anordnung (Süden oben · Norden unten)</p>
+            </div>
+            <span id="fs-period-badge" class="badge-info"></span>
+          </div>
+          <div class="radix-legend">
+            <span><strong>Links oben:</strong> Bergstern (Gesundheit)</span>
+            <span><strong>Rechts oben:</strong> Wasserstern (Wohlstand)</span>
+            <span><strong>Mitte groß:</strong> Basisstern</span>
+            <span class="legend-gold"><strong>Unten:</strong> Jahresstern</span>
+          </div>
+          <div id="loshu-grid" class="loshu-grid"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Ba Zhai · Deine 8 Kompassrichtungen</h2>
+              <p class="muted">4 günstige (Grün/Gold) &amp; 4 ungünstige Richtungen (Rosa)</p>
+            </div>
+          </div>
+          <div id="bazhai-dirs-grid" class="bazhai-grid"></div>
+        </div>
+      </div>
+    </section>
   </main>
 
+  <script src="/static/modules.js"></script>
   <script src="/static/app.js"></script>
 </body>
 </html>
