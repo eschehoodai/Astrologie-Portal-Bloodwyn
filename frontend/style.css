@@ -155,6 +155,7 @@ body {
   font-size: 0.86rem;
   font-weight: 600;
   cursor: pointer;
+  white-space: nowrap;
   transition: all 0.15s ease;
 }
 
@@ -941,10 +942,59 @@ tbody tr:hover { background: rgba(255, 255, 255, 0.025); }
   .intro-inner, .elements-bars, .elements-bars.five-cols { grid-template-columns: 1fr 1fr; }
 }
 
-@media (max-width: 720px) {
-  .header-inner { flex-wrap: wrap; }
-  .subtitle { white-space: normal; }
-  .header-sep { display: none; }
+@media (max-width: 768px) {
+  /* Auf Mobilgeräten kein Sticky-Header (scrollt sauber mit & blockiert nicht das Display) */
+  .app-header {
+    position: static;
+  }
+  .header-inner {
+    padding: 0.55rem 0.9rem;
+    gap: 0.5rem;
+    flex-wrap: nowrap;
+  }
+  .brand-inline {
+    gap: 0.5rem;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .brand-glyph {
+    width: 28px;
+    height: 28px;
+    font-size: 0.95rem;
+  }
+  .brand-inline h1 {
+    font-size: 1.02rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .subtitle,
+  .header-sep,
+  .source-pill {
+    display: none;
+  }
+  /* Modul-Tabs mobil horizontal wischbar auf einer Zeile */
+  .module-nav-inner {
+    padding: 0.45rem 0.9rem;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .module-nav-inner::-webkit-scrollbar {
+    display: none;
+  }
+  .mod-tab {
+    padding: 0.4rem 0.75rem;
+    font-size: 0.8rem;
+    flex-shrink: 0;
+  }
+  .intro-inner {
+    padding: 0.65rem 0.9rem;
+  }
+  .layout {
+    padding: 0.9rem 0.9rem 2rem;
+  }
   .form-main-row, .intro-inner, .elements-bars, .elements-bars.five-cols, .coords-inline-fields, .loshu-grid, .bazhai-grid {
     grid-template-columns: 1fr;
   }
