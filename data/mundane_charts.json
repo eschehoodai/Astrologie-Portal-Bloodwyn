@@ -1,0 +1,106 @@
+{
+  "meta": {
+    "description": "Kuratierte Staatsgründungs- und Verfassungshoroskope für die Mundanastrologie",
+    "note": "Alle Zeiten lokal in der jeweiligen historischen IANA-Zeitzone."
+  },
+  "states": [
+    {
+      "id": "germany_1990",
+      "name": "Deutschland (Wiedervereinigung 1990)",
+      "day": 3,
+      "month": 10,
+      "year": 1990,
+      "hour": 0,
+      "minute": 0,
+      "latitude": 52.5200,
+      "longitude": 13.4050,
+      "timezone": "Europe/Berlin",
+      "location_label": "Berlin, Deutschland",
+      "source": "Einigungsvertrag (Inkrafttreten 03.10.1990, 00:00 MESZ, Reichstag Berlin)"
+    },
+    {
+      "id": "germany_1949",
+      "name": "Bundesrepublik Deutschland (Grundgesetz 1949)",
+      "day": 24,
+      "month": 5,
+      "year": 1949,
+      "hour": 0,
+      "minute": 0,
+      "latitude": 50.7374,
+      "longitude": 7.0982,
+      "timezone": "Europe/Berlin",
+      "location_label": "Bonn, Deutschland",
+      "source": "Inkrafttreten des Grundgesetzes (Ablauf des 23.05.1949 -> 24.05.1949, 00:00 Uhr, Bonn)"
+    },
+    {
+      "id": "austria_1955",
+      "name": "Österreich (Staatsvertrag 1955)",
+      "day": 15,
+      "month": 5,
+      "year": 1955,
+      "hour": 11,
+      "minute": 30,
+      "latitude": 48.1915,
+      "longitude": 16.3808,
+      "timezone": "Europe/Vienna",
+      "location_label": "Wien (Belvedere), Österreich",
+      "source": "Unterzeichnung des Österreichischen Staatsvertrags (15.05.1955, 11:30 MEZ, Schloss Belvedere)"
+    },
+    {
+      "id": "switzerland_1848",
+      "name": "Schweiz (Bundesverfassung 1848)",
+      "day": 12,
+      "month": 9,
+      "year": 1848,
+      "hour": 11,
+      "minute": 12,
+      "latitude": 46.9480,
+      "longitude": 7.4474,
+      "timezone": "Europe/Zurich",
+      "location_label": "Bern, Schweiz",
+      "source": "Annahme der Bundesverfassung durch die Tagsatzung (12.09.1848, vormittags, Bern)"
+    },
+    {
+      "id": "eu_1993",
+      "name": "Europäische Union (Vertrag von Maastricht 1993)",
+      "day": 1,
+      "month": 11,
+      "year": 1993,
+      "hour": 0,
+      "minute": 0,
+      "latitude": 50.8503,
+      "longitude": 4.3517,
+      "timezone": "Europe/Brussels",
+      "location_label": "Brüssel, Belgien",
+      "source": "Inkrafttreten des Vertrags von Maastricht (01.11.1993, 00:00 MEZ)"
+    },
+    {
+      "id": "france_1958",
+      "name": "Frankreich (Fünfte Republik 1958)",
+      "day": 5,
+      "month": 10,
+      "year": 1958,
+      "hour": 0,
+      "minute": 0,
+      "latitude": 48.8566,
+      "longitude": 2.3522,
+      "timezone": "Europe/Paris",
+      "location_label": "Paris, Frankreich",
+      "source": "Inkrafttreten der Verfassung der V. Republik (Veröffentlichung im Journal Officiel, 05.10.1958)"
+    },
+    {
+      "id": "usa_1776",
+      "name": "USA (Unabhängigkeitserklärung 1776 · Sibly)",
+      "day": 4,
+      "month": 7,
+      "year": 1776,
+      "hour": 17,
+      "minute": 10,
+      "latitude": 39.9489,
+      "longitude": -75.1500,
+      "timezone": "America/New_York",
+      "location_label": "Philadelphia, USA",
+      "source": "Traditionelles Sibly-Chart (04.07.1776, 17:10 LMT, Independence Hall Philadelphia)"
+    }
+  ]
+}

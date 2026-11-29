@@ -1,0 +1,456 @@
+================================================================================
+PROJEKT-INFO: ASTROLOGIE- & METAPHYSIK-PORTAL
+================================================================================
+Stand          : Projektanalyse des Workspaces (horoskop)
+Repository     : eschehoodai/Astrologie-Portal-Bloodwyn
+Architektur    : Full-Stack Web-Applikation (FastAPI + Vanilla JS/SVG + Vercel)
+Hauptdomänen   : Westliche Astrologie, Human Design, BaZi, Feng Shui, KI-Deutung
+================================================================================
+
+
+--------------------------------------------------------------------------------
+1. PROJEKTÜBERBLICK & ZIELSETZUNG
+--------------------------------------------------------------------------------
+Das Projekt ist ein vollständiges Full-Stack-Portal für astronomische,
+astrologische und metaphysische Berechnungen auf Basis exakter Primärquellen
+ohne geschätzte Tabellen oder Näherungsformeln.
+
+Kernprinzipien:
+- Astronomische Präzision via Swiss Ephemeris (NASA JPL DE431/DE441, .se1-Dateien)
+- Historisch korrekte Zeitzonen- und Sommerzeit-Umrechnung via IANA zoneinfo/tzdata
+- Weltweite Ortsauflösung via OpenStreetMap Nominatim + offline Zeitzonen-Polygone
+- Vier eigenständige Berechnungs-Engines unter einem einheitlichen UI & API-Dach
+- Optionale, mehrstufige KI-Synthese via NEAR AI Cloud (OpenAI-kompatibel) mit
+  deterministischem lokalem Fallback, sodass das Portal auch ohne API-Key voll
+  funktionsfähig bleibt
+- Serverless-kompatibles Deployment auf Vercel (Python 3.12) sowie lokaler Betrieb
+  über Uvicorn (Python 3.11 in .venv)
+
+
+--------------------------------------------------------------------------------
+2. SYSTEMARCHITEKTUR & DATENFLUSS
+--------------------------------------------------------------------------------
+Architektur-Schichten:
+
+  [Browser / SPA (frontend/)]
+       |  index.html, style.css, app.js, modules.js
+       |  (Kein Build-Step, kein Framework; natives SVG-Rendering)
+       v
+  [FastAPI Backend (backend/app.py)]  <-- Vercel Entrypoint: api/index.py
+       |  - Statische Auslieferung: "/" -> index.html, "/static/*" -> frontend/
+       |  - Request-Validierung via Pydantic v2
+       |  - Zentrale Zeitkonvertierung (Lokalzeit -> UTC -> JD_UT)
+       |  - Lifespan-Hook prüft/lädt Ephemeriden-Dateien (.se1)
+       v
+  [Core-Infrastruktur (src/)]
+       |-- src/ephemeris_setup.py : Integritätsprüfung & Auto-Download (.se1)
+       |-- src/geocoding.py       : Nominatim-Suche, TimezoneFinder, IANA -> JD_UT
+       v
+  [4 Fach-Engines (src/)]
+       |-- src/calculator.py      : Westliche Astrologie (14 Gestirne, Häuser)
+       |-- src/human_design.py    : Human Design (88°-Bisektion, Rave Mandala)
+       |-- src/bazi.py            : BaZi (Wahre Sonnenzeit, Li Chun, lunar-python)
+       |-- src/fengshui.py        : Feng Shui (Ba Zhai Kua & Xuan Kong Lo Shu)
+       v
+  [Deutungs- & KI-Schicht (src/interpreter.py)]
+       |-- Strukturierte Grundauswertung (Westlich: Big Three, Elemente, Fokus)
+       |-- NEAR AI Cloud (/v1/chat/completions, openai/gpt-4.1-mini)
+       |-- Lokaler Markdown-Fallback bei fehlendem Key oder API-Fehler
+
+Typischer Ablauf einer Berechnung im Frontend:
+1. Nutzer gibt Geburtsdaten (Datum, Uhrzeit, Ort) und ggf. modul-spezifische
+   Parameter ein (Haussystem, Gestirne, Geschlecht, Baujahr, Blickrichtung).
+2. Ortssuche ruft GET /api/geocode?q=... auf -> liefert Koordinaten + IANA-Zeitzone.
+3. Klick auf "Berechnen" ruft den jeweiligen Engine-Endpunkt auf:
+   - POST /api/calculate
+   - POST /api/human-design
+   - POST /api/bazi
+   - POST /api/fengshui
+4. Das Backend validiert die Eingaben, rechnet Lokalzeit -> UTC -> JD_UT um,
+   führt die jeweilige Engine aus und liefert strukturierte JSON-Daten zurück.
+5. Das Frontend rendert sofort Tabellen, Kennzahlen und interaktive SVG-Grafiken
+   (Radix-Horoskop, Human-Design-BodyGraph, BaZi-Säulen, 3x3 Lo-Shu-Matrix).
+6. Parallel/asynchron ruft das Frontend POST /api/interpret mit den berechneten
+   JSON-Daten auf, um eine persönliche KI-Auswertung (oder den Fallback-Text)
+   nachzuladen und XSS-sicher als Markdown darzustellen.
+
+
+--------------------------------------------------------------------------------
+3. VERZEICHNIS- & DATEISTRUKTUR
+--------------------------------------------------------------------------------
+Projektroot (c:\Users\X\Desktop\horoskop):
+  .env                    Lokale Umgebungsvariablen (nicht im Git/Vercel)
+  .env.example            Vorlage für NEAR_AI_API_KEY, BASE_URL, MODEL
+  .gitignore              Git-Ausschlüsse
+  .python-version         Python-Version für Vercel (3.12)
+  .vercelignore           Deployment-Ausschlüsse (.venv, .env, /ephe/, /tests/, /main.py)
+  README.md               Projekt- und Deployment-Kurzübersicht (32 Zeilen)
+  main.py                 CLI-Referenzskript für Zürich 15.05.1990 (70 Zeilen)
+  requirements.txt        Produktive Python-Abhängigkeiten (9 Pakete)
+  requirements-dev.txt    Test-/Entwicklungs-Abhängigkeiten (pytest, httpx)
+  vercel.json             Vercel-Konfiguration (maxDuration: 30s, includeFiles)
+
+api/
+  index.py                Vercel Serverless Entrypoint (exportiert backend.app:app, 5 Zeilen)
+
+backend/
+  __init__.py             Paketmarker (1 Zeile)
+  app.py                  FastAPI-App, Pydantic-Modelle, alle API-Routen (320 Zeilen)
+  ephe/                   Produktive Swiss-Ephemeris-Binärdateien (für Vercel gebündelt):
+    sepl_18.se1           Planeten-Ephemeriden 1800-2399 (844,3 KB)
+    semo_18.se1           Mond-Ephemeriden 1800-2399 (1274,2 KB)
+    seas_18.se1           Asteroiden-Ephemeriden inkl. Chiron/Pholus (234,4 KB)
+
+ephe/
+  sepl_18.se1             Lokale/CLI-Kopie der Swiss-Ephemeris-Dateien (identisch
+  semo_18.se1             zu backend/ephe/; wird via .vercelignore vom Vercel-
+  seas_18.se1             Bundle ausgeschlossen, um Duplikate zu vermeiden)
+
+src/
+  __init__.py             Paket-Exports (27 Zeilen)
+  ephemeris_setup.py      Validierung & Download der .se1-Tabellen (120 Zeilen)
+  geocoding.py            Nominatim-Geocoding, TimezoneFinder, IANA -> JD_UT (187 Zeilen)
+  calculator.py           Westliche Astrologie & NASA-JPL-Links (277 Zeilen)
+  human_design.py         Human Design Engine (394 Zeilen)
+  bazi.py                 BaZi Engine (279 Zeilen)
+  fengshui.py             Feng Shui Engine: Ba Zhai & Fliegende Sterne (319 Zeilen)
+  interpreter.py          Psychologische Zusammenfassung, NEAR AI & Fallback (572 Zeilen)
+
+frontend/
+  index.html              Single-Page-Application mit 4 Modul-Ansichten (599 Zeilen)
+  style.css               Dunkles Astro-Design-System, CSS-Variablen, Responsive (1010 Zeilen)
+  app.js                  Hauptlogik, Routing, Geocoding, API-Calls, SVG-Radix (790 Zeilen)
+  modules.js              Renderer für Human Design (SVG-BodyGraph), BaZi & Feng Shui (387 Zeilen)
+
+tests/
+  test_api.py             FastAPI-, KI- & Vercel-Entrypoint-Tests (145 Zeilen)
+  test_metaphysics_engines.py  Tests für Human Design, BaZi & Feng Shui (160 Zeilen)
+  test_nasa_verification.py    Live-NASA-JPL-Abgleich, 1/6-Regel, histor. DST (188 Zeilen)
+
+
+--------------------------------------------------------------------------------
+4. TECHNOLOGIE-STACK & ABHÄNGIGKEITEN
+--------------------------------------------------------------------------------
+Backend & Berechnung (requirements.txt):
+- pyswisseph >= 2.10.3.2    Python-Binding für die Swiss Ephemeris C-Bibliothek
+- tzdata >= 2024.1          IANA-Zeitzonendatenbank (wichtig unter Windows/Serverless)
+- geopy >= 2.4.1            OpenStreetMap Nominatim Client für Ortsauflösung
+- timezonefinder >= 6.5.0   Offline-Zuordnung von (Lat, Lon) zu IANA-Zeitzonen
+- requests >= 2.31.0        HTTP-Client für NEAR AI Cloud, Ephemeriden-Download & NASA-Tests
+- fastapi >= 0.115.0        Web-Framework & automatische OpenAPI-Spezifikation
+- uvicorn >= 0.30.0         ASGI-Server für den lokalen Betrieb
+- pydantic >= 2.7.0         Datenvalidierung & Serialisierung der API-Payloads
+- lunar-python >= 1.3.0     Chinesischer Solar-/Lunarkalender, 8 Zeichen (BaZi) & Da Yun
+
+Entwicklung & Tests (requirements-dev.txt):
+- pytest >= 8.0.0           Test-Runner
+- httpx >= 0.27.0           HTTP-Backend für FastAPI TestClient
+
+Frontend:
+- Reines HTML5, CSS3 (Custom Properties, Grid/Flexbox) und Vanilla JavaScript (ES6+)
+- Dynamische SVG-Generierung über document.createElementNS (kein externes Chart-Framework)
+- Kein Node.js-Build-Prozess erforderlich
+
+Laufzeitumgebungen:
+- Lokal  : Python 3.11 in .venv (gewählt für vorkompilierte Windows-Wheels von pyswisseph)
+- Vercel : Python 3.12 (festgelegt über .python-version)
+
+
+--------------------------------------------------------------------------------
+5. TECHNISCHE KERNSYSTEME
+--------------------------------------------------------------------------------
+5.1 Ephemeriden-Verwaltung (src/ephemeris_setup.py)
+- Verwaltet die drei offiziellen Swiss-Ephemeris-Dateien für den Zeitraum 1800-2399:
+  1. sepl_18.se1 (Planeten)
+  2. semo_18.se1 (Mond)
+  3. seas_18.se1 (Asteroiden: Chiron, Pholus)
+- Download-Quelle: https://raw.githubusercontent.com/aloistr/swisseph/master/ephe/
+- Integritätsprüfung (validate_ephemeris_file):
+  * Mindestgröße > 100 KB (MIN_FILE_SIZE_BYTES = 102400)
+  * Prüfung des Datei-Headers gegen HTML-Fehlerseiten-Marker (z. B. 404-Seiten)
+- Atomares Schreiben über temporäre .se1.tmp-Datei und anschließendes replace().
+- Serverless-Fallback: Falls das Zielverzeichnis schreibgeschützt ist (z. B. Vercel),
+  wird automatisch auf ein beschreibbares Verzeichnis in /tmp ausgewichen.
+- Im Produktivbetrieb sind die Dateien bereits in backend/ephe/ vorgebündelt.
+
+5.2 Geocoding & Historische Zeitrechnung (src/geocoding.py)
+- Ortssuche (search_locations):
+  * Abfrage über OpenStreetMap Nominatim (geopy, gecachter Client via lru_cache)
+  * Anreicherung jedes Treffers mit der exakten IANA-Zeitzone via TimezoneFinder
+- Zeitkonvertierung (convert_local_to_utc_and_jd):
+  * Nutzt Pythons zoneinfo.ZoneInfo (+ tzdata) für historisch exakte Offsets
+    und Sommerzeitregeln (DST), inklusive historischer Besonderheiten (z. B.
+    Lokalzeit-Offsets wie +00:53:28 vor Einführung einheitlicher Zeitzonen)
+  * Berechnet UTC-Zeitstempel, ISO-Offset, DST-Status, Julianisches Datum
+    (JD_UT via swe.julday) und Delta-T in Sekunden (swe.deltat)
+
+
+--------------------------------------------------------------------------------
+6. DIE 4 BERECHNUNGS-ENGINES IM DETAIL
+--------------------------------------------------------------------------------
+
+6.1 WESTLICHE ASTROLOGIE (src/calculator.py)
+--------------------------------------------
+Astronomische Basis:
+- Swiss Ephemeris Flags: SEFLG_SWIEPH | SEFLG_SPEED (geozentrisch, tropisch,
+  inklusive täglicher Eigenbewegung zur exakten Rückläufigkeits-Erkennung)
+- Unterstützte Haussysteme:
+  * Placidus (b"P", Standard)
+  * Koch (b"K")
+- 14 berechnete Gestirne (BodySpec):
+  Pflicht-Gestirne (11):
+    Sonne (10), Mond (301), Merkur (199), Venus (299), Mars (499),
+    Jupiter (599), Saturn (699), Uranus (799), Neptun (899), Pluto (999),
+    Wahrer Mondknoten (swe.TRUE_NODE)
+  Optional zuschaltbare Gestirne (3):
+    Wahre Lilith / oskulierendes Apogäum (swe.OSCU_APOG),
+    Chiron (swe.CHIRON), Pholus (swe.PHOLUS)
+  (Zahlen in Klammern = NASA JPL Horizons Command-IDs für die Direktprüfung)
+
+Fachliche Besonderheiten:
+- Exakte Tierkreisformatierung in Zeichen, Grad, Bogenminuten und Bogensekunden.
+- Achsen: Aszendent (AC), Medium Coeli (MC), Deszendent (DC), Imum Coeli (IC)
+  sowie alle 12 Häuserspitzen.
+- 1/6-Hausregel ("Letztes-Sechstel-Regel" nach Roscher/Hamann):
+  * assign_house_with_sixth_rule() berechnet die relative Position eines Gestirns
+    innerhalb seines geometrischen Hauses.
+  * Liegt das Gestirn im letzten Sechstel (fraction >= 5/6 - 1e-12), bleibt das
+    geometrische Haus dokumentiert, das Deutungshaus rückt jedoch um +1 weiter.
+- NASA-JPL-Verifikation:
+  * build_horizons_verification_url() generiert direkt aufrufbare Prüf-URLs zur
+    NASA JPL Horizons API für den exakten UTC-Zeitstempel des berechneten Charts.
+
+6.2 HUMAN DESIGN (src/human_design.py)
+--------------------------------------
+Astronomische & mathematische Basis:
+- Zwei vollständige Berechnungszeitpunkte je 13 Himmelskörper (Sonne, Erde
+  [Sonne + 180°], Mond, Nord-/Südknoten, Merkur bis Pluto):
+  1. Persönlichkeit (bewusst / schwarz): exaktes Geburts-JD_UT
+  2. Design (unbewusst / rot): exakter Zeitpunkt, zu dem die Sonne genau 88,0°
+     ekliptikale Länge vor ihrer Geburtsposition stand (~88 Tage vorher)
+- Exakte 88°-Sonnenbogen-Suche (find_design_jd):
+  * Numerische Bisektion auf Basis von Swiss Ephemeris mit Konvergenztoleranz
+    < 1e-8 Grad (entspricht Bruchteilen einer Sekunde)
+- Rave-Mandala-Mapping (longitude_to_gate_line):
+  * Startpunkt (Rave New Year, Tor 41.1): MANDALA_START_DEG = 302.0° (2°00'00" Wassermann)
+  * 64 Tore in der historischen I-Ging-/Rave-Reihenfolge: je 5,625° (360° / 64)
+  * 6 Linien je Tor: je 0,9375° (5,625° / 6)
+  * Zusätzlich Berechnung von Farbe (1-6) und Ton (1-6) innerhalb jeder Linie
+
+Graph- & Typ-Logik:
+- 9 Energiezentren (Kopf, Ajna, Kehle, G-Zentrum, Herz/Ego, Sakral, Solarplexus,
+  Milz, Wurzel); Motor-Zentren = {sacral, heart, solar_plexus, root}
+- 36 Kanäle: Ein Kanal ist aktiv, wenn beide zugehörigen Tore (durch Persönlichkeit
+  und/oder Design) aktiviert sind; aktive Kanäle definieren die verbundenen Zentren.
+- Zusammenhangskomponenten (_connected_components via BFS/deque):
+  * Bestimmt Split-Definition (Einzel-, Doppel-, Dreifach-, Vierfach-Definition
+    oder Keine Definition) sowie Motor-zu-Kehle-Verbindungen.
+- Typ-, Strategie- & Autoritäts-Bestimmung (_determine_type_and_authority):
+  * 5 Typen: Manifestor, Generator, Manifestierender Generator, Projektor, Reflektor
+  * Autoritätshierarchie: Emotional (Solarplexus) -> Sakral -> Milz -> Ego ->
+    Selbstprojiziert -> Mental/Umgebung -> Lunar (Reflektor)
+- Profil (Sonnen-Linie Persönlichkeit / Sonnen-Linie Design) & Inkarnationskreuz
+  (Sonne/Erde Persönlichkeit & Design).
+
+6.3 BAZI — VIER SÄULEN DES SCHICKSALS (src/bazi.py)
+---------------------------------------------------
+Astronomische & kalendarische Basis:
+- Wahre Sonnenzeit (compute_true_solar_time):
+  * Korrigiert UTC über den geographischen Längengrad (4 Minuten pro Grad) und
+    die astronomische Zeitgleichung via Swiss Ephemeris (swe.time_equ(jd_ut)).
+  * Essenziell für die korrekte Stundensäule (chinesische Doppelstunden) und
+    Tagesgrenzen.
+- Exakte Sonnenjahr-Grenze Li Chun (get_bazi_solar_year):
+  * Das chinesische BaZi-Jahr wechselt nicht am 1. Januar oder Neujahr, sondern
+    exakt bei Erreichen von 315° ekliptikaler Sonnenlänge (Frühlingsbeginn /
+    Li Chun, ca. 3.-5. Februar), geprüft via Swiss Ephemeris.
+- Dual-Berechnung über lunar-python (Solar.fromYmdHms -> getLunar().getEightChar()):
+  * Globale Zeit (für Jie-Sonnenterme, Jahr-/Monatssäule und Da-Yun-Startpunkt)
+  * Wahre Sonnenzeit (für Tages- und Stundensäule)
+
+Ausgabestruktur:
+- 4 Säulen (Jahr, Monat, Tag, Stunde) mit Himmelsstamm (Tian Gan), Erdzweig
+  (Di Zhi), verborgenen Stämmen (Hide Gan), Zehn Göttern (Shi Shen) und Na Yin
+- Tagesmeister (Day Master = Himmelsstamm der Tagessäule)
+- 5-Elemente-Verteilung (Holz, Feuer, Erde, Metall, Wasser)
+- 10-Jahres-Glückszyklen (Da Yun, 7 Zyklen via ec_global.getYun(gender_int))
+  abhängig von Geschlecht und Yin/Yang-Polarität des Jahresstamms.
+
+6.4 FENG SHUI — BA ZHAI & XUAN KONG FLIEGENDE STERNE (src/fengshui.py)
+----------------------------------------------------------------------
+Zwei kombinierte klassische Systeme:
+
+A) Ba Zhai (Acht Häuser / Persönliche Kua-Zahl):
+- Grundlage ist das astronomische BaZi-Sonnenjahr (Li-Chun-Grenze via get_bazi_solar_year).
+- Kua-Formel (calculate_kua_number) gültig für 1800-2399:
+  * Sonderregel Kua 5: Männlich -> 2, Weiblich -> 8.
+- Einteilung in Ostgruppe (Kua 1, 3, 4, 9) und Westgruppe (Kua 2, 6, 7, 8).
+- Zuordnung aller 8 Himmelsrichtungen (4 günstige: Sheng Qi, Tian Yi, Yan Nian,
+  Fu Wei; 4 ungünstige: Huo Hai, Wu Gui, Liu Sha, Jue Ming).
+
+B) Xuan Kong Fliegende Sterne (3x3 Lo-Shu-Matrix):
+- San-Yuan-Periode (get_san_yuan_period):
+  * 180-Jahres-Großzyklus ab 1864, unterteilt in 9 Perioden zu je 20 Jahren
+    (z. B. 2004-2023 = Periode 8, 2024-2043 = Periode 9).
+- 24 Berge (TWENTY_FOUR_MOUNTAINS):
+  * Exakte Zuordnung der Blickrichtung (facing_degree, 0°-359,9°) zu einem der
+    24 Kompass-Berge (je 15°), inklusive Palast und Yuan-Long-Polarität (Himmel,
+    Mensch, Erde).
+- Lo-Shu-Flugpfad (LO_SHU_PATH = 5 -> 6 -> 7 -> 8 -> 9 -> 1 -> 2 -> 3 -> 4):
+  * Berechnung von Basis-Periodenstern, Bergstern (Sitzrichtung), Wasserstern
+    (Blickrichtung) mit Yin/Yang-Vorwärts- oder Rückwärtsflug (_is_star_yang;
+    bei Zentrumsstern 5 gilt die Polarität des Perioden-Palasts).
+  * Zusätzlich Berechnung des jährlichen Fliegenden Sterns (target_year, fliegt
+    immer vorwärts; z. B. 2024=3, 2025=2, 2026=1, 2027=9).
+
+
+--------------------------------------------------------------------------------
+7. KI-AUSWERTUNG & FALLBACK-SYSTEM (src/interpreter.py)
+--------------------------------------------------------------------------------
+- Strukturierte Grundauswertung (build_structured_summary):
+  * Deterministische Voranalyse für Westliche Astrologie (Big Three: Sonne, Mond,
+    Aszendent; Element-Verteilung; rückläufige Planeten; 1/6-Hausregel-Hinweise).
+- KI-Integration (_call_near_ai):
+  * OpenAI-kompatibler Endpunkt: POST {NEAR_AI_BASE_URL}/chat/completions
+  * Standard-URL   : https://cloud-api.near.ai/v1
+  * Standard-Modell: openai/gpt-4.1-mini
+  * Parameter      : temperature = 0.65, max_tokens = 3500, timeout = 45s
+  * Spezialisierte Prompt-Builder & Deutungsfunktionen für alle 4 Module:
+    - generate_ai_interpretation (Westlich)
+    - generate_human_design_interpretation (Human Design)
+    - generate_bazi_interpretation (BaZi)
+    - generate_fengshui_interpretation (Feng Shui)
+- Ausfallsicherheit / Fallback:
+  * Wenn NEAR_AI_API_KEY nicht gesetzt ist oder die API einen Fehler/Timeout
+    liefert, wird automatisch ein sauber strukturierter lokaler Markdown-Text
+    (fallback_text) zurückgegeben, inkl. Status-Hinweis für das Frontend.
+
+
+--------------------------------------------------------------------------------
+8. REST-API-SPEZIFIKATION (backend/app.py)
+--------------------------------------------------------------------------------
+Statische & System-Endpunkte:
+- GET  /                   Liefert frontend/index.html aus
+- GET  /static/*           Statische Assets aus frontend/ (CSS, JS)
+- GET  /api/health         Statusprüfung, validiert Ephemeriden-Dateien, meldet
+                           ob NEAR_AI_API_KEY konfiguriert ist & aktives Modell
+- GET  /api/geocode?q=...  Ortssuche über Nominatim + IANA-Zeitzone
+
+Berechnungs-Endpunkte (alle validiert über BaseBirthRequest):
+Basis-Felder (BaseBirthRequest):
+  name (opt., max 120), day (1-31), month (1-12), year (1800-2399),
+  hour (0-23), minute (0-59), latitude (-89.9..89.9), longitude (-180..180),
+  timezone (IANA-String), location_label (opt., max 200)
+
+- POST /api/calculate      (CalculateRequest = Base + house_system ['P'/'K'],
+                            include_chiron, include_pholus, include_lilith)
+                           -> Westliches Chart, structured_summary, NASA-Links
+- POST /api/human-design   (BaseBirthRequest)
+                           -> Human Design Chart (Persönlichkeit/Design, BodyGraph)
+- POST /api/bazi           (BaZiRequest = Base + gender ['female'/'male'])
+                           -> BaZi 4 Säulen, Wahre Sonnenzeit, 5 Elemente, Da Yun
+- POST /api/fengshui       (FengShuiRequest = Base + gender, building_year
+                            [1864-2200], facing_degree [0..360), target_year
+                            [1900-2200])
+                           -> Ba Zhai (Kua & 8 Richtungen) + Xuan Kong 3x3 Matrix
+
+Deutungs-Endpunkt:
+- POST /api/interpret      (InterpretRequest: module ['western'|'human_design'|
+                            'bazi'|'fengshui'], chart_data: dict)
+                           -> KI-Markdown-Auswertung oder lokaler Fallback
+
+
+--------------------------------------------------------------------------------
+9. FRONTEND-ARCHITEKTUR & VISUALISIERUNGEN (frontend/)
+--------------------------------------------------------------------------------
+Aufbau:
+- Single-Page-Application ohne Framework oder Bundler.
+- Dunkles, kontrastreiches Astro-Design-System (style.css: 16 CSS-Variablen wie
+  --bg: #0b1020, --accent: #e6b85c, --teal: #5fd4c3, --violet: #a78bfa;
+  responsive Breakpoints bei 1180px und 768px).
+- Gemeinsames Geburtsdaten-Formular mit dynamisch umschaltbaren Modul-Optionen
+  (opts-western, opts-human-design, opts-gender, opts-fengshui).
+
+Interaktive Visualisierungen:
+1. Westliches SVG-Radix (app.js -> renderRadix):
+   - Tierkreisring (12 Zeichen, farbcodiert nach Elementen)
+   - Häuserkreise und Achsen (AC auf 9-Uhr-Position gedreht via eclipticToSvgDeg)
+   - Automatische Kollisionsvermeidung für Planeten-Glyphen (spreadPlanetAngles,
+     Mindestabstand 9,5°)
+   - Interaktive Hover-Tooltips (radix-tooltip) & NASA-Horizons-Schnelllinks
+2. Human-Design SVG-BodyGraph (modules.js -> renderBodyGraph):
+   - Dynamisch generierter SVG-Körpergraph mit 9 Zentren (definiert farbig,
+     offen weiß/transparent) und 36 Kanälen (schwarz = Persönlichkeit,
+     rot = Design, gestreift/kombiniert = beides)
+3. BaZi-Ansicht (modules.js -> renderBaZi):
+   - 4-Säulen-Karten, 5-Elemente-Balkendiagramm, 10-Jahres-Da-Yun-Zeitachse
+4. Feng-Shui-Ansicht (modules.js -> renderFengShui):
+   - Kua-Hero-Karte, 8-Richtungen-Übersicht (Ba Zhai) und 3x3 Lo-Shu-Palast-Grid
+     mit Perioden-, Berg-, Wasser- und Jahresstern
+
+Sicherheit im Frontend:
+- Eigener XSS-sicherer HTML-Escaper (escapeHtml / esc) und abgesicherter
+  Markdown-Renderer (renderMarkdownSafe) für alle KI- und API-Texte.
+
+
+--------------------------------------------------------------------------------
+10. QUALITÄTSSICHERUNG & AUTOMATISIERTE TESTS (tests/)
+--------------------------------------------------------------------------------
+Test-Ausführung lokal:
+  .\.venv\Scripts\python.exe -m pytest -v
+
+Umfang der Test-Suite (3 Testdateien, 18 Tests insgesamt):
+1. tests/test_api.py (6 Tests):
+   - Vercel-Entrypoint exportiert valide FastAPI-App
+   - /api/health und Vorhandensein der Ephemeriden in backend/ephe/
+   - /api/calculate für Referenzfall Zürich 1990 inkl. structured_summary
+   - /api/interpret (KI oder Fallback)
+   - Optionale Gestirne (Chiron/Pholus/Lilith) & Koch-Haussystem
+   - /api/geocode und Auslieferung von frontend/index.html
+
+2. tests/test_metaphysics_engines.py (4 Tests):
+   - Human Design: Rave-Mandala-Start (302.0° = Tor 41.1), exakter 88°-Sonnenbogen
+     per Bisektion, Kanäle/Zentren/Typ
+   - BaZi: Li-Chun-Jahresgrenze (315°), Wahre Sonnenzeit, 4 Säulen & Da Yun
+   - Feng Shui: Kua-Berechnung (inkl. Sonderregel 5 -> 2/8), San-Yuan-Perioden,
+     Fliegende-Sterne-Matrix
+   - End-to-End-Tests aller neuen API-Endpunkte
+
+3. tests/test_nasa_verification.py (8 Testfälle inkl. Parametrisierung):
+   - Integrität aller .se1-Ephemeriden-Dateien
+   - Live-Gegencheck gegen NASA JPL Horizons API (J2000: 2000-01-01 12:00 UTC)
+     für Sonne (10), Mond (301) und Mars (499) mit Abweichung <= 0,000035°
+   - Alle 14 Gestirne & beide Haussysteme (Placidus/Koch)
+   - Exakte Prüfung der 1/6-Hausregel (Roscher/Hamann)
+   - Historische Sommerzeit (DST) für Berlin und Zürich
+   - Live-Geocoding + Zeitauflösung
+
+
+--------------------------------------------------------------------------------
+11. KONFIGURATION, LOKALER BETRIEB & VERCEL-DEPLOYMENT
+--------------------------------------------------------------------------------
+Umgebungsvariablen (.env / Vercel Project Settings):
+- NEAR_AI_API_KEY   : API-Schlüssel für NEAR AI Cloud (optional; ohne Key greift
+                      der lokale Fallback)
+- NEAR_AI_BASE_URL  : Standard https://cloud-api.near.ai/v1
+- NEAR_AI_MODEL     : Standard openai/gpt-4.1-mini
+Hinweis: backend/app.py lädt beim Start eine lokale .env-Datei über
+_load_local_env(), ohne bereits gesetzte System-/Vercel-Variablen zu überschreiben.
+
+Lokaler Start:
+  Server : .\.venv\Scripts\python.exe -m uvicorn backend.app:app --host 127.0.0.1 --port 8000
+  CLI    : .\.venv\Scripts\python.exe main.py
+  Tests  : .\.venv\Scripts\python.exe -m pytest -v
+
+Vercel-Deployment:
+- Entrypoint  : api/index.py (importiert backend.app:app)
+- Runtime     : Python 3.12 (.python-version)
+- vercel.json : maxDuration = 30 Sekunden; includeFiles = "{backend,src,frontend}/**"
+                (bewusst ohne Catch-all-Rewrite, damit FastAPI-Routen sauber laufen)
+- .vercelignore: schließt .venv/, .env, __pycache__/, .pytest_cache/, .serena/,
+                 /ephe/, /tests/ und /main.py aus — backend/ephe/*.se1 bleiben
+                 hingegen gezielt im Deployment-Paket erhalten.
+
+================================================================================
+ENDE DER PROJEKT-INFO
+================================================================================

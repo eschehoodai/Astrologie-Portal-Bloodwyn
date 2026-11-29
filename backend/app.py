@@ -1,4 +1,4 @@
-"""FastAPI-Backend für Westliche Astrologie, Human Design, BaZi, Feng Shui (Ba Zhai & Fliegende Sterne) & KI-Deutung."""
+"""FastAPI-Backend für Astrologie- & Metaphysik-Portal (Ausbaustufe 3 · 17 Module + Render.com)."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from typing import Any
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from fastapi import FastAPI, HTTPException, Query
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -20,18 +20,44 @@ from src.calculator import (
     calculate_chart,
     normalize_house_system,
 )
-from src.ephemeris_setup import ensure_ephemeris_files
+from src.celtic import CELTIC_PATH, calculate_celtic
+from src.chinese_astro import calculate_chinese_astro
+from src.egyptian import EGYPTIAN_PATH, calculate_egyptian
+from src.ephemeris_setup import ensure_aux_ephemeris_files, ensure_ephemeris_files
 from src.fengshui import calculate_feng_shui
 from src.geocoding import convert_local_to_utc_and_jd, search_locations
+from src.horary import calculate_horary
+from src.huber import calculate_huber
 from src.human_design import calculate_human_design
 from src.interpreter import (
     DEFAULT_NEAR_AI_MODEL,
     build_structured_summary,
     generate_ai_interpretation,
     generate_bazi_interpretation,
+    generate_celtic_interpretation,
+    generate_chinese_astro_interpretation,
+    generate_egyptian_interpretation,
     generate_fengshui_interpretation,
+    generate_horary_interpretation,
+    generate_huber_interpretation,
     generate_human_design_interpretation,
+    generate_karmic_interpretation,
+    generate_maya_interpretation,
+    generate_mundane_interpretation,
+    generate_psychological_interpretation,
+    generate_tibetan_interpretation,
+    generate_traditional_interpretation,
+    generate_uranian_interpretation,
+    generate_vedic_interpretation,
 )
+from src.karmic import calculate_karmic
+from src.maya import calculate_maya
+from src.mundane import MUNDANE_STATES_PATH, calculate_mundane, get_mundane_states_list
+from src.psychological import calculate_psychological
+from src.tibetan import calculate_tibetan
+from src.traditional import DIGNITIES_PATH, calculate_traditional
+from src.uranian import calculate_uranian
+from src.vedic import calculate_vedic
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 BACKEND_EPHE_DIR = PROJECT_ROOT / "backend" / "ephe"
@@ -60,12 +86,13 @@ _load_local_env()
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     ensure_ephemeris_files(BACKEND_EPHE_DIR)
+    ensure_aux_ephemeris_files(BACKEND_EPHE_DIR)
     yield
 
 
 app = FastAPI(
-    title="Astrologie- & Metaphysik-Portal API (Swiss Ephemeris, Human Design, BaZi & Feng Shui)",
-    version="2.0.0",
+    title="Astrologie- & Metaphysik-Portal API",
+    version="2.1.0",
     lifespan=lifespan,
 )
 
@@ -93,6 +120,33 @@ class CalculateRequest(BaseBirthRequest):
     include_lilith: bool = Field(default=True)
 
 
+class TraditionalRequest(BaseBirthRequest):
+    house_system: str = Field(default="W")
+    target_year: int | None = Field(default=None, ge=1800, le=2399)
+
+
+class PsychologicalRequest(BaseBirthRequest):
+    house_system: str = Field(default="P")
+    focus_topic: str = Field(default="gesamt", max_length=40)
+    include_chiron: bool = Field(default=True)
+    include_pholus: bool = Field(default=True)
+    include_lilith: bool = Field(default=True)
+
+
+class KarmicRequest(BaseBirthRequest):
+    house_system: str = Field(default="P")
+    node_type: str = Field(default="true", max_length=16)
+
+
+class HuberRequest(BaseBirthRequest):
+    target_date: str | None = Field(default=None, max_length=20)
+
+
+class HoraryRequest(BaseBirthRequest):
+    question: str = Field(..., min_length=3, max_length=400)
+    question_house: int = Field(default=7, ge=1, le=12)
+
+
 class BaZiRequest(BaseBirthRequest):
     gender: str = Field(default="female")
 
@@ -102,6 +156,49 @@ class FengShuiRequest(BaseBirthRequest):
     building_year: int = Field(default=2024, ge=1864, le=2200)
     facing_degree: float = Field(default=180.0, ge=0.0, lt=360.0)
     target_year: int = Field(default=2026, ge=1900, le=2200)
+
+
+class UranianRequest(BaseBirthRequest):
+    dial_modulus: float = Field(default=90.0)
+    orb: float = Field(default=1.0, ge=0.25, le=2.5)
+
+
+class MundaneRequest(BaseModel):
+    mode: str = Field(default="state", max_length=20)
+    state_id: str = Field(default="germany_1990", max_length=60)
+    target_year: int = Field(default=2026, ge=1800, le=2399)
+    latitude: float = Field(default=52.52, ge=-89.9, le=89.9)
+    longitude: float = Field(default=13.405, ge=-180.0, le=180.0)
+    timezone: str = Field(default="Europe/Berlin", min_length=1, max_length=80)
+    location_label: str = Field(default="Berlin, Deutschland", max_length=200)
+
+
+class ChineseAstroRequest(BaseBirthRequest):
+    gender: str = Field(default="female")
+    target_year: int = Field(default=2026, ge=1800, le=2399)
+
+
+class VedicRequest(BaseBirthRequest):
+    ayanamsa: str = Field(default="lahiri")
+    target_date: str | None = Field(default=None)
+
+
+class TibetanRequest(BaseBirthRequest):
+    gender: str = Field(default="female")
+    target_date: str | None = Field(default=None)
+
+
+class CalendarDateRequest(BaseModel):
+    name: str = Field(default="", max_length=120)
+    day: int = Field(..., ge=1, le=31)
+    month: int = Field(..., ge=1, le=12)
+    year: int = Field(..., ge=1800, le=2399)
+    hour: int | None = Field(default=None, ge=0, le=23)
+    minute: int | None = Field(default=None, ge=0, le=59)
+    latitude: float | None = Field(default=None, ge=-89.9, le=89.9)
+    longitude: float | None = Field(default=None, ge=-180.0, le=180.0)
+    timezone: str | None = Field(default=None, max_length=80)
+    location_label: str = Field(default="", max_length=200)
 
 
 class InterpretRequest(BaseModel):
@@ -132,7 +229,7 @@ def _validate_and_convert_time(req: BaseBirthRequest) -> dict[str, Any]:
     )
 
 
-@app.get("/")
+@app.api_route("/", methods=["GET", "HEAD"])
 def serve_index() -> FileResponse:
     index_path = FRONTEND_DIR / "index.html"
     if not index_path.is_file():
@@ -140,17 +237,49 @@ def serve_index() -> FileResponse:
     return FileResponse(index_path)
 
 
+@app.get("/favicon.ico")
+def favicon() -> Response:
+    return Response(status_code=204)
+
+
 @app.get("/api/health")
 def health_check() -> dict[str, Any]:
     paths = ensure_ephemeris_files(BACKEND_EPHE_DIR)
+    aux_paths = ensure_aux_ephemeris_files(BACKEND_EPHE_DIR)
     api_key = os.getenv("NEAR_AI_API_KEY", "").strip()
+    data_files = {
+        "dignities.json": DIGNITIES_PATH.stat().st_size if DIGNITIES_PATH.is_file() else 0,
+        "mundane_charts.json": MUNDANE_STATES_PATH.stat().st_size if MUNDANE_STATES_PATH.is_file() else 0,
+        "celtic_trees.json": CELTIC_PATH.stat().st_size if CELTIC_PATH.is_file() else 0,
+        "egyptian_deities.json": EGYPTIAN_PATH.stat().st_size if EGYPTIAN_PATH.is_file() else 0,
+    }
     return {
         "status": "ok",
         "ephe_dir": str(BACKEND_EPHE_DIR),
         "ephemeris_files": {k: v.stat().st_size for k, v in paths.items()},
+        "aux_ephemeris_files": {k: v.stat().st_size for k, v in aux_paths.items()},
+        "data_files": data_files,
         "ai_configured": bool(api_key and api_key != "dein_near_ai_api_key_hier"),
         "ai_model": os.getenv("NEAR_AI_MODEL", DEFAULT_NEAR_AI_MODEL),
-        "modules": ["western", "human_design", "bazi", "fengshui"],
+        "modules": [
+            "western",
+            "traditional",
+            "psychological",
+            "karmic",
+            "huber",
+            "horary",
+            "uranian",
+            "mundane",
+            "human_design",
+            "bazi",
+            "chinese_astro",
+            "fengshui",
+            "vedic",
+            "tibetan",
+            "maya",
+            "celtic",
+            "egyptian",
+        ],
     }
 
 
@@ -229,9 +358,138 @@ def calculate_endpoint(req: CalculateRequest) -> dict[str, Any]:
         "angles": chart["angles"],
         "houses": chart["houses"],
         "planets": chart["planets"],
+        "aspects": chart.get("aspects", []),
+        "aspect_patterns": chart.get("aspect_patterns", []),
+        "aspect_summary": chart.get("aspect_summary", {}),
     }
     response_payload["structured_summary"] = build_structured_summary(response_payload)
     return response_payload
+
+
+@app.post("/api/traditional")
+def traditional_endpoint(req: TraditionalRequest) -> dict[str, Any]:
+    time_info = _validate_and_convert_time(req)
+    try:
+        hsys = normalize_house_system(req.house_system)
+        trad = calculate_traditional(
+            jd_ut=time_info["jd_ut"],
+            latitude=req.latitude,
+            longitude=req.longitude,
+            birth_year=req.year,
+            house_system=hsys,
+            target_year=req.target_year,
+            ephe_path=BACKEND_EPHE_DIR,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Klassik-Fehler: {exc}") from exc
+
+    return {
+        "input": req.model_dump(),
+        "metadata": {**time_info, "latitude": req.latitude, "longitude": req.longitude},
+        "traditional": trad,
+    }
+
+
+@app.post("/api/psychological")
+def psychological_endpoint(req: PsychologicalRequest) -> dict[str, Any]:
+    time_info = _validate_and_convert_time(req)
+    try:
+        hsys = normalize_house_system(req.house_system)
+        psych = calculate_psychological(
+            jd_ut=time_info["jd_ut"],
+            latitude=req.latitude,
+            longitude=req.longitude,
+            house_system=hsys,
+            focus_topic=req.focus_topic,
+            include_chiron=req.include_chiron,
+            include_pholus=req.include_pholus,
+            include_lilith=req.include_lilith,
+            ephe_path=BACKEND_EPHE_DIR,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Psychologie-Fehler: {exc}") from exc
+
+    return {
+        "input": req.model_dump(),
+        "metadata": {**time_info, "latitude": req.latitude, "longitude": req.longitude},
+        "psychological": psych,
+    }
+
+
+@app.post("/api/karmic")
+def karmic_endpoint(req: KarmicRequest) -> dict[str, Any]:
+    time_info = _validate_and_convert_time(req)
+    try:
+        hsys = normalize_house_system(req.house_system)
+        karmic = calculate_karmic(
+            jd_ut=time_info["jd_ut"],
+            latitude=req.latitude,
+            longitude=req.longitude,
+            house_system=hsys,
+            node_type=req.node_type,
+            ephe_path=BACKEND_EPHE_DIR,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Karmik-Fehler: {exc}") from exc
+
+    return {
+        "input": req.model_dump(),
+        "metadata": {**time_info, "latitude": req.latitude, "longitude": req.longitude},
+        "karmic": karmic,
+    }
+
+
+@app.post("/api/huber")
+def huber_endpoint(req: HuberRequest) -> dict[str, Any]:
+    time_info = _validate_and_convert_time(req)
+    try:
+        huber = calculate_huber(
+            jd_ut=time_info["jd_ut"],
+            latitude=req.latitude,
+            longitude=req.longitude,
+            target_date_iso=req.target_date,
+            ephe_path=BACKEND_EPHE_DIR,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=f"Ungültiges Zieldatum: {exc}") from exc
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Huber-Schule-Fehler: {exc}") from exc
+
+    return {
+        "input": req.model_dump(),
+        "metadata": {**time_info, "latitude": req.latitude, "longitude": req.longitude},
+        "huber": huber,
+    }
+
+
+@app.post("/api/horary")
+def horary_endpoint(req: HoraryRequest) -> dict[str, Any]:
+    time_info = _validate_and_convert_time(req)
+    try:
+        horary = calculate_horary(
+            question=req.question,
+            jd_ut=time_info["jd_ut"],
+            latitude=req.latitude,
+            longitude=req.longitude,
+            question_house=req.question_house,
+            ephe_path=BACKEND_EPHE_DIR,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Horary-Fehler: {exc}") from exc
+
+    return {
+        "input": req.model_dump(),
+        "metadata": {**time_info, "latitude": req.latitude, "longitude": req.longitude},
+        "horary": horary,
+    }
 
 
 @app.post("/api/human-design")
@@ -293,6 +551,204 @@ def fengshui_endpoint(req: FengShuiRequest) -> dict[str, Any]:
     }
 
 
+@app.get("/api/mundane/states")
+def mundane_states_endpoint() -> dict[str, Any]:
+    return {"states": get_mundane_states_list()}
+
+
+@app.post("/api/uranian")
+def uranian_endpoint(req: UranianRequest) -> dict[str, Any]:
+    time_info = _validate_and_convert_time(req)
+    try:
+        ur = calculate_uranian(
+            jd_ut=time_info["jd_ut"],
+            latitude=req.latitude,
+            longitude=req.longitude,
+            dial_modulus=req.dial_modulus,
+            orb=req.orb,
+            ephe_path=BACKEND_EPHE_DIR,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Uranisch-Fehler: {exc}") from exc
+
+    return {
+        "input": req.model_dump(),
+        "metadata": {**time_info, "latitude": req.latitude, "longitude": req.longitude},
+        "uranian": ur,
+    }
+
+
+@app.post("/api/mundane")
+def mundane_endpoint(req: MundaneRequest) -> dict[str, Any]:
+    try:
+        ZoneInfo(req.timezone)
+    except (ZoneInfoNotFoundError, KeyError, ValueError) as exc:
+        raise HTTPException(status_code=422, detail=f"Unbekannte IANA-Zeitzone: '{req.timezone}'") from exc
+    try:
+        md = calculate_mundane(
+            mode=req.mode,
+            state_id=req.state_id,
+            target_year=req.target_year,
+            latitude=req.latitude,
+            longitude=req.longitude,
+            timezone_name=req.timezone,
+            location_label=req.location_label,
+            ephe_path=BACKEND_EPHE_DIR,
+        )
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Mundan-Fehler: {exc}") from exc
+
+    return {
+        "input": req.model_dump(),
+        "metadata": md.get("metadata", {}),
+        "mundane": md,
+    }
+
+
+@app.post("/api/chinese-astro")
+def chinese_astro_endpoint(req: ChineseAstroRequest) -> dict[str, Any]:
+    time_info = _validate_and_convert_time(req)
+    try:
+        cn = calculate_chinese_astro(
+            utc_iso=time_info["utc_iso"],
+            jd_ut=time_info["jd_ut"],
+            longitude=req.longitude,
+            gender=req.gender,
+            target_year=req.target_year,
+            ephe_path=BACKEND_EPHE_DIR,
+        )
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Chinesische-Astrologie-Fehler: {exc}") from exc
+
+    return {
+        "input": req.model_dump(),
+        "metadata": {**time_info, "latitude": req.latitude, "longitude": req.longitude},
+        "chinese_astro": cn,
+    }
+
+
+def _validate_calendar_date(req: CalendarDateRequest) -> None:
+    try:
+        datetime(req.year, req.month, req.day)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=f"Ungültiges Datum: {exc}") from exc
+    if req.timezone:
+        try:
+            ZoneInfo(req.timezone)
+        except (ZoneInfoNotFoundError, KeyError, ValueError) as exc:
+            raise HTTPException(status_code=422, detail=f"Unbekannte IANA-Zeitzone: '{req.timezone}'") from exc
+
+
+@app.post("/api/maya")
+def maya_endpoint(req: CalendarDateRequest) -> dict[str, Any]:
+    _validate_calendar_date(req)
+    try:
+        my = calculate_maya(
+            day=req.day,
+            month=req.month,
+            year=req.year,
+            hour=req.hour,
+            minute=req.minute,
+            latitude=req.latitude,
+            longitude=req.longitude,
+            timezone_name=req.timezone,
+            ephe_path=BACKEND_EPHE_DIR,
+        )
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Maya-Fehler: {exc}") from exc
+    return {"input": req.model_dump(), "maya": my}
+
+
+@app.post("/api/celtic")
+def celtic_endpoint(req: CalendarDateRequest) -> dict[str, Any]:
+    _validate_calendar_date(req)
+    try:
+        ct = calculate_celtic(day=req.day, month=req.month, year=req.year)
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Keltisch-Fehler: {exc}") from exc
+    return {"input": req.model_dump(), "celtic": ct}
+
+
+@app.post("/api/egyptian")
+def egyptian_endpoint(req: CalendarDateRequest) -> dict[str, Any]:
+    _validate_calendar_date(req)
+    try:
+        eg = calculate_egyptian(
+            day=req.day,
+            month=req.month,
+            year=req.year,
+            hour=req.hour,
+            minute=req.minute,
+            latitude=req.latitude,
+            longitude=req.longitude,
+            timezone_name=req.timezone,
+            ephe_path=BACKEND_EPHE_DIR,
+        )
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Ägyptisch-Fehler: {exc}") from exc
+    return {"input": req.model_dump(), "egyptian": eg}
+
+
+@app.post("/api/vedic")
+def vedic_endpoint(req: VedicRequest) -> dict[str, Any]:
+    time_info = _validate_and_convert_time(req)
+    if req.target_date:
+        try:
+            datetime.fromisoformat(req.target_date)
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=f"Ungültiges Zieldatum: {exc}") from exc
+    try:
+        vd = calculate_vedic(
+            jd_ut=time_info["jd_ut"],
+            utc_iso=time_info["utc_iso"],
+            latitude=req.latitude,
+            longitude=req.longitude,
+            ayanamsa=req.ayanamsa,
+            target_date=req.target_date,
+            ephe_path=BACKEND_EPHE_DIR,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=f"Vedisch-Fehler: {exc}") from exc
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Vedisch-Fehler: {exc}") from exc
+
+    return {
+        "input": req.model_dump(),
+        "metadata": {**time_info, "latitude": req.latitude, "longitude": req.longitude},
+        "vedic": vd,
+    }
+
+
+@app.post("/api/tibetan")
+def tibetan_endpoint(req: TibetanRequest) -> dict[str, Any]:
+    time_info = _validate_and_convert_time(req)
+    if req.target_date:
+        try:
+            datetime.fromisoformat(req.target_date)
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=f"Ungültiges Zieldatum: {exc}") from exc
+    try:
+        tb = calculate_tibetan(
+            year=req.year,
+            month=req.month,
+            day=req.day,
+            gender=req.gender,
+            target_date=req.target_date,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=f"Tibetisch-Fehler: {exc}") from exc
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Tibetisch-Fehler: {exc}") from exc
+
+    return {
+        "input": req.model_dump(),
+        "metadata": {**time_info, "latitude": req.latitude, "longitude": req.longitude},
+        "tibetan": tb,
+    }
+
+
 @app.post("/api/interpret")
 def interpret_endpoint(req: InterpretRequest) -> dict[str, Any]:
     module = req.module.strip().lower()
@@ -305,16 +761,26 @@ def interpret_endpoint(req: InterpretRequest) -> dict[str, Any]:
         ai_result = generate_ai_interpretation(chart_data, structured=structured)
         return {"structured_summary": structured, "ai_interpretation": ai_result}
 
-    if module == "human_design":
-        ai_result = generate_human_design_interpretation(chart_data)
-        return {"ai_interpretation": ai_result}
-
-    if module == "bazi":
-        ai_result = generate_bazi_interpretation(chart_data)
-        return {"ai_interpretation": ai_result}
-
-    if module == "fengshui":
-        ai_result = generate_fengshui_interpretation(chart_data)
-        return {"ai_interpretation": ai_result}
+    dispatch = {
+        "traditional": generate_traditional_interpretation,
+        "psychological": generate_psychological_interpretation,
+        "karmic": generate_karmic_interpretation,
+        "huber": generate_huber_interpretation,
+        "horary": generate_horary_interpretation,
+        "uranian": generate_uranian_interpretation,
+        "mundane": generate_mundane_interpretation,
+        "chinese_astro": generate_chinese_astro_interpretation,
+        "maya": generate_maya_interpretation,
+        "celtic": generate_celtic_interpretation,
+        "egyptian": generate_egyptian_interpretation,
+        "vedic": generate_vedic_interpretation,
+        "tibetan": generate_tibetan_interpretation,
+        "human_design": generate_human_design_interpretation,
+        "bazi": generate_bazi_interpretation,
+        "fengshui": generate_fengshui_interpretation,
+    }
+    handler = dispatch.get(module)
+    if handler is not None:
+        return {"ai_interpretation": handler(chart_data)}
 
     raise HTTPException(status_code=422, detail=f"Unbekanntes Modul: '{req.module}'")

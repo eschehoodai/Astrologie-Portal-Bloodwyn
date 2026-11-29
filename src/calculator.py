@@ -10,6 +10,7 @@ from urllib.parse import urlencode
 
 import swisseph as swe
 
+from src.aspects import calculate_aspects
 from src.ephemeris_setup import DEFAULT_EPHE_DIR, ensure_ephemeris_files
 
 ZODIAC_SIGNS: tuple[tuple[str, str, str], ...] = (
@@ -58,21 +59,38 @@ BODIES: tuple[BodySpec, ...] = (
 HOUSE_SYSTEM_NAMES: dict[bytes, str] = {
     b"P": "Placidus",
     b"K": "Koch",
+    b"W": "Ganzzeichen (Whole Sign)",
+    b"B": "Alcabitius",
+    b"R": "Regiomontanus",
 }
 
 
 def normalize_house_system(house_system: str | bytes) -> bytes:
-    """Normalisiert 'P'/'Placidus' oder 'K'/'Koch' auf b'P' bzw. b'K'."""
+    """Normalisiert Haussysteme ('P', 'K', 'W', 'B', 'R' bzw. Namen) auf Swiss-Ephemeris-Bytes."""
     if isinstance(house_system, bytes):
         raw = house_system.decode("ascii").strip().upper()
     else:
         raw = str(house_system).strip().upper()
 
-    if raw in ("P", "PLACIDUS"):
-        return b"P"
-    if raw in ("K", "KOCH"):
-        return b"K"
-    raise ValueError(f"Nicht unterstütztes Haussystem '{house_system}'. Erlaubt: Placidus (P) oder Koch (K).")
+    mapping = {
+        "P": b"P",
+        "PLACIDUS": b"P",
+        "K": b"K",
+        "KOCH": b"K",
+        "W": b"W",
+        "WHOLE": b"W",
+        "WHOLE_SIGN": b"W",
+        "GANZZEICHEN": b"W",
+        "B": b"B",
+        "ALCABITIUS": b"B",
+        "R": b"R",
+        "REGIOMONTANUS": b"R",
+    }
+    if raw in mapping:
+        return mapping[raw]
+    raise ValueError(
+        f"Nicht unterstütztes Haussystem '{house_system}'. Erlaubt: Placidus (P), Koch (K), Ganzzeichen (W), Alcabitius (B), Regiomontanus (R)."
+    )
 
 
 def format_zodiac_position(longitude: float) -> dict[str, Any]:
@@ -186,8 +204,10 @@ def calculate_chart(
     include_chiron: bool = True,
     include_pholus: bool = True,
     include_lilith: bool = True,
+    include_aspects: bool = True,
+    aspect_profile: str = "western",
 ) -> dict[str, Any]:
-    """Berechnet Gestirne, Häuser (Placidus/Koch), Achsen und 1/6-Hausregel über Swiss Ephemeris."""
+    """Berechnet Gestirne, Häuser, Achsen, 1/6-Hausregel und Aspekte über Swiss Ephemeris."""
     resolved_files = ensure_ephemeris_files(Path(ephe_path).resolve())
     actual_ephe_dir = next(iter(resolved_files.values())).parent
     swe.set_ephe_path(str(actual_ephe_dir))
@@ -202,6 +222,7 @@ def calculate_chart(
     mc_lon = float(ascmc[1]) % 360.0
     dc_lon = (ac_lon + 180.0) % 360.0
     ic_lon = (mc_lon + 180.0) % 360.0
+    vertex_lon = float(ascmc[3]) % 360.0
 
     axis_labels = {1: "AC", 4: "IC", 7: "DC", 10: "MC"}
     houses: list[dict[str, Any]] = []
@@ -220,6 +241,7 @@ def calculate_chart(
         "MC": format_zodiac_position(mc_lon),
         "DC": format_zodiac_position(dc_lon),
         "IC": format_zodiac_position(ic_lon),
+        "Vertex": format_zodiac_position(vertex_lon),
     }
 
     optional_enabled = {
@@ -264,7 +286,7 @@ def calculate_chart(
             }
         )
 
-    return {
+    result: dict[str, Any] = {
         "house_system": hsys.decode("ascii"),
         "house_system_name": HOUSE_SYSTEM_NAMES[hsys],
         "ephemeris_source": "Swiss Ephemeris (NASA JPL DE431/DE441)",
@@ -275,3 +297,16 @@ def calculate_chart(
         "houses": houses,
         "planets": planets,
     }
+
+    if include_aspects:
+        asp = calculate_aspects(planets, profile=aspect_profile, include_minor=True)
+        result["aspects"] = asp["aspects"]
+        result["aspect_patterns"] = asp["patterns"]
+        result["aspect_summary"] = {
+            "profile": asp["profile"],
+            "total": asp["total_aspects"],
+            "counts_by_type": asp["counts_by_type"],
+            "counts_by_color": asp["counts_by_color"],
+        }
+
+    return result

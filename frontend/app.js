@@ -22,28 +22,143 @@ const ELEMENT_COLORS = {
   Wasser: "#68b5e8",
 };
 
-const MODULE_COPY = {
-  western: {
-    hint: "Trage Datum, Uhrzeit und Ort ein, um dein persönliches Horoskop zu berechnen.",
+const ASPECT_COLORS = {
+  standard: {
+    conjunction: "#e6b85c",
+    sextile: "#5fd4c3",
+    square: "#f07b96",
+    trine: "#5ca4f6",
+    opposition: "#ff6b6b",
+    semisextile: "#7cc47f",
+    semisquare: "#e8886f",
+    sesquiquadrate: "#e8886f",
+    quincunx: "#a78bfa",
+  },
+  huber: {
+    rot: "#f07b96",
+    blau: "#5ca4f6",
+    gruen: "#5fd4c3",
+    gelb: "#e6b85c",
+  },
+};
+
+const CATEGORIES = [
+  { id: "western_psych", label: "☉ Westlich & Psychologisch" },
+  { id: "classical_time", label: "⚚ Klassisch & Zeitqualität" },
+  { id: "eastern", label: "📜 Östliche Systeme" },
+  { id: "modern_world", label: "🧬 Moderne & Weltkulturen" },
+];
+
+const MODULES = [
+  {
+    id: "western", category: "western_psych", label: "☉ Westliches Horoskop",
+    hint: "Trage Datum, Uhrzeit und Ort ein, um dein persönliches Horoskop inkl. Aspekte zu berechnen.",
     emptyTitle: "Bereit für dein persönliches Horoskop",
     emptyDesc: "Gib oben dein Geburtsdatum, deine Geburtsuhrzeit und deinen Geburtsort ein und klicke auf „Berechnen & auswerten“.",
   },
-  human_design: {
-    hint: "Berechnet dein Human Design (Typ, Strategie, Autorität, Profil & BodyGraph) über den exakten 88°-Sonnenbogen.",
-    emptyTitle: "Bereit für dein Human Design Chart",
-    emptyDesc: "Gib oben deine Geburtsdaten und deinen Geburtsort ein, um dein BodyGraph und deinen Energietyp zu berechnen.",
+  {
+    id: "psychological", category: "western_psych", label: "🧠 Psychologische Astrologie",
+    hint: "Tiefenpsychologische Analyse (C. G. Jung), Elemente-/Modalitäten-Balance, Hemisphären & Aspektfiguren.",
+    emptyTitle: "Bereit für deine Psychologische Analyse",
+    emptyDesc: "Gib oben Geburtsdaten und optional ein Fokusthema ein, um Archetypen und innere Dynamiken zu beleuchten.",
   },
-  bazi: {
-    hint: "Berechnet deine Vier Säulen des Schicksals (BaZi) mit Wahrer Sonnenzeit, 5 Elementen und 10-Jahres-Glückszyklen.",
+  {
+    id: "karmic", category: "western_psych", label: "☊ Karmische Astrologie",
+    hint: "Untersucht Mondknotenachse (Wahr/Mittel), Pluto-Polaritätspunkt, Vertex, Chiron, Lilith & Rückläufigkeiten.",
+    emptyTitle: "Bereit für deine Karmische & Evolutionäre Analyse",
+    emptyDesc: "Gib oben Geburtsdaten und Ort ein, um Seelenkompass, Knotenachse und Rückläufigkeitsmuster zu berechnen.",
+  },
+  {
+    id: "huber", category: "western_psych", label: "🔺 Huber-Schule (API)",
+    hint: "Zwingend mit Koch-Häusern: Alterspunkt (6 Jahre/Haus), Talpunkt-Kurve, Häuser- & Mondknotenhoroskop.",
+    emptyTitle: "Bereit für dein Huber-API-Horoskop",
+    emptyDesc: "Gib oben Geburtsdaten und das Zieldatum für deinen Alterspunkt ein.",
+  },
+  {
+    id: "uranian", category: "western_psych", label: "⚙ Hamburger Schule (Uranisch)", inputMode: "birth",
+    hint: "8 Transneptuner (Cupido–Poseidon), 90°-Drehscheibe, Halbsummen-Matrix, Planetenbilder & 6 Häusersysteme.",
+    emptyTitle: "Bereit für deine Uranische Analyse",
+    emptyDesc: "Gib Geburtsdaten und Scheibenteiler (90°/360°/22,5°) ein, um Halbsummen & Transneptuner zu berechnen.",
+  },
+
+  {
+    id: "traditional", category: "classical_time", label: "⚚ Klassische Astrologie", inputMode: "birth",
+    hint: "7 klassische Planeten, Tag-/Nacht-Sect, Essentielle Würden, Glückspunkt & Jahresprofektion.",
+    emptyTitle: "Bereit für dein Klassisches Horoskop",
+    emptyDesc: "Gib oben Geburtsdaten und klassisches Haussystem (Ganzzeichen, Alcabitius, Regiomontanus) ein.",
+  },
+  {
+    id: "horary", category: "classical_time", label: "⏳ Stundenastrologie (Horary)", inputMode: "horary",
+    hint: "Beantwortet eine konkrete Frage zum Fragezeitpunkt (Regiomontanus-Häuser, Vorbedingungen & Void of Course).",
+    emptyTitle: "Bereit für deine Stundenastrologie-Frage",
+    emptyDesc: "Nutze „⏱ Jetzt-Zeit übernehmen“, formuliere deine Frage und wähle deinen aktuellen Standort.",
+  },
+  {
+    id: "mundane", category: "classical_time", label: "🌍 Mundanastrologie", inputMode: "mundane",
+    hint: "Staatshoroskope inkl. Transite ODER Widder-Ingress, Finsternisse & Große Zyklen eines Zieljahres.",
+    emptyTitle: "Bereit für deine Mundan-Analyse",
+    emptyDesc: "Wähle oben einen Staat oder den Widder-Ingress-Modus sowie dein Zieljahr.",
+  },
+
+  {
+    id: "bazi", category: "eastern", label: "📜 BaZi (4 Säulen)", inputMode: "birth",
+    hint: "Berechnet deine Vier Säulen des Schicksals mit Wahrer Sonnenzeit, 5 Elementen & Da-Yun-Zyklen.",
     emptyTitle: "Bereit für deine Vier Säulen (BaZi)",
-    emptyDesc: "Gib oben Geburtsdaten, Ort und Geschlecht ein, um deinen Tagesmeister, deine 5 Elemente und Glückszyklen zu berechnen.",
+    emptyDesc: "Gib oben Geburtsdaten, Ort und Geschlecht ein.",
   },
-  fengshui: {
-    hint: "Kombiniert deine persönliche Kua-Zahl (Ba Zhai) mit den zeitlichen Fliegenden Sternen (Xuan Kong) deines Hauses.",
+  {
+    id: "chinese_astro", category: "eastern", label: "🐉 Chinesische Astrologie", inputMode: "birth",
+    hint: "Chinesischer Mondkalender, exaktes Mond-Neujahr, 4 Tierzeichen, San He/Liu He/Chong & Jahresausblick.",
+    emptyTitle: "Bereit für dein Chinesisches Mondhoroskop",
+    emptyDesc: "Gib oben Geburtsdaten, Ort, Geschlecht und Zieljahr ein.",
+  },
+  {
+    id: "fengshui", category: "eastern", label: "🏮 Feng Shui (Kua & Sterne)", inputMode: "birth",
+    hint: "Kombiniert deine persönliche Kua-Zahl (Ba Zhai) mit der 3×3 Xuan-Kong-Matrix deines Hauses.",
     emptyTitle: "Bereit für dein Persönliches Feng Shui",
-    emptyDesc: "Gib Geburtsdaten, Geschlecht sowie Baujahr und Blickrichtung deines Hauses ein, um Kua-Richtungen & Fliegende Sterne zu berechnen.",
+    emptyDesc: "Gib Geburtsdaten, Geschlecht sowie Baujahr und Blickrichtung deines Hauses ein.",
   },
-};
+  {
+    id: "vedic", category: "eastern", label: "🕉 Vedische Astrologie (Jyotish)", inputMode: "birth",
+    hint: "Siderisches Chart (Lahiri/Raman/KP), 27 Nakshatras, D1/D9 Navamsha & Vimshottari Dasha.",
+    emptyTitle: "Bereit für dein Jyotish-Horoskop",
+    emptyDesc: "Gib Geburtsdaten, Ort und gewünschtes Ayanamsa ein.",
+  },
+  {
+    id: "tibetan", category: "eastern", label: "☸ Tibetische Astrologie", inputMode: "birth",
+    hint: "Verbindet Elementar-Astrologie (Nagtsi: Mewa, Parkha, 5 Kräfte) mit dem Phugpa-Mondkalender (Kartsi).",
+    emptyTitle: "Bereit für dein Tibetisches Horoskop",
+    emptyDesc: "Gib Geburtsdaten, Ort, Geschlecht und einen optionalen Stichtag ein.",
+  },
+
+  {
+    id: "human_design", category: "modern_world", label: "🧬 Human Design", inputMode: "birth",
+    hint: "Berechnet dein Human Design (Typ, Strategie, Autorität, Profil & BodyGraph) über den 88°-Sonnenbogen.",
+    emptyTitle: "Bereit für dein Human Design Chart",
+    emptyDesc: "Gib oben Geburtsdaten und Geburtsort ein, um dein BodyGraph zu berechnen.",
+  },
+  {
+    id: "maya", category: "modern_world", label: "☀ Maya (Tzolkin)", inputMode: "calendar",
+    hint: "Berechnet Kin, 20 Tageszeichen, 13 Töne, Trecena, Haab & Lange Zählung (GMT 584283). Uhrzeit/Ort optional.",
+    emptyTitle: "Bereit für dein Maya-Tzolkin-Profil",
+    emptyDesc: "Tag, Monat und Jahr genügen (Uhrzeit & Ort optional für Sonnenaufgangs-Check).",
+  },
+  {
+    id: "celtic", category: "modern_world", label: "🌳 Keltische Bäume", inputMode: "calendar",
+    hint: "Bestimmt dein keltisches Baumzeichen nach dem 21-Baum-Kalender (Graves/Delsol). Nur Datum nötig.",
+    emptyTitle: "Bereit für dein Keltisches Baumzeichen",
+    emptyDesc: "Gib oben mindestens Tag, Monat und Jahr ein.",
+  },
+  {
+    id: "egyptian", category: "modern_world", label: "☥ Ägyptische Astrologie", inputMode: "calendar",
+    hint: "Bestimmt Schutzgottheit, historischen 10°-Dekan & Leitstern Sirius (sefstars.txt). Uhrzeit/Ort optional.",
+    emptyTitle: "Bereit für dein Ägyptisches Sternenprofil",
+    emptyDesc: "Tag, Monat und Jahr genügen; mit Uhrzeit & Ort wird zusätzlich dein Aszendenten-Dekan berechnet.",
+  },
+];
+
+const MODULE_MAP = Object.fromEntries(MODULES.map((m) => [m.id, m]));
+const ACTIVE_MODULE_IDS = MODULES.filter((m) => !m.soon).map((m) => m.id);
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
@@ -58,14 +173,10 @@ const errorBox = document.getElementById("form-error");
 const submitBtn = document.getElementById("submit-btn");
 const emptyState = document.getElementById("empty-state");
 
+let activeCategory = "western_psych";
 let activeModule = "western";
 let searchTimer = null;
-const moduleDataCache = {
-  western: null,
-  human_design: null,
-  bazi: null,
-  fengshui: null,
-};
+const moduleDataCache = Object.fromEntries(ACTIVE_MODULE_IDS.map((id) => [id, null]));
 
 function escapeHtml(text) {
   return String(text ?? "")
@@ -81,16 +192,13 @@ function renderMarkdownSafe(mdText) {
   let inList = false;
   let inCard = false;
 
-  const formatInline = (str) =>
-    escapeHtml(str).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
-
+  const formatInline = (str) => escapeHtml(str).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
   const closeList = () => {
     if (inList) {
       out.push("</ul>");
       inList = false;
     }
   };
-
   const closeCard = () => {
     closeList();
     if (inCard) {
@@ -195,9 +303,19 @@ function spreadPlanetAngles(planets, minGapDeg = 9.5) {
   return items;
 }
 
-function renderRadix(data) {
-  const svg = document.getElementById("radix-svg");
-  const tooltip = document.getElementById("radix-tooltip");
+function renderRadix(data, opts = {}) {
+  const {
+    svgId = "radix-svg",
+    tooltipId = "radix-tooltip",
+    showAspects = true,
+    colorMode = "standard",
+    showMinor = false,
+    extraMarkers = [],
+  } = opts;
+
+  const svg = document.getElementById(svgId);
+  const tooltip = document.getElementById(tooltipId);
+  if (!svg || !tooltip) return;
   svg.innerHTML = "";
 
   const cx = 360;
@@ -260,10 +378,59 @@ function renderRadix(data) {
     createSvgEl("circle", { cx, cy, r: rInner, fill: "#10172d", stroke: "#2d3c66", "stroke-width": 1.2 })
   );
 
-  const houses = data.houses;
-  for (let i = 0; i < 12; i++) {
+  // Aspekt-Layer innerhalb des Innenkreises
+  const allPointsByKey = {};
+  for (const p of data.planets || []) allPointsByKey[p.key] = p;
+  for (const m of extraMarkers || []) {
+    if (m.key && m.longitude !== undefined) allPointsByKey[m.key] = m;
+  }
+  if (showAspects && Array.isArray(data.aspects) && data.aspects.length) {
+    const rAsp = rInner - 3;
+    for (const asp of data.aspects) {
+      if (!showMinor && asp.is_major === false) continue;
+      const pa = allPointsByKey[asp.planet_a_key];
+      const pb = allPointsByKey[asp.planet_b_key];
+      if (!pa || !pb) continue;
+
+      const p1 = polarToCartesian(cx, cy, rAsp, eclipticToSvgDeg(pa.longitude, acLon));
+      const p2 = polarToCartesian(cx, cy, rAsp, eclipticToSvgDeg(pb.longitude, acLon));
+      const stroke =
+        colorMode === "huber"
+          ? ASPECT_COLORS.huber[asp.huber_color] || "#e6b85c"
+          : ASPECT_COLORS.standard[asp.type] || "#9aa7c7";
+      const opacity = Math.max(0.28, Math.min(0.9, 1.0 - (asp.orb || 0) / Math.max(1, asp.max_orb || 8) * 0.55));
+      const line = createSvgEl("line", {
+        x1: p1.x, y1: p1.y, x2: p2.x, y2: p2.y,
+        stroke,
+        "stroke-width": asp.orb < 1.2 ? 2.1 : 1.25,
+        "stroke-opacity": opacity.toFixed(2),
+        "stroke-dasharray": asp.is_major ? "none" : "4 3",
+        style: "cursor: pointer;",
+      });
+      const showAspTip = (evt) => {
+        const stageRect = svg.parentElement.getBoundingClientRect();
+        const relX = evt.clientX - stageRect.left + 12;
+        const relY = evt.clientY - stageRect.top - 10;
+        tooltip.innerHTML = `
+          <div><strong>${escapeHtml(asp.planet_a)} ${escapeHtml(asp.symbol)} ${escapeHtml(asp.planet_b)}</strong></div>
+          <div class="mono" style="margin-top:3px;">${escapeHtml(asp.name)} (${asp.angle}°) · Orbis ${Number(asp.orb).toFixed(2)}°</div>
+          <div style="margin-top:3px;color:var(--text-muted);font-size:0.76rem;">${escapeHtml(asp.motion === "applying" ? "Zulaufend (Applikation)" : asp.motion === "exact" ? "Exakt" : "Ablaufend (Separation)")}</div>
+        `;
+        tooltip.style.left = `${Math.min(relX, stageRect.width - 275)}px`;
+        tooltip.style.top = `${Math.max(relY, 8)}px`;
+        tooltip.classList.remove("hidden");
+      };
+      line.addEventListener("mouseenter", showAspTip);
+      line.addEventListener("mousemove", showAspTip);
+      line.addEventListener("mouseleave", () => tooltip.classList.add("hidden"));
+      svg.appendChild(line);
+    }
+  }
+
+  const houses = data.houses || [];
+  for (let i = 0; i < houses.length; i++) {
     const h = houses[i];
-    const nextH = houses[(i + 1) % 12];
+    const nextH = houses[(i + 1) % houses.length];
     const cuspSvg = eclipticToSvgDeg(h.longitude, acLon);
     const isMainAxis = h.house === 1 || h.house === 4 || h.house === 7 || h.house === 10;
 
@@ -293,29 +460,39 @@ function renderRadix(data) {
     const span = ((nextH.longitude - h.longitude) % 360 + 360) % 360;
     const midLon = (h.longitude + span / 2) % 360;
     const midSvg = eclipticToSvgDeg(midLon, acLon);
-    const numPos = polarToCartesian(cx, cy, rInner - 18, midSvg);
+    const numPos = polarToCartesian(cx, cy, rInner + 14, midSvg);
     const numTxt = createSvgEl("text", {
       x: numPos.x, y: numPos.y, fill: "#8f9ec4",
-      "font-size": 11.5, "font-family": "var(--mono)",
+      "font-size": 11, "font-family": "var(--mono)",
       "text-anchor": "middle", "dominant-baseline": "central",
     });
     numTxt.textContent = String(h.house);
     svg.appendChild(numTxt);
   }
 
+  // Zentrale Plakette über Aspektlinien für gute Lesbarkeit
+  svg.appendChild(
+    createSvgEl("circle", {
+      cx, cy, r: 44, fill: "rgba(13, 19, 38, 0.85)", stroke: "rgba(45, 60, 102, 0.7)", "stroke-width": 1,
+    })
+  );
   const centerTitle = createSvgEl("text", {
-    x: cx, y: cy - 8, fill: "#f3f5fa", "font-size": 12.5, "font-weight": 600, "text-anchor": "middle",
+    x: cx, y: cy - 7, fill: "#f3f5fa", "font-size": 10.5, "font-weight": 600, "text-anchor": "middle",
   });
-  centerTitle.textContent = data.house_system_name;
+  centerTitle.textContent = (data.house_system_name || "").split(" (")[0];
   svg.appendChild(centerTitle);
 
   const centerSub = createSvgEl("text", {
-    x: cx, y: cy + 12, fill: "#9aa7c7", "font-size": 10.5, "font-family": "var(--mono)", "text-anchor": "middle",
+    x: cx, y: cy + 10, fill: "#9aa7c7", "font-size": 9.5, "font-family": "var(--mono)", "text-anchor": "middle",
   });
-  centerSub.textContent = `JD ${data.metadata.jd_ut.toFixed(2)}`;
+  centerSub.textContent = data.metadata?.jd_ut ? `JD ${data.metadata.jd_ut.toFixed(1)}` : "";
   svg.appendChild(centerSub);
 
-  const placed = spreadPlanetAngles(data.planets, 10.0);
+  const combinedMarkers = [
+    ...(data.planets || []),
+    ...(extraMarkers || []).map((m) => ({ ...m, isExtraMarker: true })),
+  ];
+  const placed = spreadPlanetAngles(combinedMarkers, 10.0);
   for (const item of placed) {
     const p = item.planet;
     const trueSvg = eclipticToSvgDeg(item.lon, acLon);
@@ -323,13 +500,14 @@ function renderRadix(data) {
 
     const pTickOuter = polarToCartesian(cx, cy, rHouseOuter, trueSvg);
     const pTickInner = polarToCartesian(cx, cy, rHouseOuter - 10, trueSvg);
-    const pGlyph = polarToCartesian(cx, cy, rPlanetRing, dispSvg);
-    const pDeg = polarToCartesian(cx, cy, rPlanetLabel, dispSvg);
+    const pGlyph = polarToCartesian(cx, cy, p.isExtraMarker ? rPlanetRing + 28 : rPlanetRing, dispSvg);
+    const pDeg = polarToCartesian(cx, cy, p.isExtraMarker ? rPlanetLabel + 24 : rPlanetLabel, dispSvg);
 
+    const strokeCol = p.color || (p.in_last_sixth ? "#e6b85c" : "#5fd4c3");
     svg.appendChild(
       createSvgEl("line", {
         x1: pTickOuter.x, y1: pTickOuter.y, x2: pTickInner.x, y2: pTickInner.y,
-        stroke: p.in_last_sixth ? "#e6b85c" : "#5fd4c3", "stroke-width": 2,
+        stroke: strokeCol, "stroke-width": 2,
       })
     );
     svg.appendChild(
@@ -342,41 +520,46 @@ function renderRadix(data) {
     const group = createSvgEl("g", { style: "cursor: pointer;" });
     group.appendChild(
       createSvgEl("circle", {
-        cx: pGlyph.x, cy: pGlyph.y, r: 14,
+        cx: pGlyph.x, cy: pGlyph.y, r: p.isExtraMarker ? 12 : 14,
         fill: p.in_last_sixth ? "#2a2214" : "#151f3b",
-        stroke: p.is_retrograde ? "#f07b96" : p.in_last_sixth ? "#e6b85c" : "#5fd4c3",
+        stroke: p.is_retrograde ? "#f07b96" : strokeCol,
         "stroke-width": 1.4,
       })
     );
 
     const glyphTxt = createSvgEl("text", {
-      x: pGlyph.x, y: pGlyph.y, fill: "#f3f5fa", "font-size": 15,
+      x: pGlyph.x, y: pGlyph.y, fill: "#f3f5fa", "font-size": p.isExtraMarker ? 11 : 15,
       "font-family": '"Segoe UI Symbol", "Apple Symbols", "Noto Sans Symbols", sans-serif',
       "text-anchor": "middle", "dominant-baseline": "central",
     });
     glyphTxt.textContent = p.symbol;
     group.appendChild(glyphTxt);
 
-    const degLabel = createSvgEl("text", {
-      x: pDeg.x, y: pDeg.y, fill: p.is_retrograde ? "#f07b96" : "#b9c5e2",
-      "font-size": 9.8, "font-family": "var(--mono)",
-      "text-anchor": "middle", "dominant-baseline": "central",
-    });
-    degLabel.textContent = `${String(p.degree).padStart(2, "0")}°${p.is_retrograde ? "R" : ""}`;
-    group.appendChild(degLabel);
+    if (!p.isExtraMarker && p.degree !== undefined) {
+      const degLabel = createSvgEl("text", {
+        x: pDeg.x, y: pDeg.y, fill: p.is_retrograde ? "#f07b96" : "#b9c5e2",
+        "font-size": 9.8, "font-family": "var(--mono)",
+        "text-anchor": "middle", "dominant-baseline": "central",
+      });
+      degLabel.textContent = `${String(p.degree).padStart(2, "0")}°${p.is_retrograde ? "R" : ""}`;
+      group.appendChild(degLabel);
+    }
 
     const showTooltip = (evt) => {
       const stageRect = svg.parentElement.getBoundingClientRect();
       const relX = evt.clientX - stageRect.left + 12;
       const relY = evt.clientY - stageRect.top - 10;
-      const shortDesc = planetDescs[p.key] || "";
+      const shortDesc = planetDescs[p.key] || p.huber_zone || p.solar_state || "";
+      const houseInfo = p.geometric_house
+        ? `<div style="margin-top:4px;font-size:0.78rem;">Haus ${p.geometric_house}${
+            p.in_last_sixth ? ` → <strong style="color:var(--accent)">Deutungshaus ${p.interpretation_house} (1/6-Regel)</strong>` : ""
+          }</div>`
+        : "";
       tooltip.innerHTML = `
         <div><strong>${escapeHtml(p.symbol)} ${escapeHtml(p.name)}</strong> ${p.is_retrograde ? '<span class="retro-badge">R</span>' : ""}</div>
-        <div class="mono" style="margin-top:4px;">${escapeHtml(p.formatted)}</div>
-        <div style="margin-top:3px;color:var(--text-muted);font-size:0.76rem;">${escapeHtml(shortDesc)}</div>
-        <div style="margin-top:4px;font-size:0.78rem;">Haus ${p.geometric_house}${
-          p.in_last_sixth ? ` → <strong style="color:var(--accent)">Deutungshaus ${p.interpretation_house} (1/6-Regel)</strong>` : ""
-        }</div>
+        <div class="mono" style="margin-top:4px;">${escapeHtml(p.formatted || "")}</div>
+        ${shortDesc ? `<div style="margin-top:3px;color:var(--text-muted);font-size:0.76rem;">${escapeHtml(shortDesc)}</div>` : ""}
+        ${houseInfo}
       `;
       tooltip.style.left = `${Math.min(relX, stageRect.width - 275)}px`;
       tooltip.style.top = `${Math.max(relY, 8)}px`;
@@ -388,6 +571,22 @@ function renderRadix(data) {
     group.addEventListener("mouseleave", () => tooltip.classList.add("hidden"));
     svg.appendChild(group);
   }
+}
+window.renderPortalRadix = renderRadix;
+
+function renderWesternRadixFromControls() {
+  const data = moduleDataCache.western;
+  if (!data) return;
+  const showAspects = document.getElementById("toggle-aspects")?.checked ?? true;
+  const huberColors = document.getElementById("toggle-huber-colors")?.checked ?? false;
+  const showMinor = document.getElementById("toggle-minor-aspects")?.checked ?? false;
+  renderRadix(data, {
+    svgId: "radix-svg",
+    tooltipId: "radix-tooltip",
+    showAspects,
+    colorMode: huberColors ? "huber" : "standard",
+    showMinor,
+  });
 }
 
 function renderWestern(data) {
@@ -472,10 +671,7 @@ function renderWestern(data) {
     .map(
       (item) => `
       <div class="pillar-card">
-        <div class="pillar-top">
-          <h3>${escapeHtml(item.title)}</h3>
-          <span class="pillar-badge">${escapeHtml(item.badge)}</span>
-        </div>
+        <div class="pillar-top"><h3>${escapeHtml(item.title)}</h3><span class="pillar-badge">${escapeHtml(item.badge)}</span></div>
         <div class="pillar-pos">${escapeHtml(item.position)}</div>
         <p>${escapeHtml(item.text)}</p>
       </div>
@@ -505,18 +701,40 @@ function renderWestern(data) {
   highlightsEl.innerHTML = pills.join("");
   highlightsEl.classList.toggle("hidden", !pills.length);
 
-  renderRadix(data);
+  document.getElementById("western-aspect-count").textContent = `${(data.aspects || []).length} Aspekte`;
+  window.PortalModules.renderPatternCards("western-patterns-list", data.aspect_patterns || []);
+  window.PortalModules.renderAspectTableRows("#western-aspects-table tbody", data.aspects || [], true);
+
+  renderWesternRadixFromControls();
+}
+
+for (const id of ["toggle-aspects", "toggle-huber-colors", "toggle-minor-aspects"]) {
+  document.getElementById(id)?.addEventListener("change", renderWesternRadixFromControls);
 }
 
 const AI_DOM = {
   western: { loading: "ai-loading", content: "ai-content", notice: "ai-notice", meta: "ai-meta", btn: "reinterpret-btn" },
+  traditional: { loading: "trad-ai-loading", content: "trad-ai-content", notice: "trad-ai-notice", meta: "trad-ai-meta", btn: "trad-reinterpret-btn" },
+  psychological: { loading: "psych-ai-loading", content: "psych-ai-content", notice: "psych-ai-notice", meta: "psych-ai-meta", btn: "psych-reinterpret-btn" },
+  karmic: { loading: "karmic-ai-loading", content: "karmic-ai-content", notice: "karmic-ai-notice", meta: "karmic-ai-meta", btn: "karmic-reinterpret-btn" },
+  huber: { loading: "huber-ai-loading", content: "huber-ai-content", notice: "huber-ai-notice", meta: "huber-ai-meta", btn: "huber-reinterpret-btn" },
+  horary: { loading: "horary-ai-loading", content: "horary-ai-content", notice: "horary-ai-notice", meta: "horary-ai-meta", btn: "horary-reinterpret-btn" },
+  uranian: { loading: "uranian-ai-loading", content: "uranian-ai-content", notice: "uranian-ai-notice", meta: "uranian-ai-meta", btn: "uranian-reinterpret-btn" },
+  mundane: { loading: "mundane-ai-loading", content: "mundane-ai-content", notice: "mundane-ai-notice", meta: "mundane-ai-meta", btn: "mundane-reinterpret-btn" },
   human_design: { loading: "hd-ai-loading", content: "hd-ai-content", notice: "hd-ai-notice", meta: "hd-ai-meta", btn: "hd-reinterpret-btn" },
   bazi: { loading: "bazi-ai-loading", content: "bazi-ai-content", notice: "bazi-ai-notice", meta: "bazi-ai-meta", btn: "bazi-reinterpret-btn" },
+  chinese_astro: { loading: "cn-ai-loading", content: "cn-ai-content", notice: "cn-ai-notice", meta: "cn-ai-meta", btn: "cn-reinterpret-btn" },
   fengshui: { loading: "fs-ai-loading", content: "fs-ai-content", notice: "fs-ai-notice", meta: "fs-ai-meta", btn: "fs-reinterpret-btn" },
+  maya: { loading: "maya-ai-loading", content: "maya-ai-content", notice: "maya-ai-notice", meta: "maya-ai-meta", btn: "maya-reinterpret-btn" },
+  celtic: { loading: "celtic-ai-loading", content: "celtic-ai-content", notice: "celtic-ai-notice", meta: "celtic-ai-meta", btn: "celtic-reinterpret-btn" },
+  egyptian: { loading: "egyptian-ai-loading", content: "egyptian-ai-content", notice: "egyptian-ai-notice", meta: "egyptian-ai-meta", btn: "egyptian-reinterpret-btn" },
+  vedic: { loading: "vedic-ai-loading", content: "vedic-ai-content", notice: "vedic-ai-notice", meta: "vedic-ai-meta", btn: "vedic-reinterpret-btn" },
+  tibetan: { loading: "tibetan-ai-loading", content: "tibetan-ai-content", notice: "tibetan-ai-notice", meta: "tibetan-ai-meta", btn: "tibetan-reinterpret-btn" },
 };
 
 async function fetchInterpretation(moduleName, chartData) {
   const ids = AI_DOM[moduleName];
+  if (!ids) return;
   const loadingEl = document.getElementById(ids.loading);
   const contentEl = document.getElementById(ids.content);
   const noticeEl = document.getElementById(ids.notice);
@@ -557,53 +775,160 @@ async function fetchInterpretation(moduleName, chartData) {
 }
 
 function updateViewVisibility() {
-  for (const mod of ["western", "human_design", "bazi", "fengshui"]) {
+  for (const mod of ACTIVE_MODULE_IDS) {
     const section = document.getElementById(`view-${mod}`);
-    const isVisible = mod === activeModule && Boolean(moduleDataCache[mod]);
-    section.classList.toggle("hidden", !isVisible);
+    if (section) {
+      section.classList.toggle("hidden", !(mod === activeModule && Boolean(moduleDataCache[mod])));
+    }
   }
-  const hasDataForActive = Boolean(moduleDataCache[activeModule]);
-  emptyState.classList.toggle("hidden", hasDataForActive);
+  emptyState.classList.toggle("hidden", Boolean(moduleDataCache[activeModule]));
+}
+
+function renderNavigation() {
+  const catNav = document.getElementById("category-nav");
+  const subNav = document.getElementById("submodule-nav");
+
+  catNav.innerHTML = CATEGORIES.map(
+    (c) =>
+      `<button type="button" class="cat-tab ${c.id === activeCategory ? "active" : ""}" data-cat="${c.id}" role="tab" aria-selected="${c.id === activeCategory}">${escapeHtml(c.label)}</button>`
+  ).join("");
+
+  catNav.querySelectorAll(".cat-tab").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      activeCategory = btn.dataset.cat;
+      const catModules = MODULES.filter((m) => m.category === activeCategory);
+      if (!catModules.some((m) => m.id === activeModule)) {
+        const firstActive = catModules.find((m) => !m.soon);
+        if (firstActive) {
+          switchModule(firstActive.id);
+          return;
+        }
+      }
+      renderNavigation();
+    });
+  });
+
+  const subs = MODULES.filter((m) => m.category === activeCategory);
+  subNav.innerHTML = subs
+    .map(
+      (m) => `
+      <button type="button" class="mod-tab ${m.id === activeModule ? "active" : ""}" data-module="${m.id}" role="tab" aria-selected="${m.id === activeModule}" ${m.soon ? "disabled" : ""}>
+        <span>${escapeHtml(m.label)}</span>
+        ${m.soon ? '<span class="soon-badge">Demnächst</span>' : ""}
+      </button>
+    `
+    )
+    .join("");
+
+  subNav.querySelectorAll(".mod-tab:not(:disabled)").forEach((btn) => {
+    btn.addEventListener("click", () => switchModule(btn.dataset.module));
+  });
+}
+
+function updateFormModeUI() {
+  const meta = MODULE_MAP[activeModule] || {};
+  const mode = meta.inputMode || "birth";
+  const isMundane = mode === "mundane";
+  const isCalendar = mode === "calendar";
+  const mundaneMode = document.querySelector('input[name="mundane_mode"]:checked')?.value || "state";
+
+  for (const fid of ["field-name", "field-day", "field-month", "field-year", "field-hour", "field-minute"]) {
+    document.getElementById(fid)?.classList.toggle("hidden", isMundane);
+  }
+  const showLocation = !isMundane || mundaneMode === "event";
+  document.getElementById("field-location")?.classList.toggle("hidden", !showLocation);
+  document.getElementById("coords-drawer")?.classList.toggle("hidden", !showLocation);
+  document.getElementById("mundane-state-wrap")?.classList.toggle("hidden", mundaneMode !== "state");
+
+  document.getElementById("hour-label").textContent = isCalendar ? "Stunde (opt.)" : "Stunde";
+  document.getElementById("minute-label").textContent = isCalendar ? "Minute (opt.)" : "Minute";
+  document.getElementById("form-title-text").textContent =
+    mode === "horary"
+      ? "Fragezeitpunkt & Standort eingeben"
+      : mode === "mundane"
+      ? "Mundan-Kontext & Zieljahr wählen"
+      : mode === "calendar"
+      ? "Kalenderdatum eingeben (Uhrzeit & Ort optional)"
+      : "Geburtsdaten eingeben";
+  document.getElementById("location-label-text").textContent =
+    mode === "horary"
+      ? "Aktueller Standort"
+      : mode === "mundane"
+      ? "Hauptstadt / Bezugsort"
+      : mode === "calendar"
+      ? "Ort (optional)"
+      : "Geburtsort";
 }
 
 function switchModule(nextModule) {
+  const meta = MODULE_MAP[nextModule];
+  if (!meta || meta.soon) return;
   activeModule = nextModule;
-  document.querySelectorAll(".mod-tab").forEach((btn) => {
-    const isAct = btn.dataset.module === nextModule;
-    btn.classList.toggle("active", isAct);
-    btn.setAttribute("aria-selected", String(isAct));
-  });
+  activeCategory = meta.category;
+  renderNavigation();
 
-  // Kontext-Optionen in der Eingabeleiste anpassen
-  document.getElementById("opts-western").classList.toggle("hidden", nextModule !== "western");
-  document.getElementById("opts-human-design").classList.toggle("hidden", nextModule !== "human_design");
-  document.getElementById("opts-gender").classList.toggle("hidden", !(nextModule === "bazi" || nextModule === "fengshui"));
-  document.getElementById("opts-fengshui").classList.toggle("hidden", nextModule !== "fengshui");
+  const optGroups = {
+    "opts-western": nextModule === "western",
+    "opts-traditional": nextModule === "traditional",
+    "opts-psychological": nextModule === "psychological",
+    "opts-karmic": nextModule === "karmic",
+    "opts-huber": nextModule === "huber",
+    "opts-horary": nextModule === "horary",
+    "opts-uranian": nextModule === "uranian",
+    "opts-mundane": nextModule === "mundane",
+    "opts-chinese-astro": nextModule === "chinese_astro",
+    "opts-vedic": nextModule === "vedic",
+    "opts-tibetan": nextModule === "tibetan",
+    "opts-calendar-note": meta.inputMode === "calendar",
+    "opts-human-design": nextModule === "human_design",
+    "opts-gender": nextModule === "bazi" || nextModule === "fengshui" || nextModule === "chinese_astro" || nextModule === "tibetan",
+    "opts-fengshui": nextModule === "fengshui",
+  };
+  for (const [elId, visible] of Object.entries(optGroups)) {
+    document.getElementById(elId)?.classList.toggle("hidden", !visible);
+  }
 
-  const copy = MODULE_COPY[nextModule];
-  document.getElementById("form-module-hint").textContent = copy.hint;
-  document.getElementById("empty-title").textContent = copy.emptyTitle;
-  document.getElementById("empty-desc").textContent = copy.emptyDesc;
+  updateFormModeUI();
+  document.getElementById("form-module-hint").textContent = meta.hint;
+  document.getElementById("empty-title").textContent = meta.emptyTitle;
+  document.getElementById("empty-desc").textContent = meta.emptyDesc;
 
   errorBox.classList.add("hidden");
   updateViewVisibility();
 
-  // Falls der Nutzer bereits gültige Geburtsdaten eingegeben hat, neuen Tab direkt automatisch berechnen
-  const hasInputs =
+  const hasDate =
     document.getElementById("day-input").value.trim() &&
     document.getElementById("month-input").value.trim() &&
-    document.getElementById("year-input").value.trim() &&
+    document.getElementById("year-input").value.trim();
+  const hasFullBirth =
+    hasDate &&
     document.getElementById("hour-input").value.trim() !== "" &&
     document.getElementById("minute-input").value.trim() !== "" &&
     searchInput.value.trim().length >= 2;
 
-  if (hasInputs && !moduleDataCache[nextModule]) {
+  const readyHorary = nextModule !== "horary" || document.getElementById("horary-question").value.trim().length >= 3;
+  const readyCalendar = meta.inputMode === "calendar" && hasDate;
+  const readyBirth = meta.inputMode !== "calendar" && meta.inputMode !== "mundane" && hasFullBirth && readyHorary;
+  if ((readyBirth || readyCalendar) && !moduleDataCache[nextModule]) {
     calculateAndRender();
   }
 }
 
-document.querySelectorAll(".mod-tab").forEach((btn) => {
-  btn.addEventListener("click", () => switchModule(btn.dataset.module));
+document.querySelectorAll('input[name="mundane_mode"]').forEach((el) => {
+  el.addEventListener("change", updateFormModeUI);
+});
+
+document.getElementById("btn-horary-now")?.addEventListener("click", () => {
+  const now = new Date();
+  document.getElementById("day-input").value = now.getDate();
+  document.getElementById("month-input").value = now.getMonth() + 1;
+  document.getElementById("year-input").value = now.getFullYear();
+  document.getElementById("hour-input").value = now.getHours();
+  document.getElementById("minute-input").value = now.getMinutes();
+  try {
+    const localTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if (localTz && !tzInput.value.trim()) tzInput.value = localTz;
+  } catch (_) {}
 });
 
 async function performGeocode(query) {
@@ -663,45 +988,63 @@ document.addEventListener("click", (evt) => {
   }
 });
 
+async function ensureCoordinatesFromSearch(required = true) {
+  const queryCity = searchInput.value.trim();
+  if (!latInput.value.trim() || !lonInput.value.trim() || !tzInput.value.trim()) {
+    if (queryCity.length < 2) {
+      if (required) throw new Error("Bitte gib einen Geburts- oder Ereignisort ein.");
+      return false;
+    }
+    const geoRes = await fetch(`/api/geocode?q=${encodeURIComponent(queryCity)}`);
+    const geoPayload = await geoRes.json();
+    if (!geoRes.ok || !geoPayload.results?.length) {
+      if (required) throw new Error(`Ort „${queryCity}“ konnte nicht gefunden werden. Bitte wähle einen Vorschlag aus.`);
+      return false;
+    }
+    const first = geoPayload.results[0];
+    searchInput.value = `${first.city}${first.country ? `, ${first.country}` : ""}`;
+    latInput.value = first.latitude;
+    lonInput.value = first.longitude;
+    tzInput.value = first.timezone;
+    searchResults.classList.add("hidden");
+  }
+  return true;
+}
+
 async function calculateAndRender(evt) {
   if (evt) evt.preventDefault();
   errorBox.classList.add("hidden");
   clearTimeout(searchTimer);
   searchResults.classList.add("hidden");
 
+  const meta = MODULE_MAP[activeModule] || {};
+  const inputMode = meta.inputMode || "birth";
   const dayVal = document.getElementById("day-input").value.trim();
   const monthVal = document.getElementById("month-input").value.trim();
   const yearVal = document.getElementById("year-input").value.trim();
   const hourVal = document.getElementById("hour-input").value.trim();
   const minuteVal = document.getElementById("minute-input").value.trim();
-  const queryCity = searchInput.value.trim();
 
-  if (!dayVal || !monthVal || !yearVal || hourVal === "" || minuteVal === "") {
-    errorBox.textContent = "Bitte gib Tag, Monat, Jahr, Stunde und Minute ein.";
-    errorBox.classList.remove("hidden");
-    return;
+  if (inputMode !== "mundane") {
+    if (!dayVal || !monthVal || !yearVal) {
+      errorBox.textContent = "Bitte gib mindestens Tag, Monat und Jahr ein.";
+      errorBox.classList.remove("hidden");
+      return;
+    }
+    if (inputMode !== "calendar" && (hourVal === "" || minuteVal === "")) {
+      errorBox.textContent = "Bitte gib Tag, Monat, Jahr, Stunde und Minute ein.";
+      errorBox.classList.remove("hidden");
+      return;
+    }
   }
 
   submitBtn.disabled = true;
   submitBtn.textContent = "Berechne…";
 
   try {
-    if (!latInput.value.trim() || !lonInput.value.trim() || !tzInput.value.trim()) {
-      if (queryCity.length < 2) {
-        throw new Error("Bitte gib einen Geburts- oder Ereignisort ein.");
-      }
-      const geoRes = await fetch(`/api/geocode?q=${encodeURIComponent(queryCity)}`);
-      const geoPayload = await geoRes.json();
-      if (!geoRes.ok || !geoPayload.results?.length) {
-        throw new Error(`Ort „${queryCity}“ konnte nicht gefunden werden. Bitte wähle einen Vorschlag aus.`);
-      }
-      const first = geoPayload.results[0];
-      searchInput.value = `${first.city}${first.country ? `, ${first.country}` : ""}`;
-      latInput.value = first.latitude;
-      lonInput.value = first.longitude;
-      tzInput.value = first.timezone;
-      searchResults.classList.add("hidden");
-    }
+    const mundaneMode = document.querySelector('input[name="mundane_mode"]:checked')?.value || "state";
+    const needLoc = inputMode === "mundane" ? mundaneMode === "event" : inputMode !== "calendar";
+    const hasCoords = await ensureCoordinatesFromSearch(needLoc);
 
     const basePayload = {
       name: document.getElementById("name-input").value,
@@ -709,11 +1052,11 @@ async function calculateAndRender(evt) {
       day: Number(dayVal),
       month: Number(monthVal),
       year: Number(yearVal),
-      hour: Number(hourVal),
-      minute: Number(minuteVal),
-      latitude: Number(latInput.value),
-      longitude: Number(lonInput.value),
-      timezone: tzInput.value.trim(),
+      hour: hourVal === "" ? 12 : Number(hourVal),
+      minute: minuteVal === "" ? 0 : Number(minuteVal),
+      latitude: Number(latInput.value || 0),
+      longitude: Number(lonInput.value || 0),
+      timezone: tzInput.value.trim() || "Europe/Berlin",
     };
 
     const gender = document.querySelector('input[name="gender"]:checked')?.value || "female";
@@ -729,11 +1072,89 @@ async function calculateAndRender(evt) {
         include_pholus: document.getElementById("opt-pholus").checked,
         include_lilith: document.getElementById("opt-lilith").checked,
       };
+    } else if (activeModule === "traditional") {
+      endpoint = "/api/traditional";
+      const ty = Number(document.getElementById("trad-target-year").value);
+      reqBody = {
+        ...basePayload,
+        house_system: document.querySelector('input[name="trad_house_system"]:checked')?.value || "W",
+        target_year: ty || null,
+      };
+    } else if (activeModule === "psychological") {
+      endpoint = "/api/psychological";
+      reqBody = {
+        ...basePayload,
+        house_system: document.querySelector('input[name="psych_house_system"]:checked')?.value || "P",
+        focus_topic: document.getElementById("psych-focus-topic").value || "gesamt",
+      };
+    } else if (activeModule === "karmic") {
+      endpoint = "/api/karmic";
+      reqBody = {
+        ...basePayload,
+        house_system: document.querySelector('input[name="karmic_house_system"]:checked')?.value || "P",
+        node_type: document.querySelector('input[name="karmic_node_type"]:checked')?.value || "true",
+      };
+    } else if (activeModule === "huber") {
+      endpoint = "/api/huber";
+      reqBody = {
+        ...basePayload,
+        target_date: document.getElementById("huber-target-date").value || null,
+      };
+    } else if (activeModule === "horary") {
+      const qText = document.getElementById("horary-question").value.trim();
+      if (qText.length < 3) {
+        throw new Error("Bitte formuliere zuerst eine konkrete Frage (mindestens 3 Zeichen).");
+      }
+      endpoint = "/api/horary";
+      reqBody = {
+        ...basePayload,
+        question: qText,
+        question_house: Number(document.getElementById("horary-house").value) || 7,
+      };
+    } else if (activeModule === "uranian") {
+      endpoint = "/api/uranian";
+      reqBody = {
+        ...basePayload,
+        dial_modulus: Number(document.querySelector('input[name="uranian_modulus"]:checked')?.value || 90),
+        orb: Number(document.getElementById("uranian-orb").value || 1.0),
+      };
+    } else if (activeModule === "mundane") {
+      endpoint = "/api/mundane";
+      reqBody = {
+        mode: mundaneMode,
+        state_id: document.getElementById("mundane-state-select").value || "germany_1990",
+        target_year: Number(document.getElementById("mundane-target-year").value) || 2026,
+        latitude: hasCoords ? Number(latInput.value) : 52.52,
+        longitude: hasCoords ? Number(lonInput.value) : 13.405,
+        timezone: (hasCoords && tzInput.value.trim()) || "Europe/Berlin",
+        location_label: (hasCoords && searchInput.value.trim()) || "Berlin, Deutschland",
+      };
     } else if (activeModule === "human_design") {
       endpoint = "/api/human-design";
     } else if (activeModule === "bazi") {
       endpoint = "/api/bazi";
       reqBody = { ...basePayload, gender };
+    } else if (activeModule === "chinese_astro") {
+      endpoint = "/api/chinese-astro";
+      reqBody = {
+        ...basePayload,
+        gender,
+        target_year: Number(document.getElementById("cn-target-year").value) || 2026,
+      };
+    } else if (activeModule === "vedic") {
+      endpoint = "/api/vedic";
+      reqBody = {
+        ...basePayload,
+        ayanamsa: document.querySelector('input[name="vedic_ayanamsa"]:checked')?.value || "lahiri",
+        target_date: document.getElementById("vedic-target-date").value || null,
+      };
+    } else if (activeModule === "tibetan") {
+      endpoint = "/api/tibetan";
+      reqBody = {
+        ...basePayload,
+        gender,
+        target_date: document.getElementById("tibetan-target-date").value || null,
+      };
     } else if (activeModule === "fengshui") {
       endpoint = "/api/fengshui";
       reqBody = {
@@ -742,6 +1163,21 @@ async function calculateAndRender(evt) {
         building_year: Number(document.getElementById("fs-building-year").value) || 2024,
         facing_degree: Number(document.getElementById("fs-facing-deg").value) || 0,
         target_year: Number(document.getElementById("fs-target-year").value) || 2026,
+      };
+    } else if (activeModule === "maya" || activeModule === "celtic" || activeModule === "egyptian") {
+      endpoint = `/api/${activeModule}`;
+      const hasTime = hourVal !== "" && minuteVal !== "";
+      reqBody = {
+        name: document.getElementById("name-input").value,
+        day: Number(dayVal),
+        month: Number(monthVal),
+        year: Number(yearVal),
+        hour: hasTime ? Number(hourVal) : null,
+        minute: hasTime ? Number(minuteVal) : null,
+        latitude: hasCoords ? Number(latInput.value) : null,
+        longitude: hasCoords ? Number(lonInput.value) : null,
+        timezone: hasCoords ? tzInput.value.trim() : null,
+        location_label: searchInput.value,
       };
     }
 
@@ -755,7 +1191,6 @@ async function calculateAndRender(evt) {
       throw new Error(payload.detail || "Berechnung fehlgeschlagen.");
     }
 
-    // Bei neuer Geburtsdaten-Eingabe andere Modul-Caches leeren, damit beim Tab-Wechsel neu gerechnet wird
     if (evt) {
       for (const k of Object.keys(moduleDataCache)) {
         if (k !== activeModule) moduleDataCache[k] = null;
@@ -763,10 +1198,26 @@ async function calculateAndRender(evt) {
     }
     moduleDataCache[activeModule] = payload;
 
-    if (activeModule === "western") renderWestern(payload);
-    else if (activeModule === "human_design") window.PortalModules.renderHumanDesign(payload);
-    else if (activeModule === "bazi") window.PortalModules.renderBaZi(payload);
-    else if (activeModule === "fengshui") window.PortalModules.renderFengShui(payload);
+    const renderDispatch = {
+      western: renderWestern,
+      traditional: window.PortalModules.renderTraditional,
+      psychological: window.PortalModules.renderPsychological,
+      karmic: window.PortalModules.renderKarmic,
+      huber: window.PortalModules.renderHuber,
+      horary: window.PortalModules.renderHorary,
+      uranian: window.PortalModules.renderUranian,
+      mundane: window.PortalModules.renderMundane,
+      human_design: window.PortalModules.renderHumanDesign,
+      bazi: window.PortalModules.renderBaZi,
+      chinese_astro: window.PortalModules.renderChineseAstro,
+      fengshui: window.PortalModules.renderFengShui,
+      maya: window.PortalModules.renderMaya,
+      celtic: window.PortalModules.renderCeltic,
+      egyptian: window.PortalModules.renderEgyptian,
+      vedic: window.PortalModules.renderVedic,
+      tibetan: window.PortalModules.renderTibetan,
+    };
+    renderDispatch[activeModule]?.(payload);
 
     updateViewVisibility();
     fetchInterpretation(activeModule, payload);
@@ -779,12 +1230,37 @@ async function calculateAndRender(evt) {
   }
 }
 
+async function loadMundaneStates() {
+  const selectEl = document.getElementById("mundane-state-select");
+  if (!selectEl) return;
+  try {
+    const res = await fetch("/api/mundane/states");
+    if (!res.ok) return;
+    const data = await res.json();
+    if (Array.isArray(data.states) && data.states.length) {
+      selectEl.innerHTML = data.states
+        .map((s) => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)}</option>`)
+        .join("");
+    }
+  } catch (_) {}
+}
+
 form.addEventListener("submit", calculateAndRender);
 
 for (const [mod, ids] of Object.entries(AI_DOM)) {
-  document.getElementById(ids.btn).addEventListener("click", () => {
+  document.getElementById(ids.btn)?.addEventListener("click", () => {
     if (moduleDataCache[mod]) {
       fetchInterpretation(mod, moduleDataCache[mod]);
     }
   });
 }
+
+// Initialisierung: Zieldaten (Huber, Vedisch, Tibetisch) auf heute setzen, Staatenliste laden & Navigation rendern
+const todayIso = new Date().toISOString().slice(0, 10);
+["huber-target-date", "vedic-target-date", "tibetan-target-date"].forEach((id) => {
+  const el = document.getElementById(id);
+  if (el && !el.value) el.value = todayIso;
+});
+loadMundaneStates();
+renderNavigation();
+updateFormModeUI();

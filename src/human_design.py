@@ -8,6 +8,7 @@ from typing import Any
 
 import swisseph as swe
 
+from src.astro_math import find_solar_arc_jd, signed_angle_diff
 from src.ephemeris_setup import DEFAULT_EPHE_DIR, ensure_ephemeris_files
 
 # Kanonische 64-Tore-Sequenz des Rave Mandala ab 302.0° (2°00'00" Wassermann = Tor 41.1)
@@ -142,29 +143,12 @@ HD_BODIES: tuple[tuple[str, int | None, str, str], ...] = (
 
 def _signed_angle_diff(lon_a: float, lon_b: float) -> float:
     """Vorzeichenbehaftete Winkeldifferenz (lon_a - lon_b) im Bereich [-180, +180)."""
-    return ((lon_a - lon_b + 180.0) % 360.0) - 180.0
+    return signed_angle_diff(lon_a, lon_b)
 
 
 def find_design_jd(birth_jd: float, flags: int) -> float:
     """Berechnet per Bisektion exakt das Julianische Datum, an dem die Sonne 88° vor der Geburt stand."""
-    sun_birth_lon = float(swe.calc_ut(birth_jd, swe.SUN, flags)[0][0]) % 360.0
-    target_lon = (sun_birth_lon - 88.0) % 360.0
-
-    # Grobe Schätzung: ~88 bis 89 Tage vorher (je nach Erdgeschwindigkeit 86–92 Tage)
-    low = birth_jd - 94.0
-    high = birth_jd - 82.0
-
-    for _ in range(55):
-        mid = 0.5 * (low + high)
-        curr_lon = float(swe.calc_ut(mid, swe.SUN, flags)[0][0]) % 360.0
-        diff = _signed_angle_diff(curr_lon, target_lon)
-        if abs(diff) < 1e-8:
-            return mid
-        if diff < 0.0:
-            low = mid
-        else:
-            high = mid
-    return 0.5 * (low + high)
+    return find_solar_arc_jd(birth_jd, -88.0, flags=flags)
 
 
 def longitude_to_gate_line(longitude: float) -> dict[str, Any]:

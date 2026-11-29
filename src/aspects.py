@@ -1,0 +1,295 @@
+"""Zentrale Aspekt- & Aspektfiguren-Engine mit konfigurierbaren Orben-Profilen."""
+
+from __future__ import annotations
+
+from collections import defaultdict
+from dataclasses import dataclass
+from itertools import combinations
+from typing import Any
+
+from src.astro_math import angular_distance
+
+
+@dataclass(frozen=True)
+class AspectSpec:
+    key: str
+    name_de: str
+    symbol: str
+    angle: float
+    is_major: bool
+    huber_color: str  # rot | blau | gruen | gelb
+    nature: str
+
+
+ASPECT_SPECS: tuple[AspectSpec, ...] = (
+    AspectSpec("conjunction", "Konjunktion", "☌", 0.0, True, "gelb", "Verschmelzung / Fokus"),
+    AspectSpec("sextile", "Sextil", "⚹", 60.0, True, "blau", "Gelegenheit / Fluss"),
+    AspectSpec("square", "Quadrat", "□", 90.0, True, "rot", "Spannung / Antrieb"),
+    AspectSpec("trine", "Trigon", "△", 120.0, True, "blau", "Harmonie / Talent"),
+    AspectSpec("opposition", "Opposition", "☍", 180.0, True, "rot", "Polarität / Gegenüber"),
+    AspectSpec("semisextile", "Halbsextil", "⚺", 30.0, False, "gruen", "Lernimpuls / Nachbarschaft"),
+    AspectSpec("semisquare", "Halbquadrat", "∠", 45.0, False, "rot", "Reibung / Feinschliff"),
+    AspectSpec("sesquiquadrate", "Anderthalbquadrat", "⚼", 135.0, False, "rot", "Innere Unruhe / Druck"),
+    AspectSpec("quincunx", "Quinkunx", "⚻", 150.0, False, "gruen", "Anpassung / Bewusstseins-Sehnsucht"),
+)
+
+ASPECT_BY_KEY: dict[str, AspectSpec] = {spec.key: spec for spec in ASPECT_SPECS}
+
+LUMINARIES = {"sun", "moon"}
+PERSONAL_PLANETS = {"mercury", "venus", "mars"}
+
+# Basis-Orben je Profil und Aspekt
+ORB_PROFILES: dict[str, dict[str, float]] = {
+    "western": {
+        "conjunction": 8.0,
+        "opposition": 8.0,
+        "trine": 7.0,
+        "square": 7.0,
+        "sextile": 5.5,
+        "quincunx": 2.5,
+        "semisextile": 2.0,
+        "semisquare": 2.0,
+        "sesquiquadrate": 2.0,
+    },
+    "traditional": {
+        "conjunction": 8.0,
+        "opposition": 8.0,
+        "trine": 7.0,
+        "square": 7.0,
+        "sextile": 6.0,
+    },
+    "psychological": {
+        "conjunction": 8.5,
+        "opposition": 8.0,
+        "trine": 7.5,
+        "square": 7.5,
+        "sextile": 5.5,
+        "quincunx": 3.0,
+        "semisextile": 2.0,
+        "semisquare": 2.0,
+        "sesquiquadrate": 2.0,
+    },
+    "huber": {
+        "conjunction": 7.5,
+        "opposition": 7.0,
+        "trine": 6.5,
+        "square": 6.0,
+        "sextile": 5.0,
+        "quincunx": 3.0,
+        "semisextile": 2.5,
+    },
+    "uranian": {
+        "conjunction": 1.5,
+        "opposition": 1.5,
+        "trine": 1.5,
+        "square": 1.5,
+        "sextile": 1.0,
+        "quincunx": 1.0,
+        "semisextile": 1.0,
+        "semisquare": 1.5,
+        "sesquiquadrate": 1.5,
+    },
+}
+
+
+def _effective_orb(profile: str, aspect_key: str, key_a: str, key_b: str) -> float | None:
+    table = ORB_PROFILES.get(profile, ORB_PROFILES["western"])
+    base = table.get(aspect_key)
+    if base is None:
+        return None
+    if profile == "uranian":
+        return base
+    bonus = 0.0
+    if key_a in LUMINARIES or key_b in LUMINARIES:
+        bonus = 1.0 if aspect_key in ("conjunction", "opposition", "trine", "square") else 0.5
+    elif key_a not in PERSONAL_PLANETS and key_b not in PERSONAL_PLANETS and profile == "huber":
+        bonus = -1.0
+    return max(0.5, base + bonus)
+
+
+def _motion_state(lon_a: float, speed_a: float, lon_b: float, speed_b: float, target_angle: float) -> str:
+    orb_now = abs(angular_distance(lon_a, lon_b) - target_angle)
+    if orb_now < 0.1:
+        return "exact"
+    dt = 0.01  # ~14 Minuten Vorschau
+    orb_next = abs(angular_distance(lon_a + speed_a * dt, lon_b + speed_b * dt) - target_angle)
+    return "applying" if orb_next < orb_now else "separating"
+
+
+def detect_aspect_patterns(aspects: list[dict[str, Any]], points_by_key: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:
+    """Erkennt astrologische Aspektfiguren über Graphensuche (dedupliziert)."""
+    adj: dict[str, dict[str, set[str]]] = defaultdict(lambda: defaultdict(set))
+    for asp in aspects:
+        a = asp["planet_a_key"]
+        b = asp["planet_b_key"]
+        t = asp["type"]
+        adj[t][a].add(b)
+        adj[t][b].add(a)
+
+    patterns: list[dict[str, Any]] = []
+    seen_signatures: set[tuple[str, tuple[str, ...]]] = set()
+
+    def _add(ptype: str, color: str, nodes: tuple[str, ...], apex: str | None, desc: str) -> None:
+        sig = (ptype, tuple(sorted(nodes)))
+        if sig in seen_signatures:
+            return
+        seen_signatures.add(sig)
+        names = [points_by_key[k]["name"] for k in nodes if k in points_by_key]
+        patterns.append(
+            {
+                "type": ptype,
+                "huber_color": color,
+                "planets": list(nodes),
+                "planet_names": names,
+                "apex": apex,
+                "apex_name": points_by_key[apex]["name"] if apex and apex in points_by_key else None,
+                "description": desc,
+            }
+        )
+
+    all_keys = sorted(points_by_key.keys())
+
+    # 1. Großes Trigon (3x Trigon) & Drache (Kite)
+    grand_trines: list[tuple[str, str, str]] = []
+    for a, b, c in combinations(all_keys, 3):
+        if b in adj["trine"][a] and c in adj["trine"][a] and c in adj["trine"][b]:
+            grand_trines.append((a, b, c))
+            _add("Großes Trigon", "blau", (a, b, c), None, "Geschlossenes harmonisches Talent-Dreieck.")
+
+    for a, b, c in grand_trines:
+        tri_set = {a, b, c}
+        for d in all_keys:
+            if d in tri_set:
+                continue
+            for opp_target, s1, s2 in ((a, b, c), (b, a, c), (c, a, b)):
+                if opp_target in adj["opposition"][d] and s1 in adj["sextile"][d] and s2 in adj["sextile"][d]:
+                    _add("Drache (Kite)", "blau", (a, b, c, d), d, "Großes Trigon mit gerichteter Antriebsachse.")
+
+    # 2. T-Quadrat (1x Opposition + 2x Quadrat zu Apex)
+    for a, b in combinations(all_keys, 2):
+        if b not in adj["opposition"][a]:
+            continue
+        for apex in all_keys:
+            if apex in (a, b):
+                continue
+            if apex in adj["square"][a] and apex in adj["square"][b]:
+                _add("T-Quadrat", "rot", (a, b, apex), apex, "Dynamisches Spannungsdreieck mit Fokus auf dem Apex.")
+
+    # 3. Großes Kreuz (2x Opposition + 4x Quadrat)
+    for a, b, c, d in combinations(all_keys, 4):
+        pairs = ((a, b, c, d), (a, c, b, d), (a, d, b, c))
+        for p1, p2, q1, q2 in pairs:
+            if (
+                p2 in adj["opposition"][p1]
+                and q2 in adj["opposition"][q1]
+                and q1 in adj["square"][p1]
+                and q2 in adj["square"][p1]
+                and q1 in adj["square"][p2]
+                and q2 in adj["square"][p2]
+            ):
+                _add("Großes Kreuz", "rot", (a, b, c, d), None, "Vierfache Spannungs- und Belastungsfigur mit hoher Durchsetzungskraft.")
+                break
+
+    # 4. Yod / Finger Gottes (1x Sextil + 2x Quinkunx zu Apex)
+    for a, b in combinations(all_keys, 2):
+        if b not in adj["sextile"][a]:
+            continue
+        for apex in all_keys:
+            if apex in (a, b):
+                continue
+            if apex in adj["quincunx"][a] and apex in adj["quincunx"][b]:
+                _add("Yod (Finger Gottes)", "gruen", (a, b, apex), apex, "Schicksalhafte Anpassungs- und Bewusstwerdungsfigur.")
+
+    # 5. Lern-Dreieck (Huber: Rot [90/180] + Blau [60/120] + Grün [30/150])
+    red_edges = {k: adj["square"][k] | adj["opposition"][k] for k in all_keys}
+    blue_edges = {k: adj["trine"][k] | adj["sextile"][k] for k in all_keys}
+    green_edges = {k: adj["quincunx"][k] | adj["semisextile"][k] for k in all_keys}
+    for a, b, c in combinations(all_keys, 3):
+        perms = ((a, b, c), (a, c, b), (b, a, c), (b, c, a), (c, a, b), (c, b, a))
+        for x, y, z in perms:
+            if y in red_edges[x] and z in blue_edges[y] and z in green_edges[x]:
+                _add("Lern-Dreieck", "dreifarbig", (a, b, c), None, "Huber-Entwicklungsdreieck aus Spannung (Rot), Lösung (Blau) und Erkenntnis (Grün).")
+                break
+
+    return patterns
+
+
+def calculate_aspects(
+    points: list[dict[str, Any]],
+    profile: str = "western",
+    include_minor: bool = True,
+) -> dict[str, Any]:
+    """Berechnet Aspekte, Applikation/Separation, Huber-Farben und Aspektfiguren."""
+    profile_key = profile if profile in ORB_PROFILES else "western"
+    points_by_key = {p["key"]: p for p in points if "key" in p and "longitude" in p}
+
+    found: list[dict[str, Any]] = []
+    for pa, pb in combinations(points, 2):
+        key_a = pa.get("key")
+        key_b = pb.get("key")
+        if not key_a or not key_b or key_a == key_b:
+            continue
+
+        lon_a = float(pa["longitude"])
+        lon_b = float(pb["longitude"])
+        speed_a = float(pa.get("speed", 0.0))
+        speed_b = float(pb.get("speed", 0.0))
+        dist = angular_distance(lon_a, lon_b)
+
+        best_match: tuple[float, AspectSpec, float] | None = None
+        for spec in ASPECT_SPECS:
+            if not include_minor and not spec.is_major:
+                continue
+            max_orb = _effective_orb(profile_key, spec.key, key_a, key_b)
+            if max_orb is None:
+                continue
+            orb = abs(dist - spec.angle)
+            if orb <= max_orb:
+                if best_match is None or orb < best_match[0]:
+                    best_match = (orb, spec, max_orb)
+
+        if best_match is None:
+            continue
+
+        orb, spec, max_orb = best_match
+        motion = _motion_state(lon_a, speed_a, lon_b, speed_b, spec.angle)
+        found.append(
+            {
+                "planet_a_key": key_a,
+                "planet_a": pa.get("name", key_a),
+                "planet_a_symbol": pa.get("symbol", ""),
+                "planet_b_key": key_b,
+                "planet_b": pb.get("name", key_b),
+                "planet_b_symbol": pb.get("symbol", ""),
+                "type": spec.key,
+                "name": spec.name_de,
+                "symbol": spec.symbol,
+                "angle": spec.angle,
+                "exact_distance": round(dist, 4),
+                "orb": round(orb, 3),
+                "max_orb": round(max_orb, 2),
+                "is_major": spec.is_major,
+                "huber_color": spec.huber_color,
+                "motion": motion,
+                "is_applying": motion in ("applying", "exact"),
+                "nature": spec.nature,
+            }
+        )
+
+    found.sort(key=lambda item: item["orb"])
+    patterns = detect_aspect_patterns(found, points_by_key)
+
+    counts_by_type: dict[str, int] = defaultdict(int)
+    counts_by_color: dict[str, int] = {"rot": 0, "blau": 0, "gruen": 0, "gelb": 0}
+    for asp in found:
+        counts_by_type[asp["name"]] += 1
+        counts_by_color[asp["huber_color"]] = counts_by_color.get(asp["huber_color"], 0) + 1
+
+    return {
+        "profile": profile_key,
+        "total_aspects": len(found),
+        "aspects": found,
+        "patterns": patterns,
+        "counts_by_type": dict(counts_by_type),
+        "counts_by_color": counts_by_color,
+    }

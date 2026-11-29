@@ -11,6 +11,7 @@
   --teal: #5fd4c3;
   --violet: #a78bfa;
   --rose: #f07b96;
+  --blue: #5ca4f6;
   --danger: #ff6b6b;
   --mono: "Cascadia Code", "Consolas", "Liberation Mono", monospace;
   --sans: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
@@ -134,48 +135,105 @@ body {
   box-shadow: 0 0 8px var(--teal);
 }
 
-/* Modul-Tab-Navigation */
+/* Zweistufige 4-Kategorien-Navigation */
 .module-nav {
-  background: rgba(15, 22, 42, 0.92);
+  background: rgba(15, 22, 42, 0.94);
   border-bottom: 1px solid var(--border);
 }
 
-.module-nav-inner {
+.module-nav-wrapper {
   max-width: 1480px;
   margin: 0 auto;
-  padding: 0.5rem 1.5rem;
+  padding: 0.5rem 1.5rem 0.6rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.category-nav {
   display: flex;
   gap: 0.55rem;
   flex-wrap: wrap;
 }
 
-.mod-tab {
+.cat-tab {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.45rem;
-  padding: 0.48rem 0.95rem;
+  gap: 0.4rem;
+  padding: 0.46rem 0.95rem;
   border-radius: 9px;
   border: 1px solid var(--border);
   background: var(--bg);
   color: var(--text-muted);
-  font-size: 0.86rem;
+  font-size: 0.84rem;
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
   transition: all 0.15s ease;
 }
 
-.mod-tab:hover {
+.cat-tab:hover {
   border-color: rgba(230, 184, 92, 0.55);
   color: var(--text);
 }
 
-.mod-tab.active {
+.cat-tab.active {
   background: linear-gradient(135deg, rgba(230, 184, 92, 0.22), rgba(95, 212, 195, 0.14));
   border-color: var(--accent);
   color: #ffe7ad;
   box-shadow: 0 0 14px rgba(230, 184, 92, 0.15);
+}
+
+.submodule-nav {
+  display: flex;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+  padding-top: 0.2rem;
+}
+
+.mod-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.36rem 0.78rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: rgba(11, 16, 32, 0.65);
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+
+.mod-tab:hover:not(:disabled) {
+  border-color: rgba(95, 212, 195, 0.55);
+  color: var(--text);
+}
+
+.mod-tab.active {
+  background: rgba(95, 212, 195, 0.16);
+  border-color: var(--teal);
+  color: #b8f7ee;
+  font-weight: 600;
+}
+
+.mod-tab:disabled {
+  opacity: 0.58;
+  cursor: not-allowed;
+}
+
+.soon-badge {
+  font-size: 0.66rem;
+  padding: 0.06rem 0.38rem;
+  border-radius: 999px;
+  background: rgba(167, 139, 250, 0.16);
+  border: 1px solid rgba(167, 139, 250, 0.4);
+  color: #d7cbff;
+  font-weight: 600;
 }
 
 /* Farbige 3-Schritte-Erklärungsleiste */
@@ -337,6 +395,44 @@ body {
   flex-wrap: wrap;
 }
 
+.horary-opts { width: 100%; }
+.horary-q-wrap { flex: 1 1 320px; }
+.horary-question-input {
+  min-width: 260px;
+  flex: 1;
+  padding: 0.42rem 0.65rem;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 0.85rem;
+  font-family: var(--sans);
+}
+.horary-question-input:focus { outline: none; border-color: var(--accent); }
+
+.compact-select,
+.compact-date {
+  padding: 0.36rem 0.55rem;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 0.83rem;
+  font-family: var(--sans);
+}
+
+.btn-now {
+  padding: 0.38rem 0.75rem;
+  border-radius: 8px;
+  border: 1px solid rgba(95, 212, 195, 0.48);
+  background: rgba(95, 212, 195, 0.14);
+  color: var(--teal);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn-now:hover { background: rgba(95, 212, 195, 0.24); }
+
 .option-cluster {
   display: flex;
   align-items: center;
@@ -360,7 +456,7 @@ body {
   color: var(--text);
 }
 
-.segmented-inline { display: inline-flex; gap: 0.4rem; }
+.segmented-inline { display: inline-flex; gap: 0.4rem; flex-wrap: wrap; }
 .seg-option { margin: 0 !important; cursor: pointer; }
 .seg-option input { display: none; }
 .seg-option span {
@@ -547,6 +643,16 @@ body {
   font-size: 0.84rem;
 }
 
+.warn-stack { display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 1rem; }
+.warn-banner {
+  padding: 0.62rem 0.85rem;
+  border-radius: 9px;
+  background: rgba(240, 123, 150, 0.12);
+  border: 1px solid rgba(240, 123, 150, 0.45);
+  color: #ffd3de;
+  font-size: 0.83rem;
+}
+
 .hidden { display: none !important; }
 .results-column { display: flex; flex-direction: column; gap: 1.35rem; min-width: 0; }
 
@@ -605,6 +711,20 @@ body {
 .el-label-row { display: flex; justify-content: space-between; margin-bottom: 0.25rem; }
 .el-track { height: 7px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
 .el-fill { height: 100%; border-radius: 999px; }
+
+/* Aspekt-Badges */
+.aspect-badge {
+  display: inline-block;
+  padding: 0.1rem 0.45rem;
+  border-radius: 5px;
+  font-size: 0.73rem;
+  font-weight: 600;
+  border: 1px solid var(--border);
+}
+.aspect-rot { background: rgba(240, 123, 150, 0.14); border-color: rgba(240, 123, 150, 0.45); color: var(--rose); }
+.aspect-blau { background: rgba(92, 164, 246, 0.14); border-color: rgba(92, 164, 246, 0.45); color: #8ec3ff; }
+.aspect-gruen { background: rgba(95, 212, 195, 0.14); border-color: rgba(95, 212, 195, 0.45); color: var(--teal); }
+.aspect-gelb { background: rgba(230, 184, 92, 0.14); border-color: rgba(230, 184, 92, 0.45); color: var(--accent); }
 
 /* KI-Kartenraster */
 .ai-loading {
@@ -802,6 +922,16 @@ body {
   border: 1px solid var(--border);
   color: var(--accent);
 }
+.radix-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  margin-bottom: 0.6rem;
+  padding: 0.48rem 0.7rem;
+  border-radius: 8px;
+  background: rgba(22, 31, 56, 0.75);
+  border: 1px solid var(--border);
+}
 .radix-legend {
   display: flex;
   flex-wrap: wrap;
@@ -815,6 +945,7 @@ body {
 }
 .legend-gold { color: var(--accent); }
 .radix-stage { position: relative; display: flex; justify-content: center; align-items: center; }
+.radix-svg-shared,
 #radix-svg { width: 100%; max-width: 620px; height: auto; display: block; }
 .radix-tooltip {
   position: absolute;
@@ -942,69 +1073,273 @@ tbody tr:hover { background: rgba(255, 255, 255, 0.025); }
   font-weight: 700;
 }
 
+.history-notice {
+  margin-bottom: 1rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: 9px;
+  background: rgba(167, 139, 250, 0.12);
+  border: 1px solid rgba(167, 139, 250, 0.38);
+  color: #ddd6fe;
+  font-size: 0.82rem;
+}
+
+.traits-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.45rem;
+}
+
+/* Ausbaustufe 3: Vedisch (Jyotish) & Tibetisch */
+.vedic-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  align-items: center;
+}
+.vedic-ctrl-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  padding: 0.34rem 0.72rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.vedic-ctrl-btn:hover { color: var(--text); }
+.vedic-ctrl-btn.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.vedic-svg-wrap {
+  display: flex;
+  justify-content: center;
+  padding: 0.4rem 0;
+}
+.vedic-svg-wrap svg {
+  width: 100%;
+  max-width: 440px;
+  height: auto;
+}
+
+/* Vimshottari-Dasha-Zeitachse */
+.dasha-timeline {
+  display: flex;
+  gap: 4px;
+  width: 100%;
+  margin-bottom: 0.9rem;
+}
+.dasha-seg {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 58px;
+  padding: 0.48rem 0.42rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.15s ease, transform 0.12s ease;
+}
+.dasha-seg:hover {
+  border-color: var(--teal);
+  transform: translateY(-1px);
+}
+.dasha-seg.is-current {
+  border-color: var(--teal);
+  background: rgba(95, 212, 195, 0.12);
+}
+.dasha-seg.is-selected {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.dasha-seg .ds-lord {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--accent);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dasha-seg.is-current .ds-lord { color: var(--teal); }
+.dasha-seg .ds-years {
+  font-family: var(--mono);
+  font-size: 0.69rem;
+  color: var(--text-muted);
+}
+.antardasha-head {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.65rem;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+.antardasha-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.55rem;
+}
+.antardasha-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 0.55rem 0.7rem;
+}
+.antardasha-card.is-current {
+  border-color: var(--teal);
+  background: rgba(95, 212, 195, 0.1);
+}
+.antardasha-card .ad-title {
+  display: flex;
+  justify-content: space-between;
+  font-weight: 600;
+  font-size: 0.83rem;
+}
+.antardasha-card .ad-dates {
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  margin-top: 0.2rem;
+}
+
+/* Tibetische Astrologie: Mewa-Matrix, 5 Kräfte & Kartsi */
+.tibetan-split-grid {
+  display: grid;
+  grid-template-columns: 0.95fr 1.25fr;
+  gap: 1.15rem;
+}
+.mewa-matrix {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.55rem;
+}
+.mewa-cell {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.75rem 0.5rem;
+  text-align: center;
+  position: relative;
+}
+.mewa-cell.is-center {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.mewa-num {
+  font-family: var(--serif);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+.mewa-dir {
+  font-size: 0.71rem;
+  color: var(--text-muted);
+  margin-top: 0.18rem;
+}
+.mewa-el {
+  font-size: 0.73rem;
+  margin-top: 0.22rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+.mewa-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+}
+
+.forces-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.72rem;
+}
+.force-row {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.62rem 0.8rem;
+}
+.force-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.83rem;
+  margin-bottom: 0.32rem;
+}
+.force-meta {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  margin-bottom: 0.36rem;
+}
+.force-bar-track {
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+.force-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+}
+.force-bar-fill.high { background: var(--teal); }
+.force-bar-fill.mid { background: var(--accent); }
+.force-bar-fill.low { background: var(--rose); }
+
+.kartsi-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.9rem;
+}
+
 @media (max-width: 1180px) {
   .form-main-row { grid-template-columns: repeat(3, 1fr); }
   .submit-field { grid-column: 1 / -1; }
   .btn-primary { width: 100%; }
-  .top-grid, .tables-grid, .big-three-grid, .ai-content, .bazi-pillars-grid { grid-template-columns: 1fr; }
-  .intro-inner, .elements-bars, .elements-bars.five-cols { grid-template-columns: 1fr 1fr; }
+  .top-grid, .tables-grid, .big-three-grid, .ai-content, .bazi-pillars-grid, .tibetan-split-grid, .kartsi-grid { grid-template-columns: 1fr; }
+  .intro-inner, .elements-bars, .elements-bars.five-cols, .antardasha-grid { grid-template-columns: 1fr 1fr; }
 }
 
 @media (max-width: 768px) {
-  .app-header {
-    position: static;
-  }
-  .header-inner {
-    padding: 0.55rem 0.9rem;
-    gap: 0.5rem;
-    flex-wrap: nowrap;
-  }
-  .brand-inline {
-    gap: 0.5rem;
-    flex: 1 1 auto;
-    min-width: 0;
-  }
-  .brand-glyph {
-    width: 28px;
-    height: 28px;
-    font-size: 0.95rem;
-  }
-  .brand-inline h1 {
-    font-size: 1.02rem;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .subtitle,
-  .header-sep,
-  .source-pill {
-    display: none;
-  }
-  /* Alle 4 Modul-Tabs komplett in einer Ansicht als 2x2-Raster ohne Scrollen */
-  .module-nav-inner {
-    padding: 0.5rem 0.9rem;
+  .app-header { position: static; }
+  .header-inner { padding: 0.55rem 0.9rem; gap: 0.5rem; flex-wrap: nowrap; }
+  .brand-inline { gap: 0.5rem; flex: 1 1 auto; min-width: 0; }
+  .brand-glyph { width: 28px; height: 28px; font-size: 0.95rem; }
+  .brand-inline h1 { font-size: 1.02rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .subtitle, .header-sep, .source-pill { display: none; }
+
+  /* 4 Hauptkategorien sauber als 2x2-Grid ohne Horizontal-Overflow */
+  .module-nav-wrapper { padding: 0.5rem 0.9rem; }
+  .category-nav {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 0.42rem;
   }
-  .mod-tab {
+  .cat-tab {
     width: 100%;
-    padding: 0.45rem 0.5rem;
-    font-size: 0.76rem;
+    padding: 0.42rem 0.45rem;
+    font-size: 0.74rem;
     white-space: normal;
     text-align: center;
-    line-height: 1.25;
+    line-height: 1.2;
   }
-  .intro-inner {
-    padding: 0.65rem 0.9rem;
-  }
-  .layout {
-    padding: 0.9rem 0.9rem 2rem;
-  }
-  .special-highlights {
-    grid-template-columns: 1fr;
-  }
-  .form-main-row, .intro-inner, .elements-bars, .elements-bars.five-cols, .coords-inline-fields, .loshu-grid, .bazhai-grid {
+  .submodule-nav { gap: 0.35rem; }
+  .mod-tab { font-size: 0.74rem; padding: 0.32rem 0.62rem; }
+  .horary-question-input { min-width: 0; width: 100%; }
+
+  .intro-inner { padding: 0.65rem 0.9rem; }
+  .layout { padding: 0.9rem 0.9rem 2rem; }
+  .special-highlights { grid-template-columns: 1fr; }
+  .dasha-timeline { flex-wrap: wrap; }
+  .dasha-seg { flex: 1 1 30% !important; }
+  .form-main-row, .intro-inner, .elements-bars, .elements-bars.five-cols, .coords-inline-fields, .loshu-grid, .bazhai-grid, .antardasha-grid {
     grid-template-columns: 1fr;
   }
 }

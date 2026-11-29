@@ -1,0 +1,110 @@
+{
+  "meta": {
+    "description": "Klassisch-traditionelle Würden-Tabelle (Ptolemäisch / Dorotheisch / Ägyptische Grenzen / Chaldäische Dekane)",
+    "signs": [
+      "Widder",
+      "Stier",
+      "Zwillinge",
+      "Krebs",
+      "Löwe",
+      "Jungfrau",
+      "Waage",
+      "Skorpion",
+      "Schütze",
+      "Steinbock",
+      "Wassermann",
+      "Fische"
+    ]
+  },
+  "domicile": {
+    "0": "mars",
+    "1": "venus",
+    "2": "mercury",
+    "3": "moon",
+    "4": "sun",
+    "5": "mercury",
+    "6": "venus",
+    "7": "mars",
+    "8": "jupiter",
+    "9": "saturn",
+    "10": "saturn",
+    "11": "jupiter"
+  },
+  "exaltation": {
+    "0": { "planet": "sun", "degree": 19 },
+    "1": { "planet": "moon", "degree": 3 },
+    "3": { "planet": "jupiter", "degree": 15 },
+    "5": { "planet": "mercury", "degree": 15 },
+    "6": { "planet": "saturn", "degree": 21 },
+    "9": { "planet": "mars", "degree": 28 },
+    "11": { "planet": "venus", "degree": 27 }
+  },
+  "detriment": {
+    "0": "venus",
+    "1": "mars",
+    "2": "jupiter",
+    "3": "saturn",
+    "4": "saturn",
+    "5": "jupiter",
+    "6": "mars",
+    "7": "venus",
+    "8": "mercury",
+    "9": "moon",
+    "10": "sun",
+    "11": "mercury"
+  },
+  "fall": {
+    "0": "saturn",
+    "2": null,
+    "3": "mars",
+    "5": "venus",
+    "6": "sun",
+    "7": "moon",
+    "9": "jupiter",
+    "11": "mercury"
+  },
+  "triplicity": {
+    "Feuer": { "day": "sun", "night": "jupiter", "participating": "saturn" },
+    "Erde": { "day": "venus", "night": "moon", "participating": "mars" },
+    "Luft": { "day": "saturn", "night": "mercury", "participating": "jupiter" },
+    "Wasser": { "day": "venus", "night": "mars", "participating": "moon" }
+  },
+  "egyptian_terms": {
+    "0": [[6, "jupiter"], [12, "venus"], [20, "mercury"], [25, "mars"], [30, "saturn"]],
+    "1": [[8, "venus"], [14, "mercury"], [22, "jupiter"], [27, "saturn"], [30, "mars"]],
+    "2": [[6, "mercury"], [12, "jupiter"], [17, "venus"], [24, "mars"], [30, "saturn"]],
+    "3": [[7, "mars"], [13, "venus"], [19, "mercury"], [26, "jupiter"], [30, "saturn"]],
+    "4": [[6, "jupiter"], [11, "venus"], [18, "saturn"], [24, "mercury"], [30, "mars"]],
+    "5": [[7, "mercury"], [17, "venus"], [21, "jupiter"], [28, "mars"], [30, "saturn"]],
+    "6": [[6, "saturn"], [14, "mercury"], [21, "jupiter"], [28, "venus"], [30, "mars"]],
+    "7": [[7, "mars"], [11, "venus"], [19, "mercury"], [24, "jupiter"], [30, "saturn"]],
+    "8": [[12, "jupiter"], [17, "venus"], [21, "mercury"], [26, "saturn"], [30, "mars"]],
+    "9": [[7, "mercury"], [14, "jupiter"], [22, "venus"], [26, "saturn"], [30, "mars"]],
+    "10": [[7, "mercury"], [13, "venus"], [20, "jupiter"], [25, "mars"], [30, "saturn"]],
+    "11": [[12, "venus"], [16, "jupiter"], [19, "mercury"], [28, "mars"], [30, "saturn"]]
+  },
+  "faces": {
+    "0": ["mars", "sun", "venus"],
+    "1": ["mercury", "moon", "saturn"],
+    "2": ["jupiter", "mars", "sun"],
+    "3": ["venus", "mercury", "moon"],
+    "4": ["saturn", "jupiter", "mars"],
+    "5": ["sun", "venus", "mercury"],
+    "6": ["moon", "saturn", "jupiter"],
+    "7": ["mars", "sun", "venus"],
+    "8": ["mercury", "moon", "saturn"],
+    "9": ["jupiter", "mars", "sun"],
+    "10": ["venus", "mercury", "moon"],
+    "11": ["saturn", "jupiter", "mars"]
+  },
+  "scoring": {
+    "domicile": 5,
+    "exaltation": 4,
+    "triplicity": 3,
+    "term": 2,
+    "face": 1,
+    "detriment": -5,
+    "fall": -4,
+    "peregrine": -5
+  }
+}
