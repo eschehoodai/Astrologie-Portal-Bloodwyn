@@ -21,6 +21,12 @@
   box-sizing: border-box;
 }
 
+html,
+body {
+  overflow-x: hidden;
+  max-width: 100%;
+}
+
 body {
   margin: 0;
   font-family: var(--sans);
@@ -146,6 +152,7 @@ body {
 .mod-tab {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 0.45rem;
   padding: 0.48rem 0.95rem;
   border-radius: 9px;
@@ -244,6 +251,7 @@ body {
   border-radius: 14px;
   padding: 1.2rem 1.3rem;
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+  min-width: 0;
 }
 
 .panel h2 {
@@ -435,7 +443,7 @@ body {
   pointer-events: none;
 }
 
-.field { position: relative; }
+.field { position: relative; min-width: 0; }
 .field label {
   display: block;
   font-size: 0.79rem;
@@ -540,7 +548,7 @@ body {
 }
 
 .hidden { display: none !important; }
-.results-column { display: flex; flex-direction: column; gap: 1.35rem; }
+.results-column { display: flex; flex-direction: column; gap: 1.35rem; min-width: 0; }
 
 /* Karten & Elemente */
 .big-three-grid {
@@ -638,7 +646,7 @@ body {
   padding-top: 0.9rem;
   border-top: 1px solid var(--border-soft);
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
   gap: 0.6rem;
 }
 .highlight-pill {
@@ -699,7 +707,7 @@ body {
 
 .luck-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 0.75rem;
 }
 .luck-card {
@@ -885,7 +893,7 @@ body {
   border: 1px solid var(--border);
   color: var(--text-muted);
 }
-.table-scroll { overflow-x: auto; }
+.table-scroll { overflow-x: auto; max-width: 100%; }
 table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
 th {
   text-align: left;
@@ -943,7 +951,6 @@ tbody tr:hover { background: rgba(255, 255, 255, 0.025); }
 }
 
 @media (max-width: 768px) {
-  /* Auf Mobilgeräten kein Sticky-Header (scrollt sauber mit & blockiert nicht das Display) */
   .app-header {
     position: static;
   }
@@ -973,27 +980,29 @@ tbody tr:hover { background: rgba(255, 255, 255, 0.025); }
   .source-pill {
     display: none;
   }
-  /* Modul-Tabs mobil horizontal wischbar auf einer Zeile */
+  /* Alle 4 Modul-Tabs komplett in einer Ansicht als 2x2-Raster ohne Scrollen */
   .module-nav-inner {
-    padding: 0.45rem 0.9rem;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-  }
-  .module-nav-inner::-webkit-scrollbar {
-    display: none;
+    padding: 0.5rem 0.9rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.42rem;
   }
   .mod-tab {
-    padding: 0.4rem 0.75rem;
-    font-size: 0.8rem;
-    flex-shrink: 0;
+    width: 100%;
+    padding: 0.45rem 0.5rem;
+    font-size: 0.76rem;
+    white-space: normal;
+    text-align: center;
+    line-height: 1.25;
   }
   .intro-inner {
     padding: 0.65rem 0.9rem;
   }
   .layout {
     padding: 0.9rem 0.9rem 2rem;
+  }
+  .special-highlights {
+    grid-template-columns: 1fr;
   }
   .form-main-row, .intro-inner, .elements-bars, .elements-bars.five-cols, .coords-inline-fields, .loshu-grid, .bazhai-grid {
     grid-template-columns: 1fr;
