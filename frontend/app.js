@@ -99,6 +99,12 @@ const MODULES = [
     emptyTitle: "Bereit für deine Mundan-Analyse",
     emptyDesc: "Wähle oben einen Staat oder den Widder-Ingress-Modus sowie dein Zieljahr.",
   },
+  {
+    id: "persian_arabic", category: "classical_time", label: "☽ Arabisch-Persisch (Firdaria)", inputMode: "birth",
+    hint: "75-Jahres-Firdaria-Zeitachse (Abu Ma'shar), Almuten Figuris (Ibn Ezra), Planetenstunde & 7 Hermetische Lose.",
+    emptyTitle: "Bereit für deine Arabisch-Persische Analyse",
+    emptyDesc: "Gib oben Geburtsdaten, Ort und einen optionalen Stichtag für deine Firdaria-Periode ein.",
+  },
 
   {
     id: "bazi", category: "eastern", label: "📜 BaZi (4 Säulen)", inputMode: "birth",
@@ -130,6 +136,18 @@ const MODULES = [
     emptyTitle: "Bereit für dein Tibetisches Horoskop",
     emptyDesc: "Gib Geburtsdaten, Ort, Geschlecht und einen optionalen Stichtag ein.",
   },
+  {
+    id: "ziwei", category: "eastern", label: "⭐ Zi Wei Dou Shu", inputMode: "birth",
+    hint: "Chinesische Purpurstern-Astrologie: 12 Paläste, 14 Hauptsterne, Si Hua & 10-Jahres-Dekaden.",
+    emptyTitle: "Bereit für dein Zi-Wei-Dou-Shu-Horoskop",
+    emptyDesc: "Gib Geburtsdaten, Ort, Geschlecht und das gewünschte Zieljahr ein.",
+  },
+  {
+    id: "nine_star_ki", category: "eastern", label: "🔢 Nine Star Ki", inputMode: "birth",
+    hint: "Japanische Neun-Sterne-Astrologie (Li-Chun-Grenze, Haupt-/Charakter-/Energiezahl & 9-Jahres-Zyklus).",
+    emptyTitle: "Bereit für dein Nine-Star-Ki-Profil",
+    emptyDesc: "Gib Geburtsdaten, Ort und optional einen Stichtag für das aktuelle Lo-Shu-Jahr ein.",
+  },
 
   {
     id: "human_design", category: "modern_world", label: "🧬 Human Design", inputMode: "birth",
@@ -154,6 +172,30 @@ const MODULES = [
     hint: "Bestimmt Schutzgottheit, historischen 10°-Dekan & Leitstern Sirius (sefstars.txt). Uhrzeit/Ort optional.",
     emptyTitle: "Bereit für dein Ägyptisches Sternenprofil",
     emptyDesc: "Tag, Monat und Jahr genügen; mit Uhrzeit & Ort wird zusätzlich dein Aszendenten-Dekan berechnet.",
+  },
+  {
+    id: "aztec", category: "modern_world", label: "🦅 Aztekisch (Tonalpohualli)", inputMode: "calendar",
+    hint: "Berechnet Tonalpohualli (260 Tage), Trecena, 9 Herren der Nacht, Heilige Vögel & Xiuhpohualli (365 Tage).",
+    emptyTitle: "Bereit für dein Aztekisches Zeichen",
+    emptyDesc: "Tag, Monat und Jahr genügen (Uhrzeit & Ort optional für Sonnenaufgangs-Prüfung).",
+  },
+  {
+    id: "mahabote", category: "modern_world", label: "🐘 Burmesisch (Mahabote)", inputMode: "calendar",
+    hint: "8 Wochentags-Tiere (inkl. Mittwoch Vor-/Nachmittag) & 7 Mahabote-Häuser nach Myanmar-Era.",
+    emptyTitle: "Bereit für dein Mahabote-Horoskop",
+    emptyDesc: "Datum genügt (bei Mittwoch wird Uhrzeit für Vormittag/Nachmittag empfohlen).",
+  },
+  {
+    id: "pawukon", category: "modern_world", label: "🌺 Balinesisch (Pawukon)", inputMode: "calendar",
+    hint: "Balinesischer 210-Tage-Zyklus: 30 Wukus, alle 10 parallelen Wewaran-Wochen, Urip & Otonan.",
+    emptyTitle: "Bereit für dein Pawukon-Profil",
+    emptyDesc: "Datum genügt; optionaler Stichtag zeigt Galungan-Abstand & aktuelles Wuku.",
+  },
+  {
+    id: "kabbalah", category: "modern_world", label: "✡ Kabbalistisch (Mazal)", inputMode: "birth",
+    hint: "Hebräisches Geburtsdatum (inkl. Sonnenuntergangs-Wechsel), Mazal, 10 Sephiroth am Lebensbaum & Tikkun.",
+    emptyTitle: "Bereit für deinen Kabbalistischen Lebensbaum",
+    emptyDesc: "Gib Geburtsdaten, Uhrzeit und Geburtsort ein (wichtig für den Sonnenuntergangs-Check).",
   },
 ];
 
@@ -730,6 +772,13 @@ const AI_DOM = {
   egyptian: { loading: "egyptian-ai-loading", content: "egyptian-ai-content", notice: "egyptian-ai-notice", meta: "egyptian-ai-meta", btn: "egyptian-reinterpret-btn" },
   vedic: { loading: "vedic-ai-loading", content: "vedic-ai-content", notice: "vedic-ai-notice", meta: "vedic-ai-meta", btn: "vedic-reinterpret-btn" },
   tibetan: { loading: "tibetan-ai-loading", content: "tibetan-ai-content", notice: "tibetan-ai-notice", meta: "tibetan-ai-meta", btn: "tibetan-reinterpret-btn" },
+  ziwei: { loading: "ziwei-ai-loading", content: "ziwei-ai-content", notice: "ziwei-ai-notice", meta: "ziwei-ai-meta", btn: "ziwei-reinterpret-btn" },
+  nine_star_ki: { loading: "nsk-ai-loading", content: "nsk-ai-content", notice: "nsk-ai-notice", meta: "nsk-ai-meta", btn: "nsk-reinterpret-btn" },
+  aztec: { loading: "aztec-ai-loading", content: "aztec-ai-content", notice: "aztec-ai-notice", meta: "aztec-ai-meta", btn: "aztec-reinterpret-btn" },
+  mahabote: { loading: "mahabote-ai-loading", content: "mahabote-ai-content", notice: "mahabote-ai-notice", meta: "mahabote-ai-meta", btn: "mahabote-reinterpret-btn" },
+  pawukon: { loading: "pawukon-ai-loading", content: "pawukon-ai-content", notice: "pawukon-ai-notice", meta: "pawukon-ai-meta", btn: "pawukon-reinterpret-btn" },
+  kabbalah: { loading: "kabbalah-ai-loading", content: "kabbalah-ai-content", notice: "kabbalah-ai-notice", meta: "kabbalah-ai-meta", btn: "kabbalah-reinterpret-btn" },
+  persian_arabic: { loading: "pa-ai-loading", content: "pa-ai-content", notice: "pa-ai-notice", meta: "pa-ai-meta", btn: "pa-reinterpret-btn" },
 };
 
 async function fetchInterpretation(moduleName, chartData) {
@@ -879,9 +928,14 @@ function switchModule(nextModule) {
     "opts-chinese-astro": nextModule === "chinese_astro",
     "opts-vedic": nextModule === "vedic",
     "opts-tibetan": nextModule === "tibetan",
+    "opts-ziwei": nextModule === "ziwei",
+    "opts-nine-star-ki": nextModule === "nine_star_ki",
+    "opts-mahabote": nextModule === "mahabote",
+    "opts-pawukon": nextModule === "pawukon",
+    "opts-persian-arabic": nextModule === "persian_arabic",
     "opts-calendar-note": meta.inputMode === "calendar",
     "opts-human-design": nextModule === "human_design",
-    "opts-gender": nextModule === "bazi" || nextModule === "fengshui" || nextModule === "chinese_astro" || nextModule === "tibetan",
+    "opts-gender": nextModule === "bazi" || nextModule === "fengshui" || nextModule === "chinese_astro" || nextModule === "tibetan" || nextModule === "ziwei",
     "opts-fengshui": nextModule === "fengshui",
   };
   for (const [elId, visible] of Object.entries(optGroups)) {
@@ -1164,7 +1218,36 @@ async function calculateAndRender(evt) {
         facing_degree: Number(document.getElementById("fs-facing-deg").value) || 0,
         target_year: Number(document.getElementById("fs-target-year").value) || 2026,
       };
-    } else if (activeModule === "maya" || activeModule === "celtic" || activeModule === "egyptian") {
+    } else if (activeModule === "ziwei") {
+      endpoint = "/api/ziwei";
+      reqBody = {
+        ...basePayload,
+        gender,
+        target_year: Number(document.getElementById("ziwei-target-year").value) || 2026,
+      };
+    } else if (activeModule === "nine_star_ki") {
+      endpoint = "/api/nine-star-ki";
+      reqBody = {
+        ...basePayload,
+        target_date: document.getElementById("nine-star-ki-target-date").value || null,
+      };
+    } else if (activeModule === "kabbalah") {
+      endpoint = "/api/kabbalah";
+      reqBody = basePayload;
+    } else if (activeModule === "persian_arabic") {
+      endpoint = "/api/persian-arabic";
+      reqBody = {
+        ...basePayload,
+        target_date: document.getElementById("persian-arabic-target-date").value || null,
+      };
+    } else if (
+      activeModule === "maya" ||
+      activeModule === "celtic" ||
+      activeModule === "egyptian" ||
+      activeModule === "aztec" ||
+      activeModule === "mahabote" ||
+      activeModule === "pawukon"
+    ) {
       endpoint = `/api/${activeModule}`;
       const hasTime = hourVal !== "" && minuteVal !== "";
       reqBody = {
@@ -1179,6 +1262,11 @@ async function calculateAndRender(evt) {
         timezone: hasCoords ? tzInput.value.trim() : null,
         location_label: searchInput.value,
       };
+      if (activeModule === "mahabote") {
+        reqBody.target_date = document.getElementById("mahabote-target-date").value || null;
+      } else if (activeModule === "pawukon") {
+        reqBody.target_date = document.getElementById("pawukon-target-date").value || null;
+      }
     }
 
     const res = await fetch(endpoint, {
@@ -1216,6 +1304,13 @@ async function calculateAndRender(evt) {
       egyptian: window.PortalModules.renderEgyptian,
       vedic: window.PortalModules.renderVedic,
       tibetan: window.PortalModules.renderTibetan,
+      ziwei: window.PortalModules.renderZiWei,
+      nine_star_ki: window.PortalModules.renderNineStarKi,
+      aztec: window.PortalModules.renderAztec,
+      mahabote: window.PortalModules.renderMahabote,
+      pawukon: window.PortalModules.renderPawukon,
+      kabbalah: window.PortalModules.renderKabbalah,
+      persian_arabic: window.PortalModules.renderPersianArabic,
     };
     renderDispatch[activeModule]?.(payload);
 
@@ -1257,7 +1352,15 @@ for (const [mod, ids] of Object.entries(AI_DOM)) {
 
 // Initialisierung: Zieldaten (Huber, Vedisch, Tibetisch) auf heute setzen, Staatenliste laden & Navigation rendern
 const todayIso = new Date().toISOString().slice(0, 10);
-["huber-target-date", "vedic-target-date", "tibetan-target-date"].forEach((id) => {
+[
+  "huber-target-date",
+  "vedic-target-date",
+  "tibetan-target-date",
+  "nine-star-ki-target-date",
+  "mahabote-target-date",
+  "pawukon-target-date",
+  "persian-arabic-target-date",
+].forEach((id) => {
   const el = document.getElementById(id);
   if (el && !el.value) el.value = todayIso;
 });

@@ -1,0 +1,63 @@
+{
+  "meta": {
+    "description": "Balinesischer Pawukon-Kalender (210-Tage-Zyklus, 30 Wuku, 10 Wewaran)"
+  },
+  "wuku": [
+    {"index": 0, "name": "Sinta", "deity": "Sang Hyang Yamadipati", "tree": "Gendayakan", "bird": "Gagak", "meaning": "Starker Wille, Entschlossenheit, Schutz vor Hindernissen"},
+    {"index": 1, "name": "Landep", "deity": "Sang Hyang Mahadewa", "tree": "Gendayakan", "bird": "Atat Kembang", "meaning": "Scharfsinn, Klarheit, Fokus auf Geist und Werkzeug"},
+    {"index": 2, "name": "Ukir", "deity": "Sang Hyang Mahayekti", "tree": "Nagasantun", "bird": "Manyar", "meaning": "Kreativität, Kunstsinn, Geduld beim Formen"},
+    {"index": 3, "name": "Kulantir", "deity": "Sang Hyang Langsur", "tree": "Ingas", "bird": "Slinditan", "meaning": "Beweglichkeit, Charme, Suche nach tiefer Stabilität"},
+    {"index": 4, "name": "Tolu", "deity": "Sang Hyang Bayu", "tree": "Wijayamulia", "bird": "Branjangan", "meaning": "Lebensatem, Unabhängigkeit, rasche Auffassungsgabe"},
+    {"index": 5, "name": "Gumbreg", "deity": "Sang Hyang Candra", "tree": "Beringin", "bird": "Ayam Alas", "meaning": "Sanftmut, Geborgenheit, Intuition wie das Mondlicht"},
+    {"index": 6, "name": "Wariga", "deity": "Sang Hyang Asmara", "tree": "Sulastri", "bird": "Kepodang", "meaning": "Ästhetik, Anziehungskraft, Harmonie mit der Natur"},
+    {"index": 7, "name": "Warigadian", "deity": "Sang Hyang Maharesi", "tree": "Cemara", "bird": "Betet", "meaning": "Weisheit, Analyse, Streben nach innerer Ordnung"},
+    {"index": 8, "name": "Julungwangi", "deity": "Sang Hyang Sambu", "tree": "Cempaka", "bird": "Kutilang", "meaning": "Ausstrahlung, Gastfreundschaft, guter Ruf"},
+    {"index": 9, "name": "Sungsang", "deity": "Sang Hyang Gana", "tree": "Tangan", "bird": "Nuri", "meaning": "Überwindung von Blockaden, Großzügigkeit, Neubewertung"},
+    {"index": 10, "name": "Dungulan", "deity": "Sang Hyang Kamajaya", "tree": "Tangan", "bird": "Bido", "meaning": "Sieg des Dharma über Adharma, Erneuerung, geistige Stärke"},
+    {"index": 11, "name": "Kuningan", "deity": "Sang Hyang Indra", "tree": "Wijayakusuma", "bird": "Urang-urangan", "meaning": "Ahnensegen, Dankbarkeit, Schutz und Wohlstand"},
+    {"index": 12, "name": "Langkir", "deity": "Sang Hyang Kala", "tree": "Cemara", "bird": "Gemak", "meaning": "Mut, Durchsetzungsfähigkeit, Disziplinierung wilder Kraft"},
+    {"index": 13, "name": "Medangsia", "deity": "Sang Hyang Brahma", "tree": "Asam", "bird": "Pelatuk", "meaning": "Leidenschaft, Herzenswärme, Tatendrang"},
+    {"index": 14, "name": "Pujut", "deity": "Sang Hyang Guritna", "tree": "Rempelas", "bird": "Prit", "meaning": "Bescheidenheit, Tiefgang, stille Ausdauer"},
+    {"index": 15, "name": "Pahang", "deity": "Sang Hyang Tantra", "tree": "Kendayakan", "bird": "Cocak", "meaning": "Ausdruckskraft, Direktheit, Schutz der eigenen Grenzen"},
+    {"index": 16, "name": "Krulut", "deity": "Sang Hyang Wisnu", "tree": "Parijata", "bird": "Sepahan", "meaning": "Mitgefühl, Musik & Kunst, Verbindung der Gegensätze"},
+    {"index": 17, "name": "Merakih", "deity": "Sang Hyang Surenggana", "tree": "Trengguli", "bird": "Kacer", "meaning": "Wachsamkeit, strategisches Denken, Verlässlichkeit"},
+    {"index": 18, "name": "Tambir", "deity": "Sang Hyang Siwa", "tree": "Upas", "bird": "Prenjak", "meaning": "Autorität, Wandlungskraft, Ernsthaftigkeit"},
+    {"index": 19, "name": "Medangkungan", "deity": "Sang Hyang Basuki", "tree": "Plasa", "bird": "Pelung", "meaning": "Heilkraft, Balance, tiefe Bodenständigkeit"},
+    {"index": 20, "name": "Matal", "deity": "Sang Hyang Sakri", "tree": "Nagapuspa", "bird": "Ayam Hutan", "meaning": "Unerschütterlichkeit, Führungsstärke, Prinzipientreue"},
+    {"index": 21, "name": "Uye", "deity": "Sang Hyang Kuwera", "tree": "Kuwera", "bird": "Gogik", "meaning": "Wohlstand, Organisationstalent, Verantwortungsbewusstsein"},
+    {"index": 22, "name": "Menail", "deity": "Sang Hyang Citragotra", "tree": "Tigal", "bird": "Sepahan", "meaning": "Diplomatie, Vermittlung, ruhige Übersicht"},
+    {"index": 23, "name": "Prangbakat", "deity": "Sang Hyang Bisma", "tree": "Tirisan", "bird": "Urang-urangan", "meaning": "Ehre, Pflichtgefühl, geradliniger Charakter"},
+    {"index": 24, "name": "Bala", "deity": "Sang Hyang Durga", "tree": "Cemara", "bird": "Ayam Hutan", "meaning": "Schutzkraft, Transformation, Mut in Krisen"},
+    {"index": 25, "name": "Ugu", "deity": "Sang Hyang Singajalma", "tree": "Wuni", "bird": "Podang", "meaning": "Ideenreichtum, Feinsinn, soziale Intuition"},
+    {"index": 26, "name": "Wayang", "deity": "Sang Hyang Sri", "tree": "Cempaka", "bird": "Ayam Alas", "meaning": "Erzählkunst, Reinheit, Anmut, Schutz von Kunst & Ernte"},
+    {"index": 27, "name": "Kulawu", "deity": "Sang Hyang Sedana", "tree": "Tal", "bird": "Nuri", "meaning": "Reichtum an Ressourcen, Verlässlichkeit, Fülle"},
+    {"index": 28, "name": "Dukut", "deity": "Sang Hyang Baruna", "tree": "Pandan", "bird": "Ayam Hutan", "meaning": "Tiefe Intuition, Weite des Meeres, Freiheitsliebe"},
+    {"index": 29, "name": "Watugunung", "deity": "Sang Hyang Anantaboga", "tree": "Wijayakusuma", "bird": "Gogik", "meaning": "Wissen (Saraswati), Abschluss & Neubeginn des 210-Tage-Rads"}
+  ],
+  "wewaran": {
+    "ekawara": ["Luang"],
+    "dwiwara": ["Menga", "Pepet"],
+    "triwara": ["Pasah", "Beteng", "Kajeng"],
+    "caturwara": ["Sri", "Laba", "Jaya", "Menala"],
+    "pancawara": [
+      {"name": "Umanis", "urip": 5, "direction": "Osten", "color": "Weiß"},
+      {"name": "Paing", "urip": 9, "direction": "Süden", "color": "Rot"},
+      {"name": "Pon", "urip": 7, "direction": "Westen", "color": "Gelb"},
+      {"name": "Wage", "urip": 4, "direction": "Norden", "color": "Schwarz"},
+      {"name": "Kliwon", "urip": 8, "direction": "Zentrum", "color": "Bunt"}
+    ],
+    "sadwara": ["Tungleh", "Aryang", "Urukung", "Paniron", "Was", "Maulu"],
+    "saptawara": [
+      {"name": "Redite", "weekday": "Sonntag", "urip": 5},
+      {"name": "Coma", "weekday": "Montag", "urip": 4},
+      {"name": "Anggara", "weekday": "Dienstag", "urip": 3},
+      {"name": "Buda", "weekday": "Mittwoch", "urip": 7},
+      {"name": "Wraspati", "weekday": "Donnerstag", "urip": 8},
+      {"name": "Sukra", "weekday": "Freitag", "urip": 6},
+      {"name": "Saniscara", "weekday": "Samstag", "urip": 9}
+    ],
+    "astawara": ["Sri", "Indra", "Guru", "Yama", "Ludra", "Brahma", "Kala", "Uma"],
+    "sangawara": ["Dangu", "Jangur", "Gigis", "Nohan", "Ogan", "Erangan", "Urungan", "Tulus", "Dadi"],
+    "dasawara": ["Pandita", "Pati", "Suka", "Duka", "Sri", "Manuh", "Manusa", "Raja", "Dewa", "Raksasa"]
+  }
+}

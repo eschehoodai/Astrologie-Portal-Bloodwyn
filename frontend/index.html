@@ -344,6 +344,46 @@
             </div>
           </div>
 
+          <!-- Optionen: Zi Wei Dou Shu -->
+          <div id="opts-ziwei" class="module-opts-group hidden">
+            <div class="option-cluster">
+              <label for="ziwei-target-year" class="option-label">Zieljahr (Liunian)</label>
+              <input id="ziwei-target-year" type="number" class="compact-input" value="2026" min="1800" max="2399" />
+            </div>
+          </div>
+
+          <!-- Optionen: Nine Star Ki -->
+          <div id="opts-nine-star-ki" class="module-opts-group hidden">
+            <div class="option-cluster">
+              <label for="nine-star-ki-target-date" class="option-label">Stichtag (9-Jahres-Zyklus)</label>
+              <input id="nine-star-ki-target-date" type="date" class="compact-input" />
+            </div>
+          </div>
+
+          <!-- Optionen: Burmesisch (Mahabote) -->
+          <div id="opts-mahabote" class="module-opts-group hidden">
+            <div class="option-cluster">
+              <label for="mahabote-target-date" class="option-label">Stichtag (Thet-Yauk-Alter)</label>
+              <input id="mahabote-target-date" type="date" class="compact-input" />
+            </div>
+          </div>
+
+          <!-- Optionen: Balinesisch (Pawukon) -->
+          <div id="opts-pawukon" class="module-opts-group hidden">
+            <div class="option-cluster">
+              <label for="pawukon-target-date" class="option-label">Stichtag (Wuku &amp; Galungan)</label>
+              <input id="pawukon-target-date" type="date" class="compact-input" />
+            </div>
+          </div>
+
+          <!-- Optionen: Arabisch-Persisch -->
+          <div id="opts-persian-arabic" class="module-opts-group hidden">
+            <div class="option-cluster">
+              <label for="persian-arabic-target-date" class="option-label">Stichtag (Firdaria-Periode)</label>
+              <input id="persian-arabic-target-date" type="date" class="compact-input" />
+            </div>
+          </div>
+
           <!-- Optionen: Nur-Datum-Modus (Maya, Keltisch, Ägyptisch) -->
           <div id="opts-calendar-note" class="module-opts-group hidden">
             <span class="badge-info">Nur-Datum-Modus: Tag, Monat &amp; Jahr genügen — Uhrzeit &amp; Ort sind optional (für Sonnenaufgang bzw. Aszendenten-Dekan).</span>
@@ -1476,6 +1516,350 @@
         <div id="tibetan-ai-loading" class="ai-loading hidden"><span class="spinner-inline"></span><span>KI deutet dein tibetisches Horoskop…</span></div>
         <div id="tibetan-ai-notice" class="ai-notice hidden"></div>
         <div id="tibetan-ai-content" class="ai-content"></div>
+      </article>
+    </section>
+
+    <!-- =============================================================== -->
+    <!-- MODUL: ZI WEI DOU SHU (PURPURSTERN-ASTROLOGIE)                  -->
+    <!-- =============================================================== -->
+    <section id="view-ziwei" class="results-column hidden">
+      <div class="panel summary-hero-panel">
+        <div class="panel-header">
+          <div>
+            <h2 id="ziwei-heading">Zi Wei Dou Shu (Purpurstern-Astrologie)</h2>
+            <p id="ziwei-subheading" class="muted"></p>
+          </div>
+          <div id="ziwei-pills" class="axes-badges"></div>
+        </div>
+        <div id="ziwei-board" class="ziwei-board"></div>
+        <div id="ziwei-sihua" class="axes-badges" style="margin-top:0.85rem;"></div>
+      </div>
+
+      <article class="panel ai-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Zi-Wei-Deutung</h2>
+            <p id="ziwei-ai-meta" class="muted">12 Paläste, 14 Hauptsterne, Si Hua &amp; Dekaden</p>
+          </div>
+          <button id="ziwei-reinterpret-btn" type="button" class="btn-secondary">Neu auswerten</button>
+        </div>
+        <div id="ziwei-ai-loading" class="ai-loading hidden"><span class="spinner-inline"></span><span>KI deutet deine 12 Zi-Wei-Paläste…</span></div>
+        <div id="ziwei-ai-notice" class="ai-notice hidden"></div>
+        <div id="ziwei-ai-content" class="ai-content"></div>
+      </article>
+    </section>
+
+    <!-- =============================================================== -->
+    <!-- MODUL: NINE STAR KI (JAPAN)                                     -->
+    <!-- =============================================================== -->
+    <section id="view-nine_star_ki" class="results-column hidden">
+      <div class="panel summary-hero-panel">
+        <div class="panel-header">
+          <div>
+            <h2 id="nsk-heading">Nine Star Ki (Kyūsei Kigaku)</h2>
+            <p id="nsk-subheading" class="muted"></p>
+          </div>
+          <div id="nsk-pills" class="axes-badges"></div>
+        </div>
+        <div id="nsk-hero-grid" class="big-three-grid"></div>
+      </div>
+
+      <section class="tibetan-split-grid">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Lo-Shu-Quadrat des Zieljahres</h2>
+              <p class="muted">Süden oben · dein Hauptstern hervorgehoben</p>
+            </div>
+          </div>
+          <div id="nsk-loshu-grid" class="mewa-matrix"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>9-Jahres-Zyklus-Kompass</h2>
+              <p id="nsk-cycle-desc" class="muted"></p>
+            </div>
+          </div>
+          <svg id="nsk-cycle-svg" class="compass-svg" viewBox="0 0 320 320" role="img" aria-label="Nine Star Ki 9-Jahres-Zyklus"></svg>
+        </div>
+      </section>
+
+      <article class="panel ai-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Nine-Star-Ki-Deutung</h2>
+            <p id="nsk-ai-meta" class="muted">Haupt-, Charakter- &amp; Energiezahl + 9-Jahres-Zyklus</p>
+          </div>
+          <button id="nsk-reinterpret-btn" type="button" class="btn-secondary">Neu auswerten</button>
+        </div>
+        <div id="nsk-ai-loading" class="ai-loading hidden"><span class="spinner-inline"></span><span>KI deutet dein Nine-Star-Ki-Profil…</span></div>
+        <div id="nsk-ai-notice" class="ai-notice hidden"></div>
+        <div id="nsk-ai-content" class="ai-content"></div>
+      </article>
+    </section>
+
+    <!-- =============================================================== -->
+    <!-- MODUL: AZTEKISCH (TONALPOHUALLI & XIUHPOHUALLI)                 -->
+    <!-- =============================================================== -->
+    <section id="view-aztec" class="results-column hidden">
+      <div class="panel summary-hero-panel">
+        <div class="panel-header">
+          <div>
+            <h2 id="aztec-heading">Aztekische Astrologie (Tonalpohualli)</h2>
+            <p id="aztec-subheading" class="muted"></p>
+          </div>
+          <div id="aztec-pills" class="axes-badges"></div>
+        </div>
+        <div id="aztec-hero-grid" class="big-three-grid"></div>
+      </div>
+
+      <section class="tibetan-split-grid">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Aztekischer Sonnenstein-Kompass</h2>
+              <p class="muted">4 Himmelsrichtungen &amp; Tonalpohualli-Signatur</p>
+            </div>
+          </div>
+          <svg id="aztec-svg" class="compass-svg" viewBox="0 0 320 320" role="img" aria-label="Aztekischer Kompass"></svg>
+        </div>
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>13-Tage-Trecena &amp; Kosmische Begleiter</h2>
+              <p class="muted">Herren der Nacht (Yoalteuctin), Tagesherr &amp; Heiliger Vogel</p>
+            </div>
+          </div>
+          <div id="aztec-trecena-strip" class="trecena-strip"></div>
+          <div id="aztec-companions-grid" class="big-three-grid" style="margin-top:0.85rem;"></div>
+        </div>
+      </section>
+
+      <article class="panel ai-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Aztekische Deutung</h2>
+            <p id="aztec-ai-meta" class="muted">Tonalpohualli, Trecena, Nachtherren &amp; Xiuhpohualli</p>
+          </div>
+          <button id="aztec-reinterpret-btn" type="button" class="btn-secondary">Neu auswerten</button>
+        </div>
+        <div id="aztec-ai-loading" class="ai-loading hidden"><span class="spinner-inline"></span><span>KI deutet dein aztekisches Tonalpohualli…</span></div>
+        <div id="aztec-ai-notice" class="ai-notice hidden"></div>
+        <div id="aztec-ai-content" class="ai-content"></div>
+      </article>
+    </section>
+
+    <!-- =============================================================== -->
+    <!-- MODUL: BURMESISCH (MAHABOTE)                                    -->
+    <!-- =============================================================== -->
+    <section id="view-mahabote" class="results-column hidden">
+      <div class="panel summary-hero-panel">
+        <div class="panel-header">
+          <div>
+            <h2 id="mahabote-heading">Burmesische Astrologie (Mahabote)</h2>
+            <p id="mahabote-subheading" class="muted"></p>
+          </div>
+          <div id="mahabote-pills" class="axes-badges"></div>
+        </div>
+        <div id="mahabote-hero-grid" class="big-three-grid"></div>
+      </div>
+
+      <section class="tibetan-split-grid">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Das 7-Häuser-Mahabote-Kreuz</h2>
+              <p class="muted">Dein Geburtshaus (Namaka) hervorgehoben</p>
+            </div>
+          </div>
+          <svg id="mahabote-svg" class="compass-svg" viewBox="0 0 340 300" role="img" aria-label="Mahabote 7-Häuser-Kreuz"></svg>
+        </div>
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Die 8 Wochentags-Tiere &amp; Richtungen</h2>
+              <p class="muted">Inkl. Mittwoch Vormittag (Merkur) &amp; Nachmittag (Rahu)</p>
+            </div>
+          </div>
+          <div id="mahabote-animals-grid" class="wewaran-grid"></div>
+        </div>
+      </section>
+
+      <article class="panel ai-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Mahabote-Deutung</h2>
+            <p id="mahabote-ai-meta" class="muted">Geburtstier, Mahabote-Haus &amp; Thet-Yauk-Alterszyklus</p>
+          </div>
+          <button id="mahabote-reinterpret-btn" type="button" class="btn-secondary">Neu auswerten</button>
+        </div>
+        <div id="mahabote-ai-loading" class="ai-loading hidden"><span class="spinner-inline"></span><span>KI deutet dein burmesisches Mahabote…</span></div>
+        <div id="mahabote-ai-notice" class="ai-notice hidden"></div>
+        <div id="mahabote-ai-content" class="ai-content"></div>
+      </article>
+    </section>
+
+    <!-- =============================================================== -->
+    <!-- MODUL: BALINESISCH (PAWUKON)                                    -->
+    <!-- =============================================================== -->
+    <section id="view-pawukon" class="results-column hidden">
+      <div class="panel summary-hero-panel">
+        <div class="panel-header">
+          <div>
+            <h2 id="pawukon-heading">Balinesische Astrologie (Pawukon)</h2>
+            <p id="pawukon-subheading" class="muted"></p>
+          </div>
+          <div id="pawukon-pills" class="axes-badges"></div>
+        </div>
+        <div id="pawukon-hero-grid" class="big-three-grid"></div>
+        <div id="pawukon-progress" style="margin-top:0.9rem;"></div>
+      </div>
+
+      <section class="tibetan-split-grid">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Die 10 parallelen Wewaran-Wochen</h2>
+              <p class="muted">Ekawara (1-Tag) bis Dasawara (10-Tage-Zyklus)</p>
+            </div>
+          </div>
+          <div id="pawukon-wewaran-grid" class="wewaran-grid"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Stichtag &amp; Rituelle Konjunktionen</h2>
+              <p class="muted">Galungan, Kuningan, Kajeng Kliwon &amp; Otonan</p>
+            </div>
+          </div>
+          <div id="pawukon-target-card"></div>
+        </div>
+      </section>
+
+      <article class="panel ai-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Pawukon-Deutung</h2>
+            <p id="pawukon-ai-meta" class="muted">Wuku, Urip, 10 Wewaran &amp; Otonan-Rhythmus</p>
+          </div>
+          <button id="pawukon-reinterpret-btn" type="button" class="btn-secondary">Neu auswerten</button>
+        </div>
+        <div id="pawukon-ai-loading" class="ai-loading hidden"><span class="spinner-inline"></span><span>KI deutet deinen balinesischen Pawukon…</span></div>
+        <div id="pawukon-ai-notice" class="ai-notice hidden"></div>
+        <div id="pawukon-ai-content" class="ai-content"></div>
+      </article>
+    </section>
+
+    <!-- =============================================================== -->
+    <!-- MODUL: KABBALISTISCHE ASTROLOGIE (MAZAL & LEBENSBAUM)           -->
+    <!-- =============================================================== -->
+    <section id="view-kabbalah" class="results-column hidden">
+      <div class="panel summary-hero-panel">
+        <div class="panel-header">
+          <div>
+            <h2 id="kabbalah-heading">Kabbalistische Astrologie (Mazal &amp; Etz Chaim)</h2>
+            <p id="kabbalah-subheading" class="muted"></p>
+          </div>
+          <div id="kabbalah-pills" class="axes-badges"></div>
+        </div>
+        <div id="kabbalah-hero-grid" class="big-three-grid"></div>
+      </div>
+
+      <section class="tibetan-split-grid">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Lebensbaum (10 Sephiroth &amp; 22 Pfade)</h2>
+              <p class="muted">Planeten &amp; Aszendent auf dem Etz Chaim</p>
+            </div>
+          </div>
+          <svg id="kabbalah-tree-svg" class="compass-svg" viewBox="0 0 320 460" role="img" aria-label="Kabbalistischer Lebensbaum"></svg>
+        </div>
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Säulen, 4 Welten &amp; Tikkun</h2>
+              <p class="muted">Balance von Gnade, Strenge &amp; Mitte + Mondknoten-Aufgabe</p>
+            </div>
+          </div>
+          <div id="kabbalah-pillars-list" class="forces-list"></div>
+          <div id="kabbalah-worlds-list" class="axes-badges" style="margin-top:0.85rem;"></div>
+          <div id="kabbalah-tikkun-box" class="pillar-card" style="margin-top:0.85rem;"></div>
+        </div>
+      </section>
+
+      <article class="panel ai-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Kabbalistische Deutung</h2>
+            <p id="kabbalah-ai-meta" class="muted">Hebräisches Datum, Mazal, Lebensbaum &amp; Tikkun</p>
+          </div>
+          <button id="kabbalah-reinterpret-btn" type="button" class="btn-secondary">Neu auswerten</button>
+        </div>
+        <div id="kabbalah-ai-loading" class="ai-loading hidden"><span class="spinner-inline"></span><span>KI deutet deinen kabbalistischen Lebensbaum…</span></div>
+        <div id="kabbalah-ai-notice" class="ai-notice hidden"></div>
+        <div id="kabbalah-ai-content" class="ai-content"></div>
+      </article>
+    </section>
+
+    <!-- =============================================================== -->
+    <!-- MODUL: ARABISCH-PERSISCHE ASTROLOGIE (FIRDARIA & ALMUTEN)       -->
+    <!-- =============================================================== -->
+    <section id="view-persian_arabic" class="results-column hidden">
+      <div class="panel summary-hero-panel">
+        <div class="panel-header">
+          <div>
+            <h2 id="pa-heading">Arabisch-Persische Astrologie</h2>
+            <p id="pa-subheading" class="muted"></p>
+          </div>
+          <div id="pa-pills" class="axes-badges"></div>
+        </div>
+        <div id="pa-hero-grid" class="big-three-grid"></div>
+      </div>
+
+      <section class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>Firdaria – 75-Jahres-Zeitachse (Abu Ma'shar)</h2>
+            <p class="muted">Tag- oder Nachtsequenz mit 7 chaldäischen Unterperioden</p>
+          </div>
+        </div>
+        <div id="pa-firdaria-timeline" class="firdaria-timeline"></div>
+      </section>
+
+      <section class="tibetan-split-grid">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Almuten Figuris (Abraham Ibn Ezra)</h2>
+              <p class="muted">Würdenpunkte über 5 Vitalpunkte + Tag/Stunde</p>
+            </div>
+          </div>
+          <div id="pa-almuten-table" class="almuten-table-wrap"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Die 7 Hermetischen Lose</h2>
+              <p class="muted">Mit Tag-/Nacht-Formelumkehr &amp; Dispositor</p>
+            </div>
+          </div>
+          <div id="pa-lots-grid" class="wewaran-grid"></div>
+        </div>
+      </section>
+
+      <article class="panel ai-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Arabisch-Persische Deutung</h2>
+            <p id="pa-ai-meta" class="muted">Almuten Figuris, Firdaria, Planetenstunde &amp; Hermetische Lose</p>
+          </div>
+          <button id="pa-reinterpret-btn" type="button" class="btn-secondary">Neu auswerten</button>
+        </div>
+        <div id="pa-ai-loading" class="ai-loading hidden"><span class="spinner-inline"></span><span>KI deutet dein arabisch-persisches Horoskop…</span></div>
+        <div id="pa-ai-notice" class="ai-notice hidden"></div>
+        <div id="pa-ai-content" class="ai-content"></div>
       </article>
     </section>
   </main>

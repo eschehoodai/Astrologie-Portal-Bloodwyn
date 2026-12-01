@@ -143,3 +143,42 @@ def test_api_geocode_and_frontend_index() -> None:
         results = geo.json()["results"]
         assert len(results) >= 1
         assert results[0]["timezone"] == "Europe/Zurich"
+
+
+def test_stage4_api_endpoints_and_interpret_fallbacks(monkeypatch) -> None:
+    monkeypatch.delenv("NEAR_AI_API_KEY", raising=False)
+    birth_payload = {
+        "name": "Testperson",
+        "day": 15,
+        "month": 6,
+        "year": 1990,
+        "hour": 12,
+        "minute": 0,
+        "latitude": 52.52,
+        "longitude": 13.405,
+        "timezone": "Europe/Berlin",
+    }
+    cal_payload = {"name": "Testperson", "day": 28, "month": 2, "year": 2024}
+
+    endpoints = [
+        ("ziwei", "/api/ziwei", {**birth_payload, "gender": "weiblich", "target_year": 2026}, "ziwei"),
+        ("nine_star_ki", "/api/nine-star-ki", {**birth_payload, "target_date": "2026-06-01"}, "nine_star_ki"),
+        ("aztec", "/api/aztec", cal_payload, "aztec"),
+        ("mahabote", "/api/mahabote", {**cal_payload, "hour": 15, "minute": 0, "target_date": "2026-06-01"}, "mahabote"),
+        ("pawukon", "/api/pawukon", {**cal_payload, "target_date": "2026-06-01"}, "pawukon"),
+        ("kabbalah", "/api/kabbalah", birth_payload, "kabbalah"),
+        ("persian_arabic", "/api/persian-arabic", {**birth_payload, "target_date": "2026-06-01"}, "persian_arabic"),
+    ]
+
+    with TestClient(app) as client:
+        for mod_id, url, body, data_key in endpoints:
+            res = client.post(url, json=body)
+            assert res.status_code == 200, f"{url} failed: {res.text}"
+            payload = res.json()
+            assert data_key in payload
+
+            interp = client.post("/api/interpret", json={"module": mod_id, "chart_data": payload})
+            assert interp.status_code == 200, f"/api/interpret {mod_id} failed: {interp.text}"
+            ai = interp.json()["ai_interpretation"]
+            assert ai["summary_markdown"]
+            assert "### 1." in ai["summary_markdown"]

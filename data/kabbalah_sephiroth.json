@@ -1,0 +1,55 @@
+{
+  "meta": {
+    "description": "Kabbalistische Astrologie (Sefer Yetzirah, 12 Mazalot, 10 Sephiroth & Tikkun)"
+  },
+  "months": {
+    "Nisan": {"mazal": "Widder", "symbol": "♈", "tribe": "Juda", "letter": "He (ה)", "planet_ruler": "Mars", "sense": "Sprechen", "quality": "Befreiung, Aufbruch, geistige Führung"},
+    "Iyar": {"mazal": "Stier", "symbol": "♉", "tribe": "Issachar", "letter": "Vav (ו)", "planet_ruler": "Venus", "sense": "Nachdenken", "quality": "Heilung, Geduld, innere Beständigkeit"},
+    "Sivan": {"mazal": "Zwillinge", "symbol": "♊", "tribe": "Sebulon", "letter": "Zayin (ז)", "planet_ruler": "Merkur", "sense": "Gehen & Verbinden", "quality": "Offenbarung, Lehre, Austausch der Gegensätze"},
+    "Tammuz": {"mazal": "Krebs", "symbol": "♋", "tribe": "Ruben", "letter": "Chet (ח)", "planet_ruler": "Mond", "sense": "Sehen", "quality": "Schutz des Herzens, emotionale Tiefe, Läuterung"},
+    "Av": {"mazal": "Löwe", "symbol": "♌", "tribe": "Simeon", "letter": "Tet (ט)", "planet_ruler": "Sonne", "sense": "Hören", "quality": "Herzensmut, Tröstung, Transformation von Stolz"},
+    "Elul": {"mazal": "Jungfrau", "symbol": "♍", "tribe": "Gad", "letter": "Yod (י)", "planet_ruler": "Merkur", "sense": "Handeln & Ordnen", "quality": "Einkehr, Verfeinerung, Vorbereitung auf Neues"},
+    "Tishrei": {"mazal": "Waage", "symbol": "♎", "tribe": "Efraim", "letter": "Lamed (ל)", "planet_ruler": "Venus", "sense": "Berühren & Ausgleichen", "quality": "Gerechtigkeit, Urteil & Gnade im Gleichgewicht"},
+    "Cheshvan": {"mazal": "Skorpion", "symbol": "♏", "tribe": "Manasse", "letter": "Nun (נ)", "planet_ruler": "Mars / Pluto", "sense": "Riechen & Witterung", "quality": "Stille Tiefe, Transformation, Verborgenes heilen"},
+    "Kislev": {"mazal": "Schütze", "symbol": "♐", "tribe": "Benjamin", "letter": "Samech (ס)", "planet_ruler": "Jupiter", "sense": "Schlafen & Träumen", "quality": "Vertrauen, Wunder, Licht in der Dunkelheit"},
+    "Tevet": {"mazal": "Steinbock", "symbol": "♑", "tribe": "Dan", "letter": "Ayin (ע)", "planet_ruler": "Saturn", "sense": "Wachsamkeit", "quality": "Verantwortung, Struktur, Zorn in Klarheit wandeln"},
+    "Shevat": {"mazal": "Wassermann", "symbol": "♒", "tribe": "Ascher", "letter": "Tzadi (צ)", "planet_ruler": "Saturn / Uranus", "sense": "Schmecken & Nähren", "quality": "Erneuerung der Säfte, Vision für die Gemeinschaft"},
+    "Adar": {"mazal": "Fische", "symbol": "♓", "tribe": "Naftali", "letter": "Qof (ק)", "planet_ruler": "Jupiter / Neptun", "sense": "Lachen & Freude", "quality": "Mitgefühl, Verborgenheit, Freude über das Schicksal"}
+  },
+  "sephiroth": [
+    {"id": "kether", "num": 1, "name": "Kether", "de": "Krone", "pillar": "mitte", "world": "Atziluth", "planets": ["pluto", "neptune"], "x": 160, "y": 42, "theme": "Ursprung, reines Bewusstsein, geistige Berufung"},
+    {"id": "chokmah", "num": 2, "name": "Chokmah", "de": "Weisheit", "pillar": "rechts", "world": "Atziluth", "planets": ["uranus"], "x": 258, "y": 98, "theme": "Blitz der Erkenntnis, schöpferischer Impuls"},
+    {"id": "binah", "num": 3, "name": "Binah", "de": "Verstehen", "pillar": "links", "world": "Atziluth", "planets": ["saturn"], "x": 62, "y": 98, "theme": "Formende Tiefe, Struktur, Geduld und Reife"},
+    {"id": "chesed", "num": 4, "name": "Chesed", "de": "Gnade", "pillar": "rechts", "world": "Briah", "planets": ["jupiter"], "x": 258, "y": 182, "theme": "Fülle, Großzügigkeit, Vertrauen und Expansion"},
+    {"id": "gevurah", "num": 5, "name": "Gevurah", "de": "Stärke", "pillar": "links", "world": "Briah", "planets": ["mars"], "x": 62, "y": 182, "theme": "Disziplin, Mut, Abgrenzung, Entschlusskraft"},
+    {"id": "tiphareth", "num": 6, "name": "Tiphareth", "de": "Schönheit", "pillar": "mitte", "world": "Yetzirah", "planets": ["sun"], "x": 160, "y": 228, "theme": "Herzensmitte, Harmonie, authentisches Selbst"},
+    {"id": "netzach", "num": 7, "name": "Netzach", "de": "Sieg / Ausdauer", "pillar": "rechts", "world": "Yetzirah", "planets": ["venus"], "x": 258, "y": 286, "theme": "Hingabe, Kunst, Anziehungskraft, Gefühl"},
+    {"id": "hod", "num": 8, "name": "Hod", "de": "Glanz / Intellekt", "pillar": "links", "world": "Yetzirah", "planets": ["mercury"], "x": 62, "y": 286, "theme": "Wort, Analyse, Kommunikation, Ordnung"},
+    {"id": "yesod", "num": 9, "name": "Yesod", "de": "Fundament", "pillar": "mitte", "world": "Yetzirah", "planets": ["moon"], "x": 160, "y": 344, "theme": "Traumwelt, Unterbewusstsein, Lebensfluss"},
+    {"id": "malkuth", "num": 10, "name": "Malkuth", "de": "Königreich", "pillar": "mitte", "world": "Assiah", "planets": ["ascendant"], "x": 160, "y": 418, "theme": "Verwirklichung in der Welt, Körper, konkrete Tat"}
+  ],
+  "paths": [
+    ["kether", "chokmah"], ["kether", "binah"], ["kether", "tiphareth"],
+    ["chokmah", "binah"], ["chokmah", "tiphareth"], ["chokmah", "chesed"],
+    ["binah", "tiphareth"], ["binah", "gevurah"], ["chesed", "gevurah"],
+    ["chesed", "tiphareth"], ["chesed", "netzach"], ["gevurah", "tiphareth"],
+    ["gevurah", "hod"], ["tiphareth", "netzach"], ["tiphareth", "hod"],
+    ["tiphareth", "yesod"], ["netzach", "hod"], ["netzach", "yesod"],
+    ["netzach", "malkuth"], ["hod", "yesod"], ["hod", "malkuth"],
+    ["yesod", "malkuth"]
+  ],
+  "tikkun": {
+    "Widder": "Von Zögerlichkeit und Abhängigkeit (Waage) zu mutiger Eigeninitiative und Selbstvertrauen.",
+    "Stier": "Von inneren Krisen und Machtkämpfen (Skorpion) zu Ruhe, Genussfähigkeit und verlässlicher Fülle.",
+    "Zwillinge": "Von starren Dogmen (Schütze) zu neugierigem Zuhören, Leichtigkeit und klarem Austausch.",
+    "Krebs": "Von reiner Pflichterfüllung und Kontrolle (Steinbock) zu Wärme, Verletzlichkeit und emotionaler Heimat.",
+    "Löwe": "Von kühler Distanz (Wassermann) zu strahlender Herzenskraft, Kreativität und persönlicher Präsenz.",
+    "Jungfrau": "Von Verträumtheit und Chaos (Fische) zu heilsamer Ordnung, Dienstbarkeit und Alltagsklarheit.",
+    "Waage": "Von Einzelkämpfertum und Impulsivität (Widder) zu Kooperation, Diplomatie und echter Partnerschaft.",
+    "Skorpion": "Von Festhalten an Sicherheit (Stier) zu tiefer Transformation, Vertrauen und seelischer Intimität.",
+    "Schütze": "Von Zerstreuung in Details (Zwillinge) zu einer großen Vision, Wahrheitssuche und Lebenssinn.",
+    "Steinbock": "Von Überempfindlichkeit und Rückzug (Krebs) zu Reife, Meisterschaft und tragfähiger Verantwortung.",
+    "Wassermann": "Von Egozentrik und Geltungsdrang (Löwe) zu Menschlichkeit, Geistesfreiheit und Gemeinschaftssinn.",
+    "Fische": "Von Überkritik und Perfektionismus (Jungfrau) zu Hingabe, Vertrauen in die Führung und Mitgefühl."
+  }
+}

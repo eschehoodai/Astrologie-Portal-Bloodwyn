@@ -1299,12 +1299,163 @@ tbody tr:hover { background: rgba(255, 255, 255, 0.025); }
   gap: 0.9rem;
 }
 
+/* Ausbaustufe 4: Zi Wei Board, Trecena, Wewaran, Firdaria & Almuten */
+.ziwei-board {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(4, minmax(128px, auto));
+  gap: 0.5rem;
+}
+.ziwei-center {
+  grid-column: 2 / 4;
+  grid-row: 2 / 4;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(230, 184, 92, 0.3);
+  border-radius: 12px;
+  padding: 0.95rem 1rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.3rem;
+  font-size: 0.84rem;
+}
+.ziwei-center h3 { margin: 0 0 0.25rem; color: var(--accent); font-size: 1.02rem; }
+.ziwei-center p { margin: 0; }
+.ziwei-palace {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.55rem 0.65rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.35rem;
+  cursor: pointer;
+  transition: border-color 0.18s ease, background 0.18s ease;
+}
+.ziwei-palace.is-soul { border-color: var(--accent); }
+.ziwei-palace.is-yearly { box-shadow: inset 0 0 0 1px rgba(104, 181, 232, 0.45); }
+.ziwei-palace.is-surrounded { background: var(--accent-soft); border-color: var(--accent); }
+.zw-palace-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.78rem;
+}
+.zw-tag {
+  font-size: 0.64rem;
+  padding: 0.08rem 0.35rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  margin-left: 0.2rem;
+}
+.zw-tag.soul { background: rgba(230, 184, 92, 0.25); color: var(--accent); }
+.zw-tag.body { background: rgba(101, 196, 127, 0.22); color: var(--teal); }
+.zw-tag.year { background: rgba(104, 181, 232, 0.22); color: #68b5e8; }
+.zw-stars { display: flex; flex-direction: column; gap: 0.16rem; }
+.ziwei-star.major {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #f4d38c;
+}
+.ziwei-star.major small { color: var(--text-muted); font-weight: 400; font-size: 0.68rem; }
+.ziwei-star.empty { font-size: 0.72rem; color: var(--text-muted); font-style: italic; }
+.zw-minors { display: flex; flex-wrap: wrap; gap: 0.22rem; }
+.ziwei-minor {
+  font-size: 0.66rem;
+  color: var(--text-muted);
+  background: rgba(255, 255, 255, 0.04);
+  padding: 0.06rem 0.3rem;
+  border-radius: 4px;
+}
+.zw-palace-foot {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  padding-top: 0.25rem;
+}
+
+.trecena-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(64px, 1fr));
+  gap: 0.4rem;
+}
+.trecena-day {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.42rem 0.25rem;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  font-size: 0.72rem;
+}
+.trecena-day.is-active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.wewaran-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+.wewaran-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.62rem 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+.wewaran-card.is-highlight {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.wewaran-cycle { font-size: 0.72rem; color: var(--text-muted); }
+.wewaran-val { font-size: 0.88rem; font-weight: 600; }
+
+.firdaria-timeline {
+  display: flex;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+.firdaria-block {
+  flex-grow: 1;
+  min-width: 72px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.55rem 0.45rem;
+  text-align: center;
+}
+.firdaria-block.is-active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.firdaria-title { font-size: 0.82rem; font-weight: 600; }
+.firdaria-years { font-size: 0.7rem; color: var(--text-muted); margin-top: 0.15rem; }
+
+.almuten-table-wrap { overflow-x: auto; }
+.almuten-table-wrap tr.is-winner { background: rgba(230, 184, 92, 0.14); color: var(--accent); }
+
+.submodule-nav { flex-wrap: wrap; }
+
 @media (max-width: 1180px) {
   .form-main-row { grid-template-columns: repeat(3, 1fr); }
   .submit-field { grid-column: 1 / -1; }
   .btn-primary { width: 100%; }
   .top-grid, .tables-grid, .big-three-grid, .ai-content, .bazi-pillars-grid, .tibetan-split-grid, .kartsi-grid { grid-template-columns: 1fr; }
   .intro-inner, .elements-bars, .elements-bars.five-cols, .antardasha-grid { grid-template-columns: 1fr 1fr; }
+  .ziwei-board { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto; }
+  .ziwei-center { grid-column: 1 / -1; grid-row: auto; order: -1; }
 }
 
 @media (max-width: 768px) {
@@ -1339,7 +1490,7 @@ tbody tr:hover { background: rgba(255, 255, 255, 0.025); }
   .special-highlights { grid-template-columns: 1fr; }
   .dasha-timeline { flex-wrap: wrap; }
   .dasha-seg { flex: 1 1 30% !important; }
-  .form-main-row, .intro-inner, .elements-bars, .elements-bars.five-cols, .coords-inline-fields, .loshu-grid, .bazhai-grid, .antardasha-grid {
+  .form-main-row, .intro-inner, .elements-bars, .elements-bars.five-cols, .coords-inline-fields, .loshu-grid, .bazhai-grid, .antardasha-grid, .ziwei-board, .wewaran-grid {
     grid-template-columns: 1fr;
   }
 }

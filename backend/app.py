@@ -45,19 +45,33 @@ from src.interpreter import (
     generate_maya_interpretation,
     generate_mundane_interpretation,
     generate_psychological_interpretation,
+    generate_aztec_interpretation,
+    generate_kabbalah_interpretation,
+    generate_mahabote_interpretation,
+    generate_nine_star_ki_interpretation,
+    generate_pawukon_interpretation,
+    generate_persian_arabic_interpretation,
     generate_tibetan_interpretation,
     generate_traditional_interpretation,
     generate_uranian_interpretation,
     generate_vedic_interpretation,
+    generate_ziwei_interpretation,
 )
+from src.aztec import calculate_aztec
+from src.kabbalah import calculate_kabbalah
 from src.karmic import calculate_karmic
+from src.mahabote import calculate_mahabote
 from src.maya import calculate_maya
 from src.mundane import MUNDANE_STATES_PATH, calculate_mundane, get_mundane_states_list
+from src.nine_star_ki import calculate_nine_star_ki
+from src.pawukon import calculate_pawukon
+from src.persian_arabic import calculate_persian_arabic
 from src.psychological import calculate_psychological
 from src.tibetan import calculate_tibetan
 from src.traditional import DIGNITIES_PATH, calculate_traditional
 from src.uranian import calculate_uranian
 from src.vedic import calculate_vedic
+from src.ziwei import calculate_ziwei
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 BACKEND_EPHE_DIR = PROJECT_ROOT / "backend" / "ephe"
@@ -199,6 +213,35 @@ class CalendarDateRequest(BaseModel):
     longitude: float | None = Field(default=None, ge=-180.0, le=180.0)
     timezone: str | None = Field(default=None, max_length=80)
     location_label: str = Field(default="", max_length=200)
+
+
+class ZiWeiRequest(BaseBirthRequest):
+    gender: str = Field(default="weiblich")
+    target_year: int | None = Field(default=None, ge=1800, le=2399)
+
+
+class NineStarKiRequest(BaseBirthRequest):
+    target_date: str | None = Field(default=None)
+
+
+class AztecRequest(CalendarDateRequest):
+    pass
+
+
+class MahaboteRequest(CalendarDateRequest):
+    target_date: str | None = Field(default=None)
+
+
+class PawukonRequest(CalendarDateRequest):
+    target_date: str | None = Field(default=None)
+
+
+class KabbalahRequest(BaseBirthRequest):
+    pass
+
+
+class PersianArabicRequest(BaseBirthRequest):
+    target_date: str | None = Field(default=None)
 
 
 class InterpretRequest(BaseModel):
@@ -749,6 +792,186 @@ def tibetan_endpoint(req: TibetanRequest) -> dict[str, Any]:
     }
 
 
+@app.post("/api/ziwei")
+def ziwei_endpoint(req: ZiWeiRequest) -> dict[str, Any]:
+    time_info = _validate_and_convert_time(req)
+    try:
+        zw = calculate_ziwei(
+            year=req.year,
+            month=req.month,
+            day=req.day,
+            hour=req.hour,
+            minute=req.minute,
+            latitude=req.latitude,
+            longitude=req.longitude,
+            timezone_name=time_info["timezone"],
+            gender=req.gender,
+            target_year=req.target_year,
+            ephe_path=BACKEND_EPHE_DIR,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=f"Zi-Wei-Fehler: {exc}") from exc
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Zi-Wei-Fehler: {exc}") from exc
+    return {
+        "input": req.model_dump(),
+        "metadata": {**time_info, "latitude": req.latitude, "longitude": req.longitude},
+        "ziwei": zw,
+    }
+
+
+@app.post("/api/nine-star-ki")
+def nine_star_ki_endpoint(req: NineStarKiRequest) -> dict[str, Any]:
+    time_info = _validate_and_convert_time(req)
+    if req.target_date:
+        try:
+            datetime.fromisoformat(req.target_date)
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=f"Ungültiges Zieldatum: {exc}") from exc
+    try:
+        nsk = calculate_nine_star_ki(
+            year=req.year,
+            month=req.month,
+            day=req.day,
+            hour=req.hour,
+            minute=req.minute,
+            latitude=req.latitude,
+            longitude=req.longitude,
+            timezone_name=time_info["timezone"],
+            target_date=req.target_date,
+            ephe_path=BACKEND_EPHE_DIR,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=f"Nine-Star-Ki-Fehler: {exc}") from exc
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Nine-Star-Ki-Fehler: {exc}") from exc
+    return {
+        "input": req.model_dump(),
+        "metadata": {**time_info, "latitude": req.latitude, "longitude": req.longitude},
+        "nine_star_ki": nsk,
+    }
+
+
+@app.post("/api/aztec")
+def aztec_endpoint(req: AztecRequest) -> dict[str, Any]:
+    _validate_calendar_date(req)
+    try:
+        az = calculate_aztec(
+            day=req.day,
+            month=req.month,
+            year=req.year,
+            hour=req.hour,
+            minute=req.minute,
+            latitude=req.latitude,
+            longitude=req.longitude,
+            timezone_name=req.timezone,
+            ephe_path=BACKEND_EPHE_DIR,
+        )
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Aztekisch-Fehler: {exc}") from exc
+    return {"input": req.model_dump(), "aztec": az}
+
+
+@app.post("/api/mahabote")
+def mahabote_endpoint(req: MahaboteRequest) -> dict[str, Any]:
+    _validate_calendar_date(req)
+    if req.target_date:
+        try:
+            datetime.fromisoformat(req.target_date)
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=f"Ungültiges Zieldatum: {exc}") from exc
+    try:
+        mb = calculate_mahabote(
+            day=req.day,
+            month=req.month,
+            year=req.year,
+            hour=req.hour,
+            minute=req.minute,
+            target_date=req.target_date,
+        )
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Mahabote-Fehler: {exc}") from exc
+    return {"input": req.model_dump(), "mahabote": mb}
+
+
+@app.post("/api/pawukon")
+def pawukon_endpoint(req: PawukonRequest) -> dict[str, Any]:
+    _validate_calendar_date(req)
+    if req.target_date:
+        try:
+            datetime.fromisoformat(req.target_date)
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=f"Ungültiges Zieldatum: {exc}") from exc
+    try:
+        pw = calculate_pawukon(
+            day=req.day,
+            month=req.month,
+            year=req.year,
+            target_date=req.target_date,
+        )
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Pawukon-Fehler: {exc}") from exc
+    return {"input": req.model_dump(), "pawukon": pw}
+
+
+@app.post("/api/kabbalah")
+def kabbalah_endpoint(req: KabbalahRequest) -> dict[str, Any]:
+    time_info = _validate_and_convert_time(req)
+    try:
+        kb = calculate_kabbalah(
+            year=req.year,
+            month=req.month,
+            day=req.day,
+            hour=req.hour,
+            minute=req.minute,
+            latitude=req.latitude,
+            longitude=req.longitude,
+            timezone_name=time_info["timezone"],
+            ephe_path=BACKEND_EPHE_DIR,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=f"Kabbala-Fehler: {exc}") from exc
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Kabbala-Fehler: {exc}") from exc
+    return {
+        "input": req.model_dump(),
+        "metadata": {**time_info, "latitude": req.latitude, "longitude": req.longitude},
+        "kabbalah": kb,
+    }
+
+
+@app.post("/api/persian-arabic")
+def persian_arabic_endpoint(req: PersianArabicRequest) -> dict[str, Any]:
+    time_info = _validate_and_convert_time(req)
+    if req.target_date:
+        try:
+            datetime.fromisoformat(req.target_date)
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=f"Ungültiges Zieldatum: {exc}") from exc
+    try:
+        pa = calculate_persian_arabic(
+            year=req.year,
+            month=req.month,
+            day=req.day,
+            hour=req.hour,
+            minute=req.minute,
+            latitude=req.latitude,
+            longitude=req.longitude,
+            timezone_name=time_info["timezone"],
+            target_date=req.target_date,
+            ephe_path=BACKEND_EPHE_DIR,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=f"Arabisch-Persisch-Fehler: {exc}") from exc
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Arabisch-Persisch-Fehler: {exc}") from exc
+    return {
+        "input": req.model_dump(),
+        "metadata": {**time_info, "latitude": req.latitude, "longitude": req.longitude},
+        "persian_arabic": pa,
+    }
+
+
 @app.post("/api/interpret")
 def interpret_endpoint(req: InterpretRequest) -> dict[str, Any]:
     module = req.module.strip().lower()
@@ -778,6 +1001,13 @@ def interpret_endpoint(req: InterpretRequest) -> dict[str, Any]:
         "human_design": generate_human_design_interpretation,
         "bazi": generate_bazi_interpretation,
         "fengshui": generate_fengshui_interpretation,
+        "ziwei": generate_ziwei_interpretation,
+        "nine_star_ki": generate_nine_star_ki_interpretation,
+        "aztec": generate_aztec_interpretation,
+        "mahabote": generate_mahabote_interpretation,
+        "pawukon": generate_pawukon_interpretation,
+        "kabbalah": generate_kabbalah_interpretation,
+        "persian_arabic": generate_persian_arabic_interpretation,
     }
     handler = dispatch.get(module)
     if handler is not None:

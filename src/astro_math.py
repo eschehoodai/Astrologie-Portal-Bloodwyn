@@ -189,3 +189,76 @@ def find_sunrise_jd(jd_ut: float, latitude: float, longitude: float) -> float | 
     except Exception:
         return None
     return None
+
+
+def find_sunset_jd(jd_ut: float, latitude: float, longitude: float) -> float | None:
+    """Berechnet den Sonnenuntergang ab `jd_ut` über swe.rise_trans (oder None bei Polartag/-nacht)."""
+    try:
+        res_flag, tret = swe.rise_trans(
+            float(jd_ut),
+            swe.SUN,
+            swe.CALC_SET | swe.BIT_DISC_CENTER,
+            (float(longitude), float(latitude), 0.0),
+            0.0,
+            0.0,
+            swe.FLG_SWIEPH,
+        )
+        if res_flag == 0 and tret:
+            return float(tret[0])
+    except Exception:
+        return None
+    return None
+
+
+def find_previous_syzygy_jd(jd_ut: float, flags: int = DEFAULT_SWE_FLAGS) -> dict[str, Any]:
+    """Findet die jüngste Syzygie (Neumond oder Vollmond) streng vor `jd_ut` per Bisektion."""
+    t_end = float(jd_ut) - 1e-6
+    t_min = t_end - 18.0
+    step = 0.5
+    best_hit: tuple[float, str] | None = None
+
+    def _syz_err(t: float, target_elong: float) -> float:
+        sun_lon = body_longitude(t, swe.SUN, flags)
+        moon_lon = body_longitude(t, swe.MOON, flags)
+        return signed_angle_diff(moon_lon - sun_lon, target_elong)
+
+    for target_elong, label in ((0.0, "Neumond"), (180.0, "Vollmond")):
+        t_hi = t_end
+        e_hi = _syz_err(t_hi, target_elong)
+        while t_hi > t_min:
+            t_lo = max(t_hi - step, t_min)
+            e_lo = _syz_err(t_lo, target_elong)
+            if abs(e_lo) < 40.0 and abs(e_hi) < 40.0 and ((e_lo <= 0.0 <= e_hi) or (e_hi <= 0.0 <= e_lo)):
+                lo, hi = t_lo, t_hi
+                flo = e_lo
+                for _ in range(45):
+                    mid = 0.5 * (lo + hi)
+                    fmid = _syz_err(mid, target_elong)
+                    if abs(fmid) < 1e-7 or abs(hi - lo) < 1e-9:
+                        lo = hi = mid
+                        break
+                    if (flo <= 0.0 and fmid <= 0.0) or (flo > 0.0 and fmid > 0.0):
+                        lo = mid
+                        flo = fmid
+                    else:
+                        hi = mid
+                hit_jd = 0.5 * (lo + hi)
+                if best_hit is None or hit_jd > best_hit[0]:
+                    best_hit = (hit_jd, label)
+                break
+            t_hi, e_hi = t_lo, e_lo
+
+    if best_hit is None:
+        raise RuntimeError("Keine vorangehende Syzygie im 18-Tage-Fenster gefunden.")
+
+    syz_jd, syz_type = best_hit
+    sun_lon = body_longitude(syz_jd, swe.SUN, flags)
+    moon_lon = body_longitude(syz_jd, swe.MOON, flags)
+    return {
+        "jd_ut": syz_jd,
+        "utc_iso": jd_to_utc_iso(syz_jd),
+        "type": syz_type,
+        "sun_longitude": sun_lon,
+        "moon_longitude": moon_lon,
+        "longitude": sun_lon if syz_type == "Neumond" else moon_lon,
+    }

@@ -1118,3 +1118,234 @@ def generate_tibetan_interpretation(tibetan_data: dict[str, Any]) -> dict[str, A
         user_prompt=prompt,
         fallback_text=fallback,
     )
+
+
+def generate_ziwei_interpretation(ziwei_data: dict[str, Any]) -> dict[str, Any]:
+    zw = ziwei_data.get("ziwei", ziwei_data)
+    soul_p = next((p for p in zw["palaces"] if p["is_soul_palace"]), zw["palaces"][0])
+    career_p = next((p for p in zw["palaces"] if p["key"] == "careerPalace"), zw["palaces"][0])
+    wealth_p = next((p for p in zw["palaces"] if p["key"] == "wealthPalace"), zw["palaces"][0])
+    spouse_p = next((p for p in zw["palaces"] if p["key"] == "spousePalace"), zw["palaces"][0])
+
+    def _fmt_stars(palace: dict[str, Any]) -> str:
+        maj = [f"{s['name']} ({s['brightness']})" for s in palace["major_stars"]]
+        return ", ".join(maj) if maj else "Leerer Palast (entlehnt Gegenüber-Palast)"
+
+    mut_lines = ", ".join(f"{m['star']} → {m['transformation']}" for m in zw.get("yearly_mutagens", []))
+    fallback = (
+        f"### 1. Purpurstern-Grundstruktur & Lebenspalast\n"
+        f"Dein Zi-Wei-Chart steht im **{zw['five_elements_class']}** (Chinesisches Tierkreiszeichen: **{zw['zodiac']}**). "
+        f"Dein **Lebenspalast (Ming)** liegt in **{soul_p['earthly_branch']}** mit den Hauptsternen: **{_fmt_stars(soul_p)}**. "
+        f"Lebensherrscher ist **{zw['soul_star']}**, Körperherrscher ist **{zw['body_star']}** (im Palast **{zw['body_palace_name']}**).\n\n"
+        f"### 2. Das Dreieck von Beruf, Reichtum & Partnerschaft\n"
+        f"- **Karriere (Guan Lu):** {_fmt_stars(career_p)}\n"
+        f"- **Reichtum (Cai Bo):** {_fmt_stars(wealth_p)}\n"
+        f"- **Partnerschaft (Fu Qi):** {_fmt_stars(spouse_p)}\n\n"
+        f"### 3. Jahresausblick {zw['target_year']}\n"
+        f"Dein Jahrespalast liegt auf **{zw['yearly_palace_name']}**. Die Vier Jahres-Transformationen (Si Hua): {mut_lines or '—'}."
+    )
+    prompt = (
+        f"Erstelle eine tiefgehende, praxisnahe Zi-Wei-Dou-Shu-Deutung auf Deutsch (Du-Form).\n\n"
+        f"Büro: {zw['five_elements_class']} | Geschlecht: {zw['gender']} | Monddatum: {zw['lunar_date']}\n"
+        f"Lebensherrscher: {zw['soul_star']} | Körperherrscher: {zw['body_star']} ({zw['body_palace_name']})\n"
+        f"Lebenspalast ({soul_p['earthly_branch']}): {_fmt_stars(soul_p)}\n"
+        f"Karrierepalast: {_fmt_stars(career_p)} | Reichtumspalast: {_fmt_stars(wealth_p)} | Partnerschaft: {_fmt_stars(spouse_p)}\n"
+        f"Zieljahr {zw['target_year']} Jahrespalast: {zw['yearly_palace_name']} | Si Hua: {mut_lines}\n\n"
+        f"Gliedere in 4 ### Abschnitte: 1. Lebenspalast & Seelenkern, 2. Berufung & Finanzen, 3. Beziehungen & Umfeld, 4. Jahresimpuls {zw['target_year']}."
+    )
+    return _call_near_ai(
+        system_prompt="Du deutest chinesische Zi-Wei-Dou-Shu-Horoskope (Purpurstern-Astrologie) fundiert, verständlich und ermutigend auf Deutsch.",
+        user_prompt=prompt,
+        fallback_text=fallback,
+    )
+
+
+def generate_nine_star_ki_interpretation(nsk_data: dict[str, Any]) -> dict[str, Any]:
+    nsk = nsk_data.get("nine_star_ki", nsk_data)
+    p = nsk["principal"]
+    c = nsk["character"]
+    e = nsk["energetic"]
+    tc = nsk["target_cycle"]
+    fallback = (
+        f"### 1. Dein Nine-Star-Ki-Profil {nsk['profile_code']}\n"
+        f"- **Hauptzahl (Erwachsenen-Natur):** {p['symbol']} **{p['name']}** ({p['element']}, {p['direction']}) – {p['traits']}\n"
+        f"- **Charakterzahl (Inneres Kind / Emotion):** {c['symbol']} **{c['name']}** ({c['element']})\n"
+        f"- **Energiezahl (Ausdruck & Handlung):** {e['symbol']} **{e['name']}** ({e['element']})\n\n"
+        f"### 2. Elemente-Dynamik\n"
+        f"Haupt- vs. Charakterzahl: **{nsk['dynamics']['principal_vs_character']}**.\n"
+        f"Haupt- vs. Energiezahl: **{nsk['dynamics']['principal_vs_energetic']}**.\n\n"
+        f"### 3. Dein 9-Jahres-Zyklus ({tc['target_solar_year']})\n"
+        f"Du stehst aktuell im **Haus {tc['personal_house']} ({tc['personal_house_info']['name']})** – **{tc['season']}**: {tc['theme']}"
+    )
+    prompt = (
+        f"Deute dieses japanische Nine-Star-Ki-Profil auf Deutsch (Du-Form).\n\n"
+        f"Code: {nsk['profile_code']} | Solarjahr: {nsk['solar_year']} (vor Li Chun: {nsk['born_before_lichun']})\n"
+        f"Hauptzahl: {p['name']} ({p['element']}) | Charakterzahl: {c['name']} ({c['element']}) | Energiezahl: {e['name']} ({e['element']})\n"
+        f"Elemente-Dynamik: {nsk['dynamics']['principal_vs_character']} / {nsk['dynamics']['principal_vs_energetic']}\n"
+        f"Aktuelles Jahr {tc['target_solar_year']}: Haus {tc['personal_house']} ({tc['season']}) – {tc['theme']}\n\n"
+        f"Gliedere in 3 ### Abschnitte: 1. Kernnatur & innere Emotion (Haupt- & Charakterzahl), 2. Handlungsimpuls & Elemente-Fluss, 3. Deine aktuelle Jahresphase im 9-Jahres-Rad."
+    )
+    return _call_near_ai(
+        system_prompt="Du bist Experte für japanische Nine-Star-Ki-Astrologie (Kyūsei Kigaku) und deutest alltagsnah auf Deutsch.",
+        user_prompt=prompt,
+        fallback_text=fallback,
+    )
+
+
+def generate_aztec_interpretation(aztec_data: dict[str, Any]) -> dict[str, Any]:
+    az = aztec_data.get("aztec", aztec_data)
+    tp = az["tonalpohualli"]
+    sign = tp["sign"]
+    tr = az["trecena"]
+    comp = az["companions"]
+    xh = az["xiuhpohualli"]
+    fallback = (
+        f"### 1. Dein Tonalpohualli-Tageszeichen: {sign['symbol']} {tp['label']}\n"
+        f"Die Nahuatl-Zahl **{tp['number']} ({tp['nahuatl_number']})** steht für *{tp['number_theme']}*. "
+        f"Verbunden mit **{sign['nahuatl']} ({sign['de']})** ({sign['direction']} · {sign['color']}, Schutzgottheit **{sign['deity']}**) verkörperst du: {sign['meaning']}.\n\n"
+        f"### 2. Trecena & Kosmische Begleiter\n"
+        f"- **Trecena (13-Tage-Welle):** {tr['label']} (Schutzherr: {tr['ruler']['deity']})\n"
+        f"- **Herr der Nacht:** {comp['night_lord']['name']} ({comp['night_lord']['role']}) – {comp['night_lord']['theme']}\n"
+        f"- **Herr des Tages & Heiliger Vogel:** {comp['day_lord']} · {comp['sacred_bird']}\n\n"
+        f"### 3. Sonnenkalender (Xiuhpohualli)\n"
+        f"Sonnendatum: **{xh['label']}** · Jahresträger: **{xh['year_bearer']['label']}** ({xh['year_bearer']['direction']})."
+    )
+    prompt = (
+        f"Erstelle eine lebendige, kulturell fundierte Deutung des aztekischen Kalenders auf Deutsch (Du-Form).\n\n"
+        f"Tonalpohualli: {tp['label']} (Zahl {tp['nahuatl_number']}: {tp['number_theme']})\n"
+        f"Zeichen-Bedeutung: {sign['meaning']} | Gottheit: {sign['deity']} | Richtung: {sign['direction']}\n"
+        f"Trecena: {tr['label']} | Herr der Nacht: {comp['night_lord']['name']} | Tagesherr: {comp['day_lord']} | Vogel: {comp['sacred_bird']}\n"
+        f"Xiuhpohualli: {xh['label']} | Jahresträger: {xh['year_bearer']['label']}\n\n"
+        f"Gliedere in 3 ### Abschnitte: 1. Lebensenergie (Tageszeichen & Zahl), 2. Trecena & spirituelle Begleiter, 3. Sonnenjahr & Alltagsimpuls."
+    )
+    return _call_near_ai(
+        system_prompt="Du deutest den aztekischen Tonalpohualli und Xiuhpohualli respektvoll, bildhaft und verständlich auf Deutsch.",
+        user_prompt=prompt,
+        fallback_text=fallback,
+    )
+
+
+def generate_mahabote_interpretation(mahabote_data: dict[str, Any]) -> dict[str, Any]:
+    mb = mahabote_data.get("mahabote", mahabote_data)
+    an = mb["animal"]
+    bh = mb["birth_house"]
+    ty = mb["thet_yauk"]
+    fallback = (
+        f"### 1. Dein burmesisches Tierzeichen: {an['symbol']} {an['animal']}\n"
+        f"Geboren am **{an['label']}** (Planet **{an['planet']}**, Himmelsrichtung **{an['direction']}**, Element **{an['element']}**). "
+        f"Deine Grundnatur: {an['traits']}.\n\n"
+        f"### 2. Dein Mahabote-Geburtshaus: {bh['key']} ({bh['de']})\n"
+        f"Im Myanmar-Era-Jahr **{mb['myanmar_year']}** steht dein Geburtsplanet im Haus **{bh['key']}** (*{bh['quality']}*). {bh['meaning']}\n\n"
+        f"### 3. Aktueller 8-Jahres-Zyklus (Thet-Yauk)\n"
+        f"Im laufenden Lebensjahr **{ty['running_year']}** (Stichtag {ty['target_date']}) durchläufst du die Phase **{ty['current']['symbol']} {ty['current']['animal']}** ({ty['current']['planet']} · {ty['current']['direction']}): {ty['current']['traits']}"
+    )
+    prompt = (
+        f"Deute dieses burmesische Mahabote-Horoskop auf Deutsch (Du-Form).\n\n"
+        f"Myanmar-Era-Jahr: {mb['myanmar_year']} | Wochentag: {an['label']} | Tier: {an['animal']} ({an['planet']}, {an['direction']})\n"
+        f"Geburtshaus: {bh['key']} ({bh['de']}, {bh['quality']}) – {bh['meaning']}\n"
+        f"Thet-Yauk (Lebensjahr {ty['running_year']}): {ty['current']['animal']} ({ty['current']['planet']})\n\n"
+        f"Gliedere in 3 ### Abschnitte: 1. Wochentags-Tier & Temperament, 2. Dein Haus im Mahabote-Kreuz, 3. Aktuelle Lebensphase (Thet-Yauk)."
+    )
+    return _call_near_ai(
+        system_prompt="Du bist Kenner der burmesischen Mahabote-Astrologie ('Der kleine Schlüssel') und deutest warmherzig auf Deutsch.",
+        user_prompt=prompt,
+        fallback_text=fallback,
+    )
+
+
+def generate_pawukon_interpretation(pawukon_data: dict[str, Any]) -> dict[str, Any]:
+    pw = pawukon_data.get("pawukon", pawukon_data)
+    b = pw["birth"]
+    t = pw["target"]
+    w = b["wuku"]
+    fallback = (
+        f"### 1. Dein Geburts-Wuku: {w['name']} (Tag {b['day_number']}/210)\n"
+        f"Unter der Schutzgottheit **{w['deity']}** (Heiliger Baum *{w['tree']}*, Vogel *{w['bird']}*): {w['meaning']}.\n\n"
+        f"### 2. Deine Lebenszahl (Urip {b['urip_sum']}) & Wewaran-Konstellation\n"
+        f"Dein **Saptawara** ({b['saptawara']['name']}, Urip {b['saptawara']['urip']}) und **Pancawara** ({b['pancawara']['name']}, Urip {b['pancawara']['urip']}) ergeben zusammen **Urip {b['urip_sum']}**. "
+        f"Dazu schwingen Triwara **{b['triwara']}** und Sadwara **{b['sadwara']}**.\n\n"
+        f"### 3. Otonan & Tagesqualität ({t['date_iso']})\n"
+        f"Zum Zieldatum herrscht Wuku **{t['wuku']['name']}** ({t['saptawara']['name']} {t['pancawara']['name']}). "
+        f"Nächstes Galungan in **{t['days_until_next_galungan']} Tagen**; dein nächstes persönliches Otonan (210-Tage-Jubiläum) in **{pw['otonan_cycle']['days_until_next_otonan']} Tagen**."
+    )
+    prompt = (
+        f"Erstelle eine einfühlsame Deutung des balinesischen Pawukon-Kalenders auf Deutsch (Du-Form).\n\n"
+        f"Geburts-Wuku: {w['name']} (Gottheit: {w['deity']}, Baum: {w['tree']}, Vogel: {w['bird']}) – {w['meaning']}\n"
+        f"Saptawara: {b['saptawara']['name']} | Pancawara: {b['pancawara']['name']} | Urip-Summe: {b['urip_sum']}\n"
+        f"Konjunktionen Geburt: {', '.join(b['conjunctions']) or 'Regulärer Tag'}\n"
+        f"Zieldatum {t['date_iso']}: Wuku {t['wuku']['name']}, {t['saptawara']['name']} {t['pancawara']['name']}, nächstes Otonan in {pw['otonan_cycle']['days_until_next_otonan']} Tagen.\n\n"
+        f"Gliedere in 3 ### Abschnitte: 1. Wuku & Schutzenergie, 2. Urip & die ineinandergreifenden Zyklen, 3. Aktuelle Zeitqualität & Otonan."
+    )
+    return _call_near_ai(
+        system_prompt="Du deutest den balinesischen 210-Tage-Pawukon-Kalender respektvoll, präzise und lebensnah auf Deutsch.",
+        user_prompt=prompt,
+        fallback_text=fallback,
+    )
+
+
+def generate_kabbalah_interpretation(kabbalah_data: dict[str, Any]) -> dict[str, Any]:
+    kb = kabbalah_data.get("kabbalah", kabbalah_data)
+    hd = kb["hebrew_date"]
+    mz = kb["mazal"]
+    tk = kb["tikkun"]
+    pil = "\n".join(f"- **{p['label']}**: {p['count']} Zuordnungen" for p in kb["pillars"])
+    fallback = (
+        f"### 1. Hebräisches Datum & Mazal des Geburtsmonats\n"
+        f"Dein hebräisches Geburtsdatum ist der **{hd['display']}** (Wochenabschnitt *Parasha {hd['parasha']}*). "
+        f"{kb['sunset_check']['note']} Monat **{hd['month_name']}** trägt das Mazal **{mz['symbol']} {mz['mazal']}** "
+        f"(Stamm **{mz['tribe']}**, hebräischer Buchstabe **{mz['letter']}**, Sinn *{mz['sense']}*): {mz['quality']}.\n\n"
+        f"### 2. Balance im Lebensbaum (Etz Chaim)\n{pil}\n\n"
+        f"### 3. Dein Tikkun (Seelenaufgabe)\n"
+        f"Nordknoten in **{tk['north_node_sign']}** (Südknoten {tk['south_node_sign']}): {tk['lesson']}"
+    )
+    prompt = (
+        f"Erstelle eine tiefgründige, klare kabbalistische Astrologie-Deutung auf Deutsch (Du-Form).\n\n"
+        f"Hebräisches Datum: {hd['display']} | Parasha: {hd['parasha']} | Nach Sonnenuntergang: {kb['sunset_check']['after_sunset']}\n"
+        f"Mazal: {mz['mazal']} | Stamm: {mz['tribe']} | Buchstabe: {mz['letter']} | Qualität: {mz['quality']}\n"
+        f"Säulen-Balance:\n{pil}\n"
+        f"Tikkun (Nordknoten {tk['north_node_sign']}): {tk['lesson']}\n\n"
+        f"Gliedere in 3 ### Abschnitte: 1. Mazal & hebräischer Geburtsmonat, 2. Säulen & Welten am Lebensbaum, 3. Dein Tikkun – der Weg deiner Seele."
+    )
+    return _call_near_ai(
+        system_prompt="Du deutest kabbalistische Astrologie (Sefer Yetzirah, Lebensbaum, Tikkun) würdevoll und verständlich auf Deutsch.",
+        user_prompt=prompt,
+        fallback_text=fallback,
+    )
+
+
+def generate_persian_arabic_interpretation(pa_data: dict[str, Any]) -> dict[str, Any]:
+    pa = pa_data.get("persian_arabic", pa_data)
+    alm = pa["almuten_figuris"]["winner"]
+    ph = pa["planetary_hour"]
+    fd = pa["firdaria"]
+    am = fd["active_major"]
+    asub = fd["active_sub"]
+    lots_lines = "\n".join(f"- **{l['name']}**: {l['formatted']} (Dispositor: {l['dispositor_name']}) – {l['theme']}" for l in pa["hermetic_lots"][:4])
+    sub_clause = (
+        f" mit der Unterperiode **{asub['symbol']} {asub['name']}** ({asub['start_date']} bis {asub['end_date']})"
+        if asub
+        else ""
+    )
+    fallback = (
+        f"### 1. Almuten Figuris & Geburtsherrscher\n"
+        f"In deiner **{pa['sect']}** trägt **{alm['symbol']} {alm['name']}** mit **{alm['total']} Punkten** die Krone als **Almuten Figuris** "
+        f"(Tagesherrscher: **{ph['day_ruler_name']}**, Geburts-Planetenstunde: **{ph['hour_ruler_name']}**, {ph['hour_number']}. {ph['period_label']}).\n\n"
+        f"### 2. Firdaria-Lebenszeitachse ({fd['sequence_type']})\n"
+        f"Am Stichtag **{fd['target_date']}** (Alter {fd['age_years']} Jahre) regiert die Hauptperiode **{am['symbol']} {am['name']}** ({am['start_date']} bis {am['end_date']}){sub_clause}.\n\n"
+        f"### 3. Hermetische Lose (Auswahl)\n{lots_lines}"
+    )
+    prompt = (
+        f"Erstelle eine meisterhafte Deutung der arabisch-persischen Astrologie auf Deutsch (Du-Form).\n\n"
+        f"Sect: {pa['sect']} | Almuten Figuris: {alm['name']} ({alm['total']} Punkte)\n"
+        f"Tagesherrscher: {ph['day_ruler_name']} | Planetenstunde: {ph['hour_ruler_name']} ({ph['hour_number']}. {ph['period_label']})\n"
+        f"Pränatale Syzygie: {pa['prenatal_syzygy']['type']} auf {pa['prenatal_syzygy']['formatted']}\n"
+        f"Firdaria ({fd['sequence_type']}): Aktiv {am['name']}"
+        f"{' / Unterperiode ' + asub['name'] if asub else ''}\n"
+        f"Hermetische Lose:\n{lots_lines}\n\n"
+        f"Gliedere in 4 ### Abschnitte: 1. Almuten Figuris (Leitstern des Horoskops), 2. Tages- & Planetenstunde, 3. Aktuelle Firdaria-Zeitqualität, 4. Schlüssel-Lose (Fortuna, Spirit & Co.)."
+    )
+    return _call_near_ai(
+        system_prompt="Du deutest mittelalterliche arabisch-persische Astrologie (Ibn Ezra, Abu Ma'shar, Hermetische Lose) präzise und zugänglich auf Deutsch.",
+        user_prompt=prompt,
+        fallback_text=fallback,
+    )

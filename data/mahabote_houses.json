@@ -1,0 +1,65 @@
+{
+  "meta": {
+    "description": "Burmesische Mahabote-Astrologie (8 Tiere & 7 Häuser)"
+  },
+  "planets": {
+    "1": {"key": "sun", "name": "Sonne", "burmese": "Taninganwe", "symbol": "☉", "element": "Feuer"},
+    "2": {"key": "moon", "name": "Mond", "burmese": "Taninla", "symbol": "☽", "element": "Erde"},
+    "3": {"key": "mars", "name": "Mars", "burmese": "Inga", "symbol": "♂", "element": "Luft"},
+    "4": {"key": "mercury", "name": "Merkur", "burmese": "Boddahu", "symbol": "☿", "element": "Wasser"},
+    "5": {"key": "jupiter", "name": "Jupiter", "burmese": "Kyathabade", "symbol": "♃", "element": "Erde"},
+    "6": {"key": "venus", "name": "Venus", "burmese": "Thaukkya", "symbol": "♀", "element": "Wasser"},
+    "7": {"key": "saturn", "name": "Saturn", "burmese": "Sane", "symbol": "♄", "element": "Feuer"}
+  },
+  "animals": {
+    "sunday": {
+      "label": "Sonntag", "planet_num": 1, "planet": "Sonne", "symbol": "🦅",
+      "animal": "Garuda (Mythischer Vogel)", "direction": "Nordosten", "element": "Feuer",
+      "traits": "Stolz, Großzügigkeit, Führungsanspruch, starke Lebensenergie"
+    },
+    "monday": {
+      "label": "Montag", "planet_num": 2, "planet": "Mond", "symbol": "🐅",
+      "animal": "Tiger", "direction": "Osten", "element": "Erde",
+      "traits": "Wachsamkeit, Intuition, Unabhängigkeit, stille Entschlossenheit"
+    },
+    "tuesday": {
+      "label": "Dienstag", "planet_num": 3, "planet": "Mars", "symbol": "🦁",
+      "animal": "Löwe", "direction": "Südosten", "element": "Luft",
+      "traits": "Mut, Ehrenhaftigkeit, Tatkraft, Beschützerinstinkt"
+    },
+    "wednesday_am": {
+      "label": "Mittwoch (Vormittag)", "planet_num": 4, "planet": "Merkur", "symbol": "🐘",
+      "animal": "Elefant mit Stoßzähnen", "direction": "Süden", "element": "Wasser",
+      "traits": "Neugier, Redekunst, Begeisterungsfähigkeit, Ideenreichtum"
+    },
+    "wednesday_pm": {
+      "label": "Mittwoch (Nachmittag/Abend)", "planet_num": 4, "planet": "Rahu (Nordknoten)", "symbol": "🦣",
+      "animal": "Elefant ohne Stoßzähne (Yahu)", "direction": "Nordwesten", "element": "Äther / Schatten",
+      "traits": "Unkonventionell, tiefgründig, geistige Unabhängigkeit, Wandlungskraft"
+    },
+    "thursday": {
+      "label": "Donnerstag", "planet_num": 5, "planet": "Jupiter", "symbol": "🐀",
+      "animal": "Ratte", "direction": "Westen", "element": "Erde",
+      "traits": "Klugheit, Einfallsreichtum, Beharrlichkeit, Geschicklichkeit"
+    },
+    "friday": {
+      "label": "Freitag", "planet_num": 6, "planet": "Venus", "symbol": "🐹",
+      "animal": "Meerschweinchen", "direction": "Norden", "element": "Wasser",
+      "traits": "Herzenswärme, Geselligkeit, Kunstsinn, Empathie"
+    },
+    "saturday": {
+      "label": "Samstag", "planet_num": 7, "planet": "Saturn", "symbol": "🐉",
+      "animal": "Naga (Drache)", "direction": "Südwesten", "element": "Feuer",
+      "traits": "Tiefgang, Ausdauer, Weisheit, Unerschütterlichkeit"
+    }
+  },
+  "houses": [
+    {"key": "Binga", "de": "Vergänglichkeit & Unruhe", "quality": "herausfordernd", "slot": "bottom-center", "meaning": "Verlangt Wandelbarkeit, Loslassen und bewusstes Meistern von Umbrüchen."},
+    {"key": "Atun", "de": "Glanz & Ansehen", "quality": "günstig", "slot": "middle-left", "meaning": "Bringt Ausstrahlung, Sichtbarkeit, Kreativität und Wertschätzung."},
+    {"key": "Yaza", "de": "Königliche Würde", "quality": "günstig", "slot": "middle-right", "meaning": "Schenkt Autorität, Ausgleich, Weitblick und diplomatisches Geschick."},
+    {"key": "Adipati", "de": "Krone & Führung", "quality": "günstig", "slot": "top-center", "meaning": "Das höchste Haus im Mahabote-Kreuz: Verantwortung, Souveränität und Größe."},
+    {"key": "Marana", "de": "Grenzerfahrung & Tiefe", "quality": "herausfordernd", "slot": "bottom-right", "meaning": "Führt in tiefe Transformationsprozesse und schärft Widerstandskraft."},
+    {"key": "Thike", "de": "Schatz & Ernte", "quality": "günstig", "slot": "middle-center", "meaning": "Steht für Fülle, gesammelte Ressourcen, Wissen und stabile Ergebnisse."},
+    {"key": "Puti", "de": "Sensibilität & Läuterung", "quality": "herausfordernd", "slot": "bottom-left", "meaning": "Erfordert Achtsamkeit für Gesundheit, Grenzen und innere Erneuerung."}
+  ]
+}
