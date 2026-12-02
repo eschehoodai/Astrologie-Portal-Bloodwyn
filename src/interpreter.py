@@ -1349,3 +1349,228 @@ def generate_persian_arabic_interpretation(pa_data: dict[str, Any]) -> dict[str,
         user_prompt=prompt,
         fallback_text=fallback,
     )
+
+
+def generate_ethiopian_interpretation(eth_data: dict[str, Any]) -> dict[str, Any]:
+    et = eth_data.get("ethiopian", eth_data)
+    ed = et["ethiopian_date"]
+    ev = et["evangelist"]
+    aw = et["awde_sign"]
+    wd = et["weekday"]
+    res_sign = et["name_resonance"]["sign"]
+    res_text = f"Über deinen Namen schwingt zusätzlich **{res_sign['name']} ({res_sign['de']})** mit." if res_sign else ""
+    fallback = (
+        f"### 1. Dein äthiopisches Geburtsdatum: {ed['display']}\n"
+        f"Geboren im Monat **{ed['month_name']}** ({ed['season']}): {ed['meaning']}. "
+        f"Dein Geburtsjahr steht unter dem Evangelisten **{ev['symbol']} {ev['name']}** ({ev['element']} – {ev['theme']}).\n\n"
+        f"### 2. Awde Negest & Wochentag ({wd['amharic']})\n"
+        f"Dein Awde-Negest-Zeichen ist **{aw['name']} ({aw['de']})** ({aw['element']}, Planet **{aw['planet']}**, Glückstag **{aw['lucky_day']}**): {aw['traits']} "
+        f"Am **{wd['de']} ({wd['amharic']})** gilt: {wd['quality']}. {res_text}"
+    )
+    prompt = (
+        f"Deute dieses äthiopische Geburtsprofil (13-Monate-Kalender & Awde Negest) auf Deutsch (Du-Form).\n\n"
+        f"Datum: {ed['display']} ({ed['season']}) | Evangelist: {ev['name']} ({ev['theme']})\n"
+        f"Awde Negest: {aw['name']} ({aw['de']}, {aw['element']}, {aw['planet']}) – {aw['traits']}\n"
+        f"Wochentag: {wd['de']} ({wd['amharic']}) – {wd['quality']}\n\n"
+        f"Gliedere in 3 ### Abschnitte: 1. Äthiopisches Jahr & Evangelist, 2. Awde-Negest-Charakter & Element, 3. Wochentag & Alltagsimpuls."
+    )
+    return _call_near_ai(
+        system_prompt="Du deutest äthiopische Kalender- & Awde-Negest-Astrologie respektvoll, klar und alltagsnah auf Deutsch.",
+        user_prompt=prompt,
+        fallback_text=fallback,
+    )
+
+
+def generate_malagasy_interpretation(mg_data: dict[str, Any]) -> dict[str, Any]:
+    mg = mg_data.get("malagasy", mg_data)
+    lv = mg["lunar_vintana"]
+    sv = mg["solar_vintana"]
+    tale = mg["sikidy_tableau"][0]
+    haja = mg["sikidy_tableau"][10]
+    fallback = (
+        f"### 1. Dein Vintana-Schicksal: {lv['name']} ({lv['direction']})\n"
+        f"Dein Mond-Vintana ist **{lv['name']}** (*{lv['type']}*, {lv['strength']}), ergänzt durch das Sonnen-Vintana **{sv['name']}** ({sv['direction']}). "
+        f"{lv['meaning']} **Achtsamkeits-Hinweis (Fady):** {lv['fady']}.\n\n"
+        f"### 2. Dein Sikidy-Geomantie-Tableau\n"
+        f"- **Tale (Fragesteller):** **{tale['name']}** – {tale['meaning']}\n"
+        f"- **Haja (Ergebnis):** **{haja['name']}** – {haja['meaning']}"
+    )
+    prompt = (
+        f"Deute dieses madagassische Vintana- & Sikidy-Profil auf Deutsch (Du-Form).\n\n"
+        f"Mond-Vintana: {lv['name']} ({lv['type']}, {lv['direction']}, {lv['strength']}) – {lv['meaning']} | Fady: {lv['fady']}\n"
+        f"Sonnen-Vintana: {sv['name']} ({sv['direction']})\n"
+        f"Sikidy Tale: {tale['name']} ({tale['meaning']}) | Haja: {haja['name']} ({haja['meaning']})\n\n"
+        f"Gliedere in 3 ### Abschnitte: 1. Vintana & Himmelsrichtung im Haus, 2. Stärken & Fady-Ausgleich, 3. Sikidy-Botschaft."
+    )
+    return _call_near_ai(
+        system_prompt="Du deutest madagassische Vintana-Kosmologie und Sikidy-Geomantie kundig und einfühlsam auf Deutsch.",
+        user_prompt=prompt,
+        fallback_text=fallback,
+    )
+
+
+def generate_west_african_interpretation(wa_data: dict[str, Any]) -> dict[str, Any]:
+    wa = wa_data.get("west_african", wa_data)
+    ak = wa["akan"]
+    ifa = wa["ifa"]
+    fallback = (
+        f"### 1. Dein Akan-Seelenname (Kradin): {ak['soul_name']}\n"
+        f"Geboren am **{ak['weekday']} ({ak['akan_day']})** unter der Gottheit **{ak['deity']}** ({ak['element']}): {ak['traits']}\n\n"
+        f"### 2. Yoruba Ifá-Odu #{ifa['odu_number']}: {ifa['odu_name']}\n"
+        f"- **Rechter Pfad ({ifa['right_leg']['name']}):** {ifa['right_leg']['theme']}\n"
+        f"- **Linker Pfad ({ifa['left_leg']['name']}):** {ifa['left_leg']['theme']}\n\n"
+        f"### 3. Impuls für deinen Ori (Lebensweg)\n"
+        f"Verbinde die {ak['element']}-Qualität von **{ak['soul_name']}** mit der Klarheit von **{ifa['odu_name']}**, um deine innere Bestimmung ruhig zu entfalten."
+    )
+    prompt = (
+        f"Erstelle eine respektvolle, tiefgründige Deutung dieses westafrikanischen Profils (Akan Kradin & Yoruba Ifá-Odu) auf Deutsch (Du-Form).\n\n"
+        f"Akan-Tag: {ak['weekday']} ({ak['akan_day']}) | Seelenname: {ak['soul_name']} | Gottheit: {ak['deity']} | Element: {ak['element']} – {ak['traits']}\n"
+        f"Ifá-Odu #{ifa['odu_number']}: {ifa['odu_name']} ({ifa['right_leg']['name']}: {ifa['right_leg']['theme']} / {ifa['left_leg']['name']}: {ifa['left_leg']['theme']})\n\n"
+        f"Gliedere in 3 ### Abschnitte: 1. Akan-Seelenname & Charakter, 2. Die Botschaft deines Ifá-Odu, 3. Alltagsimpuls."
+    )
+    return _call_near_ai(
+        system_prompt="Du deutest Akan-Kradin-Seelennamen und Yoruba-Ifá-Odu kulturell respektvoll und lebensnah auf Deutsch.",
+        user_prompt=prompt,
+        fallback_text=fallback,
+    )
+
+
+def generate_maori_interpretation(maori_data: dict[str, Any]) -> dict[str, Any]:
+    mr = maori_data.get("maori", maori_data)
+    bn = mr["birth_night"]
+    tn = mr["target_night"]
+    sn = mr["season"]
+    fallback = (
+        f"### 1. Deine Geburts-Mondnacht (Maramataka): {bn['name']} (Nacht {bn['night_number']}/30)\n"
+        f"Energie-Level: **{bn['energy']}** · Fokus: **{bn['focus']}**. {bn['description']}\n\n"
+        f"### 2. Aktuelle Mondnacht ({mr['target_date']}): {tn['name']}\n"
+        f"Heute trägt der Mond die Qualität **{tn['energy']}** ({tn['focus']}): {tn['description']}\n\n"
+        f"### 3. Matariki & Jahreszeit\n"
+        f"Aktuelle Phase auf der Südhalbkugel: **{sn['name']}** – {sn['theme']} Nächstes **Matariki** in **{mr['matariki']['days_until']} Tagen**."
+    )
+    prompt = (
+        f"Deute dieses Māori-Maramataka-Profil auf Deutsch (Du-Form).\n\n"
+        f"Geburtsnacht: {bn['name']} (Nacht {bn['night_number']}, Energie {bn['energy']}, Fokus {bn['focus']}) – {bn['description']}\n"
+        f"Heutige Nacht ({mr['target_date']}): {tn['name']} (Energie {tn['energy']}) – {tn['description']}\n"
+        f"Jahreszeit: {sn['name']} | Nächstes Matariki in {mr['matariki']['days_until']} Tagen\n\n"
+        f"Gliedere in 3 ### Abschnitte: 1. Deine Geburts-Mondnacht, 2. Heutiger Rhythmus (Maramataka), 3. Einklang mit Matariki & Natur."
+    )
+    return _call_near_ai(
+        system_prompt="Du deutest den Māori-Mondkalender (Maramataka) naturverbunden, achtsam und präzise auf Deutsch.",
+        user_prompt=prompt,
+        fallback_text=fallback,
+    )
+
+
+def generate_korean_tojeong_interpretation(kr_data: dict[str, Any]) -> dict[str, Any]:
+    kr = kr_data.get("korean_tojeong", kr_data)
+    sg = kr["sang_gwae"]
+    jg = kr["jung_gwae"]
+    hg = kr["ha_gwae"]
+    fallback = (
+        f"### 1. Dein Tojeong-Bigyeol-Code {kr['code']} (Zieljahr {kr['target_year']})\n"
+        f"Mit dem traditionellen koreanischen Alter **{kr['korean_age']}** bildet dein Chart den Code **{kr['code']}**:\n"
+        f"- **Oberes Trigramm (Sang-gwae {sg['digit']}):** {sg['trigram']} – {sg['theme']}\n"
+        f"- **Mitte (Jung-gwae {jg['digit']}):** {jg['title']} – {jg['theme']}\n"
+        f"- **Basis (Ha-gwae {hg['digit']}):** {hg['title']} – {hg['theme']}\n\n"
+        f"### 2. Jahresstrategie {kr['target_year']}\n"
+        f"Nutze das Fundament von **{hg['title']}** und richte deine Entscheidungen auf das Jahresmotto **{jg['title']}** aus."
+    )
+    prompt = (
+        f"Deute diese koreanische Tojeong-Bigyeol-Jahresprognose auf Deutsch (Du-Form).\n\n"
+        f"Zieljahr: {kr['target_year']} | Koreanisches Alter: {kr['korean_age']} | Code: {kr['code']}\n"
+        f"Sang-gwae: {sg['trigram']} ({sg['theme']})\n"
+        f"Jung-gwae: {jg['title']} ({jg['theme']})\n"
+        f"Ha-gwae: {hg['title']} ({hg['theme']})\n\n"
+        f"Gliedere in 3 ### Abschnitte: 1. Gesamtbild des Codes {kr['code']}, 2. Beruf, Beziehungen & Finanzen, 3. Beste Taktik durch die Jahreszeiten."
+    )
+    return _call_near_ai(
+        system_prompt="Du deutest koreanisches Tojeong Bigyeol (토정비결) weise, strukturiert und lebensnah auf Deutsch.",
+        user_prompt=prompt,
+        fallback_text=fallback,
+    )
+
+
+def generate_thai_thaksa_interpretation(th_data: dict[str, Any]) -> dict[str, Any]:
+    th = th_data.get("thai_thaksa", th_data)
+    bp = th["birth_planet"]
+    si = th["lucky_si"]
+    kl = th["caution_kalakini"]
+    tj = th["thaksa_jorn"]
+    fallback = (
+        f"### 1. Dein thailändischer Geburtsplanet: {bp['symbol']} {bp['name']} ({bp['thai']})\n"
+        f"Dein **Bariwan** (Kern & Umfeld) liegt auf **{bp['name']}** ({bp['direction']}, Element **{bp['element']}**).\n\n"
+        f"### 2. Glücks- und Achtsamkeitsfarben (Si & Kalakini)\n"
+        f"- **Si (Glück & Segen):** **{si['name']}** → Glücksfarbe **{si['color']}** ({si['direction']})\n"
+        f"- **Kalakini (Achtsamkeit):** **{kl['name']}** → Farbe **{kl['color']}** bei wichtigen Terminen sparsam einsetzen\n\n"
+        f"### 3. Jahresumlauf (Thaksa Jorn · Alter {tj['age_years']})\n"
+        f"Zum Stichtag **{tj['target_date']}** steht **Bariwan** auf **{tj['ruling_bariwan']['planet_name']}**, während **{tj['lucky_si']['planet_name']}** ({tj['lucky_si']['color']}) dein Jahresglück stärkt."
+    )
+    prompt = (
+        f"Deute dieses thailändische Maha-Thaksa-Horoskop auf Deutsch (Du-Form).\n\n"
+        f"Geburtsplanet (Bariwan): {bp['name']} ({bp['direction']}, {bp['element']})\n"
+        f"Si (Glück): {si['name']} ({si['color']}) | Kalakini: {kl['name']} ({kl['color']})\n"
+        f"Thaksa Jorn (Alter {tj['age_years']}): Jahres-Bariwan {tj['ruling_bariwan']['planet_name']}, Jahres-Si {tj['lucky_si']['planet_name']}\n\n"
+        f"Gliedere in 3 ### Abschnitte: 1. Geburtsplanet & Ausstrahlung, 2. Farben, Richtungen & Alltagstipps, 3. Aktueller Jahresumlauf (Thaksa Jorn)."
+    )
+    return _call_near_ai(
+        system_prompt="Du deutest thailändische Maha-Thaksa-Astrologie praxisnah, herzlich und klar auf Deutsch.",
+        user_prompt=prompt,
+        fallback_text=fallback,
+    )
+
+
+def generate_javanese_weton_interpretation(jw_data: dict[str, Any]) -> dict[str, Any]:
+    jw = jw_data.get("javanese_weton", jw_data)
+    b = jw["birth"]
+    t = jw["target"]
+    fallback = (
+        f"### 1. Dein Geburts-Weton: {b['label']} (Neptu {b['neptu']})\n"
+        f"Die Kombination aus **{b['saptawara']['name']}** ({b['saptawara']['de']}, Neptu {b['saptawara']['neptu']}) "
+        f"und dem Markttag **{b['pasaran']['name']}** ({b['pasaran']['direction']}, Neptu {b['pasaran']['neptu']}) ergibt **Neptu {b['neptu']}**.\n\n"
+        f"### 2. Primbon-Jawa-Klassen\n"
+        f"- **Pancasuda ({b['pancasuda']['name']}):** {b['pancasuda']['meaning']}\n"
+        f"- **Rakam ({b['rakam']['name']}):** {b['rakam']['meaning']}\n\n"
+        f"### 3. Selapan-Rhythmus ({t['date_iso']})\n"
+        f"Der Stichtag ist **{t['label']}** (Neptu {t['neptu']}). Dein nächstes 35-Tage-*Selapan*-Jubiläum ist in **{jw['selapan']['days_until_next_selapan']} Tagen**."
+    )
+    prompt = (
+        f"Deute dieses javanische Weton- & Primbon-Jawa-Profil auf Deutsch (Du-Form).\n\n"
+        f"Weton: {b['label']} (Neptu {b['neptu']}) | Pasaran-Richtung: {b['pasaran']['direction']} ({b['pasaran']['element']})\n"
+        f"Pancasuda: {b['pancasuda']['name']} – {b['pancasuda']['meaning']}\n"
+        f"Rakam: {b['rakam']['name']} – {b['rakam']['meaning']}\n"
+        f"Stichtag {t['date_iso']}: {t['label']} | Nächstes Selapan in {jw['selapan']['days_until_next_selapan']} Tagen\n\n"
+        f"Gliedere in 3 ### Abschnitte: 1. Weton & Neptu-Energie, 2. Charakter nach Primbon Jawa, 3. Selapan-Rhythmus & günstige Tage."
+    )
+    return _call_near_ai(
+        system_prompt="Du deutest javanisches Weton und Primbon Jawa respektvoll, warmherzig und alltagstauglich auf Deutsch.",
+        user_prompt=prompt,
+        fallback_text=fallback,
+    )
+
+
+def generate_inca_anden_interpretation(inc_data: dict[str, Any]) -> dict[str, Any]:
+    inc = inc_data.get("inca_anden", inc_data)
+    fest = inc["festival"]
+    dc = inc["dark_constellation"]
+    am = inc["anden_month"]
+    fallback = (
+        f"### 1. Dein Sonnenfest im Andenkreis: {fest['name']}\n"
+        f"Geboren im Anden-Monat **{am['name']}** ({am['meaning']}), im Wirkungsfeld von **{fest['name']}** ({fest['season']} · **{fest['world']}**): {fest['theme']}\n\n"
+        f"### 2. Dein Dunkelwolken-Sternbild: {dc['symbol']} {dc['name']}\n"
+        f"Verbunden mit der Andenwelt **{dc['world']}**: {dc['traits']}\n\n"
+        f"### 3. Impuls des Chakana-Kreuzes\n"
+        f"Pflege die Balance (*Ayni* – heiliges Geben und Nehmen) zwischen deinen Wurzeln und deiner Vision."
+    )
+    prompt = (
+        f"Deute diese Inka-/Anden-Kosmologie auf Deutsch (Du-Form).\n\n"
+        f"Sonnenfest: {fest['name']} ({fest['season']}, {fest['world']}) – {fest['theme']}\n"
+        f"Anden-Monat: {am['name']} ({am['meaning']})\n"
+        f"Dunkelwolken-Sternbild: {dc['name']} ({dc['world']}) – {dc['traits']}\n\n"
+        f"Gliedere in 3 ### Abschnitte: 1. Raymi-Sonnenkreis & Anden-Monat, 2. Botschaft deines Dunkelwolken-Tieres, 3. Chakana & Ayni im Alltag."
+    )
+    return _call_near_ai(
+        system_prompt="Du deutest Inka- und Anden-Kosmologie (Chakana, Raymi, Dunkelwolken) respektvoll, naturverbunden und klar auf Deutsch.",
+        user_prompt=prompt,
+        fallback_text=fallback,
+    )

@@ -1,0 +1,37 @@
+{
+  "meta": {
+    "description": "Māori Maramataka (30 Mondnächte) & Matariki-Jahreszeiten"
+  },
+  "nights": [
+    {"index": 0, "name": "Whiro", "energy": "Ruhe", "focus": "Einkehr & Planung", "description": "Neumondnacht: Zeit der Stille, Reflexion und innerer Klärung."},
+    {"index": 1, "name": "Tirea", "energy": "Mittel", "focus": "Erste Schritte", "description": "Die schmale Sichel erscheint; behutsam neue Ideen säen."},
+    {"index": 2, "name": "Hoata", "energy": "Hoch", "focus": "Aufbruch & Klarheit", "description": "Wachsende Energie, günstig für Austausch und Planung."},
+    {"index": 3, "name": "Ōuenuku", "energy": "Hoch", "focus": "Verbindung & Gemeinschaft", "description": "Licht des Regenbogens: harmonische Begegnungen."},
+    {"index": 4, "name": "Okoro", "energy": "Hoch", "focus": "Kreativität & Kooperation", "description": "Leichte, fröhliche Energie für gemeinsame Projekte."},
+    {"index": 5, "name": "Tamatea-ā-ngana", "energy": "Mittel", "focus": "Achtsamkeit", "description": "Wechselhafte Winde; fokussiert bleiben und nichts erzwingen."},
+    {"index": 6, "name": "Tamatea-āio", "energy": "Mittel", "focus": "Ruhe & Ausgleich", "description": "Beruhigung der Strömung; gute Zeit für Ordnungsarbeiten."},
+    {"index": 7, "name": "Tamatea-whakapau", "energy": "Mittel", "focus": "Vorbereitung", "description": "Abschluss der Tamatea-Phase; Kraft sammeln."},
+    {"index": 8, "name": "Huna", "energy": "Ruhe", "focus": "Verborgenes & Schutz", "description": "Zurückgezogene Nacht: innere Arbeit und Pflege des Zuhauses."},
+    {"index": 9, "name": "Ari", "energy": "Mittel", "focus": "Beobachtung", "description": "Klarer Blick auf Details und stille Zeichen."},
+    {"index": 10, "name": "Mawharu", "energy": "Hoch", "focus": "Fülle & Natur", "description": "Sehr produktive Nacht für greifbare Ergebnisse."},
+    {"index": 11, "name": "Ōhua", "energy": "Hoch", "focus": "Wachstum", "description": "Kraftvolle Aufwärtsbewegung vor dem Vollmond."},
+    {"index": 12, "name": "Atua", "energy": "Mittel", "focus": "Spiritualität & Dank", "description": "Zeit für Besinnung und Wertschätzung."},
+    {"index": 13, "name": "Ōturu", "energy": "Hoch", "focus": "Vollmond-Vorabend", "description": "Hohe Sichtbarkeit, Strahlkraft und Entscheidungsfreude."},
+    {"index": 14, "name": "Turu", "energy": "Hoch", "focus": "Vollmond / Gipfel", "description": "Starke Manifestationskraft und volle geistige Präsenz."},
+    {"index": 15, "name": "Rākaunui", "energy": "Hoch", "focus": "Vollmond / Ernte", "description": "Höhepunkt des Zyklus: Fülle, Begeisterung und Gemeinschaft."},
+    {"index": 16, "name": "Rākaumatohi", "energy": "Mittel", "focus": "Weitergabe", "description": "Sanfter Übergang nach dem Vollmond; Teilen von Wissen."},
+    {"index": 17, "name": "Takirau", "energy": "Mittel", "focus": "Sortieren", "description": "Günstig für strukturiertes Arbeiten und klaren Abschluss."},
+    {"index": 18, "name": "Oike", "energy": "Ruhe", "focus": "Entschleunigung", "description": "Energie sinkt ab; Fokus auf Regeneration."},
+    {"index": 19, "name": "Korekore-te-whiwhia", "energy": "Ruhe", "focus": "Loslassen", "description": "Pause von großen Entscheidungen; Bestehendes pflegen."},
+    {"index": 20, "name": "Korekore-te-rawea", "energy": "Ruhe", "focus": "Geduld", "description": "Ruhiges Tempo, Achtsamkeit für Gesundheit."},
+    {"index": 21, "name": "Korekore-piri-ki-ngā-Tangaroa", "energy": "Mittel", "focus": "Übergang", "description": "Vorbereitung auf die starke Tangaroa-Welle."},
+    {"index": 22, "name": "Tangaroa-ā-mua", "energy": "Hoch", "focus": "Produktivität", "description": "Starke Meeresenergie: Tatkraft und klare Umsetzung."},
+    {"index": 23, "name": "Tangaroa-ā-roto", "energy": "Hoch", "focus": "Schöpferkraft", "description": "Besonders fruchtbare Zeit für tiefe Arbeit."},
+    {"index": 24, "name": "Tangaroa-kiokio", "energy": "Mittel", "focus": "Abschluss", "description": "Letzte hohe Welle vor dem Ausklang."},
+    {"index": 25, "name": "Ōtāne", "energy": "Hoch", "focus": "Wachstum & Heilung", "description": "Nährende Waldkraft: Erholung, Lernen, Pflege."},
+    {"index": 26, "name": "Ōrongonui", "energy": "Hoch", "focus": "Harmonie & Fülle", "description": "Friedvolle, gesegnete Nacht für Beziehungen."},
+    {"index": 27, "name": "Mauri", "energy": "Mittel", "focus": "Lebenskraft sammeln", "description": "Bewahren der eigenen Energie am Zyklusende."},
+    {"index": 28, "name": "Ōmutu", "energy": "Ruhe", "focus": "Stille", "description": "Rückzug vor der dunklen Neumondnacht."},
+    {"index": 29, "name": "Mutuwhenua", "energy": "Ruhe", "focus": "Dunkler Mond / Reset", "description": "Abschluss des Mondzyklus, Loslassen und Erneuerung."}
+  ]
+}

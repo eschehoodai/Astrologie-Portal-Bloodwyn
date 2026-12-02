@@ -7,16 +7,16 @@ window.PortalModules = (() => {
   const SVG_NS = "http://www.w3.org/2000/svg";
 
   const BAZI_COLORS = {
-    Holz: "#65c47f",
-    Feuer: "#f07b6b",
-    Erde: "#e6b85c",
-    Metall: "#c7d2e8",
-    Wasser: "#68b5e8",
+    Holz: "#6e9678",
+    Feuer: "#c76852",
+    Erde: "#c9a86a",
+    Metall: "#dfd8ca",
+    Wasser: "#5d84a6",
   };
 
   const CENTER_POS = {
     head: { x: 210, y: 52, shape: "tri-up", color: "#f0c96b", label: "Kopf" },
-    ajna: { x: 210, y: 128, shape: "tri-down", color: "#65c47f", label: "Ajna" },
+    ajna: { x: 210, y: 128, shape: "tri-down", color: "#6e9678", label: "Ajna" },
     throat: { x: 210, y: 212, shape: "rect", color: "#c98a5b", label: "Kehle" },
     g: { x: 210, y: 304, shape: "diamond", color: "#ecc26c", label: "G" },
     heart: { x: 305, y: 334, shape: "tri-small", color: "#e86f7c", label: "Herz" },
@@ -161,7 +161,7 @@ window.PortalModules = (() => {
         showAspects: true,
         colorMode: "standard",
         showMinor: false,
-        extraMarkers: [{ key: "fortune", name: "Glückspunkt", symbol: "⊗", longitude: lot.longitude, formatted: lot.formatted, color: "#5fd4c3" }],
+        extraMarkers: [{ key: "fortune", name: "Glückspunkt", symbol: "⊗", longitude: lot.longitude, formatted: lot.formatted, color: "#6e9678" }],
       }
     );
 
@@ -291,8 +291,8 @@ window.PortalModules = (() => {
         colorMode: "standard",
         showMinor: true,
         extraMarkers: [
-          { key: "south_node", name: "Südknoten", symbol: "☋", longitude: na.south_node.longitude, formatted: na.south_node.formatted, color: "#a78bfa" },
-          { key: "vertex", name: "Vertex", symbol: "Vx", longitude: vx.longitude, formatted: vx.formatted, color: "#5fd4c3" },
+          { key: "south_node", name: "Südknoten", symbol: "☋", longitude: na.south_node.longitude, formatted: na.south_node.formatted, color: "#8e78a6" },
+          { key: "vertex", name: "Vertex", symbol: "Vx", longitude: vx.longitude, formatted: vx.formatted, color: "#6e9678" },
         ],
       }
     );
@@ -354,7 +354,7 @@ window.PortalModules = (() => {
         showAspects: true,
         colorMode: "huber",
         showMinor: true,
-        extraMarkers: [{ key: "age_point", name: "Alterspunkt (AP)", symbol: "AP", longitude: ap.longitude, formatted: `${ap.formatted} (Haus ${ap.house})`, color: "#e6b85c" }],
+        extraMarkers: [{ key: "age_point", name: "Alterspunkt (AP)", symbol: "AP", longitude: ap.longitude, formatted: `${ap.formatted} (Haus ${ap.house})`, color: "#c9a86a" }],
       }
     );
 
@@ -453,7 +453,7 @@ window.PortalModules = (() => {
       svg.appendChild(
         svgEl("line", {
           x1: pa.x, y1: pa.y, x2: pb.x, y2: pb.y,
-          stroke: "#233054", "stroke-width": 4, "stroke-linecap": "round",
+          stroke: "rgba(201,168,106,0.28)", "stroke-width": 4, "stroke-linecap": "round",
         })
       );
     }
@@ -462,9 +462,9 @@ window.PortalModules = (() => {
     for (const ch of hd.active_channels || []) {
       const key = [ch.center_a, ch.center_b].sort().join("|");
       const sources = new Set([ch.gate_a_source, ch.gate_b_source]);
-      let stroke = "#5fd4c3";
-      if (sources.size === 1 && sources.has("personality")) stroke = "#e6b85c";
-      else if (sources.size === 1 && sources.has("design")) stroke = "#f07b96";
+      let stroke = "#6e9678";
+      if (sources.size === 1 && sources.has("personality")) stroke = "#c9a86a";
+      else if (sources.size === 1 && sources.has("design")) stroke = "#c76852";
       activePairs.set(key, { a: ch.center_a, b: ch.center_b, stroke, label: `${ch.id} ${ch.name}` });
     }
 
@@ -484,8 +484,8 @@ window.PortalModules = (() => {
     const definedSet = new Set(hd.defined_centers || []);
     for (const [key, cfg] of Object.entries(CENTER_POS)) {
       const isDef = definedSet.has(key);
-      const fill = isDef ? cfg.color : "#111930";
-      const stroke = isDef ? "#fff2cf" : "#44588a";
+      const fill = isDef ? cfg.color : "#0f0e13";
+      const stroke = isDef ? "#f2ece1" : "rgba(201,168,106,0.45)";
       const strokeW = isDef ? 2 : 1.6;
       const g = svgEl("g");
       const { x, y, shape } = cfg;
@@ -514,7 +514,7 @@ window.PortalModules = (() => {
 
       const label = svgEl("text", {
         x, y: y + (shape === "tri-up" ? 8 : shape === "tri-down" ? -6 : 2),
-        fill: isDef ? "#101422" : "#9aa7c7",
+        fill: isDef ? "#0c0b0f" : "#9b9284",
         "font-size": 11,
         "font-weight": 700,
         "text-anchor": "middle",
@@ -650,7 +650,7 @@ window.PortalModules = (() => {
           <span class="mono">${e.percent}%</span>
         </div>
         <div class="el-track">
-          <div class="el-fill" style="width:${e.percent}%;background:${BAZI_COLORS[e.element] || "#e6b85c"}"></div>
+          <div class="el-fill" style="width:${e.percent}%;background:${BAZI_COLORS[e.element] || "#c9a86a"}"></div>
         </div>
       </div>
     `
@@ -778,9 +778,9 @@ window.PortalModules = (() => {
       return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
     };
 
-    svg.appendChild(svgEl("circle", { cx, cy, r: rOuter + 6, fill: "#0d1326", stroke: "#293860", "stroke-width": 1.5 }));
-    svg.appendChild(svgEl("circle", { cx, cy, r: rOuter - 38, fill: "none", stroke: "#2d3c66", "stroke-width": 1 }));
-    svg.appendChild(svgEl("circle", { cx, cy, r: rInner, fill: "#10172d", stroke: "#2d3c66", "stroke-width": 1.2 }));
+    svg.appendChild(svgEl("circle", { cx, cy, r: rOuter + 6, fill: "#0a090d", stroke: "rgba(201,168,106,0.42)", "stroke-width": 1.5 }));
+    svg.appendChild(svgEl("circle", { cx, cy, r: rOuter - 38, fill: "none", stroke: "rgba(201,168,106,0.34)", "stroke-width": 1 }));
+    svg.appendChild(svgEl("circle", { cx, cy, r: rInner, fill: "#0e0d12", stroke: "rgba(201,168,106,0.34)", "stroke-width": 1.2 }));
 
     // Grad-Skala
     const tickCount = modulus === 22.5 ? 45 : 90;
@@ -790,10 +790,10 @@ window.PortalModules = (() => {
       const isMajor = modulus === 90 ? i % 10 === 0 : i % 5 === 0;
       const p1 = pt(rOuter - 38, deg);
       const p2 = pt(rOuter - 38 + (isMajor ? 14 : 7), deg);
-      svg.appendChild(svgEl("line", { x1: p1.x, y1: p1.y, x2: p2.x, y2: p2.y, stroke: isMajor ? "#e6b85c" : "#4b5f94", "stroke-width": isMajor ? 1.6 : 0.8 }));
+      svg.appendChild(svgEl("line", { x1: p1.x, y1: p1.y, x2: p2.x, y2: p2.y, stroke: isMajor ? "#c9a86a" : "rgba(201,168,106,0.38)", "stroke-width": isMajor ? 1.6 : 0.8 }));
       if (isMajor) {
         const lp = pt(rOuter - 16, deg);
-        const t = svgEl("text", { x: lp.x, y: lp.y, fill: "#cbd5ee", "font-size": 10.5, "font-family": "var(--mono)", "text-anchor": "middle", "dominant-baseline": "central" });
+        const t = svgEl("text", { x: lp.x, y: lp.y, fill: "#dfd8ca", "font-size": 10.5, "font-family": "var(--mono)", "text-anchor": "middle", "dominant-baseline": "central" });
         t.textContent = `${val.toFixed(modulus === 22.5 ? 1 : 0)}°`;
         svg.appendChild(t);
       }
@@ -804,10 +804,10 @@ window.PortalModules = (() => {
       const d = dialToDeg(activeFactor.dial_deg);
       const a1 = pt(rOuter - 42, d);
       const a2 = pt(rOuter - 42, d + 180);
-      svg.appendChild(svgEl("line", { x1: a1.x, y1: a1.y, x2: a2.x, y2: a2.y, stroke: "#f07b96", "stroke-width": 2, "stroke-dasharray": "6 4", "stroke-opacity": 0.85 }));
+      svg.appendChild(svgEl("line", { x1: a1.x, y1: a1.y, x2: a2.x, y2: a2.y, stroke: "#c76852", "stroke-width": 2, "stroke-dasharray": "6 4", "stroke-opacity": 0.85 }));
       const b1 = pt(rInner, d + 90);
       const b2 = pt(rInner, d - 90);
-      svg.appendChild(svgEl("line", { x1: b1.x, y1: b1.y, x2: b2.x, y2: b2.y, stroke: "rgba(95, 212, 195, 0.35)", "stroke-width": 1.2, "stroke-dasharray": "3 3" }));
+      svg.appendChild(svgEl("line", { x1: b1.x, y1: b1.y, x2: b2.x, y2: b2.y, stroke: "rgba(110, 150, 120, 0.35)", "stroke-width": 1.2, "stroke-dasharray": "3 3" }));
     }
 
     // Faktoren radial staffeln, um Überlappungen auf der Scheibe zu vermeiden
@@ -833,12 +833,12 @@ window.PortalModules = (() => {
       const isTnp = f.group === "Transneptuner (TNP)";
       const isAxis = f.group === "Achse";
       const isSelected = activeFactor && f.key === activeFactor.key;
-      const strokeCol = isSelected ? "#f07b96" : isTnp ? "#a78bfa" : isAxis ? "#e6b85c" : "#5fd4c3";
+      const strokeCol = isSelected ? "#c76852" : isTnp ? "#8e78a6" : isAxis ? "#c9a86a" : "#6e9678";
 
-      svg.appendChild(svgEl("line", { x1: pTick.x, y1: pTick.y, x2: pNode.x, y2: pNode.y, stroke: "rgba(154,167,199,0.3)", "stroke-width": 1 }));
+      svg.appendChild(svgEl("line", { x1: pTick.x, y1: pTick.y, x2: pNode.x, y2: pNode.y, stroke: "rgba(201,168,106,0.3)", "stroke-width": 1 }));
       const g = svgEl("g", { style: "cursor: pointer;" });
-      g.appendChild(svgEl("circle", { cx: pNode.x, cy: pNode.y, r: 13.5, fill: isSelected ? "#34192b" : "#151f3b", stroke: strokeCol, "stroke-width": isSelected ? 2.2 : 1.4 }));
-      const txt = svgEl("text", { x: pNode.x, y: pNode.y, fill: "#f3f5fa", "font-size": f.symbol.length > 1 ? 10 : 13.5, "font-weight": 700, "text-anchor": "middle", "dominant-baseline": "central" });
+      g.appendChild(svgEl("circle", { cx: pNode.x, cy: pNode.y, r: 13.5, fill: isSelected ? "#34192b" : "#15141a", stroke: strokeCol, "stroke-width": isSelected ? 2.2 : 1.4 }));
+      const txt = svgEl("text", { x: pNode.x, y: pNode.y, fill: "#f2ece1", "font-size": f.symbol.length > 1 ? 10 : 13.5, "font-weight": 700, "text-anchor": "middle", "dominant-baseline": "central" });
       txt.textContent = f.symbol;
       g.appendChild(txt);
 
@@ -860,10 +860,10 @@ window.PortalModules = (() => {
       svg.appendChild(g);
     }
 
-    const cTitle = svgEl("text", { x: cx, y: cy - 8, fill: "#f3f5fa", "font-size": 13, "font-weight": 700, "text-anchor": "middle" });
+    const cTitle = svgEl("text", { x: cx, y: cy - 8, fill: "#f2ece1", "font-size": 13, "font-weight": 700, "text-anchor": "middle" });
     cTitle.textContent = `${modulus}°-Scheibe`;
     svg.appendChild(cTitle);
-    const cSub = svgEl("text", { x: cx, y: cy + 12, fill: "#e6b85c", "font-size": 10.5, "font-family": "var(--mono)", "text-anchor": "middle" });
+    const cSub = svgEl("text", { x: cx, y: cy + 12, fill: "#c9a86a", "font-size": 10.5, "font-family": "var(--mono)", "text-anchor": "middle" });
     cSub.textContent = activeFactor ? `Achse: ${activeFactor.symbol} (${activeFactor.dial_deg.toFixed(1)}°)` : "";
     svg.appendChild(cSub);
   }
@@ -1224,20 +1224,20 @@ window.PortalModules = (() => {
         const isLagna = signIdx === chartObj.lagna_sign;
         svg.appendChild(svgEl("rect", {
           x, y, width: 100, height: 100,
-          fill: isLagna ? "rgba(230, 184, 92, 0.12)" : "#161f38",
-          stroke: isLagna ? "#e6b85c" : "#263357",
+          fill: isLagna ? "rgba(201, 168, 106, 0.12)" : "#15141a",
+          stroke: isLagna ? "#c9a86a" : "rgba(201,168,106,0.28)",
           "stroke-width": isLagna ? "1.8" : "1.2",
         }));
 
         if (isLagna) {
-          svg.appendChild(svgEl("line", { x1: x, y1: y + 24, x2: x + 24, y2: y, stroke: "#e6b85c", "stroke-width": "1.6" }));
-          const lg = svgEl("text", { x: x + 6, y: y + 14, fill: "#e6b85c", "font-size": "10", "font-weight": "700" });
+          svg.appendChild(svgEl("line", { x1: x, y1: y + 24, x2: x + 24, y2: y, stroke: "#c9a86a", "stroke-width": "1.6" }));
+          const lg = svgEl("text", { x: x + 6, y: y + 14, fill: "#c9a86a", "font-size": "10", "font-weight": "700" });
           lg.textContent = "Lg";
           svg.appendChild(lg);
         }
 
         const rashiName = RASHI_SANSKRIT[signIdx];
-        const signTitle = svgEl("text", { x: x + 94, y: y + 15, "text-anchor": "end", fill: "#9aa7c7", "font-size": "9.5" });
+        const signTitle = svgEl("text", { x: x + 94, y: y + 15, "text-anchor": "end", fill: "#9b9284", "font-size": "9.5" });
         signTitle.textContent = `${signIdx + 1} · ${RASHI_DE_SHORT[signIdx]}`;
         svg.appendChild(signTitle);
 
@@ -1253,7 +1253,7 @@ window.PortalModules = (() => {
               x: x + 50,
               y: startY + idx * 17,
               "text-anchor": "middle",
-              fill: "#5fd4c3",
+              fill: "#6e9678",
               "font-size": "13",
               "font-weight": "700",
             });
@@ -1263,25 +1263,25 @@ window.PortalModules = (() => {
         }
       }
       // Innenbox (110..310)
-      svg.appendChild(svgEl("rect", { x: 110, y: 110, width: 200, height: 200, fill: "#12192e", stroke: "#263357", "stroke-width": "1.2" }));
-      const centerTitle = svgEl("text", { x: 210, y: 185, "text-anchor": "middle", fill: "#e6b85c", "font-size": "15", "font-weight": "700" });
+      svg.appendChild(svgEl("rect", { x: 110, y: 110, width: 200, height: 200, fill: "#111015", stroke: "rgba(201,168,106,0.28)", "stroke-width": "1.2" }));
+      const centerTitle = svgEl("text", { x: 210, y: 185, "text-anchor": "middle", fill: "#c9a86a", "font-size": "15", "font-weight": "700" });
       centerTitle.textContent = chartObj.title;
       svg.appendChild(centerTitle);
-      const centerSub = svgEl("text", { x: 210, y: 208, "text-anchor": "middle", fill: "#f3f5fa", "font-size": "11.5" });
+      const centerSub = svgEl("text", { x: 210, y: 208, "text-anchor": "middle", fill: "#f2ece1", "font-size": "11.5" });
       centerSub.textContent = `Lagna: ${RASHI_SANSKRIT[chartObj.lagna_sign]}`;
       svg.appendChild(centerSub);
-      const centerAy = svgEl("text", { x: 210, y: 229, "text-anchor": "middle", fill: "#9aa7c7", "font-size": "10.5" });
+      const centerAy = svgEl("text", { x: 210, y: 229, "text-anchor": "middle", fill: "#9b9284", "font-size": "10.5" });
       centerAy.textContent = `${vedic.ayanamsa.label} (${vedic.ayanamsa.display})`;
       svg.appendChild(centerAy);
     } else {
       // Nordindisches Diamant-Chart
-      svg.appendChild(svgEl("rect", { x: 10, y: 10, width: 400, height: 400, fill: "#161f38", stroke: "#e6b85c", "stroke-width": "1.8" }));
-      svg.appendChild(svgEl("line", { x1: 10, y1: 10, x2: 410, y2: 410, stroke: "#263357", "stroke-width": "1.3" }));
-      svg.appendChild(svgEl("line", { x1: 410, y1: 10, x2: 10, y2: 410, stroke: "#263357", "stroke-width": "1.3" }));
+      svg.appendChild(svgEl("rect", { x: 10, y: 10, width: 400, height: 400, fill: "#15141a", stroke: "#c9a86a", "stroke-width": "1.8" }));
+      svg.appendChild(svgEl("line", { x1: 10, y1: 10, x2: 410, y2: 410, stroke: "rgba(201,168,106,0.28)", "stroke-width": "1.3" }));
+      svg.appendChild(svgEl("line", { x1: 410, y1: 10, x2: 10, y2: 410, stroke: "rgba(201,168,106,0.28)", "stroke-width": "1.3" }));
       svg.appendChild(svgEl("polygon", {
         points: "210,10 10,210 210,410 410,210",
         fill: "none",
-        stroke: "#5fd4c3",
+        stroke: "#6e9678",
         "stroke-width": "1.5",
       }));
 
@@ -1291,7 +1291,7 @@ window.PortalModules = (() => {
         const [sx, sy] = NORTH_SIGN_LABEL_POS[h];
         const signNum = svgEl("text", {
           x: sx, y: sy + 4, "text-anchor": "middle",
-          fill: h === 0 ? "#e6b85c" : "#9aa7c7",
+          fill: h === 0 ? "#c9a86a" : "#9b9284",
           "font-size": h === 0 ? "11.5" : "10",
           "font-weight": h === 0 ? "700" : "600",
         });
@@ -1309,7 +1309,7 @@ window.PortalModules = (() => {
               x: cx,
               y: cy + (lines.length === 1 ? 4 : -4 + idx * 14),
               "text-anchor": "middle",
-              fill: "#5fd4c3",
+              fill: "#6e9678",
               "font-size": "12",
               "font-weight": "700",
             });
@@ -1318,7 +1318,7 @@ window.PortalModules = (() => {
           });
         }
       }
-      const nTitle = svgEl("text", { x: 210, y: 207, "text-anchor": "middle", fill: "#e6b85c", "font-size": "11", "font-weight": "700" });
+      const nTitle = svgEl("text", { x: 210, y: 207, "text-anchor": "middle", fill: "#c9a86a", "font-size": "11", "font-weight": "700" });
       nTitle.textContent = chartObj.title;
       svg.appendChild(nTitle);
     }
@@ -1562,7 +1562,7 @@ window.PortalModules = (() => {
           if (r === 1 && c === 1) {
             gridCells.push(`
               <div class="ziwei-center">
-                <h3>⭐ ${esc(zw.five_elements_class)}</h3>
+                <h3>✦ ${esc(zw.five_elements_class)}</h3>
                 <p><strong>Lebenspalast:</strong> ${esc(zw.soul_palace_name)}</p>
                 <p><strong>Körperpalast:</strong> ${esc(zw.body_palace_name)}</p>
                 <p><strong>Lebensherrscher:</strong> ${esc(zw.soul_star)}</p>
@@ -1687,19 +1687,19 @@ window.PortalModules = (() => {
       svg.appendChild(
         svgEl("circle", {
           cx: x, cy: y, r: active ? 22 : 16,
-          fill: active ? "#e6b85c" : "rgba(255,255,255,0.08)",
+          fill: active ? "#c9a86a" : "rgba(255,255,255,0.08)",
           stroke: active ? "#fff" : "rgba(255,255,255,0.22)",
           "stroke-width": active ? 2 : 1,
         })
       );
       const txt = svgEl("text", {
         x, y: y + 4, "text-anchor": "middle", "font-size": active ? "13" : "11",
-        "font-weight": active ? "700" : "500", fill: active ? "#111" : "#e9eef8",
+        "font-weight": active ? "700" : "500", fill: active ? "#111" : "#f2ece1",
       });
       txt.textContent = String(h);
       svg.appendChild(txt);
     }
-    const centerTxt = svgEl("text", { x: cx, y: cy - 4, "text-anchor": "middle", "font-size": "12", fill: "#e6b85c", "font-weight": "700" });
+    const centerTxt = svgEl("text", { x: cx, y: cy - 4, "text-anchor": "middle", "font-size": "12", fill: "#c9a86a", "font-weight": "700" });
     centerTxt.textContent = `Haus ${tc.personal_house}`;
     svg.appendChild(centerTxt);
     const subTxt = svgEl("text", { x: cx, y: cy + 14, "text-anchor": "middle", "font-size": "10", fill: "#a9b6d0" });
@@ -1749,13 +1749,13 @@ window.PortalModules = (() => {
     const svg = document.getElementById("aztec-svg");
     svg.innerHTML = "";
     const cx = 160, cy = 160;
-    svg.appendChild(svgEl("circle", { cx, cy, r: 120, fill: "rgba(255,255,255,0.03)", stroke: "rgba(230,184,92,0.35)", "stroke-width": 2 }));
-    svg.appendChild(svgEl("circle", { cx, cy, r: 72, fill: "rgba(230,184,92,0.09)", stroke: "rgba(255,255,255,0.18)", "stroke-width": 1.2 }));
+    svg.appendChild(svgEl("circle", { cx, cy, r: 120, fill: "rgba(255,255,255,0.03)", stroke: "rgba(201,168,106,0.35)", "stroke-width": 2 }));
+    svg.appendChild(svgEl("circle", { cx, cy, r: 72, fill: "rgba(201,168,106,0.09)", stroke: "rgba(255,255,255,0.18)", "stroke-width": 1.2 }));
     const dirs = [
       { name: "Norden", x: 160, y: 26, color: "#dfe6f5" },
-      { name: "Osten", x: 290, y: 164, color: "#f07b6b" },
-      { name: "Süden", x: 160, y: 302, color: "#e6b85c" },
-      { name: "Westen", x: 30, y: 164, color: "#68b5e8" },
+      { name: "Osten", x: 290, y: 164, color: "#c76852" },
+      { name: "Süden", x: 160, y: 302, color: "#c9a86a" },
+      { name: "Westen", x: 30, y: 164, color: "#5d84a6" },
     ];
     dirs.forEach((d) => {
       const active = d.name === s.direction;
@@ -1766,7 +1766,7 @@ window.PortalModules = (() => {
     const symTxt = svgEl("text", { x: cx, y: cy - 4, "text-anchor": "middle", "font-size": "32" });
     symTxt.textContent = s.symbol;
     svg.appendChild(symTxt);
-    const lblTxt = svgEl("text", { x: cx, y: cy + 26, "text-anchor": "middle", "font-size": "13", fill: "#f2f5fb", "font-weight": "700" });
+    const lblTxt = svgEl("text", { x: cx, y: cy + 26, "text-anchor": "middle", "font-size": "13", fill: "#f2ece1", "font-weight": "700" });
     lblTxt.textContent = `${tp.number} ${s.nahuatl}`;
     svg.appendChild(lblTxt);
 
@@ -1860,12 +1860,12 @@ window.PortalModules = (() => {
       svg.appendChild(
         svgEl("rect", {
           x: x - 44, y: y - 30, width: 88, height: 60, rx: 10,
-          fill: active ? "rgba(230,184,92,0.22)" : "rgba(18,24,42,0.92)",
-          stroke: active ? "#e6b85c" : h.quality === "günstig" ? "rgba(101,196,127,0.5)" : "rgba(240,123,107,0.45)",
+          fill: active ? "rgba(201,168,106,0.22)" : "rgba(14,13,18,0.92)",
+          stroke: active ? "#c9a86a" : h.quality === "günstig" ? "rgba(110,150,120,0.5)" : "rgba(199,104,82,0.45)",
           "stroke-width": active ? 2.4 : 1.3,
         })
       );
-      const t1 = svgEl("text", { x, y: y - 8, "text-anchor": "middle", "font-size": "11", "font-weight": "700", fill: active ? "#e6b85c" : "#eef2fb" });
+      const t1 = svgEl("text", { x, y: y - 8, "text-anchor": "middle", "font-size": "11", "font-weight": "700", fill: active ? "#c9a86a" : "#eef2fb" });
       t1.textContent = h.key;
       svg.appendChild(t1);
       const t2 = svgEl("text", { x, y: y + 12, "text-anchor": "middle", "font-size": "11", fill: "#b7c4dc" });
@@ -1996,22 +1996,22 @@ window.PortalModules = (() => {
     kb.paths.forEach(([aId, bId]) => {
       const a = sephMap[aId], b = sephMap[bId];
       if (!a || !b) return;
-      svg.appendChild(svgEl("line", { x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke: "rgba(230,184,92,0.28)", "stroke-width": 1.6 }));
+      svg.appendChild(svgEl("line", { x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke: "rgba(201,168,106,0.28)", "stroke-width": 1.6 }));
     });
     kb.sephiroth.forEach((s) => {
       const hasPlanets = s.assigned_planets.length > 0;
       svg.appendChild(
         svgEl("circle", {
           cx: s.x, cy: s.y, r: 22,
-          fill: hasPlanets ? "rgba(230,184,92,0.22)" : "rgba(18,24,42,0.94)",
-          stroke: hasPlanets ? "#e6b85c" : "rgba(255,255,255,0.28)",
+          fill: hasPlanets ? "rgba(201,168,106,0.22)" : "rgba(14,13,18,0.94)",
+          stroke: hasPlanets ? "#c9a86a" : "rgba(255,255,255,0.28)",
           "stroke-width": hasPlanets ? 2.2 : 1.3,
         })
       );
-      const t1 = svgEl("text", { x: s.x, y: s.y - 3, "text-anchor": "middle", "font-size": "9.5", "font-weight": "700", fill: "#f2f5fb" });
+      const t1 = svgEl("text", { x: s.x, y: s.y - 3, "text-anchor": "middle", "font-size": "9.5", "font-weight": "700", fill: "#f2ece1" });
       t1.textContent = s.name;
       svg.appendChild(t1);
-      const t2 = svgEl("text", { x: s.x, y: s.y + 10, "text-anchor": "middle", "font-size": "9", fill: "#e6b85c" });
+      const t2 = svgEl("text", { x: s.x, y: s.y + 10, "text-anchor": "middle", "font-size": "9", fill: "#c9a86a" });
       t2.textContent = s.assigned_planets.map((p) => p.symbol).join(" ") || s.de;
       svg.appendChild(t2);
     });
@@ -2132,6 +2132,548 @@ window.PortalModules = (() => {
       .join("");
   }
 
+  function renderEthiopian(payload) {
+    const et = payload.ethiopian;
+    const inp = payload.input;
+    const ed = et.ethiopian_date;
+    const ev = et.evangelist;
+    const aw = et.awde_sign;
+    const wd = et.weekday;
+
+    document.getElementById("eth-heading").textContent = inp.name
+      ? `Äthiopisches Profil für ${inp.name}: ${ed.display}`
+      : `Äthiopisch: ${ed.display}`;
+    document.getElementById("eth-subheading").textContent = `${et.date_iso} · ${ed.season} · ${wd.de} (${wd.amharic})`;
+
+    const pills = [
+      `Evangelist: ${ev.symbol} ${ev.name}`,
+      `Awde Negest: ${aw.name} (${aw.de})`,
+      ed.is_leap_year ? "Schaltjahr (6 Pagume-Tage)" : "Reguläres Jahr",
+    ];
+    if (et.name_resonance?.sign) {
+      pills.push(`Namens-Resonanz: ${et.name_resonance.sign.name}`);
+    }
+    document.getElementById("eth-pills").innerHTML = pills.map((t) => `<span class="axis-badge">${esc(t)}</span>`).join("");
+
+    document.getElementById("eth-hero-grid").innerHTML = `
+      <div class="pillar-card">
+        <div class="pillar-top"><h3>🇪🇹 ${esc(ed.display)}</h3><span class="pillar-badge">${esc(ed.season)}</span></div>
+        <div class="pillar-pos">${esc(ed.month_name)} (${ed.days} Tage)</div>
+        <p>${esc(ed.meaning)}</p>
+      </div>
+      <div class="pillar-card">
+        <div class="pillar-top"><h3>${esc(ev.symbol)} ${esc(ev.name)}</h3><span class="pillar-badge">${esc(ev.element)}</span></div>
+        <div class="pillar-pos">4-Jahres-Evangelisten-Zyklus</div>
+        <p>${esc(ev.theme)}</p>
+      </div>
+      <div class="pillar-card">
+        <div class="pillar-top"><h3>✨ Awde Negest: ${esc(aw.name)}</h3><span class="pillar-badge">${esc(aw.de)} · ${esc(aw.planet)}</span></div>
+        <div class="pillar-pos">Glückstag: ${esc(aw.lucky_day)} · ${esc(aw.element)}</div>
+        <p>${esc(aw.traits)}</p>
+      </div>
+    `;
+
+    const svg = document.getElementById("eth-svg");
+    svg.innerHTML = "";
+    const cx = 160, cy = 160, r = 114;
+    svg.appendChild(svgEl("circle", { cx, cy, r, fill: "none", stroke: "rgba(255,255,255,0.16)", "stroke-width": 1.5 }));
+    et.all_months.forEach((m, idx) => {
+      const ang = ((idx * 360) / 13 - 90) * (Math.PI / 180);
+      const x = cx + r * Math.cos(ang);
+      const y = cy + r * Math.sin(ang);
+      const active = m.index === ed.month;
+      svg.appendChild(
+        svgEl("circle", {
+          cx: x, cy: y, r: active ? 18 : 12,
+          fill: active ? "#c9a86a" : "rgba(255,255,255,0.08)",
+          stroke: active ? "#fff" : "rgba(255,255,255,0.22)",
+        })
+      );
+      const t = svgEl("text", {
+        x, y: y + 4, "text-anchor": "middle", "font-size": active ? "11" : "9.5",
+        "font-weight": active ? "700" : "500", fill: active ? "#111" : "#f2ece1",
+      });
+      t.textContent = String(m.index);
+      svg.appendChild(t);
+    });
+    const ct = svgEl("text", { x: cx, y: cy + 4, "text-anchor": "middle", "font-size": "13", fill: "#c9a86a", "font-weight": "700" });
+    ct.textContent = ed.month_name;
+    svg.appendChild(ct);
+
+    document.getElementById("eth-months-grid").innerHTML = et.all_months
+      .map(
+        (m) => `
+        <div class="wewaran-card ${m.index === ed.month ? "is-highlight" : ""}">
+          <div class="wewaran-cycle">${m.index}. Monat (${m.days} T.)</div>
+          <div class="wewaran-val">${esc(m.name)}</div>
+          <small class="muted">${esc(m.season)}</small>
+        </div>
+      `
+      )
+      .join("");
+  }
+
+  function renderMalagasy(payload) {
+    const mg = payload.malagasy;
+    const inp = payload.input;
+    const meta = payload.metadata;
+    const lv = mg.lunar_vintana;
+    const sv = mg.solar_vintana;
+
+    document.getElementById("mg-heading").textContent = inp.name
+      ? `Vintana & Sikidy für ${inp.name}: ${lv.name}`
+      : `Madagassisch: ${lv.name}`;
+    document.getElementById("mg-subheading").textContent = `${formatDateHeader(inp, meta)} · Mond-Vintana ${lv.name} (${lv.direction})`;
+
+    const pills = [
+      `Mond-Vintana: ${lv.name} (${lv.type})`,
+      `Sonnen-Vintana: ${sv.name}`,
+      `Stärke: ${lv.strength}`,
+    ];
+    document.getElementById("mg-pills").innerHTML = pills.map((t) => `<span class="axis-badge">${esc(t)}</span>`).join("");
+
+    document.getElementById("mg-hero-grid").innerHTML = `
+      <div class="pillar-card">
+        <div class="pillar-top"><h3>🌙 ${esc(lv.name)}</h3><span class="pillar-badge">${esc(lv.type)}</span></div>
+        <div class="pillar-pos">${esc(lv.direction)} · ${esc(lv.strength)}</div>
+        <p>${esc(lv.meaning)}</p>
+      </div>
+      <div class="pillar-card">
+        <div class="pillar-top"><h3>☀ Sonnen-Vintana: ${esc(sv.name)}</h3><span class="pillar-badge">${esc(sv.direction)}</span></div>
+        <div class="pillar-pos">${esc(sv.type)}</div>
+        <p>${esc(sv.meaning)}</p>
+      </div>
+      <div class="pillar-card">
+        <div class="pillar-top"><h3>🛡 Achtsamkeit (Fady)</h3><span class="pillar-badge">Ausgleich</span></div>
+        <div class="pillar-pos">${esc(lv.direction)}</div>
+        <p>${esc(lv.fady)}</p>
+      </div>
+    `;
+
+    const svg = document.getElementById("mg-svg");
+    svg.innerHTML = "";
+    svg.appendChild(svgEl("rect", { x: 45, y: 45, width: 230, height: 230, rx: 12, fill: "rgba(255,255,255,0.03)", stroke: "rgba(201,168,106,0.35)", "stroke-width": 2 }));
+    mg.all_vintana.forEach((v) => {
+      const isMoon = v.name === lv.name;
+      const isSun = v.name === sv.name;
+      svg.appendChild(
+        svgEl("circle", {
+          cx: v.x, cy: v.y, r: isMoon ? 16 : isSun ? 13 : 9,
+          fill: isMoon ? "#c9a86a" : isSun ? "#6e9678" : "rgba(255,255,255,0.1)",
+          stroke: v.type === "Renivintana" ? "#e4c98e" : "rgba(255,255,255,0.3)",
+          "stroke-width": isMoon ? 2.2 : 1.2,
+        })
+      );
+      const t = svgEl("text", { x: v.x, y: v.y - 16, "text-anchor": "middle", "font-size": "8.5", fill: isMoon ? "#c9a86a" : "#dfd8ca" });
+      t.textContent = v.name;
+      svg.appendChild(t);
+    });
+
+    document.getElementById("mg-sikidy-grid").innerHTML = mg.sikidy_tableau
+      .map(
+        (col) => `
+        <div class="sikidy-col">
+          <div><strong>${col.position}. ${esc(col.name)}</strong></div>
+          <div class="sikidy-dots">${col.bits.map((b) => (b ? "•" : "••")).join(" ")}</div>
+          <small class="muted">${esc(col.role.split(" ")[0])}</small>
+        </div>
+      `
+      )
+      .join("");
+  }
+
+  function renderWestAfrican(payload) {
+    const wa = payload.west_african;
+    const inp = payload.input;
+    const ak = wa.akan;
+    const ifa = wa.ifa;
+
+    document.getElementById("wa-heading").textContent = inp.name
+      ? `Akan & Ifá für ${inp.name}: ${ak.soul_name}`
+      : `Akan ${ak.soul_name} · Ifá ${ifa.odu_name}`;
+    document.getElementById("wa-subheading").textContent = `${wa.date_iso} · ${ak.weekday} (${ak.akan_day}) · ${wa.gender}`;
+
+    const pills = [
+      `Seelenname: ${ak.soul_name}`,
+      `Ifá-Odu #${ifa.odu_number}: ${ifa.odu_name}`,
+      `Element: ${ak.element}`,
+    ];
+    document.getElementById("wa-pills").innerHTML = pills.map((t) => `<span class="axis-badge">${esc(t)}</span>`).join("");
+
+    document.getElementById("wa-hero-grid").innerHTML = `
+      <div class="pillar-card">
+        <div class="pillar-top"><h3>🥁 ${esc(ak.soul_name)}</h3><span class="pillar-badge">${esc(ak.weekday)} · ${esc(ak.akan_day)}</span></div>
+        <div class="pillar-pos">Gottheit: ${esc(ak.deity)} · ${esc(ak.element)}</div>
+        <p>${esc(ak.traits)}</p>
+      </div>
+      <div class="pillar-card">
+        <div class="pillar-top"><h3>🔮 Odu #${ifa.odu_number}: ${esc(ifa.odu_name)}</h3><span class="pillar-badge">${ifa.is_principal_double ? "Meji (Doppel-Odu)" : "Kombiniertes Odu"}</span></div>
+        <div class="pillar-pos">Rechts: ${esc(ifa.right_leg.name)} · Links: ${esc(ifa.left_leg.name)}</div>
+        <p>${esc(ifa.right_leg.theme)} · ${esc(ifa.left_leg.theme)}</p>
+      </div>
+    `;
+
+    const svg = document.getElementById("wa-svg");
+    svg.innerHTML = "";
+    svg.appendChild(svgEl("rect", { x: 40, y: 20, width: 240, height: 220, rx: 14, fill: "rgba(255,255,255,0.03)", stroke: "rgba(201,168,106,0.35)" }));
+    const title = svgEl("text", { x: 160, y: 48, "text-anchor": "middle", "font-size": "13", "font-weight": "700", fill: "#c9a86a" });
+    title.textContent = ifa.odu_name;
+    svg.appendChild(title);
+
+    for (let row = 0; row < 4; row++) {
+      const y = 88 + row * 36;
+      const rBit = ifa.right_leg.bits[row];
+      const lBit = ifa.left_leg.bits[row];
+      const tR = svgEl("text", { x: 205, y, "text-anchor": "middle", "font-size": "20", "font-weight": "700", fill: "#f2ece1" });
+      tR.textContent = rBit ? "|" : "| |";
+      svg.appendChild(tR);
+      const tL = svgEl("text", { x: 115, y, "text-anchor": "middle", "font-size": "20", "font-weight": "700", fill: "#f2ece1" });
+      tL.textContent = lBit ? "|" : "| |";
+      svg.appendChild(tL);
+    }
+
+    document.getElementById("wa-akan-grid").innerHTML = Object.entries(wa.all_akan_days)
+      .map(
+        ([k, info]) => `
+        <div class="wewaran-card ${k === ak.weekday_key ? "is-highlight" : ""}">
+          <div class="wewaran-cycle">${esc(info.weekday)} (${esc(info.akan_day)})</div>
+          <div class="wewaran-val">${esc(info.male)} / ${esc(info.female)}</div>
+          <small class="muted">${esc(info.deity)}</small>
+        </div>
+      `
+      )
+      .join("");
+  }
+
+  function renderMaori(payload) {
+    const mr = payload.maori;
+    const inp = payload.input;
+    const meta = payload.metadata;
+    const bn = mr.birth_night;
+    const tn = mr.target_night;
+
+    document.getElementById("maori-heading").textContent = inp.name
+      ? `Maramataka für ${inp.name}: ${bn.name}`
+      : `Māori Maramataka: ${bn.name}`;
+    document.getElementById("maori-subheading").textContent = `${formatDateHeader(inp, meta)} · Geburtsnacht ${bn.night_number}/30`;
+
+    const pills = [
+      `Geburtsnacht: ${bn.name} (${bn.energy})`,
+      `Stichtag (${mr.target_date}): ${tn.name}`,
+      `Matariki in ${mr.matariki.days_until} Tagen`,
+    ];
+    document.getElementById("maori-pills").innerHTML = pills.map((t) => `<span class="axis-badge">${esc(t)}</span>`).join("");
+
+    document.getElementById("maori-hero-grid").innerHTML = `
+      <div class="pillar-card">
+        <div class="pillar-top"><h3>🌙 Geburt: ${esc(bn.name)}</h3><span class="pillar-badge">Nacht ${bn.night_number}/30 · ${esc(bn.energy)}</span></div>
+        <div class="pillar-pos">Fokus: ${esc(bn.focus)} (${bn.elongation_deg}°)</div>
+        <p>${esc(bn.description)}</p>
+      </div>
+      <div class="pillar-card">
+        <div class="pillar-top"><h3>🌊 Stichtag: ${esc(tn.name)}</h3><span class="pillar-badge">Nacht ${tn.night_number}/30 · ${esc(tn.energy)}</span></div>
+        <div class="pillar-pos">Fokus: ${esc(tn.focus)} (${mr.target_date})</div>
+        <p>${esc(tn.description)}</p>
+      </div>
+      <div class="pillar-card">
+        <div class="pillar-top"><h3>✨ ${esc(mr.season.name)}</h3><span class="pillar-badge">Matariki in ${mr.matariki.days_until} T.</span></div>
+        <div class="pillar-pos">Nächstes Matariki-Fenster: ${esc(mr.matariki.next_approx_date)}</div>
+        <p>${esc(mr.season.theme)}</p>
+      </div>
+    `;
+
+    const svg = document.getElementById("maori-svg");
+    svg.innerHTML = "";
+    const cx = 170, cy = 170, r = 128;
+    svg.appendChild(svgEl("circle", { cx, cy, r, fill: "none", stroke: "rgba(255,255,255,0.14)" }));
+    mr.all_nights.forEach((n, idx) => {
+      const ang = ((idx * 360) / 30 - 90) * (Math.PI / 180);
+      const x = cx + r * Math.cos(ang);
+      const y = cy + r * Math.sin(ang);
+      const isBirth = idx + 1 === bn.night_number;
+      const isTarget = idx + 1 === tn.night_number;
+      svg.appendChild(
+        svgEl("circle", {
+          cx: x, cy: y, r: isBirth || isTarget ? 11 : 7,
+          fill: isBirth ? "#c9a86a" : isTarget ? "#6e9678" : n.energy === "Hoch" ? "rgba(201,168,106,0.35)" : "rgba(255,255,255,0.1)",
+          stroke: isBirth || isTarget ? "#fff" : "none",
+        })
+      );
+      if (isBirth || isTarget || idx % 5 === 0) {
+        const t = svgEl("text", { x, y: y + 3, "text-anchor": "middle", "font-size": "8", fill: isBirth || isTarget ? "#111" : "#dfd8ca", "font-weight": "700" });
+        t.textContent = String(idx + 1);
+        svg.appendChild(t);
+      }
+    });
+    const ct = svgEl("text", { x: cx, y: cy + 4, "text-anchor": "middle", "font-size": "13", fill: "#c9a86a", "font-weight": "700" });
+    ct.textContent = bn.name;
+    svg.appendChild(ct);
+
+    document.getElementById("maori-nights-grid").innerHTML = mr.all_nights
+      .map(
+        (n, idx) => `
+        <div class="wewaran-card ${idx + 1 === bn.night_number ? "is-highlight" : ""}">
+          <div class="wewaran-cycle">Nacht ${idx + 1} · ${esc(n.energy)}</div>
+          <div class="wewaran-val">${esc(n.name)}</div>
+          <small class="muted">${esc(n.focus)}</small>
+        </div>
+      `
+      )
+      .join("");
+  }
+
+  function renderKoreanTojeong(payload) {
+    const kr = payload.korean_tojeong;
+    const inp = payload.input;
+    const sg = kr.sang_gwae;
+    const jg = kr.jung_gwae;
+    const hg = kr.ha_gwae;
+
+    document.getElementById("kr-heading").textContent = inp.name
+      ? `Tojeong Bigyeol für ${inp.name} (${kr.target_year}): Code ${kr.code}`
+      : `Tojeong Bigyeol ${kr.target_year}: Code ${kr.code}`;
+    document.getElementById("kr-subheading").textContent = `Mondgeburt ${kr.birth_lunar.day}.${kr.birth_lunar.month}.${kr.birth_lunar.year} (${kr.birth_lunar.day_ganzhi}) · Koreanisches Alter ${kr.korean_age}`;
+
+    const pills = [
+      `Code ${kr.code}`,
+      `Zieljahr ${kr.target_year} (${kr.constants.target_year_ganzhi})`,
+      `Tae-se-su ${kr.constants.tae_se_su} · Wol-geon-su ${kr.constants.wol_geon_su} · Il-jin-su ${kr.constants.il_jin_su}`,
+    ];
+    document.getElementById("kr-pills").innerHTML = pills.map((t) => `<span class="axis-badge">${esc(t)}</span>`).join("");
+
+    document.getElementById("kr-hero-grid").innerHTML = `
+      <div class="pillar-card">
+        <div class="pillar-top"><h3>${esc(sg.trigram)}</h3><span class="pillar-badge">Sang-gwae ${sg.digit}</span></div>
+        <div class="pillar-pos">Oberes Trigramm (Jahresthema)</div>
+        <p>${esc(sg.theme)}</p>
+      </div>
+      <div class="pillar-card">
+        <div class="pillar-top"><h3>🌿 ${esc(jg.title)}</h3><span class="pillar-badge">Jung-gwae ${jg.digit}</span></div>
+        <div class="pillar-pos">Mittleres Gwae (Dynamik &amp; Umfeld)</div>
+        <p>${esc(jg.theme)}</p>
+      </div>
+      <div class="pillar-card">
+        <div class="pillar-top"><h3>🪨 ${esc(hg.title)}</h3><span class="pillar-badge">Ha-gwae ${hg.digit}</span></div>
+        <div class="pillar-pos">Unteres Gwae (Fundament &amp; Umsetzung)</div>
+        <p>${esc(hg.theme)}</p>
+      </div>
+    `;
+
+    document.getElementById("kr-months-grid").innerHTML = kr.monthly_outlook
+      .map(
+        (m) => `
+        <div class="wewaran-card">
+          <div class="wewaran-cycle">${m.lunar_month}. Mondmonat · ${esc(m.focus)}</div>
+          <div class="wewaran-val">${esc(m.summary.split(":")[1] || m.summary)}</div>
+        </div>
+      `
+      )
+      .join("");
+  }
+
+  function renderThaiThaksa(payload) {
+    const th = payload.thai_thaksa;
+    const inp = payload.input;
+    const bp = th.birth_planet;
+    const tj = th.thaksa_jorn;
+
+    document.getElementById("thai-heading").textContent = inp.name
+      ? `Maha Thaksa für ${inp.name}: ${bp.symbol} ${bp.name}`
+      : `Maha Thaksa: ${bp.symbol} ${bp.name}`;
+    document.getElementById("thai-subheading").textContent = `${th.date_iso} · ${bp.thai} · Glücksfarbe Si: ${th.lucky_si.color}`;
+
+    const pills = [
+      `Bariwan: ${bp.name}`,
+      `Glück (Si): ${th.lucky_si.name} (${th.lucky_si.color})`,
+      `Achtsamkeit (Kalakini): ${th.caution_kalakini.name} (${th.caution_kalakini.color})`,
+      `Thaksa Jorn (${tj.age_years} J.): ${tj.ruling_bariwan.planet_name}`,
+    ];
+    document.getElementById("thai-pills").innerHTML = pills.map((t) => `<span class="axis-badge">${esc(t)}</span>`).join("");
+
+    document.getElementById("thai-hero-grid").innerHTML = `
+      <div class="pillar-card">
+        <div class="pillar-top"><h3>${esc(bp.symbol)} Bariwan: ${esc(bp.name)}</h3><span class="pillar-badge">${esc(bp.direction)}</span></div>
+        <div class="pillar-pos">${esc(bp.thai)} · Element ${esc(bp.element)}</div>
+        <p>${esc(bp.house_meaning)}</p>
+      </div>
+      <div class="pillar-card">
+        <div class="pillar-top"><h3>🍀 Si (Glück): ${esc(th.lucky_si.name)}</h3><span class="pillar-badge">${esc(th.lucky_si.color)}</span></div>
+        <div class="pillar-pos">Glücksrichtung ${esc(th.lucky_si.direction)}</div>
+        <p>${esc(th.lucky_si.house_meaning)}</p>
+      </div>
+      <div class="pillar-card">
+        <div class="pillar-top"><h3>⚠ Kalakini: ${esc(th.caution_kalakini.name)}</h3><span class="pillar-badge">${esc(th.caution_kalakini.color)}</span></div>
+        <div class="pillar-pos">Richtung ${esc(th.caution_kalakini.direction)}</div>
+        <p>${esc(th.caution_kalakini.house_meaning)}</p>
+      </div>
+    `;
+
+    // 3x3 Raster bauen (Mitte = Ketu)
+    const cells = [];
+    for (let r = 0; r < 3; r++) {
+      for (let c = 0; c < 3; c++) {
+        if (r === 1 && c === 1) {
+          cells.push('<div class="thaksa-cell"><strong>☋ Ketu</strong><small class="muted">Zentrum</small></div>');
+          continue;
+        }
+        const p = th.natal_wheel.find((item) => item.grid_pos[0] === r && item.grid_pos[1] === c);
+        if (!p) continue;
+        const cls = p.house_key === "Si" ? "is-si" : p.house_key === "Kalakini" ? "is-kalakini" : p.house_key === "Bariwan" ? "is-bariwan" : "";
+        cells.push(`
+          <div class="thaksa-cell ${cls}">
+            <strong>${esc(p.symbol)} ${esc(p.name)}</strong>
+            <span>${esc(p.house_key)} (${esc(p.direction)})</span>
+            <small class="muted">${esc(p.color)}</small>
+          </div>
+        `);
+      }
+    }
+    document.getElementById("thai-grid").innerHTML = cells.join("");
+
+    document.getElementById("thai-houses-list").innerHTML = th.natal_wheel
+      .map(
+        (h) => `
+        <div class="wewaran-card ${h.house_key === "Si" || h.house_key === "Bariwan" ? "is-highlight" : ""}">
+          <div class="wewaran-cycle">${esc(h.house_key)} · ${esc(h.house_de)}</div>
+          <div class="wewaran-val">${esc(h.symbol)} ${esc(h.name)} (${esc(h.color)})</div>
+          <small class="muted">${esc(h.house_meaning)}</small>
+        </div>
+      `
+      )
+      .join("");
+  }
+
+  function renderJavaneseWeton(payload) {
+    const jw = payload.javanese_weton;
+    const inp = payload.input;
+    const b = jw.birth;
+    const t = jw.target;
+
+    document.getElementById("jw-heading").textContent = inp.name
+      ? `Javanisches Weton für ${inp.name}: ${b.label}`
+      : `Weton: ${b.label} (Neptu ${b.neptu})`;
+    document.getElementById("jw-subheading").textContent = `${b.date_iso} · Neptu ${b.neptu} · Pancasuda ${b.pancasuda.name}`;
+
+    const pills = [
+      `Weton: ${b.label}`,
+      `Neptu ${b.neptu} (${b.saptawara.neptu} + ${b.pasaran.neptu})`,
+      `Nächstes Selapan in ${jw.selapan.days_until_next_selapan} Tagen`,
+    ];
+    document.getElementById("jw-pills").innerHTML = pills.map((p) => `<span class="axis-badge">${esc(p)}</span>`).join("");
+
+    document.getElementById("jw-hero-grid").innerHTML = `
+      <div class="pillar-card">
+        <div class="pillar-top"><h3>🏝 ${esc(b.label)}</h3><span class="pillar-badge">Neptu ${b.neptu}</span></div>
+        <div class="pillar-pos">${esc(b.saptawara.de)} (${b.saptawara.neptu}) + ${esc(b.pasaran.name)} (${b.pasaran.neptu})</div>
+        <p>Richtung ${esc(b.pasaran.direction)} · Element ${esc(b.pasaran.element)}</p>
+      </div>
+      <div class="pillar-card">
+        <div class="pillar-top"><h3>📜 Pancasuda: ${esc(b.pancasuda.name)}</h3><span class="pillar-badge">Primbon</span></div>
+        <div class="pillar-pos">Rakam: ${esc(b.rakam.name)}</div>
+        <p>${esc(b.pancasuda.meaning)} · ${esc(b.rakam.meaning)}</p>
+      </div>
+      <div class="pillar-card">
+        <div class="pillar-top"><h3>📅 Stichtag: ${esc(t.label)}</h3><span class="pillar-badge">Neptu ${t.neptu}</span></div>
+        <div class="pillar-pos">${esc(t.date_iso)} · Nächstes Selapan in ${jw.selapan.days_until_next_selapan} T.</div>
+        <p>${esc(t.pancasuda.name)} — ${esc(t.pancasuda.meaning)}</p>
+      </div>
+    `;
+
+    const headers = jw.pasaran_list.map((p) => `<th>${esc(p.name)} (${p.neptu})</th>`).join("");
+    const rows = jw.saptawara_list
+      .map((s) => {
+        const tds = jw.pasaran_list
+          .map((p) => {
+            const sum = s.neptu + p.neptu;
+            const isBirth = s.name === b.saptawara.name && p.name === b.pasaran.name;
+            const isTarget = s.name === t.saptawara.name && p.name === t.pasaran.name;
+            return `<td class="${isBirth ? "is-birth" : ""} ${isTarget ? "is-target" : ""}">${esc(s.name)} ${esc(p.name)}<br><small>Neptu ${sum}</small></td>`;
+          })
+          .join("");
+        return `<tr><th>${esc(s.name)} (${s.neptu})</th>${tds}</tr>`;
+      })
+      .join("");
+    document.getElementById("jw-selapan-grid").innerHTML = `
+      <table class="data-table selapan-table">
+        <thead><tr><th>Tag \\ Pasaran</th>${headers}</tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    `;
+  }
+
+  function renderIncaAnden(payload) {
+    const inc = payload.inca_anden;
+    const inp = payload.input;
+    const fest = inc.festival;
+    const dc = inc.dark_constellation;
+    const am = inc.anden_month;
+
+    document.getElementById("inca-heading").textContent = inp.name
+      ? `Anden-Kosmologie für ${inp.name}: ${dc.symbol} ${dc.name}`
+      : `Inka / Anden: ${fest.name} · ${dc.symbol} ${dc.name}`;
+    document.getElementById("inca-subheading").textContent = `${inc.date_iso} · Sonnenlänge ${inc.sun_longitude}° · ${am.name}`;
+
+    const pills = [
+      `Sonnenfest: ${fest.name}`,
+      `Anden-Monat: ${am.name}`,
+      `Dunkelwolke: ${dc.symbol} ${dc.name}`,
+      `Welt: ${dc.world}`,
+    ];
+    document.getElementById("inca-pills").innerHTML = pills.map((t) => `<span class="axis-badge">${esc(t)}</span>`).join("");
+
+    document.getElementById("inca-hero-grid").innerHTML = `
+      <div class="pillar-card">
+        <div class="pillar-top"><h3>☀ ${esc(fest.name)}</h3><span class="pillar-badge">${esc(fest.world)}</span></div>
+        <div class="pillar-pos">${esc(fest.season)}</div>
+        <p>${esc(fest.theme)}</p>
+      </div>
+      <div class="pillar-card">
+        <div class="pillar-top"><h3>${esc(dc.symbol)} ${esc(dc.name)}</h3><span class="pillar-badge">${esc(dc.world)}</span></div>
+        <div class="pillar-pos">Milchstraßen-Dunkelwolke</div>
+        <p>${esc(dc.traits)}</p>
+      </div>
+      <div class="pillar-card">
+        <div class="pillar-top"><h3>🗓 ${esc(am.name)}</h3><span class="pillar-badge">Anden-Monat</span></div>
+        <div class="pillar-pos">Sonnenlänge ${inc.sun_longitude}°</div>
+        <p>${esc(am.meaning)}</p>
+      </div>
+    `;
+
+    // Chakana (gestuftes Andenkreuz) SVG
+    const svg = document.getElementById("inca-svg");
+    svg.innerHTML = "";
+    const pts = "120,40 200,40 200,80 240,80 240,120 280,120 280,200 240,200 240,240 200,240 200,280 120,280 120,240 80,240 80,200 40,200 40,120 80,120 80,80 120,80";
+    svg.appendChild(svgEl("polygon", { points: pts, fill: "rgba(201,168,106,0.12)", stroke: "#c9a86a", "stroke-width": 2 }));
+    svg.appendChild(svgEl("circle", { cx: 160, cy: 160, r: 28, fill: "rgba(14,13,18,0.95)", stroke: "#c9a86a", "stroke-width": 1.6 }));
+    const fLabels = [
+      { key: "inti_raymi", label: "Inti Raymi", x: 160, y: 24 },
+      { key: "paucar_waray", label: "Paucar Waray", x: 268, y: 164 },
+      { key: "capac_raymi", label: "Capac Raymi", x: 160, y: 306 },
+      { key: "coya_raymi", label: "Coya Raymi", x: 52, y: 164 },
+    ];
+    fLabels.forEach((f) => {
+      const act = f.key === fest.key;
+      const t = svgEl("text", { x: f.x, y: f.y, "text-anchor": "middle", "font-size": act ? "11.5" : "10", "font-weight": act ? "700" : "500", fill: act ? "#c9a86a" : "#a9b6d0" });
+      t.textContent = act ? `★ ${f.label}` : f.label;
+      svg.appendChild(t);
+    });
+    const ct = svgEl("text", { x: 160, y: 166, "text-anchor": "middle", "font-size": "24" });
+    ct.textContent = dc.symbol;
+    svg.appendChild(ct);
+
+    document.getElementById("inca-constellations-grid").innerHTML = inc.all_constellations
+      .map(
+        (c) => `
+        <div class="wewaran-card ${c.name === dc.name ? "is-highlight" : ""}">
+          <div class="wewaran-cycle">${esc(c.world)}</div>
+          <div class="wewaran-val">${esc(c.symbol)} ${esc(c.name)}</div>
+          <small class="muted">${esc(c.traits)}</small>
+        </div>
+      `
+      )
+      .join("");
+  }
+
   return {
     renderAspectTableRows,
     renderPatternCards,
@@ -2155,6 +2697,14 @@ window.PortalModules = (() => {
     renderPawukon,
     renderKabbalah,
     renderPersianArabic,
+    renderEthiopian,
+    renderMalagasy,
+    renderWestAfrican,
+    renderMaori,
+    renderKoreanTojeong,
+    renderThaiThaksa,
+    renderJavaneseWeton,
+    renderIncaAnden,
     renderHumanDesign,
     renderBaZi,
     renderFengShui,

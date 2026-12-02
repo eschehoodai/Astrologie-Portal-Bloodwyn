@@ -3,18 +3,36 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dein Persönliches Horoskop · 17 Astrologie- &amp; Metaphysik-Module</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='28' fill='%230b1020' stroke='%23e6b85c' stroke-width='4'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-size='30' fill='%23e6b85c'%3E%E2%98%89%3C/text%3E%3C/svg%3E" />
+  <title>Himmelsarchiv · 32 Astrologie- &amp; Weltkulturen-Module</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%2308080a' stroke='%23c9a86a' stroke-width='2'/%3E%3Ccircle cx='32' cy='32' r='16' fill='none' stroke='%23c9a86a' stroke-width='1.5'/%3E%3Ccircle cx='32' cy='32' r='4' fill='%23e4c98e'/%3E%3Cpath d='M32 6v10M32 48v10M6 32h10M48 32h10' stroke='%23c9a86a' stroke-width='1.5'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/static/assets/fonts/fonts.css" />
   <link rel="stylesheet" href="/static/style.css" />
 </head>
 <body>
+  <div class="celestial-atmosphere" aria-hidden="true"></div>
   <header class="app-header">
     <div class="header-inner">
       <div class="brand-inline">
-        <div class="brand-glyph" aria-hidden="true">☉</div>
-        <h1>Dein Persönliches Horoskop</h1>
-        <span class="header-sep" aria-hidden="true">✦</span>
-        <p class="subtitle">Westlich, Klassisch, Huber, Horary, Uranisch, Mundan, BaZi, Chinesisch, Feng Shui, Vedisch, Tibetisch, Human Design, Maya, Keltisch &amp; Ägyptisch</p>
+        <div class="brand-glyph" id="brand-solar-slot" aria-hidden="true">
+          <svg class="brand-solar-svg" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linecap="round">
+            <line x1="24" y1="2" x2="24" y2="10.5" stroke-width="1.15"/><line x1="24" y1="37.5" x2="24" y2="46" stroke-width="1.15"/>
+            <line x1="2" y1="24" x2="10.5" y2="24" stroke-width="1.15"/><line x1="37.5" y1="24" x2="46" y2="24" stroke-width="1.15"/>
+            <line x1="8.4" y1="8.4" x2="14.5" y2="14.5" stroke-width="1.1"/><line x1="33.5" y1="33.5" x2="39.6" y2="39.6" stroke-width="1.1"/>
+            <line x1="39.6" y1="8.4" x2="33.5" y2="14.5" stroke-width="1.1"/><line x1="14.5" y1="33.5" x2="8.4" y2="39.6" stroke-width="1.1"/>
+            <line x1="15.6" y1="3.7" x2="18.8" y2="11.5" stroke-width="0.7" opacity="0.55"/><line x1="29.2" y1="36.5" x2="32.4" y2="44.3" stroke-width="0.7" opacity="0.55"/>
+            <line x1="32.4" y1="3.7" x2="29.2" y2="11.5" stroke-width="0.7" opacity="0.55"/><line x1="18.8" y1="36.5" x2="15.6" y2="44.3" stroke-width="0.7" opacity="0.55"/>
+            <line x1="3.7" y1="15.6" x2="11.5" y2="18.8" stroke-width="0.7" opacity="0.55"/><line x1="36.5" y1="29.2" x2="44.3" y2="32.4" stroke-width="0.7" opacity="0.55"/>
+            <line x1="3.7" y1="32.4" x2="11.5" y2="29.2" stroke-width="0.7" opacity="0.55"/><line x1="36.5" y1="18.8" x2="44.3" y2="15.6" stroke-width="0.7" opacity="0.55"/>
+            <circle cx="24" cy="24" r="11.5" stroke-width="1.15"/>
+            <circle cx="24" cy="24" r="8.2" stroke-width="0.7" opacity="0.5" stroke-dasharray="1.5 2.5"/>
+            <circle cx="24" cy="24" r="3.4" stroke-width="1.1"/>
+            <circle cx="24" cy="24" r="1.2" fill="currentColor" stroke="none"/>
+          </svg>
+        </div>
+        <div class="brand-titles">
+          <h1>Himmelsarchiv</h1>
+          <p class="subtitle">Dein Persönliches Horoskop · 32 Weltkulturen &amp; Astronomische Methoden</p>
+        </div>
       </div>
       <div class="source-pill" title="Berechnung auf Basis echter astronomischer Ephemeriden">
         <span class="dot"></span>
@@ -22,11 +40,11 @@
       </div>
     </div>
 
-    <!-- Zweistufige 4-Kategorien-Navigation (Ausbaustufe 3: alle 17 Module aktiv) -->
-    <nav class="module-nav" aria-label="Astrologie- & Metaphysik-Module">
+    <!-- Zweistufige 6-Kulturkreise-Navigation (alle 32 Fachmodule aktiv) -->
+    <nav class="module-nav" aria-label="Astrologie- &amp; Weltkulturen-Module">
       <div class="module-nav-wrapper">
-        <div id="category-nav" class="category-nav" role="tablist" aria-label="Hauptkategorien"></div>
-        <div id="submodule-nav" class="submodule-nav" role="tablist" aria-label="Module der Kategorie"></div>
+        <div id="category-nav" class="category-nav" role="tablist" aria-label="Kulturkreise"></div>
+        <div id="submodule-nav" class="submodule-nav" role="tablist" aria-label="Module des Kulturkreises"></div>
       </div>
     </nav>
   </header>
@@ -34,24 +52,24 @@
   <section class="intro-strip" aria-label="So funktioniert es">
     <div class="intro-inner">
       <div class="intro-step step-1">
-        <span class="step-num">1</span>
+        <span class="step-num">I</span>
         <div>
-          <strong>Kategorie &amp; Methode wählen</strong>
-          <span>Zwischen 4 Hauptbereichen und allen 17 Fachmodulen umschalten.</span>
+          <strong>Kulturkreis &amp; Methode</strong>
+          <span>6 Traditionen und 32 astronomische wie kalendarische Systeme.</span>
         </div>
       </div>
       <div class="intro-step step-2">
-        <span class="step-num">2</span>
+        <span class="step-num">II</span>
         <div>
-          <strong>Daten eingeben</strong>
-          <span>Geburts- oder Fragezeitpunkt plus Ort für exakte Zeitzonen &amp; Häuser.</span>
+          <strong>Koordinaten setzen</strong>
+          <span>Geburts- oder Fragezeitpunkt plus Ort für exakte Ephemeriden &amp; Häuser.</span>
         </div>
       </div>
       <div class="intro-step step-3">
-        <span class="step-num">3</span>
+        <span class="step-num">III</span>
         <div>
-          <strong>Chart, Aspekte &amp; Deutung</strong>
-          <span>Interaktives SVG-Chart, echte Primärdaten &amp; persönliche KI-Synthese.</span>
+          <strong>Tafel &amp; Almanach-Deutung</strong>
+          <span>Gravierte SVG-Himmelstafeln, Primärdaten &amp; persönliche Synthese.</span>
         </div>
       </div>
     </div>
@@ -384,6 +402,38 @@
             </div>
           </div>
 
+          <!-- Optionen: Māori Maramataka -->
+          <div id="opts-maori" class="module-opts-group hidden">
+            <div class="option-cluster">
+              <label for="maori-target-date" class="option-label">Stichtag (Mondnacht)</label>
+              <input id="maori-target-date" type="date" class="compact-input" />
+            </div>
+          </div>
+
+          <!-- Optionen: Koreanisch Tojeong Bigyeol -->
+          <div id="opts-korean-tojeong" class="module-opts-group hidden">
+            <div class="option-cluster">
+              <label for="korean-tojeong-target-year" class="option-label">Zieljahr (Tojeong)</label>
+              <input id="korean-tojeong-target-year" type="number" class="compact-input" value="2026" min="1800" max="2399" />
+            </div>
+          </div>
+
+          <!-- Optionen: Thailändisch Maha Thaksa -->
+          <div id="opts-thai-thaksa" class="module-opts-group hidden">
+            <div class="option-cluster">
+              <label for="thai-thaksa-target-date" class="option-label">Stichtag (Thaksa Jorn)</label>
+              <input id="thai-thaksa-target-date" type="date" class="compact-input" />
+            </div>
+          </div>
+
+          <!-- Optionen: Javanisch Weton -->
+          <div id="opts-javanese-weton" class="module-opts-group hidden">
+            <div class="option-cluster">
+              <label for="javanese-weton-target-date" class="option-label">Stichtag (Selapan)</label>
+              <input id="javanese-weton-target-date" type="date" class="compact-input" />
+            </div>
+          </div>
+
           <!-- Optionen: Nur-Datum-Modus (Maya, Keltisch, Ägyptisch) -->
           <div id="opts-calendar-note" class="module-opts-group hidden">
             <span class="badge-info">Nur-Datum-Modus: Tag, Monat &amp; Jahr genügen — Uhrzeit &amp; Ort sind optional (für Sonnenaufgang bzw. Aszendenten-Dekan).</span>
@@ -413,10 +463,30 @@
     </section>
 
     <!-- Leerer Startzustand -->
-    <section id="empty-state" class="panel empty-state">
-      <div class="empty-glyph" aria-hidden="true">☉ ⚚ ☽ 🧬 📜 🏮</div>
-      <h2 id="empty-title">Bereit für dein persönliches Horoskop</h2>
-      <p id="empty-desc">Gib oben dein Geburtsdatum, deine Geburtsuhrzeit und deinen Geburtsort ein und klicke auf <strong>„Berechnen &amp; auswerten“</strong>.</p>
+    <section id="empty-state" class="panel empty-state atelier-corners">
+      <div class="altar-visual" aria-hidden="true">
+        <img
+          src="/static/assets/astrolabe-engraving.webp"
+          alt=""
+          class="altar-engraving-img"
+          width="420"
+          height="420"
+          decoding="async"
+        />
+        <div id="altar-astrolabe-mount" class="altar-astrolabe-mount"></div>
+      </div>
+      <div class="altar-copy">
+        <p class="altar-eyebrow">Sternwarten-Atelier · 32 Systeme</p>
+        <h2 id="empty-title">Das Himmelsarchiv erwartet deine Koordinaten</h2>
+        <p id="empty-desc">Gib oben Geburtsdatum, Uhrzeit und Geburtsort ein und starte über <strong>„Berechnen &amp; auswerten“</strong> deine astronomische Tafel und Almanach-Deutung.</p>
+        <div class="altar-divider" aria-hidden="true"><span></span><i></i><span></span></div>
+        <div class="altar-presets" aria-label="Schnellbeispiele zum Ausprobieren">
+          <span class="altar-presets-label">Archiv-Beispiele</span>
+          <button type="button" class="preset-chip" data-preset="curie">Marie Curie · Warschau 1867</button>
+          <button type="button" class="preset-chip" data-preset="einstein">Albert Einstein · Ulm 1879</button>
+          <button type="button" class="preset-chip" data-preset="now">Aktueller Himmel · Jetzt</button>
+        </div>
+      </div>
     </section>
 
     <!-- =============================================================== -->
@@ -944,9 +1014,9 @@
             </div>
           </div>
           <div class="radix-legend">
-            <span><strong style="color:#e6b85c;">Gold/Schwarz:</strong> Persönlichkeit (Bewusst)</span>
+            <span><strong style="color:#c9a86a;">Gold/Schwarz:</strong> Persönlichkeit (Bewusst)</span>
             <span><strong style="color:#f07b96;">Rosa/Rot:</strong> Design (Unbewusst, 88° vorher)</span>
-            <span><strong style="color:#5fd4c3;">Türkis:</strong> Beides aktiv</span>
+            <span><strong style="color:#6e9678;">Türkis:</strong> Beides aktiv</span>
           </div>
           <div class="bodygraph-stage">
             <svg id="bodygraph-svg" viewBox="0 0 420 560" role="img" aria-label="Human Design BodyGraph"></svg>
@@ -1862,8 +1932,395 @@
         <div id="pa-ai-content" class="ai-content"></div>
       </article>
     </section>
+
+    <!-- =============================================================== -->
+    <!-- MODUL: ÄTHIOPISCH (13 MONATE & AWDE NEGEST)                     -->
+    <!-- =============================================================== -->
+    <section id="view-ethiopian" class="results-column hidden">
+      <div class="panel summary-hero-panel">
+        <div class="panel-header">
+          <div>
+            <h2 id="eth-heading">Äthiopische Astrologie (Awde Negest)</h2>
+            <p id="eth-subheading" class="muted"></p>
+          </div>
+          <div id="eth-pills" class="axes-badges"></div>
+        </div>
+        <div id="eth-hero-grid" class="big-three-grid"></div>
+      </div>
+
+      <section class="tibetan-split-grid">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>13-Monate-Jahreskreis</h2>
+              <p class="muted">Meskerem bis Nehase + Schaltmonat Pagume</p>
+            </div>
+          </div>
+          <svg id="eth-svg" class="compass-svg" viewBox="0 0 320 320" role="img" aria-label="Äthiopischer 13-Monate-Kreis"></svg>
+        </div>
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Die 13 äthiopischen Monate</h2>
+              <p class="muted">Dein Geburtsmonat hervorgehoben</p>
+            </div>
+          </div>
+          <div id="eth-months-grid" class="wewaran-grid"></div>
+        </div>
+      </section>
+
+      <article class="panel ai-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Äthiopische Deutung</h2>
+            <p id="eth-ai-meta" class="muted">13-Monate-Kalender, Evangelist &amp; Awde Negest</p>
+          </div>
+          <button id="eth-reinterpret-btn" type="button" class="btn-secondary">Neu auswerten</button>
+        </div>
+        <div id="eth-ai-loading" class="ai-loading hidden"><span class="spinner-inline"></span><span>KI deutet dein äthiopisches Profil…</span></div>
+        <div id="eth-ai-notice" class="ai-notice hidden"></div>
+        <div id="eth-ai-content" class="ai-content"></div>
+      </article>
+    </section>
+
+    <!-- =============================================================== -->
+    <!-- MODUL: MADAGASSISCH (VINTANA & SIKIDY)                          -->
+    <!-- =============================================================== -->
+    <section id="view-malagasy" class="results-column hidden">
+      <div class="panel summary-hero-panel">
+        <div class="panel-header">
+          <div>
+            <h2 id="mg-heading">Madagassische Astrologie (Vintana &amp; Sikidy)</h2>
+            <p id="mg-subheading" class="muted"></p>
+          </div>
+          <div id="mg-pills" class="axes-badges"></div>
+        </div>
+        <div id="mg-hero-grid" class="big-three-grid"></div>
+      </div>
+
+      <section class="tibetan-split-grid">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Das 12-Richtungen-Haus (Vintana)</h2>
+              <p class="muted">Nordosten (Alahamady) als heilige Ecke</p>
+            </div>
+          </div>
+          <svg id="mg-svg" class="compass-svg" viewBox="0 0 320 320" role="img" aria-label="Madagassisches Vintana-Haus"></svg>
+        </div>
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>16-Spalten-Sikidy-Tableau</h2>
+              <p class="muted">4 Mutter-, 4 Tochter- &amp; 8 abgeleitete Spalten</p>
+            </div>
+          </div>
+          <div id="mg-sikidy-grid" class="sikidy-grid"></div>
+        </div>
+      </section>
+
+      <article class="panel ai-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Madagassische Deutung</h2>
+            <p id="mg-ai-meta" class="muted">Vintana, Fady &amp; Sikidy-Geomantie</p>
+          </div>
+          <button id="mg-reinterpret-btn" type="button" class="btn-secondary">Neu auswerten</button>
+        </div>
+        <div id="mg-ai-loading" class="ai-loading hidden"><span class="spinner-inline"></span><span>KI deutet dein Vintana &amp; Sikidy…</span></div>
+        <div id="mg-ai-notice" class="ai-notice hidden"></div>
+        <div id="mg-ai-content" class="ai-content"></div>
+      </article>
+    </section>
+
+    <!-- =============================================================== -->
+    <!-- MODUL: WESTAFRIKA (AKAN KRADIN & YORUBA IFÁ)                    -->
+    <!-- =============================================================== -->
+    <section id="view-west_african" class="results-column hidden">
+      <div class="panel summary-hero-panel">
+        <div class="panel-header">
+          <div>
+            <h2 id="wa-heading">Westafrikanische Traditionen (Akan &amp; Ifá)</h2>
+            <p id="wa-subheading" class="muted"></p>
+          </div>
+          <div id="wa-pills" class="axes-badges"></div>
+        </div>
+        <div id="wa-hero-grid" class="big-three-grid"></div>
+      </div>
+
+      <section class="tibetan-split-grid">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Ifá-Opuele-Binärtafel (256 Odu)</h2>
+              <p class="muted">Klassische 2×4-Markierung (| und ||)</p>
+            </div>
+          </div>
+          <svg id="wa-svg" class="compass-svg" viewBox="0 0 320 260" role="img" aria-label="Ifá Odu Binärtafel"></svg>
+        </div>
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Die 7 Akan-Seelennamen (Kradin)</h2>
+              <p class="muted">Geburtstagswoche in Ghana</p>
+            </div>
+          </div>
+          <div id="wa-akan-grid" class="wewaran-grid"></div>
+        </div>
+      </section>
+
+      <article class="panel ai-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Westafrikanische Deutung</h2>
+            <p id="wa-ai-meta" class="muted">Akan Kradin &amp; Yoruba Ifá-Odu</p>
+          </div>
+          <button id="wa-reinterpret-btn" type="button" class="btn-secondary">Neu auswerten</button>
+        </div>
+        <div id="wa-ai-loading" class="ai-loading hidden"><span class="spinner-inline"></span><span>KI deutet dein Akan- &amp; Ifá-Profil…</span></div>
+        <div id="wa-ai-notice" class="ai-notice hidden"></div>
+        <div id="wa-ai-content" class="ai-content"></div>
+      </article>
+    </section>
+
+    <!-- =============================================================== -->
+    <!-- MODUL: MĀORI MARAMATAKA (30 MONDNÄCHTE)                         -->
+    <!-- =============================================================== -->
+    <section id="view-maori" class="results-column hidden">
+      <div class="panel summary-hero-panel">
+        <div class="panel-header">
+          <div>
+            <h2 id="maori-heading">Māori Maramataka (30 Mondnächte)</h2>
+            <p id="maori-subheading" class="muted"></p>
+          </div>
+          <div id="maori-pills" class="axes-badges"></div>
+        </div>
+        <div id="maori-hero-grid" class="big-three-grid"></div>
+      </div>
+
+      <section class="tibetan-split-grid">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>30-Nächte-Mondrad</h2>
+              <p class="muted">Gold = Geburtsnacht · Türkis = Stichtag</p>
+            </div>
+          </div>
+          <svg id="maori-svg" class="compass-svg" viewBox="0 0 340 340" role="img" aria-label="Maramataka 30 Nächte"></svg>
+        </div>
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Energiephasen im Zyklus</h2>
+              <p class="muted">Hohe Energie (Tangaroa/Ōtāne) vs. Ruhe (Whiro/Korekore)</p>
+            </div>
+          </div>
+          <div id="maori-nights-grid" class="wewaran-grid"></div>
+        </div>
+      </section>
+
+      <article class="panel ai-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Maramataka-Deutung</h2>
+            <p id="maori-ai-meta" class="muted">Mondnacht, Energiephase &amp; Matariki</p>
+          </div>
+          <button id="maori-reinterpret-btn" type="button" class="btn-secondary">Neu auswerten</button>
+        </div>
+        <div id="maori-ai-loading" class="ai-loading hidden"><span class="spinner-inline"></span><span>KI deutet dein Māori Maramataka…</span></div>
+        <div id="maori-ai-notice" class="ai-notice hidden"></div>
+        <div id="maori-ai-content" class="ai-content"></div>
+      </article>
+    </section>
+
+    <!-- =============================================================== -->
+    <!-- MODUL: KOREANISCH (TOJEONG BIGYEOL)                             -->
+    <!-- =============================================================== -->
+    <section id="view-korean_tojeong" class="results-column hidden">
+      <div class="panel summary-hero-panel">
+        <div class="panel-header">
+          <div>
+            <h2 id="kr-heading">Koreanisches Tojeong Bigyeol</h2>
+            <p id="kr-subheading" class="muted"></p>
+          </div>
+          <div id="kr-pills" class="axes-badges"></div>
+        </div>
+        <div id="kr-hero-grid" class="big-three-grid"></div>
+      </div>
+
+      <section class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>12 Mondmonate im Zieljahr</h2>
+            <p class="muted">Jahresverlauf anhand deines 3-stelligen Codes</p>
+          </div>
+        </div>
+        <div id="kr-months-grid" class="tojeong-months-grid"></div>
+      </section>
+
+      <article class="panel ai-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Tojeong-Bigyeol-Deutung</h2>
+            <p id="kr-ai-meta" class="muted">Sang-gwae, Jung-gwae, Ha-gwae &amp; Jahresstrategie</p>
+          </div>
+          <button id="kr-reinterpret-btn" type="button" class="btn-secondary">Neu auswerten</button>
+        </div>
+        <div id="kr-ai-loading" class="ai-loading hidden"><span class="spinner-inline"></span><span>KI deutet dein Tojeong Bigyeol…</span></div>
+        <div id="kr-ai-notice" class="ai-notice hidden"></div>
+        <div id="kr-ai-content" class="ai-content"></div>
+      </article>
+    </section>
+
+    <!-- =============================================================== -->
+    <!-- MODUL: THAILÄNDISCH (MAHA THAKSA)                               -->
+    <!-- =============================================================== -->
+    <section id="view-thai_thaksa" class="results-column hidden">
+      <div class="panel summary-hero-panel">
+        <div class="panel-header">
+          <div>
+            <h2 id="thai-heading">Thailändisches Maha Thaksa</h2>
+            <p id="thai-subheading" class="muted"></p>
+          </div>
+          <div id="thai-pills" class="axes-badges"></div>
+        </div>
+        <div id="thai-hero-grid" class="big-three-grid"></div>
+      </div>
+
+      <section class="tibetan-split-grid">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>3×3 Maha-Thaksa-Richtungsraster</h2>
+              <p class="muted">8 Planeten im Uhrzeigersinn rund um Ketu (Zentrum)</p>
+            </div>
+          </div>
+          <div id="thai-grid" class="thaksa-grid"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Alle 8 Thaksa-Häuser</h2>
+              <p class="muted">Von Bariwan (Kern) bis Kalakini (Achtsamkeit)</p>
+            </div>
+          </div>
+          <div id="thai-houses-list" class="wewaran-grid"></div>
+        </div>
+      </section>
+
+      <article class="panel ai-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Maha-Thaksa-Deutung</h2>
+            <p id="thai-ai-meta" class="muted">Geburtsplanet, Glücksfarbe Si, Kalakini &amp; Thaksa Jorn</p>
+          </div>
+          <button id="thai-reinterpret-btn" type="button" class="btn-secondary">Neu auswerten</button>
+        </div>
+        <div id="thai-ai-loading" class="ai-loading hidden"><span class="spinner-inline"></span><span>KI deutet dein Maha Thaksa…</span></div>
+        <div id="thai-ai-notice" class="ai-notice hidden"></div>
+        <div id="thai-ai-content" class="ai-content"></div>
+      </article>
+    </section>
+
+    <!-- =============================================================== -->
+    <!-- MODUL: JAVANISCH (WETON & PRIMBON JAWA)                         -->
+    <!-- =============================================================== -->
+    <section id="view-javanese_weton" class="results-column hidden">
+      <div class="panel summary-hero-panel">
+        <div class="panel-header">
+          <div>
+            <h2 id="jw-heading">Javanisches Weton &amp; Primbon Jawa</h2>
+            <p id="jw-subheading" class="muted"></p>
+          </div>
+          <div id="jw-pills" class="axes-badges"></div>
+        </div>
+        <div id="jw-hero-grid" class="big-three-grid"></div>
+      </div>
+
+      <section class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>35-Tage-Selapan-Matrix (Saptawara × Pasaran)</h2>
+            <p class="muted">Jeder Schnittpunkt hat eine eigene Neptu-Summe (7–18)</p>
+          </div>
+        </div>
+        <div id="jw-selapan-grid" class="selapan-grid"></div>
+      </section>
+
+      <article class="panel ai-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Weton- &amp; Primbon-Deutung</h2>
+            <p id="jw-ai-meta" class="muted">Neptu, Pancasuda, Rakam &amp; Selapan-Rhythmus</p>
+          </div>
+          <button id="jw-reinterpret-btn" type="button" class="btn-secondary">Neu auswerten</button>
+        </div>
+        <div id="jw-ai-loading" class="ai-loading hidden"><span class="spinner-inline"></span><span>KI deutet dein javanisches Weton…</span></div>
+        <div id="jw-ai-notice" class="ai-notice hidden"></div>
+        <div id="jw-ai-content" class="ai-content"></div>
+      </article>
+    </section>
+
+    <!-- =============================================================== -->
+    <!-- MODUL: INKA / ANDEN-KOSMOLOGIE (CHAKANA)                        -->
+    <!-- =============================================================== -->
+    <section id="view-inca_anden" class="results-column hidden">
+      <div class="panel summary-hero-panel">
+        <div class="panel-header">
+          <div>
+            <h2 id="inca-heading">Inka- &amp; Anden-Kosmologie (Chakana)</h2>
+            <p id="inca-subheading" class="muted"></p>
+          </div>
+          <div id="inca-pills" class="axes-badges"></div>
+        </div>
+        <div id="inca-hero-grid" class="big-three-grid"></div>
+      </div>
+
+      <section class="tibetan-split-grid">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Chakana – Das Andenkreuz</h2>
+              <p class="muted">4 Raymi-Sonnenfeste &amp; 3 Welten der Anden</p>
+            </div>
+          </div>
+          <svg id="inca-svg" class="compass-svg" viewBox="0 0 320 320" role="img" aria-label="Inka Chakana Andenkreuz"></svg>
+        </div>
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Die 7 Milchstraßen-Dunkelwolken</h2>
+              <p class="muted">Heilige Tiere am Nachthimmel der Anden</p>
+            </div>
+          </div>
+          <div id="inca-constellations-grid" class="wewaran-grid"></div>
+        </div>
+      </section>
+
+      <article class="panel ai-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Anden-Kosmologie-Deutung</h2>
+            <p id="inca-ai-meta" class="muted">Raymi-Sonnenfest, Anden-Monat &amp; Dunkelwolken</p>
+          </div>
+          <button id="inca-reinterpret-btn" type="button" class="btn-secondary">Neu auswerten</button>
+        </div>
+        <div id="inca-ai-loading" class="ai-loading hidden"><span class="spinner-inline"></span><span>KI deutet deine Anden-Kosmologie…</span></div>
+        <div id="inca-ai-notice" class="ai-notice hidden"></div>
+        <div id="inca-ai-content" class="ai-content"></div>
+      </article>
+    </section>
   </main>
 
+  <footer class="atelier-footer">
+    <div class="atelier-footer-inner">
+      <span class="footer-brand">Himmelsarchiv</span>
+      <span class="footer-sep" aria-hidden="true">·</span>
+      <span>Astronomische Präzisionsberechnung auf Basis von Swiss Ephemeris &amp; NASA JPL</span>
+    </div>
+  </footer>
+
+  <script src="/static/icons.js"></script>
   <script src="/static/modules.js"></script>
   <script src="/static/app.js"></script>
 </body>

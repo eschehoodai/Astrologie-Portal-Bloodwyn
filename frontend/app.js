@@ -1,201 +1,251 @@
 "use strict";
 
 const ZODIAC_RING = [
-  { name: "Widder", symbol: "♈\uFE0E", color: "#f07b6b" },
-  { name: "Stier", symbol: "♉\uFE0E", color: "#7cc47f" },
-  { name: "Zwillinge", symbol: "♊\uFE0E", color: "#f0c96b" },
-  { name: "Krebs", symbol: "♋\uFE0E", color: "#68b5e8" },
-  { name: "Löwe", symbol: "♌\uFE0E", color: "#f07b6b" },
-  { name: "Jungfrau", symbol: "♍\uFE0E", color: "#7cc47f" },
-  { name: "Waage", symbol: "♎\uFE0E", color: "#f0c96b" },
-  { name: "Skorpion", symbol: "♏\uFE0E", color: "#68b5e8" },
-  { name: "Schütze", symbol: "♐\uFE0E", color: "#f07b6b" },
-  { name: "Steinbock", symbol: "♑\uFE0E", color: "#7cc47f" },
-  { name: "Wassermann", symbol: "♒\uFE0E", color: "#f0c96b" },
-  { name: "Fische", symbol: "♓\uFE0E", color: "#68b5e8" },
+  { name: "Widder", symbol: "♈\uFE0E", color: "#c76852" },
+  { name: "Stier", symbol: "♉\uFE0E", color: "#6e9678" },
+  { name: "Zwillinge", symbol: "♊\uFE0E", color: "#cfa968" },
+  { name: "Krebs", symbol: "♋\uFE0E", color: "#5d84a6" },
+  { name: "Löwe", symbol: "♌\uFE0E", color: "#c76852" },
+  { name: "Jungfrau", symbol: "♍\uFE0E", color: "#6e9678" },
+  { name: "Waage", symbol: "♎\uFE0E", color: "#cfa968" },
+  { name: "Skorpion", symbol: "♏\uFE0E", color: "#5d84a6" },
+  { name: "Schütze", symbol: "♐\uFE0E", color: "#c76852" },
+  { name: "Steinbock", symbol: "♑\uFE0E", color: "#6e9678" },
+  { name: "Wassermann", symbol: "♒\uFE0E", color: "#cfa968" },
+  { name: "Fische", symbol: "♓\uFE0E", color: "#5d84a6" },
 ];
 
 const ELEMENT_COLORS = {
-  Feuer: "#f07b6b",
-  Erde: "#7cc47f",
-  Luft: "#f0c96b",
-  Wasser: "#68b5e8",
+  Feuer: "#c76852",
+  Erde: "#6e9678",
+  Luft: "#cfa968",
+  Wasser: "#5d84a6",
 };
 
 const ASPECT_COLORS = {
   standard: {
-    conjunction: "#e6b85c",
-    sextile: "#5fd4c3",
-    square: "#f07b96",
-    trine: "#5ca4f6",
-    opposition: "#ff6b6b",
-    semisextile: "#7cc47f",
-    semisquare: "#e8886f",
-    sesquiquadrate: "#e8886f",
-    quincunx: "#a78bfa",
+    conjunction: "#e4c98e",
+    sextile: "#6e9678",
+    square: "#c76852",
+    trine: "#5d84a6",
+    opposition: "#b85449",
+    semisextile: "#7ca287",
+    semisquare: "#c27a61",
+    sesquiquadrate: "#c27a61",
+    quincunx: "#8e78a6",
   },
   huber: {
-    rot: "#f07b96",
-    blau: "#5ca4f6",
-    gruen: "#5fd4c3",
-    gelb: "#e6b85c",
+    rot: "#c76852",
+    blau: "#5d84a6",
+    gruen: "#6e9678",
+    gelb: "#c9a86a",
   },
 };
 
 const CATEGORIES = [
-  { id: "western_psych", label: "☉ Westlich & Psychologisch" },
-  { id: "classical_time", label: "⚚ Klassisch & Zeitqualität" },
-  { id: "eastern", label: "📜 Östliche Systeme" },
-  { id: "modern_world", label: "🧬 Moderne & Weltkulturen" },
+  { id: "western_psych", label: "Westlich & Psychologisch" },
+  { id: "classical_orient", label: "Klassisch & Orient" },
+  { id: "east_himalaya", label: "Ostasien & Himalaya" },
+  { id: "south_se_asia", label: "Süd- & Südostasien" },
+  { id: "africa_oceania", label: "Afrika & Ozeanien" },
+  { id: "america_modern", label: "Amerika & Moderne" },
 ];
 
 const MODULES = [
   {
-    id: "western", category: "western_psych", label: "☉ Westliches Horoskop",
+    id: "western", category: "western_psych", label: "Westliches Horoskop",
     hint: "Trage Datum, Uhrzeit und Ort ein, um dein persönliches Horoskop inkl. Aspekte zu berechnen.",
     emptyTitle: "Bereit für dein persönliches Horoskop",
     emptyDesc: "Gib oben dein Geburtsdatum, deine Geburtsuhrzeit und deinen Geburtsort ein und klicke auf „Berechnen & auswerten“.",
   },
   {
-    id: "psychological", category: "western_psych", label: "🧠 Psychologische Astrologie",
+    id: "psychological", category: "western_psych", label: "Psychologische Astrologie",
     hint: "Tiefenpsychologische Analyse (C. G. Jung), Elemente-/Modalitäten-Balance, Hemisphären & Aspektfiguren.",
     emptyTitle: "Bereit für deine Psychologische Analyse",
     emptyDesc: "Gib oben Geburtsdaten und optional ein Fokusthema ein, um Archetypen und innere Dynamiken zu beleuchten.",
   },
   {
-    id: "karmic", category: "western_psych", label: "☊ Karmische Astrologie",
+    id: "karmic", category: "western_psych", label: "Karmische Astrologie",
     hint: "Untersucht Mondknotenachse (Wahr/Mittel), Pluto-Polaritätspunkt, Vertex, Chiron, Lilith & Rückläufigkeiten.",
     emptyTitle: "Bereit für deine Karmische & Evolutionäre Analyse",
     emptyDesc: "Gib oben Geburtsdaten und Ort ein, um Seelenkompass, Knotenachse und Rückläufigkeitsmuster zu berechnen.",
   },
   {
-    id: "huber", category: "western_psych", label: "🔺 Huber-Schule (API)",
+    id: "huber", category: "western_psych", label: "Huber-Schule (API)",
     hint: "Zwingend mit Koch-Häusern: Alterspunkt (6 Jahre/Haus), Talpunkt-Kurve, Häuser- & Mondknotenhoroskop.",
     emptyTitle: "Bereit für dein Huber-API-Horoskop",
     emptyDesc: "Gib oben Geburtsdaten und das Zieldatum für deinen Alterspunkt ein.",
   },
   {
-    id: "uranian", category: "western_psych", label: "⚙ Hamburger Schule (Uranisch)", inputMode: "birth",
+    id: "uranian", category: "western_psych", label: "Hamburger Schule (Uranisch)", inputMode: "birth",
     hint: "8 Transneptuner (Cupido–Poseidon), 90°-Drehscheibe, Halbsummen-Matrix, Planetenbilder & 6 Häusersysteme.",
     emptyTitle: "Bereit für deine Uranische Analyse",
     emptyDesc: "Gib Geburtsdaten und Scheibenteiler (90°/360°/22,5°) ein, um Halbsummen & Transneptuner zu berechnen.",
   },
 
   {
-    id: "traditional", category: "classical_time", label: "⚚ Klassische Astrologie", inputMode: "birth",
+    id: "traditional", category: "classical_orient", label: "Klassische Astrologie", inputMode: "birth",
     hint: "7 klassische Planeten, Tag-/Nacht-Sect, Essentielle Würden, Glückspunkt & Jahresprofektion.",
     emptyTitle: "Bereit für dein Klassisches Horoskop",
     emptyDesc: "Gib oben Geburtsdaten und klassisches Haussystem (Ganzzeichen, Alcabitius, Regiomontanus) ein.",
   },
   {
-    id: "horary", category: "classical_time", label: "⏳ Stundenastrologie (Horary)", inputMode: "horary",
+    id: "horary", category: "classical_orient", label: "Stundenastrologie (Horary)", inputMode: "horary",
     hint: "Beantwortet eine konkrete Frage zum Fragezeitpunkt (Regiomontanus-Häuser, Vorbedingungen & Void of Course).",
     emptyTitle: "Bereit für deine Stundenastrologie-Frage",
     emptyDesc: "Nutze „⏱ Jetzt-Zeit übernehmen“, formuliere deine Frage und wähle deinen aktuellen Standort.",
   },
   {
-    id: "mundane", category: "classical_time", label: "🌍 Mundanastrologie", inputMode: "mundane",
+    id: "mundane", category: "classical_orient", label: "Mundanastrologie", inputMode: "mundane",
     hint: "Staatshoroskope inkl. Transite ODER Widder-Ingress, Finsternisse & Große Zyklen eines Zieljahres.",
     emptyTitle: "Bereit für deine Mundan-Analyse",
     emptyDesc: "Wähle oben einen Staat oder den Widder-Ingress-Modus sowie dein Zieljahr.",
   },
   {
-    id: "persian_arabic", category: "classical_time", label: "☽ Arabisch-Persisch (Firdaria)", inputMode: "birth",
+    id: "persian_arabic", category: "classical_orient", label: "Arabisch-Persisch (Firdaria)", inputMode: "birth",
     hint: "75-Jahres-Firdaria-Zeitachse (Abu Ma'shar), Almuten Figuris (Ibn Ezra), Planetenstunde & 7 Hermetische Lose.",
     emptyTitle: "Bereit für deine Arabisch-Persische Analyse",
     emptyDesc: "Gib oben Geburtsdaten, Ort und einen optionalen Stichtag für deine Firdaria-Periode ein.",
   },
 
   {
-    id: "bazi", category: "eastern", label: "📜 BaZi (4 Säulen)", inputMode: "birth",
+    id: "bazi", category: "east_himalaya", label: "BaZi (4 Säulen)", inputMode: "birth",
     hint: "Berechnet deine Vier Säulen des Schicksals mit Wahrer Sonnenzeit, 5 Elementen & Da-Yun-Zyklen.",
     emptyTitle: "Bereit für deine Vier Säulen (BaZi)",
     emptyDesc: "Gib oben Geburtsdaten, Ort und Geschlecht ein.",
   },
   {
-    id: "chinese_astro", category: "eastern", label: "🐉 Chinesische Astrologie", inputMode: "birth",
+    id: "chinese_astro", category: "east_himalaya", label: "Chinesische Astrologie", inputMode: "birth",
     hint: "Chinesischer Mondkalender, exaktes Mond-Neujahr, 4 Tierzeichen, San He/Liu He/Chong & Jahresausblick.",
     emptyTitle: "Bereit für dein Chinesisches Mondhoroskop",
     emptyDesc: "Gib oben Geburtsdaten, Ort, Geschlecht und Zieljahr ein.",
   },
   {
-    id: "fengshui", category: "eastern", label: "🏮 Feng Shui (Kua & Sterne)", inputMode: "birth",
+    id: "fengshui", category: "east_himalaya", label: "Feng Shui (Kua & Sterne)", inputMode: "birth",
     hint: "Kombiniert deine persönliche Kua-Zahl (Ba Zhai) mit der 3×3 Xuan-Kong-Matrix deines Hauses.",
     emptyTitle: "Bereit für dein Persönliches Feng Shui",
     emptyDesc: "Gib Geburtsdaten, Geschlecht sowie Baujahr und Blickrichtung deines Hauses ein.",
   },
   {
-    id: "vedic", category: "eastern", label: "🕉 Vedische Astrologie (Jyotish)", inputMode: "birth",
+    id: "vedic", category: "south_se_asia", label: "Vedische Astrologie (Jyotish)", inputMode: "birth",
     hint: "Siderisches Chart (Lahiri/Raman/KP), 27 Nakshatras, D1/D9 Navamsha & Vimshottari Dasha.",
     emptyTitle: "Bereit für dein Jyotish-Horoskop",
     emptyDesc: "Gib Geburtsdaten, Ort und gewünschtes Ayanamsa ein.",
   },
   {
-    id: "tibetan", category: "eastern", label: "☸ Tibetische Astrologie", inputMode: "birth",
+    id: "tibetan", category: "east_himalaya", label: "Tibetische Astrologie", inputMode: "birth",
     hint: "Verbindet Elementar-Astrologie (Nagtsi: Mewa, Parkha, 5 Kräfte) mit dem Phugpa-Mondkalender (Kartsi).",
     emptyTitle: "Bereit für dein Tibetisches Horoskop",
     emptyDesc: "Gib Geburtsdaten, Ort, Geschlecht und einen optionalen Stichtag ein.",
   },
   {
-    id: "ziwei", category: "eastern", label: "⭐ Zi Wei Dou Shu", inputMode: "birth",
+    id: "ziwei", category: "east_himalaya", label: "Zi Wei Dou Shu", inputMode: "birth",
     hint: "Chinesische Purpurstern-Astrologie: 12 Paläste, 14 Hauptsterne, Si Hua & 10-Jahres-Dekaden.",
     emptyTitle: "Bereit für dein Zi-Wei-Dou-Shu-Horoskop",
     emptyDesc: "Gib Geburtsdaten, Ort, Geschlecht und das gewünschte Zieljahr ein.",
   },
   {
-    id: "nine_star_ki", category: "eastern", label: "🔢 Nine Star Ki", inputMode: "birth",
+    id: "nine_star_ki", category: "east_himalaya", label: "Nine Star Ki", inputMode: "birth",
     hint: "Japanische Neun-Sterne-Astrologie (Li-Chun-Grenze, Haupt-/Charakter-/Energiezahl & 9-Jahres-Zyklus).",
     emptyTitle: "Bereit für dein Nine-Star-Ki-Profil",
     emptyDesc: "Gib Geburtsdaten, Ort und optional einen Stichtag für das aktuelle Lo-Shu-Jahr ein.",
   },
 
   {
-    id: "human_design", category: "modern_world", label: "🧬 Human Design", inputMode: "birth",
+    id: "human_design", category: "america_modern", label: "Human Design", inputMode: "birth",
     hint: "Berechnet dein Human Design (Typ, Strategie, Autorität, Profil & BodyGraph) über den 88°-Sonnenbogen.",
     emptyTitle: "Bereit für dein Human Design Chart",
     emptyDesc: "Gib oben Geburtsdaten und Geburtsort ein, um dein BodyGraph zu berechnen.",
   },
   {
-    id: "maya", category: "modern_world", label: "☀ Maya (Tzolkin)", inputMode: "calendar",
+    id: "maya", category: "america_modern", label: "Maya (Tzolkin)", inputMode: "calendar",
     hint: "Berechnet Kin, 20 Tageszeichen, 13 Töne, Trecena, Haab & Lange Zählung (GMT 584283). Uhrzeit/Ort optional.",
     emptyTitle: "Bereit für dein Maya-Tzolkin-Profil",
     emptyDesc: "Tag, Monat und Jahr genügen (Uhrzeit & Ort optional für Sonnenaufgangs-Check).",
   },
   {
-    id: "celtic", category: "modern_world", label: "🌳 Keltische Bäume", inputMode: "calendar",
+    id: "celtic", category: "america_modern", label: "Keltische Bäume", inputMode: "calendar",
     hint: "Bestimmt dein keltisches Baumzeichen nach dem 21-Baum-Kalender (Graves/Delsol). Nur Datum nötig.",
     emptyTitle: "Bereit für dein Keltisches Baumzeichen",
     emptyDesc: "Gib oben mindestens Tag, Monat und Jahr ein.",
   },
   {
-    id: "egyptian", category: "modern_world", label: "☥ Ägyptische Astrologie", inputMode: "calendar",
+    id: "egyptian", category: "africa_oceania", label: "Ägyptische Astrologie", inputMode: "calendar",
     hint: "Bestimmt Schutzgottheit, historischen 10°-Dekan & Leitstern Sirius (sefstars.txt). Uhrzeit/Ort optional.",
     emptyTitle: "Bereit für dein Ägyptisches Sternenprofil",
     emptyDesc: "Tag, Monat und Jahr genügen; mit Uhrzeit & Ort wird zusätzlich dein Aszendenten-Dekan berechnet.",
   },
   {
-    id: "aztec", category: "modern_world", label: "🦅 Aztekisch (Tonalpohualli)", inputMode: "calendar",
+    id: "aztec", category: "america_modern", label: "Aztekisch (Tonalpohualli)", inputMode: "calendar",
     hint: "Berechnet Tonalpohualli (260 Tage), Trecena, 9 Herren der Nacht, Heilige Vögel & Xiuhpohualli (365 Tage).",
     emptyTitle: "Bereit für dein Aztekisches Zeichen",
     emptyDesc: "Tag, Monat und Jahr genügen (Uhrzeit & Ort optional für Sonnenaufgangs-Prüfung).",
   },
   {
-    id: "mahabote", category: "modern_world", label: "🐘 Burmesisch (Mahabote)", inputMode: "calendar",
+    id: "mahabote", category: "south_se_asia", label: "Burmesisch (Mahabote)", inputMode: "calendar",
     hint: "8 Wochentags-Tiere (inkl. Mittwoch Vor-/Nachmittag) & 7 Mahabote-Häuser nach Myanmar-Era.",
     emptyTitle: "Bereit für dein Mahabote-Horoskop",
     emptyDesc: "Datum genügt (bei Mittwoch wird Uhrzeit für Vormittag/Nachmittag empfohlen).",
   },
   {
-    id: "pawukon", category: "modern_world", label: "🌺 Balinesisch (Pawukon)", inputMode: "calendar",
+    id: "pawukon", category: "south_se_asia", label: "Balinesisch (Pawukon)", inputMode: "calendar",
     hint: "Balinesischer 210-Tage-Zyklus: 30 Wukus, alle 10 parallelen Wewaran-Wochen, Urip & Otonan.",
     emptyTitle: "Bereit für dein Pawukon-Profil",
     emptyDesc: "Datum genügt; optionaler Stichtag zeigt Galungan-Abstand & aktuelles Wuku.",
   },
   {
-    id: "kabbalah", category: "modern_world", label: "✡ Kabbalistisch (Mazal)", inputMode: "birth",
+    id: "kabbalah", category: "classical_orient", label: "Kabbalistisch (Mazal)", inputMode: "birth",
     hint: "Hebräisches Geburtsdatum (inkl. Sonnenuntergangs-Wechsel), Mazal, 10 Sephiroth am Lebensbaum & Tikkun.",
     emptyTitle: "Bereit für deinen Kabbalistischen Lebensbaum",
     emptyDesc: "Gib Geburtsdaten, Uhrzeit und Geburtsort ein (wichtig für den Sonnenuntergangs-Check).",
+  },
+  {
+    id: "korean_tojeong", category: "east_himalaya", label: "Koreanisch (Tojeong Bigyeol)", inputMode: "calendar",
+    hint: "Berechnet deinen 3-stelligen Tojeong-Bigyeol-Code (111–863) über den Mondkalender & 12 Monatsimpulse.",
+    emptyTitle: "Bereit für dein Koreanisches Tojeong Bigyeol",
+    emptyDesc: "Geburtsdatum und Zieljahr genügen (Monddatum wird automatisch ermittelt).",
+  },
+  {
+    id: "thai_thaksa", category: "south_se_asia", label: "Thailändisch (Maha Thaksa)", inputMode: "calendar",
+    hint: "8 Planeten im Uhrzeigersinn (inkl. Mittwoch-Nacht = Rahu), Glücksfarbe Si, Kalakini & Thaksa Jorn.",
+    emptyTitle: "Bereit für dein Thailändisches Maha Thaksa",
+    emptyDesc: "Datum genügt (Uhrzeit optional für 06:00-Uhr-Grenze & Mittwoch-Nacht).",
+  },
+  {
+    id: "javanese_weton", category: "south_se_asia", label: "Javanisch (Weton & Primbon)", inputMode: "calendar",
+    hint: "35-Tage-Selapan-Zyklus (Wochentag + Pasaran), Neptu-Summe, Pancasuda & Rakam nach Primbon Jawa.",
+    emptyTitle: "Bereit für dein Javanisches Weton",
+    emptyDesc: "Tag, Monat und Jahr genügen (plus optionaler Stichtag für das nächste Selapan).",
+  },
+  {
+    id: "ethiopian", category: "africa_oceania", label: "Äthiopisch (Awde Negest)", inputMode: "calendar",
+    hint: "13-Monate-Kalender (Meskerem–Pagume), 4 Evangelisten-Jahre, Awde-Negest-Zeichen & Namensresonanz.",
+    emptyTitle: "Bereit für dein Äthiopisches Profil",
+    emptyDesc: "Tag, Monat und Jahr genügen (Name optional für die Awde-Negest-Resonanz).",
+  },
+  {
+    id: "malagasy", category: "africa_oceania", label: "Madagassisch (Vintana & Sikidy)", inputMode: "birth",
+    hint: "12 Vintana-Schicksalsrichtungen im traditionellen Haus + 16-Spalten-Sikidy-Geomantie-Tableau.",
+    emptyTitle: "Bereit für dein Madagassisches Vintana",
+    emptyDesc: "Gib Geburtsdatum, Uhrzeit und Geburtsort ein.",
+  },
+  {
+    id: "west_african", category: "africa_oceania", label: "Westafrika (Akan & Ifá)", inputMode: "calendar",
+    hint: "Akan-Seelenname (Kradin) nach Geburtswochentag & Yoruba Ifá-Odu (256 binäre Muster).",
+    emptyTitle: "Bereit für dein Westafrikanisches Profil",
+    emptyDesc: "Geburtsdatum & Geschlecht genügen (Uhrzeit optional für die Odu-Feinbestimmung).",
+  },
+  {
+    id: "maori", category: "africa_oceania", label: "Māori (Maramataka)", inputMode: "birth",
+    hint: "30 traditionelle Mondnächte (Whiro bis Mutuwhenua) nach exakter Mondphase & Matariki-Zyklus.",
+    emptyTitle: "Bereit für dein Māori Maramataka",
+    emptyDesc: "Gib Geburtsdatum, Uhrzeit, Ort und optional einen Stichtag ein.",
+  },
+  {
+    id: "inca_anden", category: "america_modern", label: "Inka / Anden (Chakana)", inputMode: "calendar",
+    hint: "Andenkreuz (Chakana), 4 Raymi-Sonnenfeste, 12 Anden-Monate & 7 Milchstraßen-Dunkelwolken.",
+    emptyTitle: "Bereit für deine Anden-Kosmologie",
+    emptyDesc: "Tag, Monat und Jahr genügen (Uhrzeit & Ort optional).",
   },
 ];
 
@@ -360,6 +410,9 @@ function renderRadix(data, opts = {}) {
   if (!svg || !tooltip) return;
   svg.innerHTML = "";
 
+  const T = window.ATELIER_SVG_THEME || {};
+  const ROMAN_HOUSES = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
+
   const cx = 360;
   const cy = 360;
   const rOuter = 330;
@@ -372,12 +425,31 @@ function renderRadix(data, opts = {}) {
   const acLon = data.angles.AC.longitude;
   const planetDescs = data.structured_summary?.planet_descriptions || {};
 
+  // Kupferstich-SVG-Definitionen (radialer Obsidian-Grund & subtiler Messing-Schimmer)
+  const defs = createSvgEl("defs", {});
+  const bgGradId = `${svgId}-obsidian-grad`;
+  const radGrad = createSvgEl("radialGradient", { id: bgGradId, cx: "50%", cy: "50%", r: "50%" });
+  radGrad.appendChild(createSvgEl("stop", { offset: "0%", "stop-color": "#16141b" }));
+  radGrad.appendChild(createSvgEl("stop", { offset: "68%", "stop-color": "#0d0c10" }));
+  radGrad.appendChild(createSvgEl("stop", { offset: "100%", "stop-color": "#08080a" }));
+  defs.appendChild(radGrad);
+  svg.appendChild(defs);
+
+  // Äußerer gravierter Messing-Doppelring
   svg.appendChild(
     createSvgEl("circle", {
-      cx, cy, r: rOuter + 6, fill: "#0d1326", stroke: "#293860", "stroke-width": 1.5,
+      cx, cy, r: rOuter + 12,
+      fill: "none", stroke: "rgba(201, 168, 106, 0.2)", "stroke-width": 0.75,
+    })
+  );
+  svg.appendChild(
+    createSvgEl("circle", {
+      cx, cy, r: rOuter + 5,
+      fill: `url(#${bgGradId})`, stroke: T.brass || "#c9a86a", "stroke-width": 1.25, "stroke-opacity": 0.72,
     })
   );
 
+  // 12 Tierkreis-Sektoren mit 1°/5°/10°-Messing-Vernier-Skala
   for (let i = 0; i < 12; i++) {
     const sign = ZODIAC_RING[i];
     const startLon = i * 30;
@@ -388,36 +460,55 @@ function renderRadix(data, opts = {}) {
     svg.appendChild(
       createSvgEl("path", {
         d: describeAnnularSector(cx, cy, rOuter, rZodiacInner, startSvg, endSvg),
-        fill: sign.color, "fill-opacity": 0.11, stroke: "#2d3c66", "stroke-width": 1.1,
+        fill: sign.color, "fill-opacity": 0.065,
+        stroke: "rgba(201, 168, 106, 0.34)", "stroke-width": 0.9,
       })
     );
 
-    for (let d = 5; d < 30; d += 5) {
+    // Feine 1°- und 5°-Gravur-Teilstriche (Uranometria-Messing-Skala)
+    for (let d = 1; d < 30; d++) {
       const tickDeg = eclipticToSvgDeg(startLon + d, acLon);
-      const len = d % 10 === 0 ? 9 : 5;
+      const isTen = d % 10 === 0;
+      const isFive = d % 5 === 0;
+      const len = isTen ? 10 : isFive ? 6.5 : 3.2;
       const p1 = polarToCartesian(cx, cy, rZodiacInner, tickDeg);
       const p2 = polarToCartesian(cx, cy, rZodiacInner + len, tickDeg);
       svg.appendChild(
         createSvgEl("line", {
           x1: p1.x, y1: p1.y, x2: p2.x, y2: p2.y,
-          stroke: "#526596", "stroke-width": d % 10 === 0 ? 1.3 : 0.8,
+          stroke: isTen ? (T.brassBright || "#e4c98e") : (T.brass || "#c9a86a"),
+          "stroke-opacity": isTen ? 0.65 : isFive ? 0.45 : 0.22,
+          "stroke-width": isTen ? 1.05 : isFive ? 0.8 : 0.55,
         })
       );
     }
 
     const midSvg = eclipticToSvgDeg(startLon + 15, acLon);
-    const symPos = polarToCartesian(cx, cy, (rOuter + rZodiacInner) / 2 + 1, midSvg);
+    const symPos = polarToCartesian(cx, cy, (rOuter + rZodiacInner) / 2 + 2, midSvg);
     const txt = createSvgEl("text", {
-      x: symPos.x, y: symPos.y, fill: sign.color, "font-size": 21,
-      "font-family": '"Segoe UI Symbol", "Apple Symbols", "Noto Sans Symbols", sans-serif',
+      x: symPos.x, y: symPos.y,
+      fill: T.brassBright || "#e4c98e",
+      "fill-opacity": 0.9,
+      "font-size": 19.5,
+      "font-family": '"Segoe UI Symbol", "Apple Symbols", "Noto Sans Symbols", serif',
       "text-anchor": "middle", "dominant-baseline": "central",
     });
     txt.textContent = sign.symbol;
     svg.appendChild(txt);
   }
 
+  // Feiner innerer Gravur-Kreis + Aspekt-Arena
   svg.appendChild(
-    createSvgEl("circle", { cx, cy, r: rInner, fill: "#10172d", stroke: "#2d3c66", "stroke-width": 1.2 })
+    createSvgEl("circle", {
+      cx, cy, r: rInner + 4,
+      fill: "none", stroke: "rgba(201, 168, 106, 0.2)", "stroke-width": 0.65,
+    })
+  );
+  svg.appendChild(
+    createSvgEl("circle", {
+      cx, cy, r: rInner,
+      fill: "#0a090d", stroke: "rgba(201, 168, 106, 0.48)", "stroke-width": 1.05,
+    })
   );
 
   // Aspekt-Layer innerhalb des Innenkreises
@@ -438,15 +529,15 @@ function renderRadix(data, opts = {}) {
       const p2 = polarToCartesian(cx, cy, rAsp, eclipticToSvgDeg(pb.longitude, acLon));
       const stroke =
         colorMode === "huber"
-          ? ASPECT_COLORS.huber[asp.huber_color] || "#e6b85c"
-          : ASPECT_COLORS.standard[asp.type] || "#9aa7c7";
-      const opacity = Math.max(0.28, Math.min(0.9, 1.0 - (asp.orb || 0) / Math.max(1, asp.max_orb || 8) * 0.55));
+          ? ASPECT_COLORS.huber[asp.huber_color] || "#c9a86a"
+          : ASPECT_COLORS.standard[asp.type] || "#9b9284";
+      const opacity = Math.max(0.32, Math.min(0.92, 1.0 - ((asp.orb || 0) / Math.max(1, asp.max_orb || 8)) * 0.52));
       const line = createSvgEl("line", {
         x1: p1.x, y1: p1.y, x2: p2.x, y2: p2.y,
         stroke,
-        "stroke-width": asp.orb < 1.2 ? 2.1 : 1.25,
+        "stroke-width": asp.orb < 1.2 ? 1.85 : 1.05,
         "stroke-opacity": opacity.toFixed(2),
-        "stroke-dasharray": asp.is_major ? "none" : "4 3",
+        "stroke-dasharray": asp.is_major ? "none" : "3.5 3",
         style: "cursor: pointer;",
       });
       const showAspTip = (evt) => {
@@ -469,6 +560,7 @@ function renderRadix(data, opts = {}) {
     }
   }
 
+  // 12 Häuserlinien & Römische Hausnummern (I–XII)
   const houses = data.houses || [];
   for (let i = 0; i < houses.length; i++) {
     const h = houses[i];
@@ -476,23 +568,25 @@ function renderRadix(data, opts = {}) {
     const cuspSvg = eclipticToSvgDeg(h.longitude, acLon);
     const isMainAxis = h.house === 1 || h.house === 4 || h.house === 7 || h.house === 10;
 
-    const pOut = polarToCartesian(cx, cy, isMainAxis ? rOuter + 12 : rHouseOuter, cuspSvg);
+    const pOut = polarToCartesian(cx, cy, isMainAxis ? rOuter + 14 : rHouseOuter, cuspSvg);
     const pIn = polarToCartesian(cx, cy, rInner, cuspSvg);
 
     svg.appendChild(
       createSvgEl("line", {
         x1: pIn.x, y1: pIn.y, x2: pOut.x, y2: pOut.y,
-        stroke: isMainAxis ? "#e6b85c" : "#3a4b7a",
-        "stroke-width": isMainAxis ? 2.1 : 1,
-        "stroke-dasharray": isMainAxis ? "none" : "4 3",
+        stroke: isMainAxis ? (T.brassBright || "#e4c98e") : "rgba(201, 168, 106, 0.28)",
+        "stroke-width": isMainAxis ? 1.6 : 0.85,
+        "stroke-dasharray": isMainAxis ? "none" : "3 3",
       })
     );
 
     if (h.axis) {
-      const labelPos = polarToCartesian(cx, cy, rOuter + 22, cuspSvg);
+      const labelPos = polarToCartesian(cx, cy, rOuter + 24, cuspSvg);
       const axTxt = createSvgEl("text", {
-        x: labelPos.x, y: labelPos.y, fill: "#e6b85c",
-        "font-size": 12.5, "font-weight": 700, "font-family": "var(--mono)",
+        x: labelPos.x, y: labelPos.y, fill: T.brassBright || "#e4c98e",
+        "font-size": 11.5, "font-weight": 600,
+        "font-family": T.fontDisplay || '"Cinzel", serif',
+        "letter-spacing": "0.08em",
         "text-anchor": "middle", "dominant-baseline": "central",
       });
       axTxt.textContent = h.axis;
@@ -504,32 +598,44 @@ function renderRadix(data, opts = {}) {
     const midSvg = eclipticToSvgDeg(midLon, acLon);
     const numPos = polarToCartesian(cx, cy, rInner + 14, midSvg);
     const numTxt = createSvgEl("text", {
-      x: numPos.x, y: numPos.y, fill: "#8f9ec4",
-      "font-size": 11, "font-family": "var(--mono)",
+      x: numPos.x, y: numPos.y, fill: "rgba(201, 168, 106, 0.72)",
+      "font-size": 9.8, "font-family": T.fontDisplay || '"Cinzel", serif',
       "text-anchor": "middle", "dominant-baseline": "central",
     });
-    numTxt.textContent = String(h.house);
+    numTxt.textContent = ROMAN_HOUSES[h.house - 1] || String(h.house);
     svg.appendChild(numTxt);
   }
 
-  // Zentrale Plakette über Aspektlinien für gute Lesbarkeit
+  // Zentrale gravierte Plakette über Aspektlinien
   svg.appendChild(
     createSvgEl("circle", {
-      cx, cy, r: 44, fill: "rgba(13, 19, 38, 0.85)", stroke: "rgba(45, 60, 102, 0.7)", "stroke-width": 1,
+      cx, cy, r: 46, fill: "rgba(9, 9, 12, 0.92)", stroke: "rgba(201, 168, 106, 0.45)", "stroke-width": 0.95,
+    })
+  );
+  svg.appendChild(
+    createSvgEl("circle", {
+      cx, cy, r: 41, fill: "none", stroke: "rgba(201, 168, 106, 0.22)", "stroke-width": 0.6, "stroke-dasharray": "1.5 2.5",
     })
   );
   const centerTitle = createSvgEl("text", {
-    x: cx, y: cy - 7, fill: "#f3f5fa", "font-size": 10.5, "font-weight": 600, "text-anchor": "middle",
+    x: cx, y: cy - 6, fill: T.ivory || "#f2ece1",
+    "font-size": 9.6, "font-weight": 500,
+    "font-family": T.fontDisplay || '"Cinzel", serif',
+    "letter-spacing": "0.08em",
+    "text-anchor": "middle",
   });
-  centerTitle.textContent = (data.house_system_name || "").split(" (")[0];
+  centerTitle.textContent = (data.house_system_name || "").split(" (")[0].toUpperCase();
   svg.appendChild(centerTitle);
 
   const centerSub = createSvgEl("text", {
-    x: cx, y: cy + 10, fill: "#9aa7c7", "font-size": 9.5, "font-family": "var(--mono)", "text-anchor": "middle",
+    x: cx, y: cy + 10, fill: T.brass || "#c9a86a",
+    "font-size": 8.8, "font-family": T.fontMono || "var(--mono)",
+    "text-anchor": "middle",
   });
   centerSub.textContent = data.metadata?.jd_ut ? `JD ${data.metadata.jd_ut.toFixed(1)}` : "";
   svg.appendChild(centerSub);
 
+  // Planeten-Medaillons
   const combinedMarkers = [
     ...(data.planets || []),
     ...(extraMarkers || []).map((m) => ({ ...m, isExtraMarker: true })),
@@ -541,21 +647,21 @@ function renderRadix(data, opts = {}) {
     const dispSvg = eclipticToSvgDeg(item.displayLon, acLon);
 
     const pTickOuter = polarToCartesian(cx, cy, rHouseOuter, trueSvg);
-    const pTickInner = polarToCartesian(cx, cy, rHouseOuter - 10, trueSvg);
+    const pTickInner = polarToCartesian(cx, cy, rHouseOuter - 9, trueSvg);
     const pGlyph = polarToCartesian(cx, cy, p.isExtraMarker ? rPlanetRing + 28 : rPlanetRing, dispSvg);
     const pDeg = polarToCartesian(cx, cy, p.isExtraMarker ? rPlanetLabel + 24 : rPlanetLabel, dispSvg);
 
-    const strokeCol = p.color || (p.in_last_sixth ? "#e6b85c" : "#5fd4c3");
+    const strokeCol = p.color || (p.in_last_sixth ? (T.brassBright || "#e4c98e") : (T.brass || "#c9a86a"));
     svg.appendChild(
       createSvgEl("line", {
         x1: pTickOuter.x, y1: pTickOuter.y, x2: pTickInner.x, y2: pTickInner.y,
-        stroke: strokeCol, "stroke-width": 2,
+        stroke: strokeCol, "stroke-width": 1.6,
       })
     );
     svg.appendChild(
       createSvgEl("line", {
         x1: pTickInner.x, y1: pTickInner.y, x2: pGlyph.x, y2: pGlyph.y,
-        stroke: "rgba(154, 167, 199, 0.35)", "stroke-width": 1,
+        stroke: "rgba(201, 168, 106, 0.25)", "stroke-width": 0.8,
       })
     );
 
@@ -563,15 +669,16 @@ function renderRadix(data, opts = {}) {
     group.appendChild(
       createSvgEl("circle", {
         cx: pGlyph.x, cy: pGlyph.y, r: p.isExtraMarker ? 12 : 14,
-        fill: p.in_last_sixth ? "#2a2214" : "#151f3b",
-        stroke: p.is_retrograde ? "#f07b96" : strokeCol,
-        "stroke-width": 1.4,
+        fill: p.in_last_sixth ? "#1f1910" : "#111015",
+        stroke: p.is_retrograde ? (T.fire || "#c76852") : strokeCol,
+        "stroke-width": 1.15,
       })
     );
 
     const glyphTxt = createSvgEl("text", {
-      x: pGlyph.x, y: pGlyph.y, fill: "#f3f5fa", "font-size": p.isExtraMarker ? 11 : 15,
-      "font-family": '"Segoe UI Symbol", "Apple Symbols", "Noto Sans Symbols", sans-serif',
+      x: pGlyph.x, y: pGlyph.y, fill: T.ivory || "#f2ece1",
+      "font-size": p.isExtraMarker ? 11 : 14.5,
+      "font-family": '"Segoe UI Symbol", "Apple Symbols", "Noto Sans Symbols", serif',
       "text-anchor": "middle", "dominant-baseline": "central",
     });
     glyphTxt.textContent = p.symbol;
@@ -579,8 +686,9 @@ function renderRadix(data, opts = {}) {
 
     if (!p.isExtraMarker && p.degree !== undefined) {
       const degLabel = createSvgEl("text", {
-        x: pDeg.x, y: pDeg.y, fill: p.is_retrograde ? "#f07b96" : "#b9c5e2",
-        "font-size": 9.8, "font-family": "var(--mono)",
+        x: pDeg.x, y: pDeg.y,
+        fill: p.is_retrograde ? (T.fire || "#c76852") : (T.muted || "#9b9284"),
+        "font-size": 9.4, "font-family": T.fontMono || "var(--mono)",
         "text-anchor": "middle", "dominant-baseline": "central",
       });
       degLabel.textContent = `${String(p.degree).padStart(2, "0")}°${p.is_retrograde ? "R" : ""}`;
@@ -726,7 +834,7 @@ function renderWestern(data) {
       (el) => `
       <div class="el-item" title="${escapeHtml(el.description)}">
         <div class="el-label-row"><strong>${escapeHtml(el.element)}</strong><span class="mono">${el.percent}%</span></div>
-        <div class="el-track"><div class="el-fill" style="width:${el.percent}%;background:${ELEMENT_COLORS[el.element] || "#e6b85c"}"></div></div>
+        <div class="el-track"><div class="el-fill" style="width:${el.percent}%;background:${ELEMENT_COLORS[el.element] || "#c9a86a"}"></div></div>
       </div>
     `
     )
@@ -779,6 +887,14 @@ const AI_DOM = {
   pawukon: { loading: "pawukon-ai-loading", content: "pawukon-ai-content", notice: "pawukon-ai-notice", meta: "pawukon-ai-meta", btn: "pawukon-reinterpret-btn" },
   kabbalah: { loading: "kabbalah-ai-loading", content: "kabbalah-ai-content", notice: "kabbalah-ai-notice", meta: "kabbalah-ai-meta", btn: "kabbalah-reinterpret-btn" },
   persian_arabic: { loading: "pa-ai-loading", content: "pa-ai-content", notice: "pa-ai-notice", meta: "pa-ai-meta", btn: "pa-reinterpret-btn" },
+  ethiopian: { loading: "eth-ai-loading", content: "eth-ai-content", notice: "eth-ai-notice", meta: "eth-ai-meta", btn: "eth-reinterpret-btn" },
+  malagasy: { loading: "mg-ai-loading", content: "mg-ai-content", notice: "mg-ai-notice", meta: "mg-ai-meta", btn: "mg-reinterpret-btn" },
+  west_african: { loading: "wa-ai-loading", content: "wa-ai-content", notice: "wa-ai-notice", meta: "wa-ai-meta", btn: "wa-reinterpret-btn" },
+  maori: { loading: "maori-ai-loading", content: "maori-ai-content", notice: "maori-ai-notice", meta: "maori-ai-meta", btn: "maori-reinterpret-btn" },
+  korean_tojeong: { loading: "kr-ai-loading", content: "kr-ai-content", notice: "kr-ai-notice", meta: "kr-ai-meta", btn: "kr-reinterpret-btn" },
+  thai_thaksa: { loading: "thai-ai-loading", content: "thai-ai-content", notice: "thai-ai-notice", meta: "thai-ai-meta", btn: "thai-reinterpret-btn" },
+  javanese_weton: { loading: "jw-ai-loading", content: "jw-ai-content", notice: "jw-ai-notice", meta: "jw-ai-meta", btn: "jw-reinterpret-btn" },
+  inca_anden: { loading: "inca-ai-loading", content: "inca-ai-content", notice: "inca-ai-notice", meta: "inca-ai-meta", btn: "inca-reinterpret-btn" },
 };
 
 async function fetchInterpretation(moduleName, chartData) {
@@ -836,10 +952,14 @@ function updateViewVisibility() {
 function renderNavigation() {
   const catNav = document.getElementById("category-nav");
   const subNav = document.getElementById("submodule-nav");
+  const iconHtml = (key) =>
+    typeof window.getAtelierIcon === "function"
+      ? `<span class="nav-icon" aria-hidden="true">${window.getAtelierIcon(key)}</span>`
+      : "";
 
   catNav.innerHTML = CATEGORIES.map(
     (c) =>
-      `<button type="button" class="cat-tab ${c.id === activeCategory ? "active" : ""}" data-cat="${c.id}" role="tab" aria-selected="${c.id === activeCategory}">${escapeHtml(c.label)}</button>`
+      `<button type="button" class="cat-tab ${c.id === activeCategory ? "active" : ""}" data-cat="${c.id}" role="tab" aria-selected="${c.id === activeCategory}">${iconHtml(c.id)}<span>${escapeHtml(c.label)}</span></button>`
   ).join("");
 
   catNav.querySelectorAll(".cat-tab").forEach((btn) => {
@@ -862,6 +982,7 @@ function renderNavigation() {
     .map(
       (m) => `
       <button type="button" class="mod-tab ${m.id === activeModule ? "active" : ""}" data-module="${m.id}" role="tab" aria-selected="${m.id === activeModule}" ${m.soon ? "disabled" : ""}>
+        ${iconHtml(m.id)}
         <span>${escapeHtml(m.label)}</span>
         ${m.soon ? '<span class="soon-badge">Demnächst</span>' : ""}
       </button>
@@ -933,9 +1054,13 @@ function switchModule(nextModule) {
     "opts-mahabote": nextModule === "mahabote",
     "opts-pawukon": nextModule === "pawukon",
     "opts-persian-arabic": nextModule === "persian_arabic",
+    "opts-maori": nextModule === "maori",
+    "opts-korean-tojeong": nextModule === "korean_tojeong",
+    "opts-thai-thaksa": nextModule === "thai_thaksa",
+    "opts-javanese-weton": nextModule === "javanese_weton",
     "opts-calendar-note": meta.inputMode === "calendar",
     "opts-human-design": nextModule === "human_design",
-    "opts-gender": nextModule === "bazi" || nextModule === "fengshui" || nextModule === "chinese_astro" || nextModule === "tibetan" || nextModule === "ziwei",
+    "opts-gender": nextModule === "bazi" || nextModule === "fengshui" || nextModule === "chinese_astro" || nextModule === "tibetan" || nextModule === "ziwei" || nextModule === "west_african",
     "opts-fengshui": nextModule === "fengshui",
   };
   for (const [elId, visible] of Object.entries(optGroups)) {
@@ -1066,7 +1191,7 @@ async function ensureCoordinatesFromSearch(required = true) {
 }
 
 async function calculateAndRender(evt) {
-  if (evt) evt.preventDefault();
+  if (evt && typeof evt.preventDefault === "function") evt.preventDefault();
   errorBox.classList.add("hidden");
   clearTimeout(searchTimer);
   searchResults.classList.add("hidden");
@@ -1240,15 +1365,37 @@ async function calculateAndRender(evt) {
         ...basePayload,
         target_date: document.getElementById("persian-arabic-target-date").value || null,
       };
+    } else if (activeModule === "malagasy") {
+      endpoint = "/api/malagasy";
+      reqBody = basePayload;
+    } else if (activeModule === "maori") {
+      endpoint = "/api/maori";
+      reqBody = {
+        ...basePayload,
+        target_date: document.getElementById("maori-target-date").value || null,
+      };
     } else if (
       activeModule === "maya" ||
       activeModule === "celtic" ||
       activeModule === "egyptian" ||
       activeModule === "aztec" ||
       activeModule === "mahabote" ||
-      activeModule === "pawukon"
+      activeModule === "pawukon" ||
+      activeModule === "ethiopian" ||
+      activeModule === "west_african" ||
+      activeModule === "korean_tojeong" ||
+      activeModule === "thai_thaksa" ||
+      activeModule === "javanese_weton" ||
+      activeModule === "inca_anden"
     ) {
-      endpoint = `/api/${activeModule}`;
+      const slugMap = {
+        west_african: "west-african",
+        korean_tojeong: "korean-tojeong",
+        thai_thaksa: "thai-thaksa",
+        javanese_weton: "javanese-weton",
+        inca_anden: "inca-anden",
+      };
+      endpoint = `/api/${slugMap[activeModule] || activeModule}`;
       const hasTime = hourVal !== "" && minuteVal !== "";
       reqBody = {
         name: document.getElementById("name-input").value,
@@ -1266,6 +1413,14 @@ async function calculateAndRender(evt) {
         reqBody.target_date = document.getElementById("mahabote-target-date").value || null;
       } else if (activeModule === "pawukon") {
         reqBody.target_date = document.getElementById("pawukon-target-date").value || null;
+      } else if (activeModule === "west_african") {
+        reqBody.gender = gender;
+      } else if (activeModule === "korean_tojeong") {
+        reqBody.target_year = Number(document.getElementById("korean-tojeong-target-year").value) || 2026;
+      } else if (activeModule === "thai_thaksa") {
+        reqBody.target_date = document.getElementById("thai-thaksa-target-date").value || null;
+      } else if (activeModule === "javanese_weton") {
+        reqBody.target_date = document.getElementById("javanese-weton-target-date").value || null;
       }
     }
 
@@ -1311,6 +1466,14 @@ async function calculateAndRender(evt) {
       pawukon: window.PortalModules.renderPawukon,
       kabbalah: window.PortalModules.renderKabbalah,
       persian_arabic: window.PortalModules.renderPersianArabic,
+      ethiopian: window.PortalModules.renderEthiopian,
+      malagasy: window.PortalModules.renderMalagasy,
+      west_african: window.PortalModules.renderWestAfrican,
+      maori: window.PortalModules.renderMaori,
+      korean_tojeong: window.PortalModules.renderKoreanTojeong,
+      thai_thaksa: window.PortalModules.renderThaiThaksa,
+      javanese_weton: window.PortalModules.renderJavaneseWeton,
+      inca_anden: window.PortalModules.renderIncaAnden,
     };
     renderDispatch[activeModule]?.(payload);
 
@@ -1360,10 +1523,80 @@ const todayIso = new Date().toISOString().slice(0, 10);
   "mahabote-target-date",
   "pawukon-target-date",
   "persian-arabic-target-date",
+  "maori-target-date",
+  "thai-thaksa-target-date",
+  "javanese-weton-target-date",
 ].forEach((id) => {
   const el = document.getElementById(id);
   if (el && !el.value) el.value = todayIso;
 });
+// Atelier-Start-Altar: Live-SVG-Astrolabium & Archiv-Schnellbeispiele
+const altarMount = document.getElementById("altar-astrolabe-mount");
+if (altarMount && typeof window.renderAltarAstrolabeSvg === "function") {
+  altarMount.innerHTML = window.renderAltarAstrolabeSvg();
+}
+
+const ARCHIVE_PRESETS = {
+  curie: {
+    name: "Marie Curie",
+    day: 7,
+    month: 11,
+    year: 1867,
+    hour: 12,
+    minute: 0,
+    location: "Warschau, Polen",
+    lat: 52.2297,
+    lon: 21.0122,
+    tz: "Europe/Warsaw",
+  },
+  einstein: {
+    name: "Albert Einstein",
+    day: 14,
+    month: 3,
+    year: 1879,
+    hour: 11,
+    minute: 30,
+    location: "Ulm, Deutschland",
+    lat: 48.4011,
+    lon: 9.9876,
+    tz: "Europe/Berlin",
+  },
+  now: () => {
+    const d = new Date();
+    return {
+      name: "Aktueller Himmel",
+      day: d.getDate(),
+      month: d.getMonth() + 1,
+      year: d.getFullYear(),
+      hour: d.getHours(),
+      minute: d.getMinutes(),
+      location: "Berlin, Deutschland",
+      lat: 52.52,
+      lon: 13.405,
+      tz: "Europe/Berlin",
+    };
+  },
+};
+
+document.querySelectorAll(".preset-chip[data-preset]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const raw = ARCHIVE_PRESETS[btn.dataset.preset];
+    const preset = typeof raw === "function" ? raw() : raw;
+    if (!preset) return;
+    document.getElementById("name-input").value = preset.name;
+    document.getElementById("day-input").value = preset.day;
+    document.getElementById("month-input").value = preset.month;
+    document.getElementById("year-input").value = preset.year;
+    document.getElementById("hour-input").value = preset.hour;
+    document.getElementById("minute-input").value = preset.minute;
+    searchInput.value = preset.location;
+    latInput.value = preset.lat;
+    lonInput.value = preset.lon;
+    tzInput.value = preset.tz;
+    calculateAndRender();
+  });
+});
+
 loadMundaneStates();
 renderNavigation();
 updateFormModeUI();

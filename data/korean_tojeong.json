@@ -1,0 +1,50 @@
+{
+  "meta": {
+    "description": "Koreanisches Tojeong Bigyeol (토정비결) – Konstanten & Trigramme"
+  },
+  "stem_values": {
+    "甲": 9, "乙": 8, "丙": 7, "丁": 6, "戊": 5,
+    "己": 9, "庚": 8, "辛": 7, "壬": 6, "癸": 5
+  },
+  "branch_values": {
+    "子": 9, "午": 9, "丑": 8, "未": 8, "寅": 7, "申": 7,
+    "卯": 6, "酉": 6, "辰": 5, "戌": 5, "巳": 4, "亥": 4
+  },
+  "sang_gwae": {
+    "1": {"trigram": "☰ Qian (Himmel)", "theme": "Aufbruch, Führung, große Klarheit und neue Möglichkeiten."},
+    "2": {"trigram": "☱ Dui (See)", "theme": "Austausch, Freude, Kooperation und offene Gespräche."},
+    "3": {"trigram": "☲ Li (Feuer)", "theme": "Sichtbarkeit, Erkenntnis, Begeisterung und Ausdruck."},
+    "4": {"trigram": "☳ Zhen (Donner)", "theme": "Dynamischer Wandel, mutige Initiative und Bewegung."},
+    "5": {"trigram": "☴ Xun (Wind)", "theme": "Behutsame Ausbreitung, Flexibilität und kluge Vernetzung."},
+    "6": {"trigram": "☵ Kan (Wasser)", "theme": "Tiefgang, Ausdauer in Herausforderungen und innere Reife."},
+    "7": {"trigram": "☶ Gen (Berg)", "theme": "Innehalten, Konsolidierung, Geduld und stabile Grenzen."},
+    "8": {"trigram": "☷ Kun (Erde)", "theme": "Nährende Beständigkeit, Verlässlichkeit und geerdete Ernte."}
+  },
+  "jung_gwae": {
+    "1": {"title": "Aufsteigende Quelle", "theme": "Wachstum aus eigener Kraft; frühe Planung zahlt sich aus."},
+    "2": {"title": "Harmonische Brücke", "theme": "Unterstützung durch Familie, Freunde und verlässliche Partner."},
+    "3": {"title": "Prüfung der Mitte", "theme": "Geduld bewahren, bevor man größere Veränderungen anstößt."},
+    "4": {"title": "Fruchtbares Feld", "theme": "Stetiger Fleiß bringt spürbare materielle und berufliche Ergebnisse."},
+    "5": {"title": "Wandelnder Wind", "theme": "Chancen liegen in neuen Wegen, Reisen oder Perspektivwechseln."},
+    "6": {"title": "Ruhiger Hafen", "theme": "Stabilität sichern, Gesundheit pflegen und Reserven stärken."}
+  },
+  "ha_gwae": {
+    "1": {"title": "Himmel-Impuls (Schnelle Umsetzung)", "theme": "Gelegenheiten rasch ergreifen, dabei den Fokus auf ein klares Ziel halten."},
+    "2": {"title": "Mensch-Balance (Ausgleich)", "theme": "Durch Diplomatie und Ausgleich bleiben Spannungen gering."},
+    "3": {"title": "Erde-Fundament (Reife)", "theme": "Schritt für Schritt aufbauen; Beständigkeit schlägt Eile."}
+  },
+  "month_cycles": [
+    "1. Mondmonat: Samen legen & klare Jahresvorsätze fassen",
+    "2. Mondmonat: Erste Gespräche und behutsame Bewegung",
+    "3. Mondmonat: Aufblühen neuer Kontakte und frischer Ideen",
+    "4. Mondmonat: Tatkraft gezielt bündeln, Zerstreuung meiden",
+    "5. Mondmonat: Höhepunkt an Aktivität; auf Balance achten",
+    "6. Mondmonat: Zwischenbilanz und ruhiges Nachjustieren",
+    "7. Mondmonat: Ernte früherer Mühen wird sichtbar",
+    "8. Mondmonat: Vertiefung von Partnerschaft und Kooperation",
+    "9. Mondmonat: Klare Entscheidungen für das Jahresende treffen",
+    "10. Mondmonat: Ergebnisse sichern und Finanzen ordnen",
+    "11. Mondmonat: Einkehr, Regeneration und Pflege der Gesundheit",
+    "12. Mondmonat: Dankbarer Abschluss und Vorbereitung des Neuen"
+  ]
+}

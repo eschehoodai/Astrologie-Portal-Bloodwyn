@@ -56,7 +56,23 @@ from src.interpreter import (
     generate_uranian_interpretation,
     generate_vedic_interpretation,
     generate_ziwei_interpretation,
+    generate_ethiopian_interpretation,
+    generate_malagasy_interpretation,
+    generate_west_african_interpretation,
+    generate_maori_interpretation,
+    generate_korean_tojeong_interpretation,
+    generate_thai_thaksa_interpretation,
+    generate_javanese_weton_interpretation,
+    generate_inca_anden_interpretation,
 )
+from src.ethiopian import calculate_ethiopian
+from src.malagasy import calculate_malagasy
+from src.west_african import calculate_west_african
+from src.maori import calculate_maori
+from src.korean_tojeong import calculate_korean_tojeong
+from src.thai_thaksa import calculate_thai_thaksa
+from src.javanese_weton import calculate_javanese_weton
+from src.inca_anden import calculate_inca_anden
 from src.aztec import calculate_aztec
 from src.kabbalah import calculate_kabbalah
 from src.karmic import calculate_karmic
@@ -242,6 +258,38 @@ class KabbalahRequest(BaseBirthRequest):
 
 class PersianArabicRequest(BaseBirthRequest):
     target_date: str | None = Field(default=None)
+
+
+class EthiopianRequest(CalendarDateRequest):
+    pass
+
+
+class MalagasyRequest(BaseBirthRequest):
+    pass
+
+
+class WestAfricanRequest(CalendarDateRequest):
+    gender: str = Field(default="weiblich")
+
+
+class MaoriRequest(BaseBirthRequest):
+    target_date: str | None = Field(default=None)
+
+
+class KoreanTojeongRequest(CalendarDateRequest):
+    target_year: int | None = Field(default=None, ge=1800, le=2399)
+
+
+class ThaiThaksaRequest(CalendarDateRequest):
+    target_date: str | None = Field(default=None)
+
+
+class JavaneseWetonRequest(CalendarDateRequest):
+    target_date: str | None = Field(default=None)
+
+
+class IncaAndenRequest(CalendarDateRequest):
+    pass
 
 
 class InterpretRequest(BaseModel):
@@ -972,6 +1020,164 @@ def persian_arabic_endpoint(req: PersianArabicRequest) -> dict[str, Any]:
     }
 
 
+@app.post("/api/ethiopian")
+def ethiopian_endpoint(req: EthiopianRequest) -> dict[str, Any]:
+    _validate_calendar_date(req)
+    try:
+        et = calculate_ethiopian(day=req.day, month=req.month, year=req.year, name=req.name)
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Äthiopisch-Fehler: {exc}") from exc
+    return {"input": req.model_dump(), "ethiopian": et}
+
+
+@app.post("/api/malagasy")
+def malagasy_endpoint(req: MalagasyRequest) -> dict[str, Any]:
+    time_info = _validate_and_convert_time(req)
+    try:
+        mg = calculate_malagasy(
+            year=req.year,
+            month=req.month,
+            day=req.day,
+            hour=req.hour,
+            minute=req.minute,
+            latitude=req.latitude,
+            longitude=req.longitude,
+            timezone_name=time_info["timezone"],
+            ephe_path=BACKEND_EPHE_DIR,
+        )
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Madagaskar-Fehler: {exc}") from exc
+    return {
+        "input": req.model_dump(),
+        "metadata": {**time_info, "latitude": req.latitude, "longitude": req.longitude},
+        "malagasy": mg,
+    }
+
+
+@app.post("/api/west-african")
+def west_african_endpoint(req: WestAfricanRequest) -> dict[str, Any]:
+    _validate_calendar_date(req)
+    try:
+        wa = calculate_west_african(
+            day=req.day,
+            month=req.month,
+            year=req.year,
+            gender=req.gender,
+            hour=req.hour,
+            minute=req.minute,
+        )
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Westafrika-Fehler: {exc}") from exc
+    return {"input": req.model_dump(), "west_african": wa}
+
+
+@app.post("/api/maori")
+def maori_endpoint(req: MaoriRequest) -> dict[str, Any]:
+    time_info = _validate_and_convert_time(req)
+    if req.target_date:
+        try:
+            datetime.fromisoformat(req.target_date)
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=f"Ungültiges Zieldatum: {exc}") from exc
+    try:
+        mr = calculate_maori(
+            year=req.year,
+            month=req.month,
+            day=req.day,
+            hour=req.hour,
+            minute=req.minute,
+            latitude=req.latitude,
+            longitude=req.longitude,
+            timezone_name=time_info["timezone"],
+            target_date=req.target_date,
+            ephe_path=BACKEND_EPHE_DIR,
+        )
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Māori-Fehler: {exc}") from exc
+    return {
+        "input": req.model_dump(),
+        "metadata": {**time_info, "latitude": req.latitude, "longitude": req.longitude},
+        "maori": mr,
+    }
+
+
+@app.post("/api/korean-tojeong")
+def korean_tojeong_endpoint(req: KoreanTojeongRequest) -> dict[str, Any]:
+    _validate_calendar_date(req)
+    try:
+        kr = calculate_korean_tojeong(
+            day=req.day,
+            month=req.month,
+            year=req.year,
+            target_year=req.target_year,
+        )
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Tojeong-Fehler: {exc}") from exc
+    return {"input": req.model_dump(), "korean_tojeong": kr}
+
+
+@app.post("/api/thai-thaksa")
+def thai_thaksa_endpoint(req: ThaiThaksaRequest) -> dict[str, Any]:
+    _validate_calendar_date(req)
+    if req.target_date:
+        try:
+            datetime.fromisoformat(req.target_date)
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=f"Ungültiges Zieldatum: {exc}") from exc
+    try:
+        th = calculate_thai_thaksa(
+            day=req.day,
+            month=req.month,
+            year=req.year,
+            hour=req.hour,
+            minute=req.minute,
+            target_date=req.target_date,
+        )
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Thai-Thaksa-Fehler: {exc}") from exc
+    return {"input": req.model_dump(), "thai_thaksa": th}
+
+
+@app.post("/api/javanese-weton")
+def javanese_weton_endpoint(req: JavaneseWetonRequest) -> dict[str, Any]:
+    _validate_calendar_date(req)
+    if req.target_date:
+        try:
+            datetime.fromisoformat(req.target_date)
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=f"Ungültiges Zieldatum: {exc}") from exc
+    try:
+        jw = calculate_javanese_weton(
+            day=req.day,
+            month=req.month,
+            year=req.year,
+            target_date=req.target_date,
+        )
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Javanisch-Fehler: {exc}") from exc
+    return {"input": req.model_dump(), "javanese_weton": jw}
+
+
+@app.post("/api/inca-anden")
+def inca_anden_endpoint(req: IncaAndenRequest) -> dict[str, Any]:
+    _validate_calendar_date(req)
+    try:
+        inc = calculate_inca_anden(
+            day=req.day,
+            month=req.month,
+            year=req.year,
+            hour=req.hour,
+            minute=req.minute,
+            latitude=req.latitude,
+            longitude=req.longitude,
+            timezone_name=req.timezone,
+            ephe_path=BACKEND_EPHE_DIR,
+        )
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Inka-Anden-Fehler: {exc}") from exc
+    return {"input": req.model_dump(), "inca_anden": inc}
+
+
 @app.post("/api/interpret")
 def interpret_endpoint(req: InterpretRequest) -> dict[str, Any]:
     module = req.module.strip().lower()
@@ -1008,6 +1214,14 @@ def interpret_endpoint(req: InterpretRequest) -> dict[str, Any]:
         "pawukon": generate_pawukon_interpretation,
         "kabbalah": generate_kabbalah_interpretation,
         "persian_arabic": generate_persian_arabic_interpretation,
+        "ethiopian": generate_ethiopian_interpretation,
+        "malagasy": generate_malagasy_interpretation,
+        "west_african": generate_west_african_interpretation,
+        "maori": generate_maori_interpretation,
+        "korean_tojeong": generate_korean_tojeong_interpretation,
+        "thai_thaksa": generate_thai_thaksa_interpretation,
+        "javanese_weton": generate_javanese_weton_interpretation,
+        "inca_anden": generate_inca_anden_interpretation,
     }
     handler = dispatch.get(module)
     if handler is not None:

@@ -1,0 +1,32 @@
+{
+  "meta": {
+    "description": "Westafrikanische Traditionen: Akan Kradin (Ghana) & Yoruba Ifá 256 Odu"
+  },
+  "akan_days": {
+    "sunday": {"weekday": "Sonntag", "akan_day": "Kwasiada", "male": "Kwasi", "female": "Akosua", "deity": "Ayisi (Sonne)", "element": "Feuer", "traits": "Führungsstark, würdevoll, klar, geborener Impulsgeber."},
+    "monday": {"weekday": "Montag", "akan_day": "Dwoada", "male": "Kwadwo", "female": "Adwoa", "deity": "Adwo (Frieden)", "element": "Wasser", "traits": "Friedfertig, besonnen, einfühlsam und diplomatisch."},
+    "tuesday": {"weekday": "Dienstag", "akan_day": "Benada", "male": "Kwabena", "female": "Abenaa", "deity": "Bena (Ozean)", "element": "Wasser / Feuer", "traits": "Leidenschaftlich, mitfühlend, mutig und beschützend."},
+    "wednesday": {"weekday": "Mittwoch", "akan_day": "Wukuda", "male": "Kwaku", "female": "Akua", "deity": "Wuku (Spinne / Ananse)", "element": "Luft", "traits": "Einfallsreich, geschickt im Wort, neugierig und verbindend."},
+    "thursday": {"weekday": "Donnerstag", "akan_day": "Yawoada", "male": "Yaw", "female": "Yaa", "deity": "Ya (Erde)", "element": "Erde", "traits": "Standhaft, mutig, verlässlich und kraftvoll im Handeln."},
+    "friday": {"weekday": "Freitag", "akan_day": "Fiada", "male": "Kofi", "female": "Afua", "deity": "Afi (Fruchtbarkeit)", "element": "Luft / Erde", "traits": "Kreativ, reisefreudig, erfinderisch und herzlich."},
+    "saturday": {"weekday": "Samstag", "akan_day": "Memeneda", "male": "Kwame", "female": "Ama", "deity": "Aten (Schöpferkraft)", "element": "Erde / Geist", "traits": "Weise, traditionsbewusst, ausdauernd und tiefgründig."}
+  },
+  "ifa_principal_odus": [
+    {"index": 0, "name": "Ogbe", "bits": [1, 1, 1, 1], "theme": "Licht, Offenheit, Aufbruch, geistige Klarheit"},
+    {"index": 1, "name": "Oyeku", "bits": [0, 0, 0, 0], "theme": "Tiefe Ruhe, Ahnenschutz, Neubeginn aus der Stille"},
+    {"index": 2, "name": "Iwori", "bits": [0, 1, 1, 0], "theme": "Innere Schau, Reflexion, Weisheit durch Erfahrung"},
+    {"index": 3, "name": "Odi", "bits": [1, 0, 0, 1], "theme": "Gefäß, Grenzen, Geburt neuer Möglichkeiten"},
+    {"index": 4, "name": "Irosun", "bits": [1, 1, 0, 0], "theme": "Erbe, Vision, Achtsamkeit im Sprechen"},
+    {"index": 5, "name": "Owonrin", "bits": [0, 0, 1, 1], "theme": "Umschwung, Überraschung, Flexibilität"},
+    {"index": 6, "name": "Obara", "bits": [1, 0, 0, 0], "theme": "Großzügigkeit, Überfluss, Wortkraft"},
+    {"index": 7, "name": "Okanran", "bits": [0, 0, 0, 1], "theme": "Entschlusskraft, Herzenswahrheit, Wagemut"},
+    {"index": 8, "name": "Ogunda", "bits": [1, 1, 1, 0], "theme": "Wegbereiter, Eisenkraft, Hindernisse durchtrennen"},
+    {"index": 9, "name": "Osa", "bits": [0, 1, 1, 1], "theme": "Wind, Intuition, rascher Wandel und Schutz"},
+    {"index": 10, "name": "Ika", "bits": [0, 1, 0, 0], "theme": "Selbstbeherrschung, Strategie, innere Sammlung"},
+    {"index": 11, "name": "Oturupon", "bits": [0, 0, 1, 0], "theme": "Geduld, Erdung, Heilung der Wurzeln"},
+    {"index": 12, "name": "Otura", "bits": [1, 0, 1, 1], "theme": "Geistiger Friede, Wahrheit, Verständigung"},
+    {"index": 13, "name": "Irete", "bits": [1, 1, 0, 1], "theme": "Standhaftigkeit, Entschlossenheit, Segen der Erde"},
+    {"index": 14, "name": "Ose", "bits": [1, 0, 1, 0], "theme": "Freude, Anziehung, Fruchtbarkeit und Kunst"},
+    {"index": 15, "name": "Ofun", "bits": [0, 1, 0, 1], "theme": "Reinheit, Großmut, Vollendung des Zyklus"}
+  ]
+}

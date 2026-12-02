@@ -1,0 +1,34 @@
+{
+  "meta": {
+    "description": "Inka- & Anden-Kosmologie (Chakana, 4 Raymi-Feste, 12 Monate & 7 Dunkelwolken)"
+  },
+  "raymi_festivals": [
+    {"key": "capac_raymi", "name": "Capac Raymi", "season": "Sommersonnenwende (Süden) · Dez", "world": "Hanan Pacha (Oberwelt)", "theme": "Neuer Sonnenzyklus, Initiation, innere Ausrichtung und Reife."},
+    {"key": "paucar_waray", "name": "Paucar Waray", "season": "Tagundnachtgleiche · März", "world": "Kay Pacha (Diesseits)", "theme": "Blütezeit, Ernte des Neuen, Gleichgewicht und Dankbarkeit."},
+    {"key": "inti_raymi", "name": "Inti Raymi", "season": "Wintersonnenwende (Süden) · Juni", "world": "Hanan Pacha (Oberwelt)", "theme": "Großes Sonnenfest des Inti: Rückkehr des Lichts, Vision und Gemeinschaft."},
+    {"key": "coya_raymi", "name": "Coya Raymi", "season": "Tagundnachtgleiche · Sept", "world": "Ukhu Pacha (Innenwelt)", "theme": "Fest der Mondgöttin Mama Quilla: Reinigung, Wasser, Aussaat und Heilung."}
+  ],
+  "months": [
+    {"index": 0, "name": "Capac Raymi Quilla", "meaning": "Monat des großen Sonnenfestes und der Ausrichtung"},
+    {"index": 1, "name": "Camay Quilla", "meaning": "Monat der Reinigung und inneren Disziplin"},
+    {"index": 2, "name": "Hatun Pucuy", "meaning": "Monat des großen Regens und der Fruchtbarkeit"},
+    {"index": 3, "name": "Paucar Waray", "meaning": "Monat der Blumen und des frischen Gleichgewichts"},
+    {"index": 4, "name": "Ayrihua", "meaning": "Monat des Maises und des gemeinsamen Teilens"},
+    {"index": 5, "name": "Aymuray Quilla", "meaning": "Monat der reichen Ernte und des Gesangs"},
+    {"index": 6, "name": "Inti Raymi Quilla", "meaning": "Monat der Sonne Inti und der großen Vision"},
+    {"index": 7, "name": "Chacra Conaqui", "meaning": "Monat der Feldverteilung und Vorbereitung der Erde"},
+    {"index": 8, "name": "Chacra Yapuy Quilla", "meaning": "Monat des Pflügens und der Bodenarbeit"},
+    {"index": 9, "name": "Coya Raymi Quilla", "meaning": "Monat der Mondkönigin Mama Quilla und des Schutzes"},
+    {"index": 10, "name": "Uma Raymi Quilla", "meaning": "Monat der Quellen und des Bittens um Regen"},
+    {"index": 11, "name": "Ayamarca Quilla", "meaning": "Monat des Ahnengedenkens und der tiefen Verbundenheit"}
+  ],
+  "dark_constellations": [
+    {"index": 0, "name": "Yacana (Das Himmlische Lama)", "symbol": "🦙", "world": "Kay Pacha", "traits": "Schutz der Herde, Ausdauer auf hohen Pfaden, Verlässlichkeit und Nähren der Gemeinschaft."},
+    {"index": 1, "name": "Kuntur (Der Kondor)", "symbol": "🦅", "world": "Hanan Pacha", "traits": "Bote zwischen Himmel und Erde, Weitblick, Freiheit und geistige Übersicht."},
+    {"index": 2, "name": "Puma", "symbol": "🐆", "world": "Kay Pacha", "traits": "Kraft des Diesseits, Mut, geerdete Präsenz und Entschlossenheit."},
+    {"index": 3, "name": "Mach'acuay (Die Schlange)", "symbol": "🐍", "world": "Ukhu Pacha", "traits": "Weisheit der Unterwelt, Intuition, Heilung und behutsame Transformation."},
+    {"index": 4, "name": "Atoq (Der Fuchs)", "symbol": "🦊", "world": "Kay Pacha", "traits": "Wachheit, List im positiven Sinn, Anpassungsfähigkeit und Humor."},
+    {"index": 5, "name": "Hamp'atu (Die Kröte)", "symbol": "🐸", "world": "Ukhu Pacha", "traits": "Hüterin des Regens und der Fruchtbarkeit, Geduld und Erdverbundenheit."},
+    {"index": 6, "name": "Yutu (Das Rebhuhn)", "symbol": "🐦", "world": "Kay Pacha", "traits": "Aufmerksamkeit für Zeichen im Alltag, Bodenständigkeit und Schutz der Familie."}
+  ]
+}

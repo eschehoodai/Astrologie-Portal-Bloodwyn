@@ -1,0 +1,37 @@
+{
+  "meta": {
+    "description": "Madagassische Vintana (12 Richtungen) & Sikidy (16 binäre Figuren)"
+  },
+  "vintana": [
+    {"index": 0, "name": "Alahamady", "type": "Renivintana", "direction": "Nordosten", "x": 250, "y": 50, "strength": "Sehr stark (Heilige Ecke)", "fady": "Keine unbedachten Eide oder Überheblichkeit", "meaning": "Ursprung, Führung, königliche Klarheit und spirituelle Ausrichtung."},
+    {"index": 1, "name": "Adaoro", "type": "Zanabintana", "direction": "Ost-Nordost", "x": 265, "y": 115, "strength": "Sanft & stabil", "fady": "Starrheit gegenüber Neuem meiden", "meaning": "Wohlstand, Geduld, häuslicher Frieden und fruchtbares Wachstum."},
+    {"index": 2, "name": "Adizaoza", "type": "Zanabintana", "direction": "Ost-Südost", "x": 265, "y": 185, "strength": "Beweglich", "fady": "Unentschlossenheit überwinden", "meaning": "Austausch, Wissbegier, Geschick im Gespräch und Vermittlung."},
+    {"index": 3, "name": "Asorotany", "type": "Renivintana", "direction": "Südosten", "x": 250, "y": 250, "strength": "Stark (Ahnenecke)", "fady": "Familienbande nicht vernachlässigen", "meaning": "Tiefe Gefühle, Schutz der Familie, Heilung und Tradition."},
+    {"index": 4, "name": "Alahasaty", "type": "Zanabintana", "direction": "Süd-Südost", "x": 195, "y": 265, "strength": "Feurig & intensiv", "fady": "Jähzorn zügeln", "meaning": "Wagemut, Stolz, Tatkraft und schöpferische Wärme."},
+    {"index": 5, "name": "Asombola", "type": "Zanabintana", "direction": "Süd-Südwest", "x": 125, "y": 265, "strength": "Fruchtbar & ordnend", "fady": "Überkritik loslassen", "meaning": "Ernte, Fülle, Sorgfalt und verlässliche Arbeit."},
+    {"index": 6, "name": "Adimizana", "type": "Renivintana", "direction": "Südwesten", "x": 70, "y": 250, "strength": "Stark (Waage-Ecke)", "fady": "Ungerechtigkeit meiden", "meaning": "Gleichgewicht, Rechtssinn, Diplomatie und Partnerschaft."},
+    {"index": 7, "name": "Alakarabo", "type": "Zanabintana", "direction": "West-Südwest", "x": 55, "y": 185, "strength": "Tief & wandlungsreich", "fady": "Verborgenen Groll nicht nähren", "meaning": "Innere Stärke, Intuition, Krisenfestigkeit und Transformation."},
+    {"index": 8, "name": "Alakaosy", "type": "Zanabintana", "direction": "West-Nordwest", "x": 55, "y": 115, "strength": "Wild & kraftvoll", "fady": "Ungestüm durch Rituale (Fanalana) zähmen", "meaning": "Unbändige Freiheitskraft, Vision, Durchbruch über Grenzen hinweg."},
+    {"index": 9, "name": "Adijady", "type": "Renivintana", "direction": "Nordwesten", "x": 70, "y": 50, "strength": "Stark (Autorität)", "fady": "Einsamkeit und Härte ausgleichen", "meaning": "Struktur, Ausdauer, Weisheit und langes Durchhaltevermögen."},
+    {"index": 10, "name": "Adalo", "type": "Zanabintana", "direction": "Nord-Nordwest", "x": 125, "y": 35, "strength": "Sensibel & fließend", "fady": "Sich nicht in Traurigkeit verlieren", "meaning": "Empathie, tiefe Rührung, Musik und Verbundenheit."},
+    {"index": 11, "name": "Alohotsy", "type": "Zanabintana", "direction": "Nord-Nordost", "x": 195, "y": 35, "strength": "Offen & geheimnisvoll", "fady": "Klare Grenzen im Alltag setzen", "meaning": "Fantasie, Mitgefühl, Übergang und spirituelle Empfänglichkeit."}
+  ],
+  "sikidy_figures": [
+    {"bits": 15, "name": "Taraiky (Voll)", "meaning": "Große Fülle, offener Weg, glückliche Verbindung"},
+    {"bits": 14, "name": "Asoralahy", "meaning": "Männliche Tatkraft, Durchbruch nach Zögern"},
+    {"bits": 13, "name": "Adabara", "meaning": "Verhandlung, Austausch, Bewegung im Umfeld"},
+    {"bits": 12, "name": "Mikarija", "meaning": "Gleichgewicht, ruhige Sammlung"},
+    {"bits": 11, "name": "Alikisy", "meaning": "Prüfung der Standfestigkeit, Vorsicht vor Umwegen"},
+    {"bits": 10, "name": "Vontsira", "meaning": "Wachsamkeit, rasche Reaktion nötig"},
+    {"bits": 9, "name": "Aditsima", "meaning": "Innere Ordnung, Schutz des Hauses"},
+    {"bits": 8, "name": "Karija", "meaning": "Aufbruch, erster Impuls eines Neuanfangs"},
+    {"bits": 7, "name": "Alabiavo", "meaning": "Wachstum durch Gemeinschaft und Unterstützung"},
+    {"bits": 6, "name": "Alohotsy", "meaning": "Fluss der Gefühle, Reinigung, Loslassen"},
+    {"bits": 5, "name": "Alakaosy", "meaning": "Starke Wandlungskraft, Mut zur Entscheidung"},
+    {"bits": 4, "name": "Fianahana", "meaning": "Heim, Familie, sichere Wurzeln"},
+    {"bits": 3, "name": "Betsivongo", "meaning": "Stille Einkehr, Nachdenken vor dem Handeln"},
+    {"bits": 2, "name": "Alikola", "meaning": "Begegnung, kleine hilfreiche Fügung"},
+    {"bits": 1, "name": "Mora", "meaning": "Sanftes Gelingen, Geduld bringt Erfolg"},
+    {"bits": 0, "name": "Jamah (Leer)", "meaning": "Leere als Potenzial: erst klären, dann handeln"}
+  ]
+}

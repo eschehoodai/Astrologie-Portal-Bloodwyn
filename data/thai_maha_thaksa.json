@@ -1,0 +1,25 @@
+{
+  "meta": {
+    "description": "Thailändische Astrologie – Maha Thaksa (8 Planeten im Uhrzeigersinn & 8 Häuser)"
+  },
+  "clockwise_planets": [
+    {"key": "sun", "num": 1, "name": "Sonne", "thai": "Phra Athit (อาทิตย์)", "symbol": "☉", "direction": "Nordosten", "color": "Rot", "element": "Feuer", "grid_pos": [0, 2]},
+    {"key": "moon", "num": 2, "name": "Mond", "thai": "Phra Chan (จันทร์)", "symbol": "☽", "direction": "Osten", "color": "Gelb / Creme", "element": "Erde", "grid_pos": [1, 2]},
+    {"key": "mars", "num": 3, "name": "Mars", "thai": "Phra Angkhan (อังคาร)", "symbol": "♂", "direction": "Südosten", "color": "Rosa", "element": "Luft", "grid_pos": [2, 2]},
+    {"key": "mercury", "num": 4, "name": "Merkur", "thai": "Phra Phut (พุธ)", "symbol": "☿", "direction": "Süden", "color": "Grün", "element": "Wasser", "grid_pos": [2, 1]},
+    {"key": "saturn", "num": 7, "name": "Saturn", "thai": "Phra Sao (เสาร์)", "symbol": "♄", "direction": "Südwesten", "color": "Violett / Schwarz", "element": "Feuer", "grid_pos": [2, 0]},
+    {"key": "jupiter", "num": 5, "name": "Jupiter", "thai": "Phra Phruehat (พฤหัสบดี)", "symbol": "♃", "direction": "Westen", "color": "Orange", "element": "Erde", "grid_pos": [1, 0]},
+    {"key": "rahu", "num": 8, "name": "Rahu (Nacht-Mittwoch)", "thai": "Phra Rahu (ราหู)", "symbol": "☊", "direction": "Nordwesten", "color": "Dunkelgrau / Rauch", "element": "Luft", "grid_pos": [0, 0]},
+    {"key": "venus", "num": 6, "name": "Venus", "thai": "Phra Suk (ศุกร์)", "symbol": "♀", "direction": "Norden", "color": "Hellblau", "element": "Wasser", "grid_pos": [0, 1]}
+  ],
+  "thaksa_houses": [
+    {"key": "Bariwan", "de": "Umfeld & Gefolge", "polarity": "neutral", "meaning": "Familie, Team, enge Wegbegleiter und persönliche Ausstrahlung."},
+    {"key": "Ayu", "de": "Lebenskraft & Gesundheit", "polarity": "günstig", "meaning": "Vitalität, Langlebigkeit, Alltagskraft und Regeneration."},
+    {"key": "Dech", "de": "Macht & Ansehen", "polarity": "günstig", "meaning": "Durchsetzung, Autorität, Führung und Respekt im Beruf."},
+    {"key": "Si", "de": "Glück & Segen", "polarity": "günstig", "meaning": "Wohlstand, Anziehungskraft, Glücksfarbe und günstige Fügungen."},
+    {"key": "Mula", "de": "Fundament & Besitz", "polarity": "günstig", "meaning": "Materielle Basis, Rücklagen, Immobilien und Beständigkeit."},
+    {"key": "Utsaha", "de": "Fleiß & Ausdauer", "polarity": "neutral", "meaning": "Einsatzbereitschaft, Projektarbeit und schrittweiser Aufbau."},
+    {"key": "Montri", "de": "Mentoren & Schutz", "polarity": "günstig", "meaning": "Förderer, hilfreiche Ratgeber und Rückenwind durch Höhergestellte."},
+    {"key": "Kalakini", "de": "Hindernis & Achtsamkeit", "polarity": "achtsam", "meaning": "Reibungspunkte, zu meidende Farbe/Richtung und Lernaufgaben."}
+  ]
+}

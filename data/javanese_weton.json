@@ -1,0 +1,38 @@
+{
+  "meta": {
+    "description": "Javanisches Weton & Primbon Jawa (35-Tage-Selapan & Neptu)"
+  },
+  "saptawara": [
+    {"index": 0, "name": "Minggu", "de": "Sonntag", "neptu": 5},
+    {"index": 1, "name": "Senin", "de": "Montag", "neptu": 4},
+    {"index": 2, "name": "Selasa", "de": "Dienstag", "neptu": 3},
+    {"index": 3, "name": "Rabu", "de": "Mittwoch", "neptu": 7},
+    {"index": 4, "name": "Kamis", "de": "Donnerstag", "neptu": 8},
+    {"index": 5, "name": "Jumat", "de": "Freitag", "neptu": 6},
+    {"index": 6, "name": "Sabtu", "de": "Samstag", "neptu": 9}
+  ],
+  "pasaran": [
+    {"index": 0, "name": "Legi", "neptu": 5, "direction": "Osten", "element": "Luft"},
+    {"index": 1, "name": "Pahing", "neptu": 9, "direction": "Süden", "element": "Feuer"},
+    {"index": 2, "name": "Pon", "neptu": 7, "direction": "Westen", "element": "Wasser"},
+    {"index": 3, "name": "Wage", "neptu": 4, "direction": "Norden", "element": "Erde"},
+    {"index": 4, "name": "Kliwon", "neptu": 8, "direction": "Zentrum", "element": "Geist / Mitte"}
+  ],
+  "pancasuda": [
+    {"mod": 0, "name": "Lebu Katiup Angin", "meaning": "Unruhiger Geist; lernt durch wechselnde Erfahrungen und Erdung."},
+    {"mod": 1, "name": "Wasesa Segara", "meaning": "Weit wie das Meer: großmütig, vergebend und angesehen."},
+    {"mod": 2, "name": "Tunggak Semi", "meaning": "Stets neu austreibend: unerschöpfliche Erneuerungskraft."},
+    {"mod": 3, "name": "Satria Wibawa", "meaning": "Edle Würde: natürlicher Respekt und Schutz im Umfeld."},
+    {"mod": 4, "name": "Sumur Sinaba", "meaning": "Tiefe Quelle des Wissens: Menschen suchen Rat bei dir."},
+    {"mod": 5, "name": "Satria Wirang", "meaning": "Stolz auf die Probe gestellt: Größe zeigt sich in Geduld."},
+    {"mod": 6, "name": "Bumi Kapetak", "meaning": "Stille Tiefe der Erde: fleißig, treu und innerlich stark."}
+  ],
+  "rakam": [
+    {"mod": 0, "name": "Macan Ketawan", "meaning": "Respektgebietend und wachsam, doch oft innerlich nachdenklich."},
+    {"mod": 1, "name": "Nuju Pati", "meaning": "Wichtige Wenden im Leben meistern; Achtsamkeit zahlt sich aus."},
+    {"mod": 2, "name": "Kala Tinantang", "meaning": "Mutig, kampfstark und unbeugsam in Krisen."},
+    {"mod": 3, "name": "Demang Kandhuwuran", "meaning": "Führungsnah, strukturiert und organisiert."},
+    {"mod": 4, "name": "Sanggar Waringin", "meaning": "Schützend wie ein Banyanbaum: Zuflucht für Familie und Freunde."},
+    {"mod": 5, "name": "Mantri Sinaroja", "meaning": "Verlässlich, geehrt und erfolgreich in Aufgaben mit Verantwortung."}
+  ]
+}

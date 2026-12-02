@@ -182,3 +182,43 @@ def test_stage4_api_endpoints_and_interpret_fallbacks(monkeypatch) -> None:
             ai = interp.json()["ai_interpretation"]
             assert ai["summary_markdown"]
             assert "### 1." in ai["summary_markdown"]
+
+
+def test_stage5_api_endpoints_and_interpret_fallbacks(monkeypatch) -> None:
+    monkeypatch.delenv("NEAR_AI_API_KEY", raising=False)
+    birth_payload = {
+        "name": "Weltbürger",
+        "day": 15,
+        "month": 6,
+        "year": 1990,
+        "hour": 12,
+        "minute": 0,
+        "latitude": 52.52,
+        "longitude": 13.405,
+        "timezone": "Europe/Berlin",
+    }
+    cal_payload = {"name": "Weltbürger", "day": 28, "month": 2, "year": 2024}
+
+    endpoints = [
+        ("ethiopian", "/api/ethiopian", cal_payload, "ethiopian"),
+        ("malagasy", "/api/malagasy", birth_payload, "malagasy"),
+        ("west_african", "/api/west-african", {**cal_payload, "gender": "weiblich"}, "west_african"),
+        ("maori", "/api/maori", {**birth_payload, "target_date": "2026-06-01"}, "maori"),
+        ("korean_tojeong", "/api/korean-tojeong", {**cal_payload, "target_year": 2026}, "korean_tojeong"),
+        ("thai_thaksa", "/api/thai-thaksa", {**cal_payload, "hour": 21, "minute": 0, "target_date": "2026-06-01"}, "thai_thaksa"),
+        ("javanese_weton", "/api/javanese-weton", {**cal_payload, "target_date": "2026-06-01"}, "javanese_weton"),
+        ("inca_anden", "/api/inca-anden", cal_payload, "inca_anden"),
+    ]
+
+    with TestClient(app) as client:
+        for mod_id, url, body, data_key in endpoints:
+            res = client.post(url, json=body)
+            assert res.status_code == 200, f"{url} failed: {res.text}"
+            payload = res.json()
+            assert data_key in payload
+
+            interp = client.post("/api/interpret", json={"module": mod_id, "chart_data": payload})
+            assert interp.status_code == 200, f"/api/interpret {mod_id} failed: {interp.text}"
+            ai = interp.json()["ai_interpretation"]
+            assert ai["summary_markdown"]
+            assert "### 1." in ai["summary_markdown"]

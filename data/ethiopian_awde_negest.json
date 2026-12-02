@@ -1,0 +1,49 @@
+{
+  "meta": {
+    "description": "Äthiopischer 13-Monate-Kalender & Awde Negest"
+  },
+  "months": [
+    {"index": 1, "name": "Meskerem", "season": "Tsedey (Frühling / Neujahr)", "days": 30, "meaning": "Neubeginn, Erntezeit nach dem Regen, Aufblühen der gelben Adey-Abeba-Blumen"},
+    {"index": 2, "name": "Tikimt", "season": "Tsedey (Frühling)", "days": 30, "meaning": "Reife, Klarheit, Festigung der Vorhaben"},
+    {"index": 3, "name": "Hidar", "season": "Tsedey / Bega", "days": 30, "meaning": "Einkehr, Dankbarkeit, Schutz vor Zerstreuung"},
+    {"index": 4, "name": "Tahsas", "season": "Bega (Trockenzeit)", "days": 30, "meaning": "Sonnige Klarheit, Disziplin, geistige Ausrichtung"},
+    {"index": 5, "name": "Tir", "season": "Bega (Trockenzeit)", "days": 30, "meaning": "Reinigung, Taufe des Wassers, Erneuerung"},
+    {"index": 6, "name": "Yekatit", "season": "Bega (Trockenzeit)", "days": 30, "meaning": "Ausdauer, stille Kraft, Beständigkeit"},
+    {"index": 7, "name": "Megabit", "season": "Belg (Kleine Regenzeit)", "days": 30, "meaning": "Wandel, Aufbruch, Wachstum durch Bewegung"},
+    {"index": 8, "name": "Miazia", "season": "Belg (Kleine Regenzeit)", "days": 30, "meaning": "Hoffnung, Erwachen, neue Lebenskraft"},
+    {"index": 9, "name": "Ginbot", "season": "Belg (Kleine Regenzeit)", "days": 30, "meaning": "Fruchtbarkeit, Schöpferkraft, geistige Offenheit"},
+    {"index": 10, "name": "Sene", "season": "Kiremt (Große Regenzeit)", "days": 30, "meaning": "Tiefe, Schutz des Zuhauses, Sammlung vor dem Sturm"},
+    {"index": 11, "name": "Hamle", "season": "Kiremt (Große Regenzeit)", "days": 30, "meaning": "Innere Stärke, Reinigung durch Wasser und Ruhe"},
+    {"index": 12, "name": "Nehase", "season": "Kiremt (Große Regenzeit)", "days": 30, "meaning": "Vollendung des Jahreszyklus, Heilung, Übergang"},
+    {"index": 13, "name": "Pagume", "season": "Schaltmonat (5–6 Tage)", "days": 6, "meaning": "Heilige Tage zwischen den Jahren: Übergang, Gebet und Neuausrichtung"}
+  ],
+  "evangelists": [
+    {"mod": 0, "name": "Yohannes (Johannes)", "symbol": "🦅", "element": "Luft / Geist", "theme": "Weitblick, Intuition, innere Wahrheit"},
+    {"mod": 1, "name": "Mattewos (Matthäus)", "symbol": "🕊️", "element": "Erde / Ordnung", "theme": "Struktur, Lehre, verlässliche Verantwortung"},
+    {"mod": 2, "name": "Markos (Markus)", "symbol": "🦁", "element": "Feuer / Mut", "theme": "Tatkraft, Führungsstärke, Entschlossenheit"},
+    {"mod": 3, "name": "Lukas (Schaltjahr)", "symbol": "🐂", "element": "Wasser / Heilung", "theme": "Mitgefühl, Heilkunst, Geduld und Transformation"}
+  ],
+  "awde_signs": [
+    {"index": 0, "name": "Hamal", "de": "Widder", "element": "Feuer", "planet": "Mars", "lucky_day": "Dienstag", "traits": "Mutig, impulsiv, Pioniergeist und direkte Herzensenergie."},
+    {"index": 1, "name": "Sewr", "de": "Stier", "element": "Erde", "planet": "Venus", "lucky_day": "Freitag", "traits": "Beständig, sinnlich, geduldig und treu gegenüber dem eigenen Wort."},
+    {"index": 2, "name": "Gewza", "de": "Zwillinge", "element": "Luft", "planet": "Merkur", "lucky_day": "Mittwoch", "traits": "Wach, wortgewandt, vielseitig und wissbegierig."},
+    {"index": 3, "name": "Sertan", "de": "Krebs", "element": "Wasser", "planet": "Mond", "lucky_day": "Montag", "traits": "Einfühlsam, beschützend, familienverbunden und intuitiv."},
+    {"index": 4, "name": "Ased", "de": "Löwe", "element": "Feuer", "planet": "Sonne", "lucky_day": "Sonntag", "traits": "Würdevoll, großherzig, strahlend und führungsstark."},
+    {"index": 5, "name": "Sunbula", "de": "Jungfrau", "element": "Erde", "planet": "Merkur", "lucky_day": "Mittwoch", "traits": "Sorgfältig, analytisch, heilsam ordnend und bescheiden."},
+    {"index": 6, "name": "Mizan", "de": "Waage", "element": "Luft", "planet": "Venus", "lucky_day": "Freitag", "traits": "Ausgleichend, gerecht, ästhetisch und diplomatisch."},
+    {"index": 7, "name": "Aqrab", "de": "Skorpion", "element": "Wasser", "planet": "Mars", "lucky_day": "Dienstag", "traits": "Tiefgründig, geheimnisvoll, loyal und wandlungsfähig."},
+    {"index": 8, "name": "Qews", "de": "Schütze", "element": "Feuer", "planet": "Jupiter", "lucky_day": "Donnerstag", "traits": "Weitsichtig, wahrheitsliebend, reisefreudig und optimistisch."},
+    {"index": 9, "name": "Jedi", "de": "Steinbock", "element": "Erde", "planet": "Saturn", "lucky_day": "Samstag", "traits": "Diszipliniert, ausdauernd, strategisch und pflichtbewusst."},
+    {"index": 10, "name": "Delw", "de": "Wassermann", "element": "Luft", "planet": "Saturn", "lucky_day": "Samstag", "traits": "Freigeistig, originell, gemeinschaftsorientiert und wach."},
+    {"index": 11, "name": "Hut", "de": "Fische", "element": "Wasser", "planet": "Jupiter", "lucky_day": "Donnerstag", "traits": "Mitfühlend, spirituell, verträumt und tief mit dem Unsichtbaren verbunden."}
+  ],
+  "weekdays": [
+    {"key": 0, "amharic": "Segno", "de": "Montag", "planet": "Mond", "quality": "Günstig für Reisen, Handel und Herzensangelegenheiten"},
+    {"key": 1, "amharic": "Maksegno", "de": "Dienstag", "planet": "Mars", "quality": "Tag der Tatkraft; Vorsicht vor übereilten Konflikten"},
+    {"key": 2, "amharic": "Reb", "de": "Mittwoch", "planet": "Merkur", "quality": "Ideal für Studium, Verhandlungen, Briefe und Lehre"},
+    {"key": 3, "amharic": "Hamus", "de": "Donnerstag", "planet": "Jupiter", "quality": "Gesegneter Tag für Bündnisse, Segnungen und Langfristiges"},
+    {"key": 4, "amharic": "Arb", "de": "Freitag", "planet": "Venus", "quality": "Tag der Harmonie, Freundschaft, Versöhnung und Freude"},
+    {"key": 5, "amharic": "Qidame", "de": "Samstag", "planet": "Saturn", "quality": "Tag der Ruhe, Einkehr, Ausdauer und des Abschließens"},
+    {"key": 6, "amharic": "Ehud", "de": "Sonntag", "planet": "Sonne", "quality": "Lichtvoller Tag für Würde, Heilung und Neubeginn"}
+  ]
+}
