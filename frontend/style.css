@@ -2177,6 +2177,21 @@ tbody tr:hover { background: rgba(255, 255, 255, 0.025); }
 .selapan-table td.is-birth { background: rgba(201, 168, 106, 0.22); color: var(--accent); font-weight: 700; }
 .selapan-table td.is-target { box-shadow: inset 0 0 0 1px var(--teal); }
 
+.mulapin-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+.roz-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+.sikidy-col.is-highlight {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
 .submodule-nav { flex-wrap: wrap; }
 
 @media (max-width: 1180px) {
@@ -2268,7 +2283,10 @@ tbody tr:hover { background: rgba(255, 255, 255, 0.025); }
   .special-highlights { grid-template-columns: 1fr; }
   .dasha-timeline { flex-wrap: wrap; }
   .dasha-seg { flex: 1 1 30% !important; }
-  .form-main-row, .intro-inner, .elements-bars, .elements-bars.five-cols, .coords-inline-fields, .loshu-grid, .bazhai-grid, .antardasha-grid, .ziwei-board, .wewaran-grid, .sikidy-grid, .tojeong-months-grid {
+  .form-main-row, .intro-inner, .elements-bars, .elements-bars.five-cols, .coords-inline-fields, .loshu-grid, .bazhai-grid, .antardasha-grid, .ziwei-board, .wewaran-grid, .sikidy-grid, .tojeong-months-grid, .mulapin-grid {
     grid-template-columns: 1fr;
+  }
+  .roz-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

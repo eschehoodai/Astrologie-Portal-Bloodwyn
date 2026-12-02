@@ -1574,3 +1574,159 @@ def generate_inca_anden_interpretation(inc_data: dict[str, Any]) -> dict[str, An
         user_prompt=prompt,
         fallback_text=fallback,
     )
+
+
+def generate_australian_emu_interpretation(au_data: dict[str, Any]) -> dict[str, Any]:
+    au = au_data.get("australian_emu", au_data)
+    ph = au["current_phase"]
+    fallback = (
+        f"### 1. Deine Phase am Himmels-Emu: {ph['symbol']} {ph['emu_phase']}\n"
+        f"Verbunden mit der Noongar-Jahreszeit **{ph['noongar_season']}** ({ph['element']}): "
+        f"{ph['nature_sign']}.\n\n"
+        f"### 2. Lebensimpuls & Naturverbindung\n"
+        f"{ph['theme']} *({au['cultural_note']})*"
+    )
+    prompt = (
+        f"Deute dieses australische First-Nations-Profil (Emu in the Sky & Noongar-Jahreszeiten) auf Deutsch (Du-Form).\n\n"
+        f"Phase: {ph['emu_phase']} | Noongar-Jahreszeit: {ph['noongar_season']} ({ph['element']})\n"
+        f"Naturzeichen: {ph['nature_sign']} | Thema: {ph['theme']}\n\n"
+        f"Gliedere in 3 ### Abschnitte: 1. Der Himmels-Emu & die Jahreszeit, 2. Innere Qualität & Naturbindung, 3. Impuls für den Alltag."
+    )
+    return _call_near_ai(
+        system_prompt="Du deutest indigene australische Sternen- und Jahreszeitenkunde (Emu in the Sky, Noongar) respektvoll und bodenständig auf Deutsch.",
+        user_prompt=prompt,
+        fallback_text=fallback,
+    )
+
+
+def generate_native_wheel_interpretation(nw_data: dict[str, Any]) -> dict[str, Any]:
+    nw = nw_data.get("native_wheel", nw_data)
+    mt = nw["moon_totem"]
+    op = nw["opposite_totem"]
+    dr = nw["direction_info"]
+    fallback = (
+        f"### 1. Dein Mond-Totem im Medizinrad: {mt['symbol']} {mt['totem']}\n"
+        f"Geboren im **{mt['moon_name']}** ({mt['direction']}, Klan **{mt['clan']}**, Element **{mt['element']}**, Mineral *{mt['mineral']}*, Pflanze *{mt['plant']}*): {mt['traits']}\n\n"
+        f"### 2. Himmelsrichtung & Polaritäts-Totem\n"
+        f"Die Richtung **{dr['name']}** schenkt *{dr['gift']}*. Dein ausgleichender Gegenpol im Jahreskreis ist **{op['symbol']} {op['totem']}**."
+    )
+    prompt = (
+        f"Deute dieses nordamerikanische Medizinrad-Profil auf Deutsch (Du-Form).\n\n"
+        f"Totem: {mt['totem']} ({mt['moon_name']}) | Richtung: {mt['direction']} | Klan: {mt['clan']} | Element: {mt['element']}\n"
+        f"Eigenschaften: {mt['traits']} | Gabe der Richtung: {dr['gift']} | Gegenpol: {op['totem']}\n\n"
+        f"Gliedere in 3 ### Abschnitte: 1. Dein Totemtier & Mond, 2. Klan, Element & Himmelsrichtung, 3. Balance mit dem Gegenpol {op['totem']}."
+    )
+    return _call_near_ai(
+        system_prompt="Du deutest das nordamerikanische Medizinrad respektvoll, naturverbunden und lebensnah auf Deutsch.",
+        user_prompt=prompt,
+        fallback_text=fallback,
+    )
+
+
+def generate_babylonian_interpretation(bb_data: dict[str, Any]) -> dict[str, Any]:
+    bb = bb_data.get("babylonian", bb_data)
+    sc = bb["sun_constellation"]
+    mc = bb["moon_constellation"]
+    dd = bb["day_deity"]
+    om = bb["lunar_omen"]
+    fallback = (
+        f"### 1. MUL.APIN – Pfad von Sonne & Mond (Babylonisch siderisch)\n"
+        f"- **Sonne (Shamash):** im Sternbild **{sc['name']}** (*{sc['sumerian']}*, {sc['modern']}, Gottheit **{sc['deity']}**) – {sc['meaning']}\n"
+        f"- **Mond (Sin):** im Sternbild **{mc['name']}** (*{mc['sumerian']}*, {mc['modern']}, Gottheit **{mc['deity']}**) – {mc['meaning']}\n\n"
+        f"### 2. Mond-Omen & Tagesgottheit\n"
+        f"Mondphase **{om['phase']}**: {om['omen']} Deine Geburtswochentags-Gottheit ist **{dd['symbol']} {dd['babylonian']}** ({dd['role']})."
+    )
+    prompt = (
+        f"Deute dieses mesopotamisch-babylonische Horoskop (MUL.APIN & Enuma Anu Enlil) auf Deutsch (Du-Form).\n\n"
+        f"Sonnen-Sternbild: {sc['name']} ({sc['sumerian']}, {sc['deity']}) – {sc['meaning']}\n"
+        f"Mond-Sternbild: {mc['name']} ({mc['sumerian']}, {mc['deity']}) – {mc['meaning']}\n"
+        f"Mond-Omen: {om['phase']} – {om['omen']}\n"
+        f"Tagesgottheit: {dd['babylonian']} ({dd['role']})\n\n"
+        f"Gliedere in 3 ### Abschnitte: 1. Sonne & Mond auf dem Pfad des Mondes, 2. Das Mond-Omen deiner Geburt, 3. Rat der Tagesgottheit {dd['babylonian']}."
+    )
+    return _call_near_ai(
+        system_prompt="Du deutest historische mesopotamisch-babylonische MUL.APIN-Astrologie fundiert und verständlich auf Deutsch.",
+        user_prompt=prompt,
+        fallback_text=fallback,
+    )
+
+
+def generate_zoroastrian_interpretation(zr_data: dict[str, Any]) -> dict[str, Any]:
+    zr = zr_data.get("zoroastrian", zr_data)
+    rs = zr["royal_star"]
+    if zr["is_gatha"]:
+        g = zr["gatha"]
+        core = (
+            f"### 1. Geboren in den Heiligen Gatha-Tagen: {g['name']}\n"
+            f"Dein zoroastrisches Datum ist **{zr['display']}** (Nowruz {zr['nowruz_date']}). {g['meaning']}.\n\n"
+        )
+    else:
+        roz = zr["roz"]
+        mah = zr["mah"]
+        jashan_txt = f" — **Besonderer Namenstag (Jashan: {mah['jashan_name']})!**" if zr["is_jashan"] else ""
+        core = (
+            f"### 1. Dein zoroastrischer Kalender: {zr['display']}\n"
+            f"- **Tages-Yazata (Roz {roz['day']} · {roz['name']}):** **{roz['yazata']}** — {roz['meaning']}{jashan_txt}\n"
+            f"- **Monats-Yazata ({mah['name']}):** **{mah['yazata']}** — {mah['meaning']}\n\n"
+        )
+    fallback = core + f"### 2. Altpersischer Wächterstern (Haftorang)\nDein Quartal steht unter dem Stern **{rs['name']}** ({rs['direction']} · {rs['season']})."
+    prompt = (
+        f"Deute dieses altpersisch-zoroastrische Kalenderprofil auf Deutsch (Du-Form).\n\n"
+        f"Datum: {zr['display']} | Nowruz: {zr['nowruz_date']} | Jashan/Festtag: {zr['is_jashan']}\n"
+        f"Details: {zr['gatha']['meaning'] if zr['is_gatha'] else zr['roz']['yazata'] + ' / ' + zr['mah']['yazata']}\n"
+        f"Wächterstern: {rs['name']} ({rs['direction']})\n\n"
+        f"Gliedere in 3 ### Abschnitte: 1. Tages- & Monats-Yazata (bzw. Gatha-Tag), 2. Licht & Asha im Alltag, 3. Impuls deines Wächtersterns."
+    )
+    return _call_near_ai(
+        system_prompt="Du deutest altpersisch-zoroastrische Kalenderkunde (Yazatas, Gathas, Haftorang) respektvoll und klar auf Deutsch.",
+        user_prompt=prompt,
+        fallback_text=fallback,
+    )
+
+
+def generate_nordic_runes_interpretation(nr_data: dict[str, Any]) -> dict[str, Any]:
+    nr = nr_data.get("nordic_runes", nr_data)
+    br = nr["birth_rune"]
+    hr = nr.get("hour_rune")
+    nf = nr["nearest_festival"]
+    hr_txt = f"\n- **Stundenrune:** {hr['glyph']} **{hr['name']}** ({hr['aett']}) — {hr['meaning']}" if hr else ""
+    fallback = (
+        f"### 1. Deine Geburtsrune: {br['glyph']} {br['name']} ({br['aett']})\n"
+        f"Element **{br['element']}**, Gottheit **{br['deity']}**: {br['meaning']}{hr_txt}\n\n"
+        f"### 2. Jahresfest im nordischen Kreis\n"
+        f"Dein Geburtspunkt liegt nahe **{nf['name']}**: {nf['meaning']}."
+    )
+    prompt = (
+        f"Deute dieses nordisch-germanische Runenprofil (24 Älteres Futhark) auf Deutsch (Du-Form).\n\n"
+        f"Geburtsrune: {br['glyph']} {br['name']} ({br['aett']}, {br['element']}, {br['deity']}) – {br['meaning']}\n"
+        f"Stundenrune: {hr['name'] if hr else 'keine Uhrzeit'} | Nahes Jahresfest: {nf['name']}\n\n"
+        f"Gliedere in 3 ### Abschnitte: 1. Kraft deiner Geburtsrune, 2. Aett & Gottheit, 3. Alltagsimpuls."
+    )
+    return _call_near_ai(
+        system_prompt="Du deutest nordisch-germanische Runen (Älteres Futhark) bodenständig, respektvoll und klar auf Deutsch.",
+        user_prompt=prompt,
+        fallback_text=fallback,
+    )
+
+
+def generate_slavic_wheel_interpretation(sl_data: dict[str, Any]) -> dict[str, Any]:
+    sl = sl_data.get("slavic_wheel", sl_data)
+    sm = sl["slavic_month"]
+    fe = sl["festival"]
+    fallback = (
+        f"### 1. Altslawischer Naturmonat: {sm['symbol']} {sm['slavic_name']}\n"
+        f"*{sm['de']}* unter der Schutzgottheit **{sm['deity']}** ({sm['element']}): {sm['traits']}\n\n"
+        f"### 2. Sonnenfest im Jahresrad: {fe['name']}\n"
+        f"{fe['theme']}"
+    )
+    prompt = (
+        f"Deute dieses altslawische Jahresrad-Profil auf Deutsch (Du-Form).\n\n"
+        f"Monat: {sm['slavic_name']} ({sm['de']}) | Gottheit: {sm['deity']} ({sm['element']}) – {sm['traits']}\n"
+        f"Sonnenfest: {fe['name']} – {fe['theme']}\n\n"
+        f"Gliedere in 3 ### Abschnitte: 1. Schutzgottheit & Naturmonat, 2. Energie des Sonnenfestes, 3. Verwurzelt im Alltag."
+    )
+    return _call_near_ai(
+        system_prompt="Du deutest das altslawische Jahresrad kulturkundig, warmherzig und naturverbunden auf Deutsch.",
+        user_prompt=prompt,
+        fallback_text=fallback,
+    )

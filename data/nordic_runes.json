@@ -1,0 +1,42 @@
+{
+  "meta": {
+    "description": "Nordisch-Germanisches Älteres Futhark (24 Runen-Halbmonate & 8 Blót-Feste)",
+    "note": "Zuordnung der 24 Runen auf je 15° Sonnenlänge im Jahreskreis ab ~29. Juni (Fehu, nach Pennick/Runenkalender)."
+  },
+  "runes": [
+    {"index": 0, "name": "Fehu", "glyph": "ᚠ", "phoneme": "F", "aett": "Freyas Aett", "element": "Feuer", "deity": "Freyr & Freya", "meaning": "Bewegliches Gut, Fülle, Lebensfunke und fruchtbarer Start."},
+    {"index": 1, "name": "Uruz", "glyph": "ᚢ", "phoneme": "U", "aett": "Freyas Aett", "element": "Erde", "deity": "Urd / Auðumbla", "meaning": "Urkraft, Gesundheit, Mut und rohe Vitalität."},
+    {"index": 2, "name": "Thurisaz", "glyph": "ᚦ", "phoneme": "Th", "aett": "Freyas Aett", "element": "Feuer", "deity": "Thor", "meaning": "Dorn des Schutzes, Schwelle, klärende Entschlossenheit."},
+    {"index": 3, "name": "Ansuz", "glyph": "ᚨ", "phoneme": "A", "aett": "Freyas Aett", "element": "Luft", "deity": "Odin", "meaning": "Atem, Weisheit, Inspiration, Wort und Zeichen."},
+    {"index": 4, "name": "Raidho", "glyph": "ᚱ", "phoneme": "R", "aett": "Freyas Aett", "element": "Luft", "deity": "Thor / Forseti", "meaning": "Rechter Weg, Reise, Rhythmus und kosmische Ordnung."},
+    {"index": 5, "name": "Kenaz", "glyph": "ᚲ", "phoneme": "K", "aett": "Freyas Aett", "element": "Feuer", "deity": "Freya / Heimdall", "meaning": "Fackel der Erkenntnis, Kunstfertigkeit und Handwerk."},
+    {"index": 6, "name": "Gebo", "glyph": "ᚷ", "phoneme": "G", "aett": "Freyas Aett", "element": "Luft", "deity": "Odin & Gefjon", "meaning": "Gabe, Gastfreundschaft, Partnerschaft im Gleichgewicht."},
+    {"index": 7, "name": "Wunjo", "glyph": "ᚹ", "phoneme": "W", "aett": "Freyas Aett", "element": "Erde", "deity": "Freyr / Frigg", "meaning": "Freude, Zugehörigkeit zur Sippe, Harmonie."},
+    {"index": 8, "name": "Hagalaz", "glyph": "ᚺ", "phoneme": "H", "aett": "Heimdalls Aett", "element": "Wasser / Eis", "deity": "Heimdall / Hel", "meaning": "Hagelkorn des Wandels, Prüfung und Neubeginn durch Struktur."},
+    {"index": 9, "name": "Nauthiz", "glyph": "ᚾ", "phoneme": "N", "aett": "Heimdalls Aett", "element": "Feuer", "deity": "Skuld (Nornen)", "meaning": "Notwendigkeit, inneres Notfeuer, Ausdauer in Engpässen."},
+    {"index": 10, "name": "Isa", "glyph": "ᛁ", "phoneme": "I", "aett": "Heimdalls Aett", "element": "Eis", "deity": "Verdandi / Rime", "meaning": "Stille, Konzentration, Innehalten und Klarheit."},
+    {"index": 11, "name": "Jera", "glyph": "ᛃ", "phoneme": "J", "aett": "Heimdalls Aett", "element": "Erde", "deity": "Freyr & Sif", "meaning": "Gutes Jahr, Ernte nach Geduld, natürlicher Kreislauf."},
+    {"index": 12, "name": "Eihwaz", "glyph": "ᛇ", "phoneme": "Ei", "aett": "Heimdalls Aett", "element": "Alle Elemente", "deity": "Ullr / Yggdrasil", "meaning": "Eibe und Weltenachse, Beständigkeit und Schutz."},
+    {"index": 13, "name": "Perthro", "glyph": "ᛈ", "phoneme": "P", "aett": "Heimdalls Aett", "element": "Wasser", "deity": "Frigg / Nornen", "meaning": "Losbecher, Schicksalsspiel, Geheimnis und Intuition."},
+    {"index": 14, "name": "Algiz", "glyph": "ᛉ", "phoneme": "Z", "aett": "Heimdalls Aett", "element": "Luft", "deity": "Heimdall", "meaning": "Schutz des Elchs, Wachsamkeit und Anbindung nach oben."},
+    {"index": 15, "name": "Sowilo", "glyph": "ᛊ", "phoneme": "S", "aett": "Heimdalls Aett", "element": "Feuer", "deity": "Sunna / Baldur", "meaning": "Sonnenrad, Lebenssieg, Klarheit und Ganzheit."},
+    {"index": 16, "name": "Tiwaz", "glyph": "ᛏ", "phoneme": "T", "aett": "Tyrs Aett", "element": "Luft", "deity": "Tyr", "meaning": "Gerechtigkeit, Ehre, Mut und klare Ausrichtung."},
+    {"index": 17, "name": "Berkano", "glyph": "ᛒ", "phoneme": "B", "aett": "Tyrs Aett", "element": "Erde", "deity": "Frigg / Ostara", "meaning": "Birke, Wachstum, Heilung und fürsorglicher Schutz."},
+    {"index": 18, "name": "Ehwaz", "glyph": "ᛖ", "phoneme": "E", "aett": "Tyrs Aett", "element": "Erde", "deity": "Sleipnir / Freyr", "meaning": "Ross, treue Gefährtschaft, harmonischer Fortschritt."},
+    {"index": 19, "name": "Mannaz", "glyph": "ᛗ", "phoneme": "M", "aett": "Tyrs Aett", "element": "Luft", "deity": "Heimdall / Odin", "meaning": "Menschheit, Gemeinschaft, Geisteskraft und Selbsterkenntnis."},
+    {"index": 20, "name": "Laguz", "glyph": "ᛚ", "phoneme": "L", "aett": "Tyrs Aett", "element": "Wasser", "deity": "Njörðr / Ran", "meaning": "Fließendes Wasser, Traumtiefe, Intuition und Lebensstrom."},
+    {"index": 21, "name": "Ingwaz", "glyph": "ᛜ", "phoneme": "Ng", "aett": "Tyrs Aett", "element": "Erde", "deity": "Yngvi-Freyr", "meaning": "Reifender Samen, Friede, innere Sammlung vor dem Aufbruch."},
+    {"index": 22, "name": "Dagaz", "glyph": "ᛞ", "phoneme": "D", "aett": "Tyrs Aett", "element": "Feuer / Licht", "deity": "Dagr / Heimdall", "meaning": "Tagesanbruch, Durchbruch, Ausgleich der Gegensätze."},
+    {"index": 23, "name": "Othala", "glyph": "ᛟ", "phoneme": "O", "aett": "Tyrs Aett", "element": "Erde", "deity": "Odin / Ahnen", "meaning": "Erbgut, Heimat, Schutz der Sippe und geistiges Vermächtnis."}
+  ],
+  "festivals": [
+    {"name": "Jule (Jul)", "sun_deg": 270, "meaning": "Wintersonnenwende – Rückkehr des Lichts und Rauhnächte"},
+    {"name": "Dísablót", "sun_deg": 315, "meaning": "Spätwinter – Ehrung der Schutzgöttinnen und Ahninnen"},
+    {"name": "Ostara", "sun_deg": 0, "meaning": "Frühlings-Tagundnachtgleiche – Aufbruch des Lebens"},
+    {"name": "Walpurgis / Sigrblót", "sun_deg": 45, "meaning": "Frühsommer – Kraft, Schutz und Segen für die Vorhaben"},
+    {"name": "Mittsommer (Litha)", "sun_deg": 90, "meaning": "Sommersonnenwende – Höhepunkt der Sonnenkraft Sunnas"},
+    {"name": "Freyfaxi", "sun_deg": 135, "meaning": "Frühernte – Dank an Freyr für die ersten Früchte"},
+    {"name": "Herbst-Blót (Mabon)", "sun_deg": 180, "meaning": "Herbst-Tagundnachtgleiche – Balance und Erntefest"},
+    {"name": "Winternächte (Vetrnætr)", "sun_deg": 225, "meaning": "Beginn des Winters – Übergang und Ahnengedenken"}
+  ]
+}

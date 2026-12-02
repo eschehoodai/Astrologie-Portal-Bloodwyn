@@ -1,0 +1,65 @@
+{
+  "meta": {
+    "description": "Zoroastrischer Sonnenkalender (30 Roz, 12 Mah, 5 Gathas & 4 Wächtersterne)"
+  },
+  "roz_days": [
+    {"day": 1, "name": "Hormazd", "yazata": "Ahura Mazda (Schöpfer)", "meaning": "Höchste Weisheit, Licht und geistige Klarheit"},
+    {"day": 2, "name": "Bahman", "yazata": "Vohu Manah (Guter Geist)", "meaning": "Wohlwollen, kluges Denken, Schutz der Tiere"},
+    {"day": 3, "name": "Ordibehesht", "yazata": "Asha Vahishta (Beste Wahrheit)", "meaning": "Kosmische Ordnung, Aufrichtigkeit, heiliges Feuer"},
+    {"day": 4, "name": "Shahrivar", "yazata": "Khshathra Vairya (Edle Kraft)", "meaning": "Gerechte Stärke, Schutz der Schwachen, Standhaftigkeit"},
+    {"day": 5, "name": "Spandarmad", "yazata": "Spenta Armaiti (Hingabe)", "meaning": "Geduld, Demut, Liebe zur heiligen Erde"},
+    {"day": 6, "name": "Khordad", "yazata": "Haurvatat (Ganzheit)", "meaning": "Gesundheit, Heilung, reines Wasser und Vollkommenheit"},
+    {"day": 7, "name": "Amordad", "yazata": "Ameretat (Unsterblichkeit)", "meaning": "Langlebigkeit, Wachstum, Schutz der Pflanzenwelt"},
+    {"day": 8, "name": "Dae-pa-Adar", "yazata": "Ahura Mazda vor Adar", "meaning": "Sammlung und Vorbereitung vor dem Tag des Feuers"},
+    {"day": 9, "name": "Adar", "yazata": "Atar (Heiliges Feuer)", "meaning": "Wärme, Reinigung, Lebensfunke und Begeisterung"},
+    {"day": 10, "name": "Avan", "yazata": "Apo / Anahita (Wasser)", "meaning": "Fluss, Fruchtbarkeit, emotionale Erneuerung"},
+    {"day": 11, "name": "Khorshed", "yazata": "Hvar Khshaeta (Strahlende Sonne)", "meaning": "Klarheit, Wahrheit, Vitalität und Ausstrahlung"},
+    {"day": 12, "name": "Mohor", "yazata": "Mah (Mond)", "meaning": "Sanfter Rhythmus, Intuition und nächtliche Ruhe"},
+    {"day": 13, "name": "Tir", "yazata": "Tishtrya (Sirius & Regen)", "meaning": "Regensegen, Überwindung von Dürre, schneller Pfeil"},
+    {"day": 14, "name": "Gosh", "yazata": "Geush Urvan (Seele der Schöpfung)", "meaning": "Mitgefühl, Fürsorge für alle Lebewesen"},
+    {"day": 15, "name": "Dae-pa-Meher", "yazata": "Ahura Mazda vor Meher", "meaning": "Stille Einkehr vor dem Tag des Lichtbundes"},
+    {"day": 16, "name": "Meher", "yazata": "Mithra (Bund & Freundschaft)", "meaning": "Verlässlichkeit, Worttreue, Harmonie und Gerechtigkeit"},
+    {"day": 17, "name": "Srosh", "yazata": "Sraosha (Innere Stimme)", "meaning": "Wachsamkeit, Disziplin und Schutz in der Nacht"},
+    {"day": 18, "name": "Rashne", "yazata": "Rashnu (Unbestechliche Wahrheit)", "meaning": "Aufrichtigkeit, klares Urteil, Fairness"},
+    {"day": 19, "name": "Fravardin", "yazata": "Fravashis (Schutzgeister / Ahnen)", "meaning": "Dankbarkeit an die Ahnen, geistige Begleitung"},
+    {"day": 20, "name": "Behram", "yazata": "Verethragna (Sieg)", "meaning": "Mut, Überwindung von Hindernissen, Entschlossenheit"},
+    {"day": 21, "name": "Ram", "yazata": "Raman (Frieden & Freude)", "meaning": "Innere Ruhe, Gastfreundschaft, leichte Luft"},
+    {"day": 22, "name": "Govad", "yazata": "Vata (Lebenswind)", "meaning": "Bewegung, frischer Atem, Wandel"},
+    {"day": 23, "name": "Dae-pa-Din", "yazata": "Ahura Mazda vor Din", "meaning": "Besinnung vor dem Tag der inneren Erkenntnis"},
+    {"day": 24, "name": "Din", "yazata": "Daena (Gewissen & Einsicht)", "meaning": "Geistige Reife, Weisheit und Treue zu sich selbst"},
+    {"day": 25, "name": "Ashishvangh", "yazata": "Ashi (Segen & Wohlstand)", "meaning": "Fülle, Verdienst durch gute Taten, Glück"},
+    {"day": 26, "name": "Ashtad", "yazata": "Arshtat (Rechtschaffenheit)", "meaning": "Gradlinigkeit, Verlässlichkeit und Maß"},
+    {"day": 27, "name": "Asman", "yazata": "Asman (Himmel)", "meaning": "Weite, Offenheit und großer Überblick"},
+    {"day": 28, "name": "Zamyad", "yazata": "Zam (Erde)", "meaning": "Bodenständigkeit, Reichtum der Natur, Standhaftigkeit"},
+    {"day": 29, "name": "Mareshpand", "yazata": "Manthra Spenta (Heiliges Wort)", "meaning": "Kraft der Rede, Wahrheit im Ausdruck, Gebet"},
+    {"day": 30, "name": "Aneran", "yazata": "Anaghra Raocha (Endloses Licht)", "meaning": "Vollendung, zeitloses Licht und Dank"}
+  ],
+  "months": [
+    {"month": 1, "name": "Farvardin", "yazata": "Fravashis", "jashan_day": 19, "jashan_name": "Farvardigan", "meaning": "Frühlingsaufbruch (Nowruz), Ahnenkraft & Erneuerung"},
+    {"month": 2, "name": "Ordibehesht", "yazata": "Asha Vahishta", "jashan_day": 3, "jashan_name": "Ordibeheshtgan", "meaning": "Wahrheit, kosmische Ordnung & reines Feuer"},
+    {"month": 3, "name": "Khordad", "yazata": "Haurvatat", "jashan_day": 6, "jashan_name": "Khordadgan", "meaning": "Ganzheit, Gesundheit & klare Quellen"},
+    {"month": 4, "name": "Tir", "yazata": "Tishtrya", "jashan_day": 13, "jashan_name": "Tirgan", "meaning": "Sirius-Kraft, Regen & Sommersonnenwende"},
+    {"month": 5, "name": "Amordad", "yazata": "Ameretat", "jashan_day": 7, "jashan_name": "Amordadgan", "meaning": "Beständigkeit, Blüte & Lebenskraft"},
+    {"month": 6, "name": "Shahrivar", "yazata": "Khshathra Vairya", "jashan_day": 4, "jashan_name": "Shahrivargan", "meaning": "Gerechte Stärke, Ernte & Verantwortungskraft"},
+    {"month": 7, "name": "Mehr", "yazata": "Mithra", "jashan_day": 16, "jashan_name": "Mehregan", "meaning": "Lichtbund, Freundschaft & Herbsternte"},
+    {"month": 8, "name": "Avan", "yazata": "Anahita / Wasser", "jashan_day": 10, "jashan_name": "Abangan", "meaning": "Fließende Wasser, Reinigung & Fülle"},
+    {"month": 9, "name": "Adar", "yazata": "Atar / Feuer", "jashan_day": 9, "jashan_name": "Adargan", "meaning": "Wärme des Herdfeuers im dunkleren Halbjahr"},
+    {"month": 10, "name": "Dey", "yazata": "Ahura Mazda", "jashan_day": 1, "jashan_name": "Deygan (auch 8., 15., 23.)", "meaning": "Wintersonnenwende, Schöpferkraft & Stille"},
+    {"month": 11, "name": "Bahman", "yazata": "Vohu Manah", "jashan_day": 2, "jashan_name": "Bahmangan", "meaning": "Guter Geist, Milde & Mitgefühl"},
+    {"month": 12, "name": "Esfand", "yazata": "Spenta Armaiti", "jashan_day": 5, "jashan_name": "Esfandegan", "meaning": "Dankbarkeit an die Erde & Vorfrühling"}
+  ],
+  "gatha_days": [
+    {"index": 1, "name": "Ahunavaiti Gatha", "meaning": "Tag der ersten Hymne: Ausrichtung durch gute Gedanken, Worte und Taten"},
+    {"index": 2, "name": "Ushtavaiti Gatha", "meaning": "Tag des inneren Glücks: Suche nach Wahrheit und Erleuchtung"},
+    {"index": 3, "name": "Spentamainyu Gatha", "meaning": "Tag des schöpferischen Geistes: Frieden und konstruktives Wirken"},
+    {"index": 4, "name": "Vohuxshathra Gatha", "meaning": "Tag der edlen Meisterschaft: Verantwortung und geistige Klarheit"},
+    {"index": 5, "name": "Vahishtoishti Gatha", "meaning": "Tag des besten Wunsches: Harmonie und Übergang ins neue Sonnenjahr"},
+    {"index": 6, "name": "Avardad-sal-Gah (Schalttag)", "meaning": "Heiliger Schalt- und Ruhetag alle 4 Jahre vor Nowruz"}
+  ],
+  "royal_stars": [
+    {"direction": "Osten", "name": "Tishtrya (Sirius)", "season": "Frühling"},
+    {"direction": "Süden", "name": "Satavaesa (Fomalhaut)", "season": "Sommer"},
+    {"direction": "Westen", "name": "Vanant (Vega / Antares-Tradition)", "season": "Herbst"},
+    {"direction": "Norden", "name": "Haptoring (Großer Bär / Polarwächter)", "season": "Winter"}
+  ]
+}

@@ -64,7 +64,19 @@ from src.interpreter import (
     generate_thai_thaksa_interpretation,
     generate_javanese_weton_interpretation,
     generate_inca_anden_interpretation,
+    generate_australian_emu_interpretation,
+    generate_native_wheel_interpretation,
+    generate_babylonian_interpretation,
+    generate_zoroastrian_interpretation,
+    generate_nordic_runes_interpretation,
+    generate_slavic_wheel_interpretation,
 )
+from src.australian_emu import calculate_australian_emu
+from src.babylonian import calculate_babylonian
+from src.native_wheel import calculate_native_wheel
+from src.nordic_runes import calculate_nordic_runes
+from src.slavic_wheel import calculate_slavic_wheel
+from src.zoroastrian import calculate_zoroastrian
 from src.ethiopian import calculate_ethiopian
 from src.malagasy import calculate_malagasy
 from src.west_african import calculate_west_african
@@ -289,6 +301,30 @@ class JavaneseWetonRequest(CalendarDateRequest):
 
 
 class IncaAndenRequest(CalendarDateRequest):
+    pass
+
+
+class AustralianEmuRequest(CalendarDateRequest):
+    pass
+
+
+class NativeWheelRequest(CalendarDateRequest):
+    pass
+
+
+class BabylonianRequest(BaseBirthRequest):
+    pass
+
+
+class ZoroastrianRequest(CalendarDateRequest):
+    pass
+
+
+class NordicRunesRequest(CalendarDateRequest):
+    pass
+
+
+class SlavicWheelRequest(CalendarDateRequest):
     pass
 
 
@@ -1178,6 +1214,130 @@ def inca_anden_endpoint(req: IncaAndenRequest) -> dict[str, Any]:
     return {"input": req.model_dump(), "inca_anden": inc}
 
 
+@app.post("/api/australian-emu")
+def australian_emu_endpoint(req: AustralianEmuRequest) -> dict[str, Any]:
+    _validate_calendar_date(req)
+    try:
+        au = calculate_australian_emu(
+            day=req.day,
+            month=req.month,
+            year=req.year,
+            hour=req.hour,
+            minute=req.minute,
+            latitude=req.latitude,
+            longitude=req.longitude,
+            timezone_name=req.timezone,
+            ephe_path=BACKEND_EPHE_DIR,
+        )
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Australien-Fehler: {exc}") from exc
+    return {"input": req.model_dump(), "australian_emu": au}
+
+
+@app.post("/api/native-wheel")
+def native_wheel_endpoint(req: NativeWheelRequest) -> dict[str, Any]:
+    _validate_calendar_date(req)
+    try:
+        nw = calculate_native_wheel(
+            day=req.day,
+            month=req.month,
+            year=req.year,
+            hour=req.hour,
+            minute=req.minute,
+            latitude=req.latitude,
+            longitude=req.longitude,
+            timezone_name=req.timezone,
+            ephe_path=BACKEND_EPHE_DIR,
+        )
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Medizinrad-Fehler: {exc}") from exc
+    return {"input": req.model_dump(), "native_wheel": nw}
+
+
+@app.post("/api/babylonian")
+def babylonian_endpoint(req: BabylonianRequest) -> dict[str, Any]:
+    time_info = _validate_and_convert_time(req)
+    try:
+        bb = calculate_babylonian(
+            year=req.year,
+            month=req.month,
+            day=req.day,
+            hour=req.hour,
+            minute=req.minute,
+            latitude=req.latitude,
+            longitude=req.longitude,
+            timezone_name=time_info["timezone"],
+            ephe_path=BACKEND_EPHE_DIR,
+        )
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Babylonisch-Fehler: {exc}") from exc
+    return {
+        "input": req.model_dump(),
+        "metadata": {**time_info, "latitude": req.latitude, "longitude": req.longitude},
+        "babylonian": bb,
+    }
+
+
+@app.post("/api/zoroastrian")
+def zoroastrian_endpoint(req: ZoroastrianRequest) -> dict[str, Any]:
+    _validate_calendar_date(req)
+    try:
+        zr = calculate_zoroastrian(
+            day=req.day,
+            month=req.month,
+            year=req.year,
+            hour=req.hour,
+            minute=req.minute,
+            latitude=req.latitude,
+            longitude=req.longitude,
+            timezone_name=req.timezone,
+            ephe_path=BACKEND_EPHE_DIR,
+        )
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Zoroastrisch-Fehler: {exc}") from exc
+    return {"input": req.model_dump(), "zoroastrian": zr}
+
+
+@app.post("/api/nordic-runes")
+def nordic_runes_endpoint(req: NordicRunesRequest) -> dict[str, Any]:
+    _validate_calendar_date(req)
+    try:
+        nr = calculate_nordic_runes(
+            day=req.day,
+            month=req.month,
+            year=req.year,
+            hour=req.hour,
+            minute=req.minute,
+            latitude=req.latitude,
+            longitude=req.longitude,
+            timezone_name=req.timezone,
+            ephe_path=BACKEND_EPHE_DIR,
+        )
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Runen-Fehler: {exc}") from exc
+    return {"input": req.model_dump(), "nordic_runes": nr}
+
+
+@app.post("/api/slavic-wheel")
+def slavic_wheel_endpoint(req: SlavicWheelRequest) -> dict[str, Any]:
+    _validate_calendar_date(req)
+    try:
+        sl = calculate_slavic_wheel(
+            day=req.day,
+            month=req.month,
+            year=req.year,
+            hour=req.hour,
+            minute=req.minute,
+            latitude=req.latitude,
+            longitude=req.longitude,
+            timezone_name=req.timezone,
+            ephe_path=BACKEND_EPHE_DIR,
+        )
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Slawisch-Fehler: {exc}") from exc
+    return {"input": req.model_dump(), "slavic_wheel": sl}
+
+
 @app.post("/api/interpret")
 def interpret_endpoint(req: InterpretRequest) -> dict[str, Any]:
     module = req.module.strip().lower()
@@ -1222,6 +1382,12 @@ def interpret_endpoint(req: InterpretRequest) -> dict[str, Any]:
         "thai_thaksa": generate_thai_thaksa_interpretation,
         "javanese_weton": generate_javanese_weton_interpretation,
         "inca_anden": generate_inca_anden_interpretation,
+        "australian_emu": generate_australian_emu_interpretation,
+        "native_wheel": generate_native_wheel_interpretation,
+        "babylonian": generate_babylonian_interpretation,
+        "zoroastrian": generate_zoroastrian_interpretation,
+        "nordic_runes": generate_nordic_runes_interpretation,
+        "slavic_wheel": generate_slavic_wheel_interpretation,
     }
     handler = dispatch.get(module)
     if handler is not None:

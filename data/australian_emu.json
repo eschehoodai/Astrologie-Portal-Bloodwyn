@@ -1,0 +1,68 @@
+{
+  "meta": {
+    "description": "Australische First Nations – Emu in the Sky (Gugurmin) & 6 Noongar-Jahreszeiten",
+    "note": "Verbindet den überregionalen Emu-in-the-Sky-Sternenmythos (Kamilaroi / Euahlayi) mit dem 6-Jahreszeiten-Kalender der Noongar."
+  },
+  "phases": [
+    {
+      "index": 0,
+      "emu_phase": "Der laufende Emu (Gugurmin)",
+      "noongar_season": "Djeran (Spätherbst · Apr–Mai)",
+      "symbol": "🏃",
+      "element": "Wind & Kühler Regen",
+      "color": "#5cb85c",
+      "nature_sign": "Rote Blüten der Banksia & erster Südwestwind",
+      "theme": "Aufbruch, Zielstrebigkeit, Bewegung und gemeinsames Sammeln von Kräften."
+    },
+    {
+      "index": 1,
+      "emu_phase": "Der brütende Emu (Eierzeit)",
+      "noongar_season": "Makuru (Tiefer Winter · Jun–Jul)",
+      "symbol": "🥚",
+      "element": "Wasser & Kälte",
+      "color": "#4f86c6",
+      "nature_sign": "Starker Regen, blaue und purpurne Blüten, Paaren der schwarzen Schwäne",
+      "theme": "Einkehr, Schutz des Neuen, Pflege der Familie und innere Reifung."
+    },
+    {
+      "index": 2,
+      "emu_phase": "Die Küken schlüpfen",
+      "noongar_season": "Djilba (Vorfrühling · Aug–Sep)",
+      "symbol": "🐣",
+      "element": "Erde & Licht",
+      "color": "#d9a441",
+      "nature_sign": "Gelbe Akazienblüten (Acacia) & erwachendes Wachstum",
+      "theme": "Wachstum, Schutz der Jungen, zartes Entfalten neuer Ideen."
+    },
+    {
+      "index": 3,
+      "emu_phase": "Der Emu taucht ins Wasserloch",
+      "noongar_season": "Kambarang (Spätfrühling · Okt–Nov)",
+      "symbol": "💧",
+      "element": "Feuer & Blüte",
+      "color": "#f0c96b",
+      "nature_sign": "Orangerote Weihnachtsbäume (Moojar) & Fülle der Pflanzen",
+      "theme": "Fülle, Kreativität, Erneuerung und Dankbarkeit für das Land."
+    },
+    {
+      "index": 4,
+      "emu_phase": "Ruhe unter dem Horizont",
+      "noongar_season": "Birak (Frühsommer · Dez–Jan)",
+      "symbol": "🔥",
+      "element": "Feuer & Ostwind",
+      "color": "#e0635c",
+      "nature_sign": "Warme Winde, kontrollierte Pflege des Landes (Fire-stick)",
+      "theme": "Klärung, Entschlossenheit, Loslassen von Altem und Schutz der Ressourcen."
+    },
+    {
+      "index": 5,
+      "emu_phase": "Wiederaufgang am Nachthimmel",
+      "noongar_season": "Bunuru (Hochsommer · Feb–Mär)",
+      "symbol": "🌌",
+      "element": "Licht & Küstenbrise",
+      "color": "#e69f5c",
+      "nature_sign": "Heiße Tage, kühle Brisen, weiße Blüten an der Küste",
+      "theme": "Weitblick, Vision, geduldiges Beobachten und Vorbereitung auf den neuen Zyklus."
+    }
+  ]
+}

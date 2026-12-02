@@ -1,0 +1,26 @@
+{
+  "meta": {
+    "description": "Nordamerikanisches Medizinrad (12 Monde / Totemtiere nach Sun Bear)",
+    "note": "Moderne pan-indigene Medizinrad-Synthese ab Wintersonnenwende (270°)."
+  },
+  "directions": [
+    {"key": "north", "name": "Norden (Waboose)", "element": "Erde", "color": "Weiß", "clan": "Büffel / Schildkröte", "gift": "Weisheit, Ausdauer, Reinigung"},
+    {"key": "east", "name": "Osten (Wabun)", "element": "Feuer", "color": "Gold / Gelb", "clan": "Falke / Donnervogel", "gift": "Erleuchtung, Vision, Neubeginn"},
+    {"key": "south", "name": "Süden (Shawnodese)", "element": "Wasser", "color": "Rot", "clan": "Kojote / Frosch", "gift": "Vertrauen, Herzenswärme, Wachstum"},
+    {"key": "west", "name": "Westen (Mudjekeewis)", "element": "Erde / Wasser", "color": "Schwarz / Blau", "clan": "Bär / Schmetterling", "gift": "Innenschau, Reife, Transformation"}
+  ],
+  "moons": [
+    {"index": 0, "totem": "Schneegans", "symbol": "🦢", "moon_name": "Mond der Erderneuerung", "direction": "Norden (Waboose)", "element": "Erde", "clan": "Schildkröte", "mineral": "Quarz", "plant": "Birke", "color": "Weiß", "traits": "Klar, traditionsbewusst, verlässlich, strebt nach reiner Wahrheit."},
+    {"index": 1, "totem": "Otter", "symbol": "🦦", "moon_name": "Mond der Ruhe & Reinigung", "direction": "Norden (Waboose)", "element": "Luft", "clan": "Schmetterling", "mineral": "Silber", "plant": "Espe", "color": "Silber", "traits": "Erfinderisch, verspielt, hilfsbereit, unabhängig und originell."},
+    {"index": 2, "totem": "Wolf / Puma", "symbol": "🐺", "moon_name": "Mond der großen Winde", "direction": "Norden (Waboose)", "element": "Wasser", "clan": "Frosch", "mineral": "Türkis", "plant": "Wegerich", "color": "Blaugrün", "traits": "Intuitiv, loyal zum Rudel, tiefgründig und mitfühlend."},
+    {"index": 3, "totem": "Rotschwanzfalke", "symbol": "🦅", "moon_name": "Mond der knospenden Bäume", "direction": "Osten (Wabun)", "element": "Feuer", "clan": "Donnervogel", "mineral": "Feueropal", "plant": "Löwenzahn", "color": "Gelb", "traits": "Weitsichtig, direkt, voller Aufbruchsenergie und Führungsgeist."},
+    {"index": 4, "totem": "Biber", "symbol": "🦫", "moon_name": "Mond der Frösche", "direction": "Osten (Wabun)", "element": "Erde", "clan": "Schildkröte", "mineral": "Chrysokoll", "plant": "Klee", "color": "Blau", "traits": "Fleißig, geduldig, baumeisterlich, schätzt Sicherheit und Beständigkeit."},
+    {"index": 5, "totem": "Hirsch", "symbol": "🦌", "moon_name": "Mond der Maispflanzung", "direction": "Osten (Wabun)", "element": "Luft", "clan": "Schmetterling", "mineral": "Moosachat", "plant": "Schafgarbe", "color": "Weiß-Grün", "traits": "Wach, charmant, vielseitig, lebendig und inspirierend."},
+    {"index": 6, "totem": "Specht", "symbol": "🐦", "moon_name": "Mond der starken Sonne", "direction": "Süden (Shawnodese)", "element": "Wasser", "clan": "Frosch", "mineral": "Rosenquarz", "plant": "Wildrose", "color": "Rosa", "traits": "Fürsorglich, rhythmisch, beschützend und feinfühlig."},
+    {"index": 7, "totem": "Lachs", "symbol": "🐟", "moon_name": "Mond der roten Beeren", "direction": "Süden (Shawnodese)", "element": "Feuer", "clan": "Donnervogel", "mineral": "Karneol", "plant": "Himbeere", "color": "Rot", "traits": "Stolz, leidenschaftlich, zielstrebig und großherzig."},
+    {"index": 8, "totem": "Braunbär", "symbol": "🐻", "moon_name": "Mond der Ernte", "direction": "Süden (Shawnodese)", "element": "Erde", "clan": "Schildkröte", "mineral": "Topas", "plant": "Veilchen", "color": "Violett", "traits": "Pragmatisch, heilend, besonnen, bodenständig und ausdauernd."},
+    {"index": 9, "totem": "Rabe", "symbol": "🐦‍⬛", "moon_name": "Mond der fliegenden Enten", "direction": "Westen (Mudjekeewis)", "element": "Luft", "clan": "Schmetterling", "mineral": "Jaspis", "plant": "Königskerze", "color": "Braun", "traits": "Diplomatisch, gerechtigkeitsliebend, gesellig und vermittelnd."},
+    {"index": 10, "totem": "Schlange", "symbol": "🐍", "moon_name": "Mond des ersten Frostes", "direction": "Westen (Mudjekeewis)", "element": "Wasser", "clan": "Frosch", "mineral": "Kupfer", "plant": "Distel", "color": "Orange", "traits": "Tiefblickend, geheimnisvoll, wandlungsstark und heilend."},
+    {"index": 11, "totem": "Wapiti / Eule", "symbol": "🦉", "moon_name": "Mond des langen Schnees", "direction": "Westen (Mudjekeewis)", "element": "Feuer", "clan": "Donnervogel", "mineral": "Obsidian", "plant": "Schwarzfichte", "color": "Schwarz", "traits": "Weitsichtig, freiheitsliebend, wahrheitssuchend und inspirierend."}
+  ]
+}

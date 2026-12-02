@@ -259,6 +259,32 @@
       <path d="M9.5 3.5h5v2.8h2.8v2.8h3.2v5.8h-3.2v2.8h-2.8v2.8h-5v-2.8H6.7v-2.8H3.5V9.1h3.2V6.3h2.8Z"/>
       <circle cx="12" cy="12" r="2"/>
     `,
+    australian_emu: `
+      <circle cx="12" cy="12" r="8.8" stroke-dasharray="1.6 1.8"/>
+      <path d="M7.5 14.5c1.6-3.8 4.4-5.8 7.5-5.8 1.4 0 2.5.8 2.5 2s-1.2 2-2.6 2c-1.8 0-3.2 1.4-4 4"/>
+      <circle cx="14.5" cy="10.7" r="0.9" fill="currentColor" stroke="none"/>
+    `,
+    native_wheel: `
+      <circle cx="12" cy="12" r="8.6"/>
+      <path d="M12 3.4v17.2M3.4 12h17.2"/>
+      <circle cx="12" cy="12" r="2.2"/>
+    `,
+    babylonian: `
+      <path d="M12 3.2l2.1 5.3 5.7.4-4.4 3.7 1.4 5.6-4.8-3.1-4.8 3.1 1.4-5.6-4.4-3.7 5.7-.4Z"/>
+      <circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/>
+    `,
+    zoroastrian: `
+      <path d="M12 3.5c2.2 2.6 3.5 5 3.5 7.4a3.5 3.5 0 1 1-7 0c0-2.4 1.3-4.8 3.5-7.4Z"/>
+      <path d="M6.5 18.5h11M8.5 20.5h7"/>
+    `,
+    nordic_runes: `
+      <path d="M8.5 4v16M8.5 5.5l6.5 4.2M8.5 11l5.5 3.5M15 4v16"/>
+    `,
+    slavic_wheel: `
+      <circle cx="12" cy="12" r="8.4"/>
+      <path d="M12 3.6v16.8M3.6 12h16.8M6.1 6.1l11.8 11.8M17.9 6.1L6.1 17.9"/>
+      <circle cx="12" cy="12" r="2.1"/>
+    `,
   };
 
   function getAtelierIcon(key, extraClass) {

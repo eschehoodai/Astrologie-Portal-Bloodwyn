@@ -2674,6 +2674,388 @@ window.PortalModules = (() => {
       .join("");
   }
 
+  function renderAustralianEmu(payload) {
+    const au = payload.australian_emu;
+    const inp = payload.input;
+    const ph = au.current_phase;
+
+    document.getElementById("au-heading").textContent = inp.name
+      ? `Emu in the Sky für ${inp.name}: ${ph.emu_phase}`
+      : `Australien: ${ph.emu_phase}`;
+    document.getElementById("au-subheading").textContent = `${au.date_iso} · Sonnenlänge ${au.sun_longitude}° · ${ph.noongar_season}`;
+
+    const pills = [ph.emu_phase, ph.noongar_season, ph.element];
+    document.getElementById("au-pills").innerHTML = pills.map((t) => `<span class="axis-badge">${esc(t)}</span>`).join("");
+
+    document.getElementById("au-hero-grid").innerHTML = `
+      <div class="pillar-card">
+        <div class="pillar-top"><h3>${esc(ph.symbol)} ${esc(ph.emu_phase)}</h3><span class="pillar-badge">${esc(ph.element)}</span></div>
+        <div class="pillar-pos">${esc(ph.noongar_season)}</div>
+        <p>${esc(ph.nature_sign)}</p>
+      </div>
+      <div class="pillar-card">
+        <div class="pillar-top"><h3>🌿 Jahreszeiten-Impuls</h3><span class="pillar-badge">First Nations</span></div>
+        <div class="pillar-pos">${esc(au.cultural_note)}</div>
+        <p>${esc(ph.theme)}</p>
+      </div>
+    `;
+
+    const svg = document.getElementById("au-svg");
+    svg.innerHTML = "";
+    const cx = 160, cy = 160, r = 110;
+    svg.appendChild(svgEl("circle", { cx, cy, r, fill: "none", stroke: "rgba(201,168,106,0.28)" }));
+    au.all_phases.forEach((p, idx) => {
+      const ang = ((idx * 60) - 90) * (Math.PI / 180);
+      const x = cx + r * Math.cos(ang);
+      const y = cy + r * Math.sin(ang);
+      const act = p.index === ph.index;
+      svg.appendChild(svgEl("circle", { cx: x, cy: y, r: act ? 20 : 13, fill: act ? "#c9a86a" : "rgba(255,255,255,0.08)", stroke: act ? "#f2ece1" : "rgba(201,168,106,0.35)" }));
+      const t = svgEl("text", { x, y: y + 4, "text-anchor": "middle", "font-size": act ? "11" : "9", "font-weight": "700", fill: act ? "#111" : "#f2ece1" });
+      t.textContent = p.noongar_season.split(" ")[0];
+      svg.appendChild(t);
+    });
+    const ct = svgEl("text", { x: cx, y: cy + 5, "text-anchor": "middle", "font-size": "12", fill: "#c9a86a", "font-weight": "700" });
+    ct.textContent = ph.noongar_season.split(" ")[0];
+    svg.appendChild(ct);
+
+    document.getElementById("au-phases-grid").innerHTML = au.all_phases
+      .map(
+        (p) => `
+        <div class="wewaran-card ${p.index === ph.index ? "is-highlight" : ""}">
+          <div class="wewaran-cycle">${esc(p.noongar_season)}</div>
+          <div class="wewaran-val">${esc(p.symbol)} ${esc(p.emu_phase)}</div>
+          <small class="muted">${esc(p.theme)}</small>
+        </div>
+      `
+      )
+      .join("");
+  }
+
+  function renderNativeWheel(payload) {
+    const nw = payload.native_wheel;
+    const inp = payload.input;
+    const mt = nw.moon_totem;
+    const op = nw.opposite_totem;
+    const dr = nw.direction_info;
+
+    document.getElementById("nw-heading").textContent = inp.name
+      ? `Medizinrad für ${inp.name}: ${mt.symbol} ${mt.totem}`
+      : `Medizinrad: ${mt.symbol} ${mt.totem}`;
+    document.getElementById("nw-subheading").textContent = `${nw.date_iso} · ${mt.moon_name} · ${dr.name}`;
+
+    const pills = [
+      `Totem: ${mt.totem}`,
+      `Klan: ${mt.clan}`,
+      `Element: ${mt.element}`,
+      `Gegenpol: ${op.totem}`,
+    ];
+    document.getElementById("nw-pills").innerHTML = pills.map((t) => `<span class="axis-badge">${esc(t)}</span>`).join("");
+
+    document.getElementById("nw-hero-grid").innerHTML = `
+      <div class="pillar-card">
+        <div class="pillar-top"><h3>${esc(mt.symbol)} ${esc(mt.totem)}</h3><span class="pillar-badge">${esc(mt.color)} · ${esc(mt.element)}</span></div>
+        <div class="pillar-pos">${esc(mt.moon_name)} · Klan ${esc(mt.clan)}</div>
+        <p>${esc(mt.traits)}</p>
+        <p class="muted">Mineral: ${esc(mt.mineral)} · Pflanze: ${esc(mt.plant)}</p>
+      </div>
+      <div class="pillar-card">
+        <div class="pillar-top"><h3>🧭 ${esc(dr.name)}</h3><span class="pillar-badge">${esc(dr.clan)}</span></div>
+        <div class="pillar-pos">Gabe der Himmelsrichtung</div>
+        <p>${esc(dr.gift)}</p>
+      </div>
+      <div class="pillar-card">
+        <div class="pillar-top"><h3>⚖ Gegenpol: ${esc(op.symbol)} ${esc(op.totem)}</h3><span class="pillar-badge">${esc(op.element)}</span></div>
+        <div class="pillar-pos">${esc(op.moon_name)}</div>
+        <p>${esc(op.traits)}</p>
+      </div>
+    `;
+
+    const svg = document.getElementById("nw-svg");
+    svg.innerHTML = "";
+    const cx = 160, cy = 160, r = 116;
+    svg.appendChild(svgEl("circle", { cx, cy, r, fill: "none", stroke: "rgba(201,168,106,0.38)", "stroke-width": 1.6 }));
+    svg.appendChild(svgEl("line", { x1: cx, y1: cy - r, x2: cx, y2: cy + r, stroke: "rgba(201,168,106,0.22)" }));
+    svg.appendChild(svgEl("line", { x1: cx - r, y1: cy, x2: cx + r, y2: cy, stroke: "rgba(201,168,106,0.22)" }));
+    nw.all_moons.forEach((m, idx) => {
+      const ang = ((idx * 30) - 90) * (Math.PI / 180);
+      const x = cx + r * Math.cos(ang);
+      const y = cy + r * Math.sin(ang);
+      const isBirth = m.index === mt.index;
+      const isOpp = m.index === op.index;
+      svg.appendChild(svgEl("circle", { cx: x, cy: y, r: isBirth ? 15 : isOpp ? 12 : 8, fill: isBirth ? "#c9a86a" : isOpp ? "#6e9678" : "rgba(255,255,255,0.08)", stroke: isBirth || isOpp ? "#f2ece1" : "rgba(201,168,106,0.3)" }));
+      const t = svgEl("text", { x, y: y + 4, "text-anchor": "middle", "font-size": isBirth ? "11" : "9", fill: isBirth || isOpp ? "#111" : "#f2ece1" });
+      t.textContent = m.symbol;
+      svg.appendChild(t);
+    });
+    const ct = svgEl("text", { x: cx, y: cy + 4, "text-anchor": "middle", "font-size": "12", fill: "#c9a86a", "font-weight": "700" });
+    ct.textContent = mt.totem;
+    svg.appendChild(ct);
+
+    document.getElementById("nw-moons-grid").innerHTML = nw.all_moons
+      .map(
+        (m) => `
+        <div class="wewaran-card ${m.index === mt.index ? "is-highlight" : ""}">
+          <div class="wewaran-cycle">${esc(m.moon_name)}</div>
+          <div class="wewaran-val">${esc(m.symbol)} ${esc(m.totem)}</div>
+          <small class="muted">${esc(m.direction)} · ${esc(m.element)}</small>
+        </div>
+      `
+      )
+      .join("");
+  }
+
+  function renderBabylonian(payload) {
+    const bb = payload.babylonian;
+    const inp = payload.input;
+    const meta = payload.metadata;
+    const sc = bb.sun_constellation;
+    const mc = bb.moon_constellation;
+    const om = bb.lunar_omen;
+    const dd = bb.day_deity;
+
+    document.getElementById("bb-heading").textContent = inp.name
+      ? `Babylonisches Horoskop für ${inp.name}`
+      : "Mesopotamische / Babylonische Astrologie (MUL.APIN)";
+    document.getElementById("bb-subheading").textContent = `${formatDateHeader(inp, meta)} · Kugler-Ayanamsa ${bb.ayanamsa_deg}°`;
+
+    const pills = [
+      `Sonne: ${sc.name}`,
+      `Mond: ${mc.name}`,
+      `Tagesgott: ${dd.babylonian}`,
+      `Omen: ${om.phase}`,
+    ];
+    document.getElementById("bb-pills").innerHTML = pills.map((t) => `<span class="axis-badge">${esc(t)}</span>`).join("");
+
+    document.getElementById("bb-hero-grid").innerHTML = `
+      <div class="pillar-card">
+        <div class="pillar-top"><h3>☉ Sonne in ${esc(sc.name)}</h3><span class="pillar-badge">${esc(sc.sumerian)}</span></div>
+        <div class="pillar-pos">Gottheit ${esc(sc.deity)} (${esc(sc.modern)})</div>
+        <p>${esc(sc.meaning)}</p>
+      </div>
+      <div class="pillar-card">
+        <div class="pillar-top"><h3>☽ Mond in ${esc(mc.name)}</h3><span class="pillar-badge">${esc(mc.sumerian)}</span></div>
+        <div class="pillar-pos">Gottheit ${esc(mc.deity)} (${esc(mc.modern)})</div>
+        <p>${esc(mc.meaning)}</p>
+      </div>
+      <div class="pillar-card">
+        <div class="pillar-top"><h3>🏺 Mond-Omen: ${esc(om.phase)}</h3><span class="pillar-badge">${bb.elongation_deg}°</span></div>
+        <div class="pillar-pos">Tagesgottheit: ${esc(dd.symbol)} ${esc(dd.babylonian)}</div>
+        <p>${esc(om.omen)}</p>
+      </div>
+    `;
+
+    document.getElementById("bb-planets-grid").innerHTML = bb.planets
+      .map(
+        (p) => `
+        <div class="wewaran-card ${p.key === dd.key ? "is-highlight" : ""}">
+          <div class="wewaran-cycle">${esc(p.symbol)} ${esc(p.babylonian)} · ${esc(p.formatted)}</div>
+          <div class="wewaran-val">${esc(p.mulapin_constellation.name)} (${esc(p.mulapin_constellation.sumerian)})</div>
+          <small class="muted">${esc(p.role)}</small>
+        </div>
+      `
+      )
+      .join("");
+
+    document.getElementById("bb-constellations-grid").innerHTML = bb.all_constellations
+      .map(
+        (c) => `
+        <div class="sikidy-col ${c.index === sc.index || c.index === mc.index ? "is-highlight" : ""}">
+          <div><strong>${c.index + 1}. ${esc(c.name)}</strong></div>
+          <small class="muted">${esc(c.sumerian)} · ${esc(c.deity)}</small>
+        </div>
+      `
+      )
+      .join("");
+  }
+
+  function renderZoroastrian(payload) {
+    const zr = payload.zoroastrian;
+    const inp = payload.input;
+    const rs = zr.royal_star;
+
+    document.getElementById("zr-heading").textContent = inp.name
+      ? `Zoroastrischer Kalender für ${inp.name}`
+      : `Zoroastrisch: ${zr.display}`;
+    document.getElementById("zr-subheading").textContent = `${zr.date_iso} · Nowruz ${zr.nowruz_date} · Iranisches Solarjahr ${zr.iran_solar_year}`;
+
+    const pills = [
+      zr.display,
+      `Wächterstern: ${rs.name}`,
+      zr.is_jashan ? "Namenstag / Jashan!" : "Regulärer Roz-Tag",
+    ];
+    document.getElementById("zr-pills").innerHTML = pills.map((t) => `<span class="axis-badge">${esc(t)}</span>`).join("");
+
+    if (zr.is_gatha) {
+      document.getElementById("zr-hero-grid").innerHTML = `
+        <div class="pillar-card">
+          <div class="pillar-top"><h3>🔥 ${esc(zr.gatha.name)}</h3><span class="pillar-badge">Heilige Gatha-Tage</span></div>
+          <div class="pillar-pos">Jahr ${zr.yazdegerdi_year} Y.E.</div>
+          <p>${esc(zr.gatha.meaning)}</p>
+        </div>
+        <div class="pillar-card">
+          <div class="pillar-top"><h3>⭐ ${esc(rs.name)}</h3><span class="pillar-badge">${esc(rs.direction)}</span></div>
+          <div class="pillar-pos">Haftorang-Wächterstern (${esc(rs.season)})</div>
+          <p>Hütet die kosmische Ordnung (Asha) in deinem Quartal.</p>
+        </div>
+      `;
+    } else {
+      document.getElementById("zr-hero-grid").innerHTML = `
+        <div class="pillar-card">
+          <div class="pillar-top"><h3>🔥 Roz ${zr.roz.day}: ${esc(zr.roz.name)}</h3><span class="pillar-badge">Tages-Yazata</span></div>
+          <div class="pillar-pos">${esc(zr.roz.yazata)}</div>
+          <p>${esc(zr.roz.meaning)}</p>
+        </div>
+        <div class="pillar-card">
+          <div class="pillar-top"><h3>🌙 Mah: ${esc(zr.mah.name)}</h3><span class="pillar-badge">${zr.is_jashan ? esc(zr.mah.jashan_name) : "Monats-Yazata"}</span></div>
+          <div class="pillar-pos">${esc(zr.mah.yazata)}</div>
+          <p>${esc(zr.mah.meaning)}</p>
+        </div>
+        <div class="pillar-card">
+          <div class="pillar-top"><h3>⭐ ${esc(rs.name)}</h3><span class="pillar-badge">${esc(rs.direction)}</span></div>
+          <div class="pillar-pos">Haftorang-Wächterstern (${esc(rs.season)})</div>
+          <p>Hütet die kosmische Ordnung (Asha) in deinem Quartal.</p>
+        </div>
+      `;
+    }
+
+    document.getElementById("zr-roz-grid").innerHTML = zr.all_roz
+      .map(
+        (r) => `
+        <div class="sikidy-col ${!zr.is_gatha && zr.roz && r.day === zr.roz.day ? "is-highlight" : ""}">
+          <div><strong>${r.day}. ${esc(r.name)}</strong></div>
+          <small class="muted">${esc(r.yazata.split("(")[0].trim())}</small>
+        </div>
+      `
+      )
+      .join("");
+  }
+
+  function renderNordicRunes(payload) {
+    const nr = payload.nordic_runes;
+    const inp = payload.input;
+    const br = nr.birth_rune;
+    const hr = nr.hour_rune;
+    const nf = nr.nearest_festival;
+
+    document.getElementById("nr-heading").textContent = inp.name
+      ? `Geburtsrune für ${inp.name}: ${br.glyph} ${br.name}`
+      : `Nordisches Runenrad: ${br.glyph} ${br.name}`;
+    document.getElementById("nr-subheading").textContent = `${nr.date_iso} · Sonnenlänge ${nr.sun_longitude}° · ${br.aett}`;
+
+    const pills = [
+      `Geburtsrune: ${br.glyph} ${br.name}`,
+      br.aett,
+      `Gottheit: ${br.deity}`,
+      hr ? `Stundenrune: ${hr.glyph} ${hr.name}` : `Fest: ${nf.name}`,
+    ];
+    document.getElementById("nr-pills").innerHTML = pills.map((t) => `<span class="axis-badge">${esc(t)}</span>`).join("");
+
+    document.getElementById("nr-hero-grid").innerHTML = `
+      <div class="pillar-card">
+        <div class="pillar-top"><h3>${esc(br.glyph)} ${esc(br.name)} (${esc(br.phoneme)})</h3><span class="pillar-badge">${esc(br.aett)}</span></div>
+        <div class="pillar-pos">${esc(br.deity)} · Element ${esc(br.element)}</div>
+        <p>${esc(br.meaning)}</p>
+      </div>
+      <div class="pillar-card">
+        <div class="pillar-top"><h3>🔥 Nahes Fest: ${esc(nf.name)}</h3><span class="pillar-badge">Blót-Kreis</span></div>
+        <div class="pillar-pos">${esc(nr.cultural_note)}</div>
+        <p>${esc(nf.meaning)}</p>
+      </div>
+      ${hr ? `<div class="pillar-card"><div class="pillar-top"><h3>⏳ Stundenrune: ${esc(hr.glyph)} ${esc(hr.name)}</h3><span class="pillar-badge">${esc(hr.aett)}</span></div><div class="pillar-pos">${esc(hr.deity)}</div><p>${esc(hr.meaning)}</p></div>` : ""}
+    `;
+
+    const svg = document.getElementById("nr-svg");
+    svg.innerHTML = "";
+    const cx = 170, cy = 170, r = 132;
+    svg.appendChild(svgEl("circle", { cx, cy, r, fill: "none", stroke: "rgba(201,168,106,0.28)" }));
+    nr.all_runes.forEach((ru, idx) => {
+      const ang = ((idx * 15) - 90) * (Math.PI / 180);
+      const x = cx + r * Math.cos(ang);
+      const y = cy + r * Math.sin(ang);
+      const act = ru.index === br.index;
+      svg.appendChild(svgEl("circle", { cx: x, cy: y, r: act ? 13 : 9, fill: act ? "#c9a86a" : "rgba(255,255,255,0.06)", stroke: act ? "#f2ece1" : "rgba(201,168,106,0.25)" }));
+      const t = svgEl("text", { x, y: y + 4, "text-anchor": "middle", "font-size": act ? "13" : "10", fill: act ? "#111" : "#f2ece1" });
+      t.textContent = ru.glyph;
+      svg.appendChild(t);
+    });
+    const ct = svgEl("text", { x: cx, y: cy + 8, "text-anchor": "middle", "font-size": "32", fill: "#c9a86a" });
+    ct.textContent = br.glyph;
+    svg.appendChild(ct);
+
+    document.getElementById("nr-runes-grid").innerHTML = nr.all_runes
+      .map(
+        (ru) => `
+        <div class="sikidy-col ${ru.index === br.index ? "is-highlight" : ""}">
+          <div><strong>${esc(ru.glyph)} ${esc(ru.name)}</strong></div>
+          <small class="muted">${esc(ru.aett.split("'")[0])}</small>
+        </div>
+      `
+      )
+      .join("");
+  }
+
+  function renderSlavicWheel(payload) {
+    const sl = payload.slavic_wheel;
+    const inp = payload.input;
+    const sm = sl.slavic_month;
+    const fe = sl.festival;
+
+    document.getElementById("sl-heading").textContent = inp.name
+      ? `Altslawisches Jahresrad für ${inp.name}: ${sm.deity}`
+      : `Altslawisch: ${sm.slavic_name} (${sm.deity})`;
+    document.getElementById("sl-subheading").textContent = `${sl.date_iso} · Sonnenlänge ${sl.sun_longitude}° · ${fe.name}`;
+
+    const pills = [sm.slavic_name, `Gottheit: ${sm.deity}`, fe.name];
+    document.getElementById("sl-pills").innerHTML = pills.map((t) => `<span class="axis-badge">${esc(t)}</span>`).join("");
+
+    document.getElementById("sl-hero-grid").innerHTML = `
+      <div class="pillar-card">
+        <div class="pillar-top"><h3>${esc(sm.symbol)} ${esc(sm.slavic_name)}</h3><span class="pillar-badge">${esc(sm.deity)}</span></div>
+        <div class="pillar-pos">${esc(sm.de)} · ${esc(sm.element)}</div>
+        <p>${esc(sm.traits)}</p>
+      </div>
+      <div class="pillar-card">
+        <div class="pillar-top"><h3>🌻 Sonnenfest: ${esc(fe.name)}</h3><span class="pillar-badge">Jahresrad</span></div>
+        <div class="pillar-pos">Sonnenlänge ${sl.sun_longitude}°</div>
+        <p>${esc(fe.theme)}</p>
+      </div>
+    `;
+
+    const svg = document.getElementById("sl-svg");
+    svg.innerHTML = "";
+    const cx = 160, cy = 160, r = 112;
+    svg.appendChild(svgEl("circle", { cx, cy, r, fill: "none", stroke: "rgba(201,168,106,0.35)", "stroke-width": 1.6 }));
+    for (let i = 0; i < 8; i++) {
+      const a = (i * 45) * (Math.PI / 180);
+      svg.appendChild(svgEl("line", { x1: cx, y1: cy, x2: cx + r * Math.cos(a), y2: cy + r * Math.sin(a), stroke: "rgba(201,168,106,0.18)" }));
+    }
+    sl.all_months.forEach((m, idx) => {
+      const ang = ((idx * 30) - 90) * (Math.PI / 180);
+      const x = cx + r * Math.cos(ang);
+      const y = cy + r * Math.sin(ang);
+      const act = m.index === sm.index;
+      svg.appendChild(svgEl("circle", { cx: x, cy: y, r: act ? 15 : 10, fill: act ? "#c9a86a" : "rgba(255,255,255,0.08)", stroke: act ? "#f2ece1" : "rgba(201,168,106,0.3)" }));
+      const t = svgEl("text", { x, y: y + 4, "text-anchor": "middle", "font-size": act ? "11" : "9", fill: act ? "#111" : "#f2ece1" });
+      t.textContent = m.symbol;
+      svg.appendChild(t);
+    });
+    const ct = svgEl("text", { x: cx, y: cy + 5, "text-anchor": "middle", "font-size": "14", fill: "#c9a86a", "font-weight": "700" });
+    ct.textContent = sm.deity;
+    svg.appendChild(ct);
+
+    document.getElementById("sl-months-grid").innerHTML = sl.all_months
+      .map(
+        (m) => `
+        <div class="wewaran-card ${m.index === sm.index ? "is-highlight" : ""}">
+          <div class="wewaran-cycle">${esc(m.slavic_name)}</div>
+          <div class="wewaran-val">${esc(m.symbol)} ${esc(m.deity)}</div>
+          <small class="muted">${esc(m.de)}</small>
+        </div>
+      `
+      )
+      .join("");
+  }
+
   return {
     renderAspectTableRows,
     renderPatternCards,
@@ -2705,6 +3087,12 @@ window.PortalModules = (() => {
     renderThaiThaksa,
     renderJavaneseWeton,
     renderIncaAnden,
+    renderAustralianEmu,
+    renderNativeWheel,
+    renderBabylonian,
+    renderZoroastrian,
+    renderNordicRunes,
+    renderSlavicWheel,
     renderHumanDesign,
     renderBaZi,
     renderFengShui,

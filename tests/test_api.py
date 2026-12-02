@@ -222,3 +222,41 @@ def test_stage5_api_endpoints_and_interpret_fallbacks(monkeypatch) -> None:
             ai = interp.json()["ai_interpretation"]
             assert ai["summary_markdown"]
             assert "### 1." in ai["summary_markdown"]
+
+
+def test_stage6_api_endpoints_and_interpret_fallbacks(monkeypatch) -> None:
+    monkeypatch.delenv("NEAR_AI_API_KEY", raising=False)
+    birth_payload = {
+        "name": "Weltkarte",
+        "day": 15,
+        "month": 6,
+        "year": 1990,
+        "hour": 12,
+        "minute": 0,
+        "latitude": 52.52,
+        "longitude": 13.405,
+        "timezone": "Europe/Berlin",
+    }
+    cal_payload = {"name": "Weltkarte", "day": 28, "month": 2, "year": 2024}
+
+    endpoints = [
+        ("australian_emu", "/api/australian-emu", cal_payload, "australian_emu"),
+        ("native_wheel", "/api/native-wheel", cal_payload, "native_wheel"),
+        ("babylonian", "/api/babylonian", birth_payload, "babylonian"),
+        ("zoroastrian", "/api/zoroastrian", cal_payload, "zoroastrian"),
+        ("nordic_runes", "/api/nordic-runes", {**cal_payload, "hour": 14, "minute": 0}, "nordic_runes"),
+        ("slavic_wheel", "/api/slavic-wheel", cal_payload, "slavic_wheel"),
+    ]
+
+    with TestClient(app) as client:
+        for mod_id, url, body, data_key in endpoints:
+            res = client.post(url, json=body)
+            assert res.status_code == 200, f"{url} failed: {res.text}"
+            payload = res.json()
+            assert data_key in payload
+
+            interp = client.post("/api/interpret", json={"module": mod_id, "chart_data": payload})
+            assert interp.status_code == 200, f"/api/interpret {mod_id} failed: {interp.text}"
+            ai = interp.json()["ai_interpretation"]
+            assert ai["summary_markdown"]
+            assert "### 1." in ai["summary_markdown"]

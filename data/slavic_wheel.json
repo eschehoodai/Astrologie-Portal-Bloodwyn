@@ -1,0 +1,25 @@
+{
+  "meta": {
+    "description": "Altslawisches Jahresrad (12 Naturmonate, Schutzgottheiten & 4 Sonnenfeste)"
+  },
+  "festivals": [
+    {"key": "koliada", "name": "Koliada (Wintersonnenwende)", "theme": "Geburt der jungen Sonne (Bozhich), Ahnenehrung und Neubeginn."},
+    {"key": "masleniza", "name": "Masleniza / Komoediza (Frühling)", "theme": "Erwachen der Erde, Lebensfreude, Abschied vom Winter."},
+    {"key": "kupala", "name": "Iwan Kupala (Sommersonnenwende)", "theme": "Hochzeit von Feuer und Wasser, Heilkraft, Fülle und Klarheit."},
+    {"key": "owsen", "name": "Owsen / Radosgoschtsch (Herbst)", "theme": "Erntedank, Gleichgewicht, Sammlung der Weisheit für den Winter."}
+  ],
+  "months": [
+    {"index": 0, "slavic_name": "Prosinets (Studen)", "de": "Monat der lichten Kälte", "deity": "Swarog", "symbol": "🔨", "element": "Feuer & Eis", "traits": "Schmied des Himmels: schöpferisch, klar, geschickt und traditionsstark."},
+    {"index": 1, "slavic_name": "Ljuten (Snezhen)", "de": "Monat der Strengen Stürme", "deity": "Weles", "symbol": "🐻", "element": "Erde & Weisheit", "traits": "Hüter von Wissen, Kunst und Natur: tiefgründig, musisch und klug."},
+    {"index": 2, "slavic_name": "Beresosen", "de": "Monat der knospenden Birke", "deity": "Jarylo", "symbol": "🌱", "element": "Feuer & Frühling", "traits": "Junge Frühlingskraft: lebendig, offen, mutig und begeisterungsfähig."},
+    {"index": 3, "slavic_name": "Kweten", "de": "Monat der ersten Blüten", "deity": "Lada", "symbol": "🌸", "element": "Luft & Harmonie", "traits": "Göttin der Liebe und Schönheit: warmherzig, verbindend und künstlerisch."},
+    {"index": 4, "slavic_name": "Trawen", "de": "Monat der grünen Gräser", "deity": "Bereginja", "symbol": "🌿", "element": "Wasser & Erde", "traits": "Schützerin der Ufer und Häuser: fürsorglich, naturverbunden und heilend."},
+    {"index": 5, "slavic_name": "Tscherwen", "de": "Monat der roten Sonne", "deity": "Kupala", "symbol": "☀️", "element": "Feuer & Wasser", "traits": "Reinigung und Lebensfreude: strahlend, intensiv, sinnlich und offen."},
+    {"index": 6, "slavic_name": "Lipen", "de": "Monat der blühenden Linde", "deity": "Perun", "symbol": "⚡", "element": "Blitz & Luft", "traits": "Donner und Ordnung: entschlossen, gerecht, beschützend und kraftvoll."},
+    {"index": 7, "slavic_name": "Serpen", "de": "Monat der Erntesichel", "deity": "Dazhbog", "symbol": "🌾", "element": "Sonne & Gold", "traits": "Gebende Sonne: großzügig, wohlwollend, fleißig und zuversichtlich."},
+    {"index": 8, "slavic_name": "Weresen", "de": "Monat des Heidekrauts", "deity": "Mokosch", "symbol": "🧶", "element": "Erde & Schicksal", "traits": "Weberin des Lebensfadens: geduldig, intuitiv, klug und handfest."},
+    {"index": 9, "slavic_name": "Listopad", "de": "Monat des fallenden Laubs", "deity": "Stribog", "symbol": "🌬️", "element": "Wind & Luft", "traits": "Herr der Winde: beweglich, freiheitsliebend, wach und veränderungsbereit."},
+    {"index": 10, "slavic_name": "Gruden", "de": "Monat der gefrorenen Schollen", "deity": "Morana", "symbol": "❄️", "element": "Eis & Einkehr", "traits": "Wandlung und Ruhe: klar, ernsthaft, fähig zum bewussten Loslassen."},
+    {"index": 11, "slavic_name": "Studen (Koliada)", "de": "Monat des dunklen Jahresendes", "deity": "Rod", "symbol": "🌌", "element": "Ursprung & Geist", "traits": "Ahnherr der Sippe: familienverbunden, tiefsinnig und spirituell verwurzelt."}
+  ]
+}

@@ -48,7 +48,7 @@ const CATEGORIES = [
   { id: "east_himalaya", label: "Ostasien & Himalaya" },
   { id: "south_se_asia", label: "Süd- & Südostasien" },
   { id: "africa_oceania", label: "Afrika & Ozeanien" },
-  { id: "america_modern", label: "Amerika & Moderne" },
+  { id: "america_modern", label: "Amerika, Nordeuropa & Moderne" },
 ];
 
 const MODULES = [
@@ -245,6 +245,42 @@ const MODULES = [
     id: "inca_anden", category: "america_modern", label: "Inka / Anden (Chakana)", inputMode: "calendar",
     hint: "Andenkreuz (Chakana), 4 Raymi-Sonnenfeste, 12 Anden-Monate & 7 Milchstraßen-Dunkelwolken.",
     emptyTitle: "Bereit für deine Anden-Kosmologie",
+    emptyDesc: "Tag, Monat und Jahr genügen (Uhrzeit & Ort optional).",
+  },
+  {
+    id: "australian_emu", category: "africa_oceania", label: "Australien (Emu in the Sky)", inputMode: "calendar",
+    hint: "Emu-in-the-Sky-Sternenphase (Gugurmin) & die 6 Noongar-Jahreszeiten. Nur Datum nötig.",
+    emptyTitle: "Bereit für den Himmels-Emu",
+    emptyDesc: "Tag, Monat und Jahr genügen (Uhrzeit & Ort optional).",
+  },
+  {
+    id: "native_wheel", category: "america_modern", label: "Nordamerika (Medizinrad)", inputMode: "calendar",
+    hint: "12 Mond-Totemtiere, 4 Himmelsrichtungen, Klans & Polaritäts-Totem ab Wintersonnenwende.",
+    emptyTitle: "Bereit für dein Medizinrad",
+    emptyDesc: "Tag, Monat und Jahr genügen (Uhrzeit & Ort optional).",
+  },
+  {
+    id: "babylonian", category: "classical_orient", label: "Babylon (MUL.APIN)", inputMode: "birth",
+    hint: "Mesopotamische Astrologie (Kugler-Ayanamsa): 17 MUL.APIN-Mondpfad-Sternbilder, Planetengottheiten & Mond-Omina.",
+    emptyTitle: "Bereit für dein Babylonisches Horoskop",
+    emptyDesc: "Gib Geburtsdatum, Uhrzeit und Geburtsort ein.",
+  },
+  {
+    id: "zoroastrian", category: "classical_orient", label: "Zoroastrisch (Yazata-Kalender)", inputMode: "calendar",
+    hint: "Altpersischer Sonnenkalender ab exaktem Nowruz: 30 Tages-Yazatas (Roz), 12 Monate, Jashan & 5 Gatha-Tage.",
+    emptyTitle: "Bereit für deinen Zoroastrischen Kalender",
+    emptyDesc: "Tag, Monat und Jahr genügen (Uhrzeit & Ort optional).",
+  },
+  {
+    id: "nordic_runes", category: "america_modern", label: "Nordisch (24 Futhark-Runen)", inputMode: "calendar",
+    hint: "24 Runen-Halbmonate des Älteren Futhark (je 15° Sonnenlänge), 3 Aettir, Blót-Feste & Stundenrune.",
+    emptyTitle: "Bereit für deine Geburtsrune",
+    emptyDesc: "Tag, Monat und Jahr genügen (Uhrzeit optional für zusätzliche Stundenrune).",
+  },
+  {
+    id: "slavic_wheel", category: "america_modern", label: "Altslawisch (Jahresrad)", inputMode: "calendar",
+    hint: "12 altslawische Naturmonate, Schutzgottheiten (Swarog bis Rod) & 4 Sonnenfeste.",
+    emptyTitle: "Bereit für dein Altslawisches Jahresrad",
     emptyDesc: "Tag, Monat und Jahr genügen (Uhrzeit & Ort optional).",
   },
 ];
@@ -895,6 +931,12 @@ const AI_DOM = {
   thai_thaksa: { loading: "thai-ai-loading", content: "thai-ai-content", notice: "thai-ai-notice", meta: "thai-ai-meta", btn: "thai-reinterpret-btn" },
   javanese_weton: { loading: "jw-ai-loading", content: "jw-ai-content", notice: "jw-ai-notice", meta: "jw-ai-meta", btn: "jw-reinterpret-btn" },
   inca_anden: { loading: "inca-ai-loading", content: "inca-ai-content", notice: "inca-ai-notice", meta: "inca-ai-meta", btn: "inca-reinterpret-btn" },
+  australian_emu: { loading: "au-ai-loading", content: "au-ai-content", notice: "au-ai-notice", meta: "au-ai-meta", btn: "au-reinterpret-btn" },
+  native_wheel: { loading: "nw-ai-loading", content: "nw-ai-content", notice: "nw-ai-notice", meta: "nw-ai-meta", btn: "nw-reinterpret-btn" },
+  babylonian: { loading: "bb-ai-loading", content: "bb-ai-content", notice: "bb-ai-notice", meta: "bb-ai-meta", btn: "bb-reinterpret-btn" },
+  zoroastrian: { loading: "zr-ai-loading", content: "zr-ai-content", notice: "zr-ai-notice", meta: "zr-ai-meta", btn: "zr-reinterpret-btn" },
+  nordic_runes: { loading: "nr-ai-loading", content: "nr-ai-content", notice: "nr-ai-notice", meta: "nr-ai-meta", btn: "nr-reinterpret-btn" },
+  slavic_wheel: { loading: "sl-ai-loading", content: "sl-ai-content", notice: "sl-ai-notice", meta: "sl-ai-meta", btn: "sl-reinterpret-btn" },
 };
 
 async function fetchInterpretation(moduleName, chartData) {
@@ -1374,6 +1416,9 @@ async function calculateAndRender(evt) {
         ...basePayload,
         target_date: document.getElementById("maori-target-date").value || null,
       };
+    } else if (activeModule === "babylonian") {
+      endpoint = "/api/babylonian";
+      reqBody = basePayload;
     } else if (
       activeModule === "maya" ||
       activeModule === "celtic" ||
@@ -1386,7 +1431,12 @@ async function calculateAndRender(evt) {
       activeModule === "korean_tojeong" ||
       activeModule === "thai_thaksa" ||
       activeModule === "javanese_weton" ||
-      activeModule === "inca_anden"
+      activeModule === "inca_anden" ||
+      activeModule === "australian_emu" ||
+      activeModule === "native_wheel" ||
+      activeModule === "zoroastrian" ||
+      activeModule === "nordic_runes" ||
+      activeModule === "slavic_wheel"
     ) {
       const slugMap = {
         west_african: "west-african",
@@ -1394,6 +1444,10 @@ async function calculateAndRender(evt) {
         thai_thaksa: "thai-thaksa",
         javanese_weton: "javanese-weton",
         inca_anden: "inca-anden",
+        australian_emu: "australian-emu",
+        native_wheel: "native-wheel",
+        nordic_runes: "nordic-runes",
+        slavic_wheel: "slavic-wheel",
       };
       endpoint = `/api/${slugMap[activeModule] || activeModule}`;
       const hasTime = hourVal !== "" && minuteVal !== "";
@@ -1474,6 +1528,12 @@ async function calculateAndRender(evt) {
       thai_thaksa: window.PortalModules.renderThaiThaksa,
       javanese_weton: window.PortalModules.renderJavaneseWeton,
       inca_anden: window.PortalModules.renderIncaAnden,
+      australian_emu: window.PortalModules.renderAustralianEmu,
+      native_wheel: window.PortalModules.renderNativeWheel,
+      babylonian: window.PortalModules.renderBabylonian,
+      zoroastrian: window.PortalModules.renderZoroastrian,
+      nordic_runes: window.PortalModules.renderNordicRunes,
+      slavic_wheel: window.PortalModules.renderSlavicWheel,
     };
     renderDispatch[activeModule]?.(payload);
 

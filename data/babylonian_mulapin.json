@@ -1,0 +1,33 @@
+{
+  "meta": {
+    "description": "Mesopotamische / Babylonische Astrologie (MUL.APIN · 17 Mondpfad-Sternbilder, Planetengottheiten & Mond-Omina)"
+  },
+  "constellations": [
+    {"index": 0, "sumerian": "MUL.MUL", "name": "Die Sterne (Plejaden)", "modern": "Stier (Plejaden)", "deity": "Sebitti (Sieben Götter)", "meaning": "Anfang des alten Mondpfads, Schutz, Sammlung der Kräfte"},
+    {"index": 1, "sumerian": "MUL.GU4.AN.NA", "name": "Himmelsstier", "modern": "Stier", "deity": "Anu", "meaning": "Fruchtbarkeit, Standfestigkeit, königliche Kraft"},
+    {"index": 2, "sumerian": "MUL.SIPA.ZI.AN.NA", "name": "Wahrer Hirte des Anu", "modern": "Orion", "deity": "Papsukkal", "meaning": "Wachsamkeit, Botschaft der Götter, mutige Führung"},
+    {"index": 3, "sumerian": "MUL.ŠU.GI", "name": "Der Alte Mann", "modern": "Perseus", "deity": "Enmesharra", "meaning": "Ahnenweisheit, Reife, geduldiges Bewahren"},
+    {"index": 4, "sumerian": "MUL.GÀM", "name": "Der Krummstab", "modern": "Fuhrmann (Auriga)", "deity": "Gamlu", "meaning": "Waffe der Ordnung, Abgrenzung, Schutz des Rechten"},
+    {"index": 5, "sumerian": "MUL.MAŠ.TAB.BA.GAL.GAL", "name": "Die Großen Zwillinge", "modern": "Zwillinge", "deity": "Lugal-irra & Meslamta-ea", "meaning": "Dualität, Bruderschaft, Tor zwischen den Welten"},
+    {"index": 6, "sumerian": "MUL.AL.LUL", "name": "Der Krebs", "modern": "Krebs", "deity": "Allul", "meaning": "Rückzug, Schutz der Quelle, innere Beharrlichkeit"},
+    {"index": 7, "sumerian": "MUL.UR.GU.LA", "name": "Der Große Löwe", "modern": "Löwe", "deity": "Latarak", "meaning": "Königliche Präsenz, Herzensmut, Strahlkraft"},
+    {"index": 8, "sumerian": "MUL.AB.SÍN", "name": "Die Saatfurche", "modern": "Jungfrau", "deity": "Shala", "meaning": "Kornähre, Ernte, heilige Ordnung und Fruchtbarkeit"},
+    {"index": 9, "sumerian": "MUL.ZI.BA.AN.NA", "name": "Die Waage", "modern": "Waage", "deity": "Shamash", "meaning": "Göttliches Maß, Gerechtigkeit, Gleichgewicht von Tag und Nacht"},
+    {"index": 10, "sumerian": "MUL.GÍR.TAB", "name": "Der Skorpion", "modern": "Skorpion", "deity": "Ishhara", "meaning": "Eid, Tiefe, Transformation und Hüter der Schwelle"},
+    {"index": 11, "sumerian": "MUL.PA.BIL.SAĜ", "name": "Pabilsag", "modern": "Schütze", "deity": "Pabilsag / Ninurta", "meaning": "Zielgerichteter Pfeil, Schutz auf Reisen, Weitblick"},
+    {"index": 12, "sumerian": "MUL.SUḪUR.MÁŠ", "name": "Der Ziegenfisch", "modern": "Steinbock", "deity": "Ea / Enki", "meaning": "Weisheit der tiefen Wasser (Apsu) und Gipfelkraft"},
+    {"index": 13, "sumerian": "MUL.GU.LA", "name": "Der Große", "modern": "Wassermann", "deity": "Ea / Gula", "meaning": "Lebenswasser, Heilung und segensreicher Strom"},
+    {"index": 14, "sumerian": "MUL.KUN.MEŠ", "name": "Die Schwalbenschwänze", "modern": "Westl. Fische", "deity": "Simmah", "meaning": "Verbindung der beiden Ströme, Übergang und Aufbruch"},
+    {"index": 15, "sumerian": "A.NU.NI.TUM", "name": "Anunitu (Himmelsfrau)", "modern": "Östl. Fische / Andromeda", "deity": "Ishtar / Anunitu", "meaning": "Schutzkraft der Kriegerin, Intuition und Erneuerung"},
+    {"index": 16, "sumerian": "LU.HUN.GA2", "name": "Der Lohnarbeiter", "modern": "Widder", "deity": "Dumuzi", "meaning": "Erwachen der Natur, Neubeginn und tatkräftiger Dienst"}
+  ],
+  "planets": [
+    {"key": "sun", "babylonian": "Shamash", "symbol": "☉", "role": "Gott der Gerechtigkeit, Wahrheit und des Tageslichts"},
+    {"key": "moon", "babylonian": "Sin (Nanna)", "symbol": "☽", "role": "Herr der Zeitrechnung, Träume und Mond-Omina"},
+    {"key": "jupiter", "babylonian": "Marduk (Nibiru)", "symbol": "♃", "role": "Königsstern, Ordnung, Segen und kosmische Führung"},
+    {"key": "venus", "babylonian": "Ishtar (Dilbat)", "symbol": "♀", "role": "Morgen- und Abendstern, Liebe, Kampf und Schönheit"},
+    {"key": "saturn", "babylonian": "Ninurta (Kayamanu)", "symbol": "♄", "role": "Der Beständige, Struktur, Gesetz und Ernteschutz"},
+    {"key": "mercury", "babylonian": "Nabu (Shihṭu)", "symbol": "☿", "role": "Schreiber der Götter, Weisheit, Schrift und Wissen"},
+    {"key": "mars", "babylonian": "Nergal (Salbatanu)", "symbol": "♂", "role": "Stärke in Krisen, Schutz, Fieber und Durchsetzung"}
+  ]
+}
