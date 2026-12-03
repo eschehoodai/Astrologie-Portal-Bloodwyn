@@ -1,0 +1,143 @@
+{
+  "meta": {
+    "source": "Hermes Trismegistos / Heinrich Cornelius Agrippa (De occulta philosophia)",
+    "default_orb_deg": 1.5
+  },
+  "stars": [
+    {
+      "lookup": "Algol",
+      "name": "Algol (Beta Persei)",
+      "constellation": "Perseus",
+      "planet_nature": "Saturn / Jupiter",
+      "stone": "Diamant",
+      "plant": "Schwarze Nieswurz / Beifuß",
+      "archetype": "Unbändige Urkraft, Fokus, Transformation durch Mutprobe und Schattenarbeit."
+    },
+    {
+      "lookup": "Alcyone",
+      "name": "Alcyone (Eta Tauri · Plejaden)",
+      "constellation": "Stier",
+      "planet_nature": "Mond / Mars",
+      "stone": "Bergkristall",
+      "plant": "Fenchel / Weihrauch",
+      "archetype": "Tiefe innere Schau, Sehnsucht, Empathie und mystische Beobachtungsgabe."
+    },
+    {
+      "lookup": "Aldebaran",
+      "name": "Aldebaran (Alpha Tauri · Königsstern)",
+      "constellation": "Stier",
+      "planet_nature": "Mars",
+      "stone": "Rubin / Karfunkel",
+      "plant": "Mariendistel",
+      "archetype": "Wächter des Ostens: Integrität, Mut, Tatkraft und Erfolg durch Wahrhaftigkeit."
+    },
+    {
+      "lookup": "Capella",
+      "name": "Capella (Alpha Aurigae)",
+      "constellation": "Fuhrmann",
+      "planet_nature": "Mars / Merkur",
+      "stone": "Saphir",
+      "plant": "Thymian / Minze",
+      "archetype": "Wissensdurst, Unabhängigkeit, Beweglichkeit und Freude an Entdeckungen."
+    },
+    {
+      "lookup": "Sirius",
+      "name": "Sirius (Alpha Canis Majoris)",
+      "constellation": "Großer Hund",
+      "planet_nature": "Jupiter / Mars",
+      "stone": "Beryll",
+      "plant": "Wacholder / Drachenblut",
+      "archetype": "Leuchtender Hüter: Strahlkraft, Meisterschaft, Treue und großer Wirkungskreis."
+    },
+    {
+      "lookup": "Procyon",
+      "name": "Procyon (Alpha Canis Minoris)",
+      "constellation": "Kleiner Hund",
+      "planet_nature": "Merkur / Mars",
+      "stone": "Achat",
+      "plant": "Ringelblume / Schafgarbe",
+      "archetype": "Rasches Handeln, Weitblick vor dem Sturm, Witz und wache Geistesgegenwart."
+    },
+    {
+      "lookup": "Regulus",
+      "name": "Regulus (Alpha Leonis · Königsstern)",
+      "constellation": "Löwe",
+      "planet_nature": "Mars / Jupiter",
+      "stone": "Granat",
+      "plant": "Beifuß / Schöllkraut",
+      "archetype": "Wächter des Nordens (Herz des Löwen): Führungskraft, Adel und Großmut ohne Rachsucht."
+    },
+    {
+      "lookup": "Algorab",
+      "name": "Algorab (Delta Corvi)",
+      "constellation": "Rabe",
+      "planet_nature": "Mars / Saturn",
+      "stone": "Onyx",
+      "plant": "Klette / Bilsenkraut-Tradition",
+      "archetype": "Scharfsinnige Analyse, Entlarvung von Illusionen und kompromisslose Klarheit."
+    },
+    {
+      "lookup": "Spica",
+      "name": "Spica (Alpha Virginis)",
+      "constellation": "Jungfrau",
+      "planet_nature": "Venus / Merkur",
+      "stone": "Smaragd",
+      "plant": "Salbei / Klee",
+      "archetype": "Die Kornähre: Begabung, Kunstsinn, Schutz, Ernte und verfeinerte Intelligenz."
+    },
+    {
+      "lookup": "Arcturus",
+      "name": "Arcturus (Alpha Boötis)",
+      "constellation": "Bärenhüter",
+      "planet_nature": "Mars / Jupiter",
+      "stone": "Jaspis",
+      "plant": "Wegerich",
+      "archetype": "Der Pfadfinder: Unabhängigkeit, Aufbruch in neue Wege und gerechter Ausgleich."
+    },
+    {
+      "lookup": "Alphecca",
+      "name": "Alphecca (Alpha Coronae Borealis)",
+      "constellation": "Nördliche Krone",
+      "planet_nature": "Venus / Merkur",
+      "stone": "Topas",
+      "plant": "Rosmarin / Klee",
+      "archetype": "Würde, poetische Begabung, Beliebtheit und Geschenk durch verdiente Anerkennung."
+    },
+    {
+      "lookup": "Antares",
+      "name": "Antares (Alpha Scorpii · Königsstern)",
+      "constellation": "Skorpion",
+      "planet_nature": "Mars / Jupiter",
+      "stone": "Sardonyx / Amethyst",
+      "plant": "Osterluzei-Tradition / Lorbeer",
+      "archetype": "Wächter des Westens: Intensität, Furchtlosigkeit, Leidenschaft und Wandlungskraft."
+    },
+    {
+      "lookup": "Vega",
+      "name": "Vega (Alpha Lyrae)",
+      "constellation": "Leier",
+      "planet_nature": "Venus / Merkur",
+      "stone": "Chrysolith / Peridot",
+      "plant": "Koriander / Bohnenkraut",
+      "archetype": "Magie der Kunst und Musik, Idealismus, Anmut und feiner Sinn für Harmonie."
+    },
+    {
+      "lookup": "Deneb Algedi",
+      "name": "Deneb Algedi (Delta Capricorni)",
+      "constellation": "Steinbock",
+      "planet_nature": "Saturn / Jupiter",
+      "stone": "Chalzedon",
+      "plant": "Majoran",
+      "archetype": "Gesetzgeber-Weisheit, Verantwortung, gerechtes Urteil und Reife im Gemeinwesen."
+    },
+    {
+      "lookup": "Algenib",
+      "name": "Algenib (Gamma Pegasi)",
+      "constellation": "Pegasus",
+      "planet_nature": "Mars / Merkur",
+      "stone": "Beryll / Türkis",
+      "plant": "Wermut",
+      "archetype": "Wacher Verstand, Überzeugungskraft, Mut zur Eigenständigkeit und hohe Ideale."
+    }
+  ]
+}

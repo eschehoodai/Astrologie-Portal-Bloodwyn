@@ -1,0 +1,38 @@
+{
+  "meta": {
+    "title": "Westlich-Arabische Geomantie (Ilm al-Raml · علم الرمل)",
+    "note": "Klassisches 16-Figuren-Schildchart & 12-Häuser-Rad aus 4 Müttern → 4 Töchtern → 4 Nichten → Rechter & Linker Zeuge → Richter (Judex) → Versöhner (Reconciler)."
+  },
+  "figures": [
+    { "bits": "1111", "latin": "Via",             "arabic": "الطريق",       "name_de": "Der Weg",              "element": "Wasser", "planet": "Mond",    "sign": "Krebs",      "quality": "beweglich / neutral", "meaning": "Bewegung, Reise, Fluss und Veränderung — der Pfad öffnet sich, doch Beständigkeit fehlt noch." },
+    { "bits": "2222", "latin": "Populus",         "arabic": "الجماعة",      "name_de": "Das Volk",             "element": "Wasser", "planet": "Mond",    "sign": "Krebs",      "quality": "neutral / passiv",    "meaning": "Menge, Öffentlichkeit, Gemeinschaft und Spiegelung — folgt dem Trend der umgebenden Figuren." },
+    { "bits": "1221", "latin": "Conjunctio",      "arabic": "الاجتماع",     "name_de": "Die Verbindung",       "element": "Erde",   "planet": "Merkur",  "sign": "Jungfrau",   "quality": "günstig / neutral",   "meaning": "Zusammenkunft, Vertrag, Wiederfinden, Austausch und geistige Verknüpfung." },
+    { "bits": "2112", "latin": "Carcer",          "arabic": "العقلة",       "name_de": "Das Gefängnis",        "element": "Erde",   "planet": "Saturn",  "sign": "Steinbock",  "quality": "ungünstig / fest",    "meaning": "Begrenzung, Bindung, Rückzug oder Sicherheit im Abgeschlossenen — langsam bei Ausbruch, stark bei Bewahrung." },
+    { "bits": "1122", "latin": "Fortuna Major",   "arabic": "النصرة الداخلة","name_de": "Das Große Glück",      "element": "Erde",   "planet": "Sonne",   "sign": "Löwe",       "quality": "sehr günstig",        "meaning": "Großes, innerlich verdientes Gelingen, Stabilität, Autorität und nachhaltiger Erfolg." },
+    { "bits": "2211", "latin": "Fortuna Minor",   "arabic": "النصرة الخارجة","name_de": "Das Kleine Glück",     "element": "Feuer",  "planet": "Sonne",   "sign": "Löwe",       "quality": "günstig",             "meaning": "Rasche Hilfe von außen, schneller Schwung und sichtbarer Erfolg — kurzfristig statt dauerhaft." },
+    { "bits": "1212", "latin": "Acquisitio",      "arabic": "القبض الداخل", "name_de": "Der Gewinn",           "element": "Luft",   "planet": "Jupiter", "sign": "Schütze",    "quality": "sehr günstig",        "meaning": "Wachstum, Empfang, Gewinn, Lernen und Hereinfließen von Ressourcen." },
+    { "bits": "2121", "latin": "Amissio",         "arabic": "القبض الخارج", "name_de": "Der Verlust",          "element": "Feuer",  "planet": "Venus",   "sign": "Stier",      "quality": "ungünstig",           "meaning": "Abfluss, Loslassen, Ausgabe oder Ende — hilfreich, wenn man Schädliches oder Schulden loswerden will." },
+    { "bits": "2111", "latin": "Laetitia",        "arabic": "الضاحك",       "name_de": "Die Freude",           "element": "Luft",   "planet": "Jupiter", "sign": "Fische",     "quality": "sehr günstig",        "meaning": "Aufschwung, Fröhlichkeit, Gesundheit, Heilung und heitere Inspiration." },
+    { "bits": "1112", "latin": "Tristitia",       "arabic": "الأنكيس",      "name_de": "Die Trauer",           "element": "Erde",   "planet": "Saturn",  "sign": "Wassermann", "quality": "ungünstig",           "meaning": "Schwere, Verzögerung, Ernst und Tiefe — gut für Bodenarbeit, Bauen und Einkehr." },
+    { "bits": "1211", "latin": "Puella",          "arabic": "النقي الخد",   "name_de": "Das Mädchen",          "element": "Wasser", "planet": "Venus",   "sign": "Waage",      "quality": "günstig",             "meaning": "Harmonie, Anmut, Frieden, Kunst, Schönheit und versöhnliche Atmosphäre." },
+    { "bits": "1121", "latin": "Puer",            "arabic": "الراية",       "name_de": "Der Jüngling",         "element": "Feuer",  "planet": "Mars",    "sign": "Widder",     "quality": "herausfordernd",      "meaning": "Tatkraft, Mut, Wettkampf und Ungestüm — stark für Initiative, doch Risiko für Streit." },
+    { "bits": "2212", "latin": "Albus",           "arabic": "البياض",       "name_de": "Das Weiße",            "element": "Wasser", "planet": "Merkur",  "sign": "Zwillinge",  "quality": "günstig",             "meaning": "Weisheit, Klarheit, Frieden, intellektuelle Reinheit und besonnene Entscheidung." },
+    { "bits": "2122", "latin": "Rubeus",          "arabic": "الحمرة",       "name_de": "Das Rote",             "element": "Feuer",  "planet": "Mars",    "sign": "Skorpion",   "quality": "ungünstig",           "meaning": "Leidenschaft, Hitze, Konflikt und Umbruch — kehrt Gutes um, verstärkt Drastik." },
+    { "bits": "2221", "latin": "Caput Draconis",  "arabic": "العتبة الداخلة","name_de": "Drachenkopf",          "element": "Erde",   "planet": "Nordknoten","sign": "Jungfrau", "quality": "sehr günstig",        "meaning": "Eingang, Aufstieg, Beginn und Vermehrung — öffnet Türen in die Zukunft." },
+    { "bits": "1222", "latin": "Cauda Draconis",  "arabic": "العتبة الخارجة","name_de": "Drachenschwanz",       "element": "Feuer",  "planet": "Südknoten","sign": "Schütze",  "quality": "ungünstig",           "meaning": "Ausgang, Abschluss, Trennung — ungünstig für Neuanfang, sehr stark zum Beenden." }
+  ],
+  "houses": [
+    { "house": 1,  "name": "Vita (Fragesteller)",   "topic": "Eigene Lage, Körper, Auftreten & Lebenskraft" },
+    { "house": 2,  "name": "Lucrum (Ressourcen)",   "topic": "Geld, Besitz, Einnahmen & Selbstwert" },
+    { "house": 3,  "name": "Fratres (Austausch)",   "topic": "Geschwister, Kommunikation, kurze Wege & Verträge" },
+    { "house": 4,  "name": "Genitor (Wurzeln)",     "topic": "Zuhause, Familie, Immobilien & Ausgang der Sache" },
+    { "house": 5,  "name": "Nati (Kreativität)",    "topic": "Liebe, Kinder, Freude, Schöpferkraft & Spekulation" },
+    { "house": 6,  "name": "Valetudo (Alltag)",     "topic": "Arbeit, Gesundheit, Dienst & tägliche Pflicht" },
+    { "house": 7,  "name": "Uxor (Gegenüber)",      "topic": "Partnerschaft, Verhandlungspartner & offenes Gegenüber" },
+    { "house": 8,  "name": "Mors (Transformation)", "topic": "Tiefer Wandel, fremdes Geld, Erbe & Verborgenes" },
+    { "house": 9,  "name": "Itinera (Weite)",       "topic": "Reisen, Studium, Recht, Sinn & höhere Erkenntnis" },
+    { "house": 10, "name": "Regnum (Berufung)",     "topic": "Karriere, Autorität, Status & öffentlicher Erfolg" },
+    { "house": 11, "name": "Amici (Freunde)",       "topic": "Freunde, Förderer, Hoffnungen & Netzwerke" },
+    { "house": 12, "name": "Carcer (Verborgenes)",  "topic": "Rückzug, blinde Flecken, Ängste & innere Heilung" }
+  ]
+}

@@ -1,0 +1,2 @@
+Playing Cards (playing/*.svg): Byron Knoll's Vector Playing Cards via hayeah/playing-cards-assets (Public Domain / MIT).
+Major & Minor Arcana (arcana/ar00.jpg..ar21.jpg, wa01.jpg..pe14.jpg): Complete 78-card 1909 Rider-Waite-Smith Tarot Deck (Pamela Colman Smith & A. E. Waite, Public Domain).

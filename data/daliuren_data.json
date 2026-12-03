@@ -1,0 +1,53 @@
+{
+  "meta": {
+    "title": "Da Liu Ren (大六壬)",
+    "method": "Klassische Vier Klassen (Si Ke), Drei Übertragungen (San Chuan) & Zwölf Generäle (Shi Er Tian Jiang)",
+    "note": "Das zweite große kaiserliche Orakel Chinas (San Shi). Analysiert über den Monatsgeneral (Yue Jiang), die 12 Erdzweige und die 5 Elemente den exakten Verlauf einer Alltags- oder Entscheidungsfrage (Anfang, Mitte, Ergebnis)."
+  },
+  "yue_jiang": [
+    { "branch": "戌", "chinese": "河魁", "pinyin": "He Kui", "name_de": "Fluss-Führer", "sun_range": "0°–30° (Widder · Chunfen–Guyu)", "theme": "Entschlossenheit, Siegel, Struktur, Schutz und Abschluss." },
+    { "branch": "酉", "chinese": "从魁", "pinyin": "Cong Kui", "name_de": "Folge-Führer", "sun_range": "30°–60° (Stier · Guyu–Xiaoman)", "theme": "Präzision, Wert, feine Verhandlung und Klarheit." },
+    { "branch": "申", "chinese": "传送", "pinyin": "Chuan Song", "name_de": "Bote des Weges", "sun_range": "60°–90° (Zwillinge · Xiaoman–Xiazhi)", "theme": "Bewegung, Nachrichten, Reisen und rasche Übermittlung." },
+    { "branch": "未", "chinese": "小吉", "pinyin": "Xiao Ji", "name_de": "Kleines Glück", "sun_range": "90°–120° (Krebs · Xiazhi–Dashu)", "theme": "Gastfreundschaft, Heilung, Vermittlung und sanfter Nutzen." },
+    { "branch": "午", "chinese": "胜光", "pinyin": "Sheng Guang", "name_de": "Siegreiches Licht", "sun_range": "120°–150° (Löwe · Dashu–Chushu)", "theme": "Offenlegung, Dokumente, Ruhm, Augenblick der Wahrheit." },
+    { "branch": "巳", "chinese": "太乙", "pinyin": "Tai Yi", "name_de": "Großes Eines", "sun_range": "150°–180° (Jungfrau · Chushu–Qiufen)", "theme": "Geistige Schärfe, Briefe, Verträge, aber auch Sorge vor Eile." },
+    { "branch": "辰", "chinese": "天罡", "pinyin": "Tian Gang", "name_de": "Himmels-Achse", "sun_range": "180°–210° (Waage · Qiufen–Shuangjiang)", "theme": "Macht, Umbruch, Durchsetzung und strenge Prüfung." },
+    { "branch": "卯", "chinese": "太冲", "pinyin": "Tai Chong", "name_de": "Großer Impuls", "sun_range": "210°–240° (Skorpion · Shuangjiang–Xiaoxue)", "theme": "Türen öffnen, Fahrzeug, Dynamik und direkter Vorstoß." },
+    { "branch": "寅", "chinese": "功曹", "pinyin": "Gong Cao", "name_de": "Beamter des Verdienstes", "sun_range": "240°–270° (Schütze · Xiaoxue–Dongzhi)", "theme": "Dokumente, Ämter, Wachstum, Karriere und offizieller Beistand." },
+    { "branch": "丑", "chinese": "大吉", "pinyin": "Da Ji", "name_de": "Großes Glück", "sun_range": "270°–300° (Steinbock · Dongzhi–Dahan)", "theme": "Beständigkeit, Schätze, Immobilien und solide Grundlage." },
+    { "branch": "子", "chinese": "神后", "pinyin": "Shen Hou", "name_de": "Geistige Königin", "sun_range": "300°–330° (Wassermann · Dahan–Yushui)", "theme": "Weisheit, Intuition, Familie, Neubeginn im Stillen." },
+    { "branch": "亥", "chinese": "登明", "pinyin": "Deng Ming", "name_de": "Aufstieg ins Licht", "sun_range": "330°–360° (Fische · Yushui–Chunfen)", "theme": "Eingebung, Klärung verborgener Dinge, Übergang und Neubeginn." }
+  ],
+  "generals": {
+    "贵人": { "chinese": "贵人", "pinyin": "Gui Ren", "name_de": "Edelmann", "element": "Erde", "nature": "sehr günstig", "meaning": "Höchste Förderung, Mentoren, Schutz, edle Lösung und Ansehen." },
+    "腾蛇": { "chinese": "腾蛇", "pinyin": "Teng She", "name_de": "Fliegende Schlange", "element": "Feuer", "nature": "herausfordernd", "meaning": "Unruhe, Nervosität, unerwartete Wendung, lebhafte Träume." },
+    "朱雀": { "chinese": "朱雀", "pinyin": "Zhu Que", "name_de": "Roter Phönix", "element": "Feuer", "nature": "neutral", "meaning": "Dokumente, Nachrichten, Gespräche, Prüfungen — kann auch Streit bedeuten." },
+    "六合": { "chinese": "六合", "pinyin": "Liu He", "name_de": "Sechs Harmonien", "element": "Holz", "nature": "sehr günstig", "meaning": "Einigung, Partnerschaft, Vermittlung, Vertrag und Handel." },
+    "勾陈": { "chinese": "勾陈", "pinyin": "Gou Chen", "name_de": "Hakenschlange", "element": "Erde", "nature": "herausfordernd", "meaning": "Verzögerung, Beharrlichkeit, Streit um Besitz oder Grenzen." },
+    "青龙": { "chinese": "青龙", "pinyin": "Qing Long", "name_de": "Grüner Drache", "element": "Holz", "nature": "sehr günstig", "meaning": "Wohlstand, Freude, Wachstum, Beförderung und glückliche Fügung." },
+    "天空": { "chinese": "天空", "pinyin": "Tian Kong", "name_de": "Himmelsleere", "element": "Erde", "nature": "neutral-kritisch", "meaning": "Leere Versprechen, Illusion, Rückzug — gut für Spiritualität, schwach für Gewinn." },
+    "白虎": { "chinese": "白虎", "pinyin": "Bai Hu", "name_de": "Weißer Tiger", "element": "Metall", "nature": "herausfordernd", "meaning": "Härte, Schnelligkeit, Durchbruch unter Druck, Verletzungs- oder Stressgefahr." },
+    "太常": { "chinese": "太常", "pinyin": "Tai Chang", "name_de": "Große Beständigkeit", "element": "Erde", "nature": "günstig", "meaning": "Feier, Nahrung, Kleidung, verlässliche Zusage, familiäre Wärme." },
+    "玄武": { "chinese": "玄武", "pinyin": "Xuan Wu", "name_de": "Schwarze Schildkröte", "element": "Wasser", "nature": "herausfordernd", "meaning": "Heimlichkeit, Zweifel, Verlustrisiko — verdeckte Faktoren sorgfältig prüfen." },
+    "太阴": { "chinese": "太阴", "pinyin": "Tai Yin", "name_de": "Großes Yin", "element": "Metall", "nature": "günstig", "meaning": "Stille Unterstützung, kluge Strategie, diskrete Helfer und feine Einsicht." },
+    "天后": { "chinese": "天后", "pinyin": "Tian Hou", "name_de": "Himmelskönigin", "element": "Wasser", "nature": "günstig", "meaning": "Sanftmut, Schutz, Empathie, Bewahrung und harmonischer Beistand." }
+  },
+  "zong_men": {
+    "zei_ke": { "chinese": "贼克", "name_de": "Zei Ke (Direkte Überwindung)", "summary": "Ein klares Kräftegefälle in den 4 Klassen zeigt sofort den auslösenden Impuls." },
+    "bi_yong": { "chinese": "比用", "name_de": "Bi Yong (Yin/Yang-Wahl)", "summary": "Mehrere Kräfte wirken zugleich — entscheidend ist jene, die in Polarität mit dem Tag schwingt." },
+    "she_hai": { "chinese": "涉害", "name_de": "She Hai (Tiefe Prüfung)", "summary": "Komplexe Gemengelage: Der Weg mit den tiefsten Reibungspunkten wird zuerst geklärt." },
+    "yao_ke": { "chinese": "遥克", "name_de": "Yao Ke (Fernwirkung)", "summary": "Keine unmittelbare Spannung in den Klassen — ein indirekter Einfluss aus der Ferne lenkt das Geschehen." },
+    "mao_xing": { "chinese": "昴星", "name_de": "Mao Xing (Plejaden-Spiegel)", "summary": "Offene, ungehemmte Konstellation ohne Konflikt — verborgene Beobachtung und Geduld führen zum Kern." },
+    "bie_ze": { "chinese": "别责", "name_de": "Bie Ze (Besondere Verantwortung)", "summary": "Reduzierte Klassen: Ein äußerer Partner oder eine neue Allianz bringt den fehlenden Impuls." },
+    "ba_zhuan": { "chinese": "八专", "name_de": "Ba Zhuan (Konzentrierte Kraft)", "summary": "Stamm und Zweig des Tages verschmelzen — hohe Eigenkraft, aber Risiko von Einseitigkeit." },
+    "fu_yin": { "chinese": "伏吟", "name_de": "Fu Yin (Stagnation / Spiegelung)", "summary": "Himmel und Erde stehen deckungsgleich — die Lage ruht, Geduld und Beharrlichkeit statt Hast." },
+    "fan_yin": { "chinese": "反吟", "name_de": "Fan Yin (Umkehrung / Dynamik)", "summary": "Himmel und Erde stehen sich genau gegenüber — rascher Umschwung, Hin-und-Her, Flexibilität gefragt." }
+  },
+  "liu_qin": {
+    "Eltern (父母)": "Dokumente, Schutz, Wissen, Verträge, Unterkunft, Ausdauer.",
+    "Geschwister (兄弟)": "Eigeninitiative, Partner auf Augenhöhe, Wettbewerb oder Kostenteilung.",
+    "Nachkommen (子孙)": "Lösung, Kreativität, Freude, Heilung, Befreiung von Sorgen.",
+    "Wohlstand (妻财)": "Gewinn, konkretes Ziel, materielle Ressourcen, Partnerin / Ergebnis.",
+    "Autorität (官鬼)": "Verantwortung, Amt, Karriere, Prüfung — aber auch Druck oder Hindernis."
+  }
+}

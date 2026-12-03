@@ -43,12 +43,19 @@ const ASPECT_COLORS = {
 };
 
 const CATEGORIES = [
-  { id: "western_psych", label: "Westlich & Psychologisch" },
-  { id: "classical_orient", label: "Klassisch & Orient" },
-  { id: "east_himalaya", label: "Ostasien & Himalaya" },
-  { id: "south_se_asia", label: "Süd- & Südostasien" },
-  { id: "africa_oceania", label: "Afrika & Ozeanien" },
-  { id: "america_modern", label: "Amerika, Nordeuropa & Moderne" },
+  { id: "western_psych", workspace: "cultures", label: "Westlich & Psychologisch" },
+  { id: "classical_orient", workspace: "cultures", label: "Klassisch & Orient" },
+  { id: "east_himalaya", workspace: "cultures", label: "Ostasien & Himalaya" },
+  { id: "south_se_asia", workspace: "cultures", label: "Süd- & Südostasien" },
+  { id: "africa_oceania", workspace: "cultures", label: "Afrika & Ozeanien" },
+  { id: "america_modern", workspace: "cultures", label: "Amerika, Nordeuropa & Moderne" },
+  { id: "profi_time", workspace: "profi", label: "Zeit & Prognose" },
+  { id: "profi_space", workspace: "profi", label: "Beziehungen & Raum" },
+  { id: "profi_special", workspace: "profi", label: "Spezial-Charts & Tiefe" },
+  { id: "symbol_codes", workspace: "symbols", label: "Matrix, Karten & Zahlen" },
+  { id: "symbol_mystic", workspace: "symbols", label: "Archetypen, Engel & Synchronometer" },
+  { id: "san_shi", workspace: "oracles", label: "Kaiserliche Künste & Wandlung" },
+  { id: "interactive_oracles", workspace: "oracles", label: "Karten, Sand, Runen & Buchstaben" },
 ];
 
 const MODULES = [
@@ -283,6 +290,134 @@ const MODULES = [
     emptyTitle: "Bereit für dein Altslawisches Jahresrad",
     emptyDesc: "Tag, Monat und Jahr genügen (Uhrzeit & Ort optional).",
   },
+  /* --- PROFI-WERKSTATT (SÄULE 1) --- */
+  {
+    id: "transits", category: "profi_time", label: "Transite & Live-Himmel",
+    hint: "Bi-Wheel der laufenden Planeten gegen dein Natal-Horoskop, Rückläufigkeiten, Void-of-Course-Mond & 30-Tage-Vorschau.",
+    emptyTitle: "Bereit für deine Live-Transit-Analyse",
+    emptyDesc: "Gib oben deine Geburtsdaten ein und wähle optional ein Ziel-Datum für die Transit-Auswertung.",
+  },
+  {
+    id: "progressions", category: "profi_time", label: "Progressionen & Returns",
+    hint: "Sekundärprogressionen (1 Tag = 1 Jahr), Sonnenbogen-Direktionen (Solar Arc), Solar Return & Lunar Return.",
+    emptyTitle: "Bereit für Progressionen, Sonnenbogen & Solar Return",
+    emptyDesc: "Gib oben deine Geburtsdaten ein — Stichtag, Solar-Return-Jahr und optionaler Relokations-Ort lassen sich frei wählen.",
+  },
+  {
+    id: "electional", category: "profi_time", label: "Elektionelle Terminwahl", inputMode: "electional",
+    hint: "Scannt 7–30 Tage im 4h-Takt nach Thema (Hochzeit, Gründung, Reise, Finanzen, Kreativität), Mondlauf, Würden & Void-of-Course.",
+    emptyTitle: "Bereit für deine elektionelle Terminsuche",
+    emptyDesc: "Wähle Anlass, Startdatum, Zeitfenster und Ort (Geburtsdaten nur nötig, wenn du deinen Natal-Abgleich aktivierst).",
+  },
+  {
+    id: "synastry", category: "profi_space", label: "Synastrie, Komposit & Davison",
+    hint: "Partnerschafts-Analyse mit Bi-Wheel, 5 Resonanz-Dimensionen, Haus-Overlays, Midpoint-Komposit & Davison-Chart.",
+    emptyTitle: "Bereit für deine Partnerschafts-Analyse",
+    emptyDesc: "Gib oben Person A und im Partner-Bereich Person B ein (oder klicke auf „Demo-Person B füllen“).",
+  },
+  {
+    id: "astrocartography", category: "profi_space", label: "Astrokartographie & Parans",
+    hint: "Weltweite MC/IC/AC/DC-Planetenlinien auf interaktiver Weltkarte, Breitengrad-Parans & Relokations-Check für jede Zielstadt.",
+    emptyTitle: "Bereit für deine Astrokartographie-Weltkarte",
+    emptyDesc: "Gib deine Geburtsdaten ein und prüfe optional eine beliebige Zielstadt auf ihre planetaren Kraftlinien.",
+  },
+  {
+    id: "draconic_helio", category: "profi_special", label: "Drakonisch & Heliozentrisch",
+    hint: "Seelen-Horoskop (wahrer Nordknoten = 0° Widder), Drakonisch↔Tropisch Bi-Wheel & sonnenzentriertes Horoskop inkl. Erde.",
+    emptyTitle: "Bereit für deine Drakonische & Heliozentrische Analyse",
+    emptyDesc: "Gib oben deine Geburtsdaten ein, um Seelen-Horoskop und heliozentrischen Standpunkt der Erde zu berechnen.",
+  },
+  {
+    id: "harmonics_sabian", category: "profi_special", label: "Harmonische & Sabische Symbole",
+    hint: "Harmonische Charts (H2–H12 nach John Addey) inkl. Stärkespektrum sowie alle 360 Sabischen Gradbilder.",
+    emptyTitle: "Bereit für Harmonische & Sabische Symbole",
+    emptyDesc: "Gib deine Geburtsdaten ein und wähle optional die gewünschte Harmonik (H2–H12).",
+  },
+  {
+    id: "medical_declinations", category: "profi_special", label: "Deklinationen, Asteroiden & Fixsterne",
+    hint: "Äquatoriale Deklinationen (Out-of-Bounds & Parallelen), historische 4 Temperamente, Ceres/Pallas/Juno/Vesta & 15 Behenische Fixsterne.",
+    emptyTitle: "Bereit für Deklinationen, Temperamente, Asteroiden & Fixsterne",
+    emptyDesc: "Gib oben deine Geburtsdaten ein für die vollständige Tiefen-Analyse.",
+  },
+  /* --- SÄULE 2: ZAHLEN & SYMBOLE --- */
+  {
+    id: "destiny_matrix", category: "symbol_codes", label: "Destiny Matrix (22 Arkana)", inputMode: "calendar",
+    hint: "Natalia-Ladini-Oktagramm der 22 Großen Arkana (mit echten Rider-Waite-Karten), Karmaschwanz, Geld- & Liebeslinie sowie 7 Chakren.",
+    emptyTitle: "Bereit für deine Destiny Matrix",
+    emptyDesc: "Gib oben dein Geburtsdatum (Tag, Monat, Jahr) ein — Uhrzeit & Ort sind nicht erforderlich.",
+  },
+  {
+    id: "cards_of_destiny", category: "symbol_codes", label: "Cards of Destiny (52 Karten)", inputMode: "calendar",
+    hint: "Geburtskarte, Planetary Ruling Card, Karma-Karten, Lebenspfad & 7×52-Tage-Jahresperioden nach Olney Richmond mit echten Spielkarten.",
+    emptyTitle: "Bereit für deine Schicksalskarten",
+    emptyDesc: "Tag, Monat und Jahr genügen — wähle optional ein Zieljahr für deine 52-Tage-Planetenperioden.",
+  },
+  {
+    id: "numerology", category: "symbol_codes", label: "Numerologie & Gematria", inputMode: "calendar",
+    hint: "Pythagoräische & Chaldäische Numerologie, Gematria, 3×3-Geburtsmatrix, Persönliches Jahr & 4 Lebensgipfel (Pinnacles).",
+    emptyTitle: "Bereit für dein Numerologie-Profil",
+    emptyDesc: "Gib dein Geburtsdatum und für die volle Namensanalyse oben deinen vollständigen Geburtsnamen ein.",
+  },
+  {
+    id: "gene_keys", category: "symbol_mystic", label: "Gene Keys (64 Schlüssel)",
+    hint: "Hologenetisches Profil (11 Sphären in Aktivierungs-, Venus- & Perlensequenz) mit Schatten → Gabe → Siddhi auf Basis exakter Ephemeriden.",
+    emptyTitle: "Bereit für dein Hologenetisches Profil (Gene Keys)",
+    emptyDesc: "Gib Geburtsdatum, Uhrzeit und Geburtsort ein, um alle 11 Sphären deiner 3 Sequenzen zu berechnen.",
+  },
+  {
+    id: "shem_angels", category: "symbol_mystic", label: "72 Engel (Shem HaMephorash)", inputMode: "calendar",
+    hint: "Kabbalistisches 72-Engel-Rad (72×5°): Schutzengel (Sonne), Herzensengel (72-Tage-Zyklus) & Geistesengel (20-Minuten-Zeitfenster).",
+    emptyTitle: "Bereit für deine 3 Geburtsengel der Kabbala",
+    emptyDesc: "Datum genügt für Schutz- & Herzensengel — gib optional deine Uhrzeit ein für deinen Geistesengel.",
+  },
+  {
+    id: "dreamspell", category: "symbol_mystic", label: "Dreamspell (13-Monde)", inputMode: "calendar",
+    hint: "13-Monde-Synchronometer nach José Argüelles: Galaktische Signatur (Kin 1–260), 5er-Orakel-Kreuz, Welle, Schloss & GAP-Portale.",
+    emptyTitle: "Bereit für deine Galaktische Signatur",
+    emptyDesc: "Tag, Monat und Jahr genügen — bewusst getrennt vom historischen Maya-Tzolkin-Modul.",
+  },
+  {
+    id: "qimen", category: "san_shi", label: "Qi Men Dun Jia", inputMode: "oracle_moment",
+    hint: "Klassisches chinesisches Zeit-Raum-Strategie-System (Chai Bu · 9 Paläste, 8 Türen, 9 Sterne, 8 Gottheiten, Yin/Yang Dun).",
+    emptyTitle: "Bereit für deine Qi-Men-Strategietafel",
+    emptyDesc: "Wähle oben Zeitpunkt (Standard: Jetzt), optional dein Anliegen & Thema und klicke auf „Berechnen & auswerten“.",
+  },
+  {
+    id: "daliuren", category: "san_shi", label: "Da Liu Ren", inputMode: "oracle_moment",
+    hint: "Das zweite große kaiserliche Orakel Chinas: Monatsgeneral, 4 Klassen (Si Ke), 3 Übertragungen (San Chuan) & 12 Generäle.",
+    emptyTitle: "Bereit für dein Da-Liu-Ren-Orakel",
+    emptyDesc: "Nutze die aktuelle Zeit (oder einen beliebigen Moment) und optional eine konkrete Frage für den Verlauf Anfang → Mitte → Ergebnis.",
+  },
+  {
+    id: "iching", category: "san_shi", label: "I Ging (Wandlungen)", inputMode: "oracle_ritual",
+    hint: "Buch der Wandlungen (64 Hexagramme): Wirf 6× interaktiv 3 Münzen, nutze Schafgarben-Wahrscheinlichkeiten oder trage eigene Linien (6–9) ein.",
+    emptyTitle: "Bereit für deine I-Ging-Befragung",
+    emptyDesc: "Formuliere oben deine Frage und wirf die 6 Linien einzeln oder alle sofort — keine Geburtsdaten erforderlich.",
+  },
+  {
+    id: "tarot_lenormand", category: "interactive_oracles", label: "Tarot & Lenormand", inputMode: "oracle_ritual",
+    hint: "Tarot (78 Rider-Waite-Smith Karten) & Petit Lenormand (36 Karten): Tageskarte, 3er-Legung, Keltisches Kreuz, 3×3-Tafel sowie persönliche Geburts- & Jahreskarte.",
+    emptyTitle: "Bereit für deine Karten-Legung",
+    emptyDesc: "Wähle Deck & Legesystem und ziehe verdeckt aus dem Fächer — oder nutze „⚡ Sofort ziehen“.",
+  },
+  {
+    id: "geomancy", category: "interactive_oracles", label: "Geomantie (Ilm al-Raml)", inputMode: "oracle_ritual",
+    hint: "Westlich-Arabisches Sand- & Punktier-Orakel: 16 Figuren im klassischen Schildchart (4 Mütter → Zeugen → Richter) & 12-Häuser-Perfektion.",
+    emptyTitle: "Bereit für dein Sand-Orakel",
+    emptyDesc: "Tippe die 16 Sand-Reihen nach Gefühl an oder klicke „⚡ Sofort punktieren“.",
+  },
+  {
+    id: "ogham_runes", category: "interactive_oracles", label: "Ogham & Runen", inputMode: "oracle_ritual",
+    hint: "Interaktives Ziehen von 1 oder 3 Zeichen aus dem Nordischen Älteren Futhark (24 Runen) oder dem Keltischen Ogham (20/25 Feda) inkl. Geburts-Resonanz.",
+    emptyTitle: "Bereit für deinen Runen- oder Ogham-Zug",
+    emptyDesc: "Wähle Tradition (Runen oder Ogham) und ziehe 1 oder 3 verdeckte Zeichen aus dem Beutel.",
+  },
+  {
+    id: "ilm_al_huruf", category: "interactive_oracles", label: "Sufi Ilm al-Huruf", inputMode: "oracle_text",
+    hint: "Islamisch-mystische Buchstabenwissenschaft: Abjad-Kabir/Saghir (Maschriqi & Maghribi), 4 Elemente, Licht-/Dunkelbuchstaben & 28 Mondstationen.",
+    emptyTitle: "Bereit für deine Buchstaben-Analyse",
+    emptyDesc: "Gib oben einen arabischen oder lateinischen Namen/Begriff ein (optional mit Vergleichsbegriff).",
+  },
 ];
 
 const MODULE_MAP = Object.fromEntries(MODULES.map((m) => [m.id, m]));
@@ -301,8 +436,11 @@ const errorBox = document.getElementById("form-error");
 const submitBtn = document.getElementById("submit-btn");
 const emptyState = document.getElementById("empty-state");
 
+const CATEGORY_MAP = Object.fromEntries(CATEGORIES.map((c) => [c.id, c]));
+let activeWorkspace = "cultures";
 let activeCategory = "western_psych";
 let activeModule = "western";
+const lastModuleByWorkspace = { cultures: "western", profi: "transits", symbols: "destiny_matrix", oracles: "qimen" };
 let searchTimer = null;
 const moduleDataCache = Object.fromEntries(ACTIVE_MODULE_IDS.map((id) => [id, null]));
 
@@ -337,7 +475,7 @@ function renderMarkdownSafe(mdText) {
 
   for (const raw of lines) {
     const line = raw.trim();
-    if (!line) {
+    if (!line || /^[-*_]{3,}$/.test(line)) {
       closeList();
       continue;
     }
@@ -758,6 +896,185 @@ function renderRadix(data, opts = {}) {
     svg.appendChild(group);
   }
 }
+
+
+function renderBiWheelRadix(svgEl, innerChart, outerChart, crossAspects = [], options = {}) {
+  if (!svgEl || !innerChart || !outerChart) return;
+  svgEl.innerHTML = "";
+  const cx = 320;
+  const cy = 320;
+  const rZodiacOuter = 292;
+  const rZodiacInner = 250;
+  const rOuterPlanets = 224;
+  const rDivider = 198;
+  const rInnerPlanets = 170;
+  const rAspectRing = 140;
+
+  const acLon = innerChart.angles.AC.longitude;
+
+  const defs = createSvgEl("defs");
+  const grad = createSvgEl("radialGradient", { id: `${svgEl.id}-bg`, cx: "50%", cy: "50%", r: "50%" });
+  grad.appendChild(createSvgEl("stop", { offset: "0%", "stop-color": "#1a1922" }));
+  grad.appendChild(createSvgEl("stop", { offset: "100%", "stop-color": "#0d0d12" }));
+  defs.appendChild(grad);
+  svgEl.appendChild(defs);
+
+  svgEl.appendChild(createSvgEl("circle", { cx, cy, r: rZodiacOuter, fill: `url(#${svgEl.id}-bg)`, stroke: "#5c4d32", "stroke-width": 1.6 }));
+
+  // Tierkreisring
+  for (let i = 0; i < 12; i++) {
+    const startLon = i * 30;
+    const endLon = (i + 1) * 30;
+    const a1 = eclipticToSvgDeg(startLon, acLon);
+    const a2 = eclipticToSvgDeg(endLon, acLon);
+    svgEl.appendChild(
+      createSvgEl("path", {
+        d: describeAnnularSector(cx, cy, rZodiacInner, rZodiacOuter, a1, a2),
+        fill: ZODIAC_RING[i].color,
+        "fill-opacity": 0.14,
+        stroke: "rgba(201,168,106,0.32)",
+        "stroke-width": 0.9,
+      })
+    );
+    const midDeg = eclipticToSvgDeg(startLon + 15, acLon);
+    const pMid = polarToCartesian(cx, cy, (rZodiacOuter + rZodiacInner) / 2, midDeg);
+    const txt = createSvgEl("text", {
+      x: pMid.x,
+      y: pMid.y + 5,
+      "text-anchor": "middle",
+      "font-size": "16",
+      fill: ZODIAC_RING[i].color,
+      "font-weight": "600",
+    });
+    txt.textContent = ZODIAC_RING[i].symbol;
+    svgEl.appendChild(txt);
+  }
+
+  // Konzentrische Ringe (Außenring / Trennring / Innenring / Aspektkreis)
+  svgEl.appendChild(createSvgEl("circle", { cx, cy, r: rZodiacInner, fill: "none", stroke: "#c9a86a", "stroke-width": 1.2, "stroke-opacity": 0.7 }));
+  svgEl.appendChild(createSvgEl("circle", { cx, cy, r: rDivider, fill: "none", stroke: "rgba(111,168,220,0.45)", "stroke-width": 1, "stroke-dasharray": "3 3" }));
+  svgEl.appendChild(createSvgEl("circle", { cx, cy, r: rAspectRing, fill: "rgba(10,10,15,0.7)", stroke: "rgba(201,168,106,0.4)", "stroke-width": 1 }));
+
+  // Natal-Häuser (Innenring)
+  (innerChart.houses || []).forEach((h) => {
+    const deg = eclipticToSvgDeg(h.longitude, acLon);
+    const isAxis = h.house === 1 || h.house === 4 || h.house === 7 || h.house === 10;
+    const p1 = polarToCartesian(cx, cy, rAspectRing, deg);
+    const p2 = polarToCartesian(cx, cy, isAxis ? rZodiacInner : rDivider, deg);
+    svgEl.appendChild(
+      createSvgEl("line", {
+        x1: p1.x,
+        y1: p1.y,
+        x2: p2.x,
+        y2: p2.y,
+        stroke: isAxis ? "#e4c98e" : "rgba(201,168,106,0.22)",
+        "stroke-width": isAxis ? 1.5 : 0.8,
+      })
+    );
+    if (isAxis && h.axis) {
+      const pLbl = polarToCartesian(cx, cy, rZodiacOuter + 14, deg);
+      const axTxt = createSvgEl("text", {
+        x: pLbl.x,
+        y: pLbl.y + 4,
+        "text-anchor": "middle",
+        "font-size": "11",
+        "font-weight": "700",
+        fill: "#e4c98e",
+      });
+      axTxt.textContent = h.axis;
+      svgEl.appendChild(axTxt);
+    }
+  });
+
+  // Kreuzaspekte im Zentrum (top 22 engste)
+  const aspectColorMap = {
+    conjunction: "#e4c98e",
+    trine: "#68b588",
+    sextile: "#7eb4d9",
+    square: "#d96b5c",
+    opposition: "#d96b5c",
+    quincunx: "#b68cd9",
+  };
+  (crossAspects || []).slice(0, 22).forEach((asp) => {
+    const aOut = eclipticToSvgDeg(asp.outer_longitude, acLon);
+    const aIn = eclipticToSvgDeg(asp.inner_longitude, acLon);
+    const p1 = polarToCartesian(cx, cy, rAspectRing - 2, aOut);
+    const p2 = polarToCartesian(cx, cy, rAspectRing - 2, aIn);
+    const col = aspectColorMap[asp.type] || "#999";
+    const opacity = Math.max(0.28, Math.min(0.92, (asp.strength || 60) / 100));
+    const line = createSvgEl("line", {
+      x1: p1.x,
+      y1: p1.y,
+      x2: p2.x,
+      y2: p2.y,
+      stroke: col,
+      "stroke-width": asp.orb <= 1.2 ? 1.5 : 0.9,
+      "stroke-opacity": opacity.toFixed(2),
+      "stroke-dasharray": asp.type === "sextile" || asp.type === "quincunx" ? "4 3" : "none",
+    });
+    const title = createSvgEl("title");
+    title.textContent = `${asp.outer_name} ${asp.symbol} ${asp.inner_name} (Orbis ${asp.orb}°)`;
+    line.appendChild(title);
+    svgEl.appendChild(line);
+  });
+
+  // Innenring-Planeten (Natal / Person A -> warmes Gold)
+  const innerSpread = spreadPlanetAngles(innerChart.planets || [], 10.5);
+  innerSpread.forEach((item) => {
+    const p = item.planet;
+    const trueDeg = eclipticToSvgDeg(item.lon, acLon);
+    const dispDeg = eclipticToSvgDeg(item.displayLon, acLon);
+    const tick1 = polarToCartesian(cx, cy, rAspectRing, trueDeg);
+    const tick2 = polarToCartesian(cx, cy, rAspectRing + 7, trueDeg);
+    svgEl.appendChild(createSvgEl("line", { x1: tick1.x, y1: tick1.y, x2: tick2.x, y2: tick2.y, stroke: "#d7b676", "stroke-width": 1.1 }));
+
+    const pos = polarToCartesian(cx, cy, rInnerPlanets, dispDeg);
+    const g = createSvgEl("g");
+    const t = createSvgEl("title");
+    t.textContent = `${options.innerLabel || "Natal"}: ${p.name} ${p.formatted}${p.is_retrograde ? " (R)" : ""}`;
+    g.appendChild(t);
+    const glyph = createSvgEl("text", {
+      x: pos.x,
+      y: pos.y + 5,
+      "text-anchor": "middle",
+      "font-size": "15",
+      fill: "#f0d494",
+      "font-weight": "600",
+    });
+    glyph.textContent = p.symbol;
+    g.appendChild(glyph);
+    svgEl.appendChild(g);
+  });
+
+  // Außenring-Planeten (Transit / Person B / Progressiv -> kühles Himmelsblau)
+  const outerSpread = spreadPlanetAngles(outerChart.planets || [], 9.5);
+  outerSpread.forEach((item) => {
+    const p = item.planet;
+    const trueDeg = eclipticToSvgDeg(item.lon, acLon);
+    const dispDeg = eclipticToSvgDeg(item.displayLon, acLon);
+    const tick1 = polarToCartesian(cx, cy, rZodiacInner - 7, trueDeg);
+    const tick2 = polarToCartesian(cx, cy, rZodiacInner, trueDeg);
+    svgEl.appendChild(createSvgEl("line", { x1: tick1.x, y1: tick1.y, x2: tick2.x, y2: tick2.y, stroke: "#7cb4e8", "stroke-width": 1.2 }));
+
+    const pos = polarToCartesian(cx, cy, rOuterPlanets, dispDeg);
+    const g = createSvgEl("g");
+    const t = createSvgEl("title");
+    t.textContent = `${options.outerLabel || "Außen"}: ${p.name} ${p.formatted}${p.is_retrograde ? " (R)" : ""}`;
+    g.appendChild(t);
+    const glyph = createSvgEl("text", {
+      x: pos.x,
+      y: pos.y + 5,
+      "text-anchor": "middle",
+      "font-size": "15",
+      fill: "#8bc5f7",
+      "font-weight": "600",
+    });
+    glyph.textContent = p.symbol + (p.is_retrograde ? "ᴿ" : "");
+    g.appendChild(glyph);
+    svgEl.appendChild(g);
+  });
+}
+window.renderBiWheelRadix = renderBiWheelRadix;
 window.renderPortalRadix = renderRadix;
 
 function renderWesternRadixFromControls() {
@@ -937,6 +1254,27 @@ const AI_DOM = {
   zoroastrian: { loading: "zr-ai-loading", content: "zr-ai-content", notice: "zr-ai-notice", meta: "zr-ai-meta", btn: "zr-reinterpret-btn" },
   nordic_runes: { loading: "nr-ai-loading", content: "nr-ai-content", notice: "nr-ai-notice", meta: "nr-ai-meta", btn: "nr-reinterpret-btn" },
   slavic_wheel: { loading: "sl-ai-loading", content: "sl-ai-content", notice: "sl-ai-notice", meta: "sl-ai-meta", btn: "sl-reinterpret-btn" },
+  transits: { loading: "tr-ai-loading", content: "tr-ai-content", notice: "tr-ai-notice", meta: "tr-ai-meta", btn: "tr-reinterpret-btn" },
+  progressions: { loading: "pr-ai-loading", content: "pr-ai-content", notice: "pr-ai-notice", meta: "pr-ai-meta", btn: "pr-reinterpret-btn" },
+  synastry: { loading: "syn-ai-loading", content: "syn-ai-content", notice: "syn-ai-notice", meta: "syn-ai-meta", btn: "syn-reinterpret-btn" },
+  astrocartography: { loading: "acg-ai-loading", content: "acg-ai-content", notice: "acg-ai-notice", meta: "acg-ai-meta", btn: "acg-reinterpret-btn" },
+  electional: { loading: "el-ai-loading", content: "el-ai-content", notice: "el-ai-notice", meta: "el-ai-meta", btn: "el-reinterpret-btn" },
+  draconic_helio: { loading: "dh-ai-loading", content: "dh-ai-content", notice: "dh-ai-notice", meta: "dh-ai-meta", btn: "dh-reinterpret-btn" },
+  harmonics_sabian: { loading: "hs-ai-loading", content: "hs-ai-content", notice: "hs-ai-notice", meta: "hs-ai-meta", btn: "hs-reinterpret-btn" },
+  medical_declinations: { loading: "md-ai-loading", content: "md-ai-content", notice: "md-ai-notice", meta: "md-ai-meta", btn: "md-reinterpret-btn" },
+  gene_keys: { loading: "gk-ai-loading", content: "gk-ai-content", notice: "gk-ai-notice", meta: "gk-ai-meta", btn: "gk-reinterpret-btn" },
+  destiny_matrix: { loading: "dm-ai-loading", content: "dm-ai-content", notice: "dm-ai-notice", meta: "dm-ai-meta", btn: "dm-reinterpret-btn" },
+  numerology: { loading: "nu-ai-loading", content: "nu-ai-content", notice: "nu-ai-notice", meta: "nu-ai-meta", btn: "nu-reinterpret-btn" },
+  cards_of_destiny: { loading: "cd-ai-loading", content: "cd-ai-content", notice: "cd-ai-notice", meta: "cd-ai-meta", btn: "cd-reinterpret-btn" },
+  shem_angels: { loading: "sh-ai-loading", content: "sh-ai-content", notice: "sh-ai-notice", meta: "sh-ai-meta", btn: "sh-reinterpret-btn" },
+  dreamspell: { loading: "dr-ai-loading", content: "dr-ai-content", notice: "dr-ai-notice", meta: "dr-ai-meta", btn: "dr-reinterpret-btn" },
+  qimen: { loading: "qm-ai-loading", content: "qm-ai-content", notice: "qm-ai-notice", meta: "qm-ai-meta", btn: "qm-reinterpret-btn" },
+  daliuren: { loading: "dlr-ai-loading", content: "dlr-ai-content", notice: "dlr-ai-notice", meta: "dlr-ai-meta", btn: "dlr-reinterpret-btn" },
+  iching: { loading: "ic-ai-loading", content: "ic-ai-content", notice: "ic-ai-notice", meta: "ic-ai-meta", btn: "ic-reinterpret-btn" },
+  tarot_lenormand: { loading: "tl-ai-loading", content: "tl-ai-content", notice: "tl-ai-notice", meta: "tl-ai-meta", btn: "tl-reinterpret-btn" },
+  geomancy: { loading: "gm-ai-loading", content: "gm-ai-content", notice: "gm-ai-notice", meta: "gm-ai-meta", btn: "gm-reinterpret-btn" },
+  ogham_runes: { loading: "og-ai-loading", content: "og-ai-content", notice: "og-ai-notice", meta: "og-ai-meta", btn: "og-reinterpret-btn" },
+  ilm_al_huruf: { loading: "ih-ai-loading", content: "ih-ai-content", notice: "ih-ai-notice", meta: "ih-ai-meta", btn: "ih-reinterpret-btn" },
 };
 
 async function fetchInterpretation(moduleName, chartData) {
@@ -964,9 +1302,8 @@ async function fetchInterpretation(moduleName, chartData) {
 
     const ai = payload.ai_interpretation;
     contentEl.innerHTML = renderMarkdownSafe(ai.summary_markdown);
-    metaEl.textContent = ai.used_ai
-      ? `Erstellt mit ${ai.provider} (${ai.model}) auf Basis deiner exakten Berechnungsdaten`
-      : `Erstellt mit ${ai.provider}`;
+    metaEl.textContent =
+      "Deine persönliche Himmelsauswertung auf Basis deiner exakten astronomischen Berechnungsdaten";
 
     if (ai.notice) {
       noticeEl.textContent = ai.notice;
@@ -991,6 +1328,15 @@ function updateViewVisibility() {
   emptyState.classList.toggle("hidden", Boolean(moduleDataCache[activeModule]));
 }
 
+function switchWorkspace(wsId) {
+  if (wsId !== "cultures" && wsId !== "profi" && wsId !== "symbols" && wsId !== "oracles") return;
+  activeWorkspace = wsId;
+  const fallback =
+    wsId === "profi" ? "transits" : wsId === "symbols" ? "destiny_matrix" : wsId === "oracles" ? "qimen" : "western";
+  const targetMod = lastModuleByWorkspace[wsId] || fallback;
+  switchModule(targetMod);
+}
+
 function renderNavigation() {
   const catNav = document.getElementById("category-nav");
   const subNav = document.getElementById("submodule-nav");
@@ -999,10 +1345,24 @@ function renderNavigation() {
       ? `<span class="nav-icon" aria-hidden="true">${window.getAtelierIcon(key)}</span>`
       : "";
 
-  catNav.innerHTML = CATEGORIES.map(
-    (c) =>
-      `<button type="button" class="cat-tab ${c.id === activeCategory ? "active" : ""}" data-cat="${c.id}" role="tab" aria-selected="${c.id === activeCategory}">${iconHtml(c.id)}<span>${escapeHtml(c.label)}</span></button>`
-  ).join("");
+  // Workspace-Umschalter im Header synchron halten
+  document.querySelectorAll("#workspace-switcher .ws-btn").forEach((btn) => {
+    const isAct = btn.dataset.workspace === activeWorkspace;
+    btn.classList.toggle("active", isAct);
+    btn.setAttribute("aria-selected", String(isAct));
+  });
+
+  const wsCategories = CATEGORIES.filter((c) => (c.workspace || "cultures") === activeWorkspace);
+  if (!wsCategories.some((c) => c.id === activeCategory) && wsCategories.length) {
+    activeCategory = wsCategories[0].id;
+  }
+
+  catNav.innerHTML = wsCategories
+    .map(
+      (c) =>
+        `<button type="button" class="cat-tab ${c.id === activeCategory ? "active" : ""}" data-cat="${c.id}" role="tab" aria-selected="${c.id === activeCategory}">${iconHtml(c.id)}<span>${escapeHtml(c.label)}</span></button>`
+    )
+    .join("");
 
   catNav.querySelectorAll(".cat-tab").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -1026,7 +1386,7 @@ function renderNavigation() {
       <button type="button" class="mod-tab ${m.id === activeModule ? "active" : ""}" data-module="${m.id}" role="tab" aria-selected="${m.id === activeModule}" ${m.soon ? "disabled" : ""}>
         ${iconHtml(m.id)}
         <span>${escapeHtml(m.label)}</span>
-        ${m.soon ? '<span class="soon-badge">Demnächst</span>' : ""}
+        ${m.soon ? '<span class="soon-badge">Etappe 7B</span>' : ""}
       </button>
     `
     )
@@ -1037,39 +1397,86 @@ function renderNavigation() {
   });
 }
 
+function fillCurrentLocalTime(onlyIfEmpty = false) {
+  const dayEl = document.getElementById("day-input");
+  const monthEl = document.getElementById("month-input");
+  const yearEl = document.getElementById("year-input");
+  const hourEl = document.getElementById("hour-input");
+  const minEl = document.getElementById("minute-input");
+  if (onlyIfEmpty && dayEl.value.trim() && monthEl.value.trim() && yearEl.value.trim() && hourEl.value.trim() !== "") {
+    return;
+  }
+  const now = new Date();
+  dayEl.value = now.getDate();
+  monthEl.value = now.getMonth() + 1;
+  yearEl.value = now.getFullYear();
+  hourEl.value = now.getHours();
+  minEl.value = now.getMinutes();
+  try {
+    const localTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if (localTz && !tzInput.value.trim()) tzInput.value = localTz;
+  } catch (_) {}
+}
+
 function updateFormModeUI() {
   const meta = MODULE_MAP[activeModule] || {};
   const mode = meta.inputMode || "birth";
   const isMundane = mode === "mundane";
   const isCalendar = mode === "calendar";
+  const isElectional = mode === "electional";
+  const isOracleMoment = mode === "oracle_moment";
+  const isOracleRitual = mode === "oracle_ritual";
+  const isOracleText = mode === "oracle_text";
+  const useNatalEl = Boolean(document.getElementById("el-use-natal")?.checked);
+  const hideAllBirth = isMundane || (isElectional && !useNatalEl) || isOracleRitual || isOracleText;
   const mundaneMode = document.querySelector('input[name="mundane_mode"]:checked')?.value || "state";
 
-  for (const fid of ["field-name", "field-day", "field-month", "field-year", "field-hour", "field-minute"]) {
-    document.getElementById(fid)?.classList.toggle("hidden", isMundane);
+  document.getElementById("field-name")?.classList.toggle("hidden", hideAllBirth || isOracleMoment);
+  for (const fid of ["field-day", "field-month", "field-year", "field-hour", "field-minute"]) {
+    document.getElementById(fid)?.classList.toggle("hidden", hideAllBirth);
   }
-  const showLocation = !isMundane || mundaneMode === "event";
+  const showLocation = (!isMundane || mundaneMode === "event") && !isOracleRitual && !isOracleText;
   document.getElementById("field-location")?.classList.toggle("hidden", !showLocation);
   document.getElementById("coords-drawer")?.classList.toggle("hidden", !showLocation);
   document.getElementById("mundane-state-wrap")?.classList.toggle("hidden", mundaneMode !== "state");
 
+  if (isOracleMoment) {
+    fillCurrentLocalTime(true);
+  }
+
   document.getElementById("hour-label").textContent = isCalendar ? "Stunde (opt.)" : "Stunde";
   document.getElementById("minute-label").textContent = isCalendar ? "Minute (opt.)" : "Minute";
   document.getElementById("form-title-text").textContent =
-    mode === "horary"
-      ? "Fragezeitpunkt & Standort eingeben"
+    mode === "horary" || isOracleMoment
+      ? "Moment-Zeitpunkt & Standort für die Befragung"
+      : isOracleRitual
+      ? "Interaktives Orakel · Frage & Ritual"
+      : isOracleText
+      ? "Buchstaben- & Namensanalyse (Abjad)"
       : mode === "mundane"
       ? "Mundan-Kontext & Zieljahr wählen"
       : mode === "calendar"
       ? "Kalenderdatum eingeben (Uhrzeit & Ort optional)"
+      : mode === "electional"
+      ? "Standort & Anlass für die Terminsuche"
       : "Geburtsdaten eingeben";
   document.getElementById("location-label-text").textContent =
-    mode === "horary"
-      ? "Aktueller Standort"
+    mode === "horary" || isOracleMoment
+      ? "Standort (opt.)"
       : mode === "mundane"
       ? "Hauptstadt / Bezugsort"
+      : mode === "electional"
+      ? "Ort des Ereignisses"
       : mode === "calendar"
       ? "Ort (optional)"
       : "Geburtsort";
+  if (submitBtn && !submitBtn.disabled) {
+    submitBtn.textContent = isOracleRitual
+      ? "Orakel auswerten"
+      : isOracleText
+      ? "Begriff analysieren"
+      : "Berechnen & auswerten";
+  }
 }
 
 function switchModule(nextModule) {
@@ -1077,6 +1484,9 @@ function switchModule(nextModule) {
   if (!meta || meta.soon) return;
   activeModule = nextModule;
   activeCategory = meta.category;
+  const catMeta = CATEGORY_MAP[activeCategory];
+  activeWorkspace = (catMeta && catMeta.workspace) || "cultures";
+  lastModuleByWorkspace[activeWorkspace] = nextModule;
   renderNavigation();
 
   const optGroups = {
@@ -1100,7 +1510,22 @@ function switchModule(nextModule) {
     "opts-korean-tojeong": nextModule === "korean_tojeong",
     "opts-thai-thaksa": nextModule === "thai_thaksa",
     "opts-javanese-weton": nextModule === "javanese_weton",
-    "opts-calendar-note": meta.inputMode === "calendar",
+    "opts-transits": nextModule === "transits",
+    "opts-progressions": nextModule === "progressions",
+    "opts-synastry": nextModule === "synastry",
+    "opts-astrocartography": nextModule === "astrocartography",
+    "opts-electional": nextModule === "electional",
+    "opts-harmonics-sabian": nextModule === "harmonics_sabian",
+    "opts-numerology": nextModule === "numerology",
+    "opts-cards-of-destiny": nextModule === "cards_of_destiny",
+    "opts-qimen": nextModule === "qimen",
+    "opts-daliuren": nextModule === "daliuren",
+    "opts-iching": nextModule === "iching",
+    "opts-tarot-lenormand": nextModule === "tarot_lenormand",
+    "opts-geomancy": nextModule === "geomancy",
+    "opts-ogham-runes": nextModule === "ogham_runes",
+    "opts-ilm-al-huruf": nextModule === "ilm_al_huruf",
+    "opts-calendar-note": meta.inputMode === "calendar" && nextModule !== "numerology" && nextModule !== "cards_of_destiny",
     "opts-human-design": nextModule === "human_design",
     "opts-gender": nextModule === "bazi" || nextModule === "fengshui" || nextModule === "chinese_astro" || nextModule === "tibetan" || nextModule === "ziwei" || nextModule === "west_african",
     "opts-fengshui": nextModule === "fengshui",
@@ -1128,9 +1553,21 @@ function switchModule(nextModule) {
     searchInput.value.trim().length >= 2;
 
   const readyHorary = nextModule !== "horary" || document.getElementById("horary-question").value.trim().length >= 3;
+  const readySynastry =
+    nextModule !== "synastry" ||
+    Boolean(
+      document.getElementById("syn-b-day")?.value.trim() &&
+        document.getElementById("syn-b-month")?.value.trim() &&
+        document.getElementById("syn-b-year")?.value.trim() &&
+        document.getElementById("syn-b-hour")?.value.trim() !== "" &&
+        document.getElementById("syn-b-minute")?.value.trim() !== "" &&
+        document.getElementById("syn-b-lat")?.value.trim()
+    );
   const readyCalendar = meta.inputMode === "calendar" && hasDate;
-  const readyBirth = meta.inputMode !== "calendar" && meta.inputMode !== "mundane" && hasFullBirth && readyHorary;
-  if ((readyBirth || readyCalendar) && !moduleDataCache[nextModule]) {
+  const readyElectional = meta.inputMode === "electional" && searchInput.value.trim().length >= 2 && !document.getElementById("el-use-natal")?.checked;
+  const isOracleMode = meta.inputMode === "oracle_moment" || meta.inputMode === "oracle_ritual" || meta.inputMode === "oracle_text";
+  const readyBirth = !isOracleMode && meta.inputMode !== "calendar" && meta.inputMode !== "mundane" && meta.inputMode !== "electional" && hasFullBirth && readyHorary && readySynastry;
+  if ((readyBirth || readyCalendar || readyElectional) && !moduleDataCache[nextModule]) {
     calculateAndRender();
   }
 }
@@ -1139,17 +1576,8 @@ document.querySelectorAll('input[name="mundane_mode"]').forEach((el) => {
   el.addEventListener("change", updateFormModeUI);
 });
 
-document.getElementById("btn-horary-now")?.addEventListener("click", () => {
-  const now = new Date();
-  document.getElementById("day-input").value = now.getDate();
-  document.getElementById("month-input").value = now.getMonth() + 1;
-  document.getElementById("year-input").value = now.getFullYear();
-  document.getElementById("hour-input").value = now.getHours();
-  document.getElementById("minute-input").value = now.getMinutes();
-  try {
-    const localTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    if (localTz && !tzInput.value.trim()) tzInput.value = localTz;
-  } catch (_) {}
+["btn-horary-now", "btn-qm-now", "btn-dlr-now"].forEach((btnId) => {
+  document.getElementById(btnId)?.addEventListener("click", () => fillCurrentLocalTime(false));
 });
 
 async function performGeocode(query) {
@@ -1246,13 +1674,29 @@ async function calculateAndRender(evt) {
   const hourVal = document.getElementById("hour-input").value.trim();
   const minuteVal = document.getElementById("minute-input").value.trim();
 
-  if (inputMode !== "mundane") {
-    if (!dayVal || !monthVal || !yearVal) {
+  const needBirthForElectional = inputMode === "electional" && Boolean(document.getElementById("el-use-natal")?.checked);
+  const skipDateCheck =
+    inputMode === "mundane" ||
+    inputMode === "oracle_ritual" ||
+    inputMode === "oracle_text" ||
+    (inputMode === "electional" && !needBirthForElectional);
+
+  if (inputMode === "oracle_moment") {
+    fillCurrentLocalTime(true);
+  }
+  const effDayVal = document.getElementById("day-input").value.trim();
+  const effMonthVal = document.getElementById("month-input").value.trim();
+  const effYearVal = document.getElementById("year-input").value.trim();
+  const effHourVal = document.getElementById("hour-input").value.trim();
+  const effMinuteVal = document.getElementById("minute-input").value.trim();
+
+  if (!skipDateCheck) {
+    if (!effDayVal || !effMonthVal || !effYearVal) {
       errorBox.textContent = "Bitte gib mindestens Tag, Monat und Jahr ein.";
       errorBox.classList.remove("hidden");
       return;
     }
-    if (inputMode !== "calendar" && (hourVal === "" || minuteVal === "")) {
+    if (inputMode !== "calendar" && (effHourVal === "" || effMinuteVal === "")) {
       errorBox.textContent = "Bitte gib Tag, Monat, Jahr, Stunde und Minute ein.";
       errorBox.classList.remove("hidden");
       return;
@@ -1264,8 +1708,14 @@ async function calculateAndRender(evt) {
 
   try {
     const mundaneMode = document.querySelector('input[name="mundane_mode"]:checked')?.value || "state";
-    const needLoc = inputMode === "mundane" ? mundaneMode === "event" : inputMode !== "calendar";
-    const hasCoords = await ensureCoordinatesFromSearch(needLoc);
+    const needLoc =
+      inputMode === "mundane"
+        ? mundaneMode === "event"
+        : inputMode !== "calendar" && inputMode !== "oracle_ritual" && inputMode !== "oracle_text" && inputMode !== "oracle_moment";
+    const hasCoords =
+      inputMode === "oracle_ritual" || inputMode === "oracle_text"
+        ? false
+        : await ensureCoordinatesFromSearch(needLoc);
 
     const basePayload = {
       name: document.getElementById("name-input").value,
@@ -1476,6 +1926,228 @@ async function calculateAndRender(evt) {
       } else if (activeModule === "javanese_weton") {
         reqBody.target_date = document.getElementById("javanese-weton-target-date").value || null;
       }
+    } else if (activeModule === "transits") {
+      endpoint = "/api/transits";
+      const dStr = document.getElementById("tr-target-date")?.value || "";
+      const tStr = document.getElementById("tr-target-time")?.value || "";
+      let ty = null, tm = null, td = null, th = null, tmin = null;
+      if (dStr && dStr.includes("-")) {
+        const parts = dStr.split("-").map(Number);
+        ty = parts[0]; tm = parts[1]; td = parts[2];
+      }
+      if (tStr && tStr.includes(":")) {
+        const tp = tStr.split(":").map(Number);
+        th = tp[0]; tmin = tp[1];
+      }
+      reqBody = {
+        ...basePayload,
+        house_system: document.querySelector('input[name="tr_house_system"]:checked')?.value || "P",
+        transit_year: ty,
+        transit_month: tm,
+        transit_day: td,
+        transit_hour: th,
+        transit_minute: tmin,
+        timeline_days: Number(document.getElementById("tr-timeline-days")?.value) || 30,
+      };
+    } else if (activeModule === "progressions") {
+      endpoint = "/api/progressions";
+      const dStr = document.getElementById("pr-target-date")?.value || "";
+      let ty = null, tm = null, td = null;
+      if (dStr && dStr.includes("-")) {
+        const parts = dStr.split("-").map(Number);
+        ty = parts[0]; tm = parts[1]; td = parts[2];
+      }
+      const rLat = document.getElementById("pr-reloc-lat")?.value;
+      const rLon = document.getElementById("pr-reloc-lon")?.value;
+      const retYr = Number(document.getElementById("pr-return-year")?.value) || null;
+      reqBody = {
+        ...basePayload,
+        house_system: "P",
+        target_year: ty,
+        target_month: tm,
+        target_day: td,
+        return_year: retYr,
+        relocation_latitude: rLat ? Number(rLat) : null,
+        relocation_longitude: rLon ? Number(rLon) : null,
+        relocation_label: document.getElementById("pr-reloc-search")?.value?.trim() || "",
+      };
+    } else if (activeModule === "synastry") {
+      endpoint = "/api/synastry";
+      const pDay = document.getElementById("syn-b-day")?.value.trim();
+      const pMon = document.getElementById("syn-b-month")?.value.trim();
+      const pYr = document.getElementById("syn-b-year")?.value.trim();
+      const pHr = document.getElementById("syn-b-hour")?.value.trim();
+      const pMin = document.getElementById("syn-b-minute")?.value.trim();
+      const pLoc = document.getElementById("syn-b-location")?.value.trim();
+      if (!pDay || !pMon || !pYr || pHr === "" || pMin === "" || !pLoc) {
+        throw new Error("Bitte fülle alle Geburtsdaten für Person B aus (oder klicke auf „Demo-Person B füllen“).");
+      }
+      let pLat = document.getElementById("syn-b-lat")?.value;
+      let pLon = document.getElementById("syn-b-lon")?.value;
+      let pTz = document.getElementById("syn-b-tz")?.value;
+      if (!pLat || !pLon || !pTz) {
+        const geoRes = await fetch(`/api/geocode?q=${encodeURIComponent(pLoc)}`);
+        const geoData = await geoRes.json();
+        const first = geoData.results?.[0];
+        if (!first) throw new Error(`Geburtsort B „${pLoc}“ konnte nicht gefunden werden.`);
+        pLat = first.latitude; pLon = first.longitude; pTz = first.timezone;
+        document.getElementById("syn-b-lat").value = pLat;
+        document.getElementById("syn-b-lon").value = pLon;
+        document.getElementById("syn-b-tz").value = pTz;
+      }
+      reqBody = {
+        ...basePayload,
+        house_system: "P",
+        partner_name: document.getElementById("syn-b-name")?.value.trim() || "Person B",
+        partner_day: Number(pDay),
+        partner_month: Number(pMon),
+        partner_year: Number(pYr),
+        partner_hour: Number(pHr),
+        partner_minute: Number(pMin),
+        partner_latitude: Number(pLat),
+        partner_longitude: Number(pLon),
+        partner_timezone: String(pTz),
+        partner_location_label: pLoc,
+      };
+    } else if (activeModule === "astrocartography") {
+      endpoint = "/api/astrocartography";
+      let rLat = document.getElementById("acg-reloc-lat")?.value;
+      let rLon = document.getElementById("acg-reloc-lon")?.value;
+      const rSearch = document.getElementById("acg-reloc-search")?.value?.trim() || "";
+      if (rSearch && (!rLat || !rLon)) {
+        const geoRes = await fetch(`/api/geocode?q=${encodeURIComponent(rSearch)}`);
+        const geoData = await geoRes.json();
+        const first = geoData.results?.[0];
+        if (first) {
+          rLat = first.latitude; rLon = first.longitude;
+          document.getElementById("acg-reloc-lat").value = rLat;
+          document.getElementById("acg-reloc-lon").value = rLon;
+        }
+      }
+      reqBody = {
+        ...basePayload,
+        house_system: "P",
+        relocation_latitude: rLat ? Number(rLat) : null,
+        relocation_longitude: rLon ? Number(rLon) : null,
+        relocation_label: rSearch,
+      };
+    } else if (activeModule === "electional") {
+      endpoint = "/api/electional";
+      const sDate = document.getElementById("el-start-date")?.value || new Date().toISOString().slice(0, 10);
+      const parts = sDate.split("-").map(Number);
+      const useNatal = Boolean(document.getElementById("el-use-natal")?.checked);
+      reqBody = {
+        topic: document.getElementById("el-topic")?.value || "hochzeit",
+        start_year: parts[0],
+        start_month: parts[1],
+        start_day: parts[2],
+        window_days: Number(document.getElementById("el-window-days")?.value) || 14,
+        latitude: Number(latInput.value || 0),
+        longitude: Number(lonInput.value || 0),
+        timezone: tzInput.value.trim() || "Europe/Berlin",
+        location_label: searchInput.value,
+        house_system: "P",
+        use_natal: useNatal,
+        day: useNatal && dayVal ? Number(dayVal) : null,
+        month: useNatal && monthVal ? Number(monthVal) : null,
+        year: useNatal && yearVal ? Number(yearVal) : null,
+        hour: useNatal && hourVal !== "" ? Number(hourVal) : null,
+        minute: useNatal && minuteVal !== "" ? Number(minuteVal) : null,
+      };
+    } else if (activeModule === "draconic_helio") {
+      endpoint = "/api/draconic-helio";
+      reqBody = { ...basePayload, house_system: "P" };
+    } else if (activeModule === "harmonics_sabian") {
+      endpoint = "/api/harmonics-sabian";
+      reqBody = {
+        ...basePayload,
+        house_system: "P",
+        harmonic: Number(document.getElementById("hs-harmonic")?.value) || 5,
+      };
+    } else if (activeModule === "medical_declinations") {
+      endpoint = "/api/medical-declinations";
+      reqBody = { ...basePayload, house_system: "P" };
+    } else if (activeModule === "gene_keys") {
+      endpoint = "/api/gene-keys";
+      reqBody = { ...basePayload };
+    } else if (
+      activeModule === "destiny_matrix" ||
+      activeModule === "numerology" ||
+      activeModule === "cards_of_destiny" ||
+      activeModule === "shem_angels" ||
+      activeModule === "dreamspell"
+    ) {
+      const s2Slug = {
+        destiny_matrix: "destiny-matrix",
+        numerology: "numerology",
+        cards_of_destiny: "cards-of-destiny",
+        shem_angels: "shem-angels",
+        dreamspell: "dreamspell",
+      };
+      endpoint = `/api/${s2Slug[activeModule]}`;
+      const hasTime = hourVal !== "" && minuteVal !== "";
+      reqBody = {
+        name: document.getElementById("name-input").value,
+        day: Number(dayVal),
+        month: Number(monthVal),
+        year: Number(yearVal),
+        hour: hasTime ? Number(hourVal) : null,
+        minute: hasTime ? Number(minuteVal) : null,
+        latitude: hasCoords ? Number(latInput.value) : null,
+        longitude: hasCoords ? Number(lonInput.value) : null,
+        timezone: hasCoords ? tzInput.value.trim() : null,
+        location_label: searchInput.value,
+      };
+      if (activeModule === "numerology") {
+        reqBody.target_year = Number(document.getElementById("nu-target-year")?.value) || null;
+        reqBody.umlaut_mode = document.querySelector('input[name="nu_umlaut_mode"]:checked')?.value || "expand";
+      } else if (activeModule === "cards_of_destiny") {
+        reqBody.target_year = Number(document.getElementById("cd-target-year")?.value) || null;
+      }
+    } else if (activeModule === "qimen") {
+      endpoint = "/api/qimen";
+      reqBody = {
+        day: Number(effDayVal) || null,
+        month: Number(effMonthVal) || null,
+        year: Number(effYearVal) || null,
+        hour: effHourVal === "" ? null : Number(effHourVal),
+        minute: effMinuteVal === "" ? null : Number(effMinuteVal),
+        latitude: hasCoords ? Number(latInput.value) : 52.52,
+        longitude: hasCoords ? Number(lonInput.value) : 13.405,
+        timezone: (hasCoords && tzInput.value.trim()) || tzInput.value.trim() || "Europe/Berlin",
+        place_name: (hasCoords && searchInput.value.trim()) || searchInput.value.trim() || "Berlin, Deutschland",
+        question: (document.getElementById("qm-question")?.value || "").trim(),
+        topic: document.getElementById("qm-topic")?.value || "allgemein",
+      };
+    } else if (activeModule === "daliuren") {
+      endpoint = "/api/daliuren";
+      reqBody = {
+        day: Number(effDayVal) || null,
+        month: Number(effMonthVal) || null,
+        year: Number(effYearVal) || null,
+        hour: effHourVal === "" ? null : Number(effHourVal),
+        minute: effMinuteVal === "" ? null : Number(effMinuteVal),
+        latitude: hasCoords ? Number(latInput.value) : 52.52,
+        longitude: hasCoords ? Number(lonInput.value) : 13.405,
+        timezone: (hasCoords && tzInput.value.trim()) || tzInput.value.trim() || "Europe/Berlin",
+        place_name: (hasCoords && searchInput.value.trim()) || searchInput.value.trim() || "Berlin, Deutschland",
+        question: (document.getElementById("dlr-question")?.value || "").trim(),
+      };
+    } else if (activeModule === "iching") {
+      endpoint = "/api/iching";
+      reqBody = window.PortalOracles.getIChingRequestPayload();
+    } else if (activeModule === "tarot_lenormand") {
+      endpoint = "/api/tarot-lenormand";
+      reqBody = window.PortalOracles.getTarotLenormandPayload();
+    } else if (activeModule === "geomancy") {
+      endpoint = "/api/geomancy";
+      reqBody = window.PortalOracles.getGeomancyPayload();
+    } else if (activeModule === "ogham_runes") {
+      endpoint = "/api/ogham-runes";
+      reqBody = window.PortalOracles.getOghamRunesPayload();
+    } else if (activeModule === "ilm_al_huruf") {
+      endpoint = "/api/ilm-al-huruf";
+      reqBody = window.PortalOracles.getIlmAlHurufPayload();
     }
 
     const res = await fetch(endpoint, {
@@ -1488,7 +2160,7 @@ async function calculateAndRender(evt) {
       throw new Error(payload.detail || "Berechnung fehlgeschlagen.");
     }
 
-    if (evt) {
+    if (evt && inputMode !== "oracle_ritual" && inputMode !== "oracle_moment" && inputMode !== "oracle_text") {
       for (const k of Object.keys(moduleDataCache)) {
         if (k !== activeModule) moduleDataCache[k] = null;
       }
@@ -1534,6 +2206,27 @@ async function calculateAndRender(evt) {
       zoroastrian: window.PortalModules.renderZoroastrian,
       nordic_runes: window.PortalModules.renderNordicRunes,
       slavic_wheel: window.PortalModules.renderSlavicWheel,
+      transits: window.PortalModules.renderTransits,
+      progressions: window.PortalModules.renderProgressions,
+      synastry: window.PortalModules.renderSynastry,
+      astrocartography: window.PortalModules.renderAstrocartography,
+      electional: window.PortalModules.renderElectional,
+      draconic_helio: window.PortalModules.renderDraconicHelio,
+      harmonics_sabian: window.PortalModules.renderHarmonicsSabian,
+      medical_declinations: window.PortalModules.renderMedicalDeclinations,
+      gene_keys: window.PortalModules.renderGeneKeys,
+      destiny_matrix: window.PortalModules.renderDestinyMatrix,
+      numerology: window.PortalModules.renderNumerology,
+      cards_of_destiny: window.PortalModules.renderCardsOfDestiny,
+      shem_angels: window.PortalModules.renderShemAngels,
+      dreamspell: window.PortalModules.renderDreamspell,
+      qimen: window.PortalOracles.renderQiMen,
+      daliuren: window.PortalOracles.renderDaLiuRen,
+      iching: window.PortalOracles.renderIChing,
+      tarot_lenormand: window.PortalOracles.renderTarotLenormand,
+      geomancy: window.PortalOracles.renderGeomancy,
+      ogham_runes: window.PortalOracles.renderOghamRunes,
+      ilm_al_huruf: window.PortalOracles.renderIlmAlHuruf,
     };
     renderDispatch[activeModule]?.(payload);
 
@@ -1544,7 +2237,12 @@ async function calculateAndRender(evt) {
     errorBox.classList.remove("hidden");
   } finally {
     submitBtn.disabled = false;
-    submitBtn.textContent = "Berechnen & auswerten";
+    submitBtn.textContent =
+      inputMode === "oracle_ritual"
+        ? "Orakel auswerten"
+        : inputMode === "oracle_text"
+        ? "Begriff analysieren"
+        : "Berechnen & auswerten";
   }
 }
 
@@ -1658,5 +2356,171 @@ document.querySelectorAll(".preset-chip[data-preset]").forEach((btn) => {
 });
 
 loadMundaneStates();
+if (window.PortalOracles) {
+  window.PortalOracles.initIChingControls?.(() => calculateAndRender());
+  window.PortalOracles.initTarotLenormandControls?.(() => calculateAndRender());
+  window.PortalOracles.initGeomancyControls?.(() => calculateAndRender());
+  window.PortalOracles.initOghamRunesControls?.(() => calculateAndRender());
+  window.PortalOracles.initIlmAlHurufControls?.();
+}
+// Workspace-Switcher im Header verdrahten & Icons einsetzen
+document.querySelectorAll("#workspace-switcher .ws-btn").forEach((btn) => {
+  const slot = btn.querySelector("[data-ws-icon]");
+  if (slot && typeof window.getAtelierIcon === "function") {
+    slot.innerHTML = window.getAtelierIcon(slot.dataset.wsIcon);
+  }
+  btn.addEventListener("click", () => switchWorkspace(btn.dataset.workspace));
+});
+
+// Profi-Standardwerte & Hilfs-Buttons (Transite "Jetzt", Progressionen Jahr, Demo-Person B)
+(function initProfiControls() {
+  const now = new Date();
+  const pad = (n) => String(n).padStart(2, "0");
+  const nowDate = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+  const nowTime = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+
+  const trDate = document.getElementById("tr-target-date");
+  const trTime = document.getElementById("tr-target-time");
+  if (trDate && !trDate.value) trDate.value = nowDate;
+  if (trTime && !trTime.value) trTime.value = nowTime;
+  document.getElementById("tr-now-btn")?.addEventListener("click", () => {
+    const d = new Date();
+    if (trDate) trDate.value = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    if (trTime) trTime.value = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    moduleDataCache.transits = null;
+  });
+
+  const prDate = document.getElementById("pr-target-date");
+  const prYear = document.getElementById("pr-return-year");
+  if (prDate && !prDate.value) prDate.value = nowDate;
+  if (prYear && !prYear.value) prYear.value = String(now.getFullYear());
+  const nuYear = document.getElementById("nu-target-year");
+  const cdYear = document.getElementById("cd-target-year");
+  if (nuYear && !nuYear.value) nuYear.value = String(now.getFullYear());
+  if (cdYear && !cdYear.value) cdYear.value = String(now.getFullYear());
+
+  const elStart = document.getElementById("el-start-date");
+  if (elStart && !elStart.value) elStart.value = nowDate;
+  document.getElementById("el-use-natal")?.addEventListener("change", () => {
+    updateFormModeUI();
+    moduleDataCache.electional = null;
+  });
+
+  document.getElementById("syn-demo-btn")?.addEventListener("click", () => {
+    document.getElementById("syn-b-name").value = "Clara";
+    document.getElementById("syn-b-day").value = "14";
+    document.getElementById("syn-b-month").value = "9";
+    document.getElementById("syn-b-year").value = "1992";
+    document.getElementById("syn-b-hour").value = "16";
+    document.getElementById("syn-b-minute").value = "40";
+    document.getElementById("syn-b-location").value = "Wien, Österreich";
+    document.getElementById("syn-b-lat").value = "48.2082";
+    document.getElementById("syn-b-lon").value = "16.3738";
+    document.getElementById("syn-b-tz").value = "Europe/Vienna";
+    moduleDataCache.synastry = null;
+  });
+
+  function setupMiniGeocoder(inputId, resultsId, latId, lonId, tzId, clearId) {
+    const inp = document.getElementById(inputId);
+    const list = document.getElementById(resultsId);
+    const latEl = document.getElementById(latId);
+    const lonEl = document.getElementById(lonId);
+    const tzEl = tzId ? document.getElementById(tzId) : null;
+    const clearBtn = clearId ? document.getElementById(clearId) : null;
+    if (!inp || !list) return;
+    let timer = null;
+
+    const updateClear = () => {
+      if (clearBtn) clearBtn.classList.toggle("hidden", !inp.value.trim());
+    };
+    clearBtn?.addEventListener("click", () => {
+      inp.value = "";
+      if (latEl) latEl.value = "";
+      if (lonEl) lonEl.value = "";
+      if (tzEl) tzEl.value = "";
+      list.classList.add("hidden");
+      updateClear();
+    });
+
+    inp.addEventListener("input", () => {
+      if (latEl) latEl.value = "";
+      if (lonEl) lonEl.value = "";
+      if (tzEl) tzEl.value = "";
+      updateClear();
+      clearTimeout(timer);
+      const q = inp.value.trim();
+      if (q.length < 2) {
+        list.classList.add("hidden");
+        return;
+      }
+      timer = setTimeout(async () => {
+        try {
+          const res = await fetch(`/api/geocode?q=${encodeURIComponent(q)}`);
+          if (!res.ok) return;
+          const data = await res.json();
+          const items = data.results || [];
+          if (!items.length) {
+            list.classList.add("hidden");
+            return;
+          }
+          list.innerHTML = items
+            .map(
+              (r, i) =>
+                `<li class="search-item" data-idx="${i}"><strong>${escapeHtml(r.label)}</strong><small>${Number(r.latitude).toFixed(2)}°, ${Number(r.longitude).toFixed(2)}°</small></li>`
+            )
+            .join("");
+          list.classList.remove("hidden");
+          list.querySelectorAll(".search-item").forEach((li) => {
+            li.addEventListener("click", () => {
+              const r = items[Number(li.dataset.idx)];
+              inp.value = r.label;
+              if (latEl) latEl.value = r.latitude;
+              if (lonEl) lonEl.value = r.longitude;
+              if (tzEl) tzEl.value = r.timezone || "UTC";
+              list.classList.add("hidden");
+              updateClear();
+            });
+          });
+        } catch {
+          list.classList.add("hidden");
+        }
+      }, 280);
+    });
+
+    document.addEventListener("click", (ev) => {
+      if (!inp.contains(ev.target) && !list.contains(ev.target)) {
+        list.classList.add("hidden");
+      }
+    });
+  }
+
+  setupMiniGeocoder("syn-b-location", "syn-b-results", "syn-b-lat", "syn-b-lon", "syn-b-tz", null);
+  setupMiniGeocoder("acg-reloc-search", "acg-reloc-results", "acg-reloc-lat", "acg-reloc-lon", null, "acg-reloc-clear");
+  setupMiniGeocoder("pr-reloc-search", "pr-reloc-results", "pr-reloc-lat", "pr-reloc-lon", null, "pr-reloc-clear");
+
+  // Sub-Tabs für Progressionen & Synastrie
+  document.querySelectorAll("#pr-subtabs .profi-tab").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = btn.dataset.prTab;
+      document.querySelectorAll("#pr-subtabs .profi-tab").forEach((b) => b.classList.toggle("active", b === btn));
+      document.querySelectorAll(".pr-tab-pane").forEach((p) => p.classList.toggle("hidden", p.id !== `pr-tab-${target}`));
+    });
+  });
+  document.querySelectorAll("#syn-subtabs .profi-tab").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = btn.dataset.synTab;
+      document.querySelectorAll("#syn-subtabs .profi-tab").forEach((b) => b.classList.toggle("active", b === btn));
+      document.querySelectorAll(".syn-tab-pane").forEach((p) => p.classList.toggle("hidden", p.id !== `syn-tab-${target}`));
+    });
+  });
+  document.querySelectorAll("#dh-subtabs .profi-tab").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = btn.dataset.dhTab;
+      document.querySelectorAll("#dh-subtabs .profi-tab").forEach((b) => b.classList.toggle("active", b === btn));
+      document.querySelectorAll(".dh-tab-pane").forEach((p) => p.classList.toggle("hidden", p.id !== `dh-tab-${target}`));
+    });
+  });
+})();
+
 renderNavigation();
 updateFormModeUI();

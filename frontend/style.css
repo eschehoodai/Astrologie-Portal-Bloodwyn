@@ -8,8 +8,8 @@
   --border-soft: rgba(242, 236, 225, 0.07);
   --text: #f2ece1;
   --text-body: #dfd8ca;
-  --text-muted: #9b9284;
-  --text-faint: #686055;
+  --text-muted: #b8afa0;
+  --text-faint: #8a8173;
   --accent: #c9a86a;
   --accent-bright: #e4c98e;
   --accent-soft: rgba(201, 168, 106, 0.12);
@@ -152,14 +152,16 @@ body::before {
 .header-inner {
   max-width: 1480px;
   margin: 0 auto;
-  padding: 0.58rem 1.75rem;
-  display: flex;
+  padding: 0.68rem 1.75rem;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  justify-content: space-between;
   gap: 1.25rem;
 }
 
 .brand-inline {
+  grid-column: 2;
+  justify-self: center;
   display: flex;
   align-items: center;
   gap: 0.85rem;
@@ -167,35 +169,38 @@ body::before {
 }
 
 .brand-glyph {
-  width: 38px;
-  height: 38px;
+  width: 40px;
+  height: 40px;
   flex-shrink: 0;
   display: grid;
   place-items: center;
-  color: var(--accent);
+  color: var(--accent-bright);
 }
 
 .brand-solar-svg {
-  width: 38px;
-  height: 38px;
+  width: 40px;
+  height: 40px;
   display: block;
 }
 
 .brand-titles {
   display: flex;
   flex-direction: column;
-  gap: 0.04rem;
+  align-items: center;
+  text-align: center;
+  gap: 0.1rem;
   min-width: 0;
 }
 
 .brand-inline h1 {
   margin: 0;
   font-family: var(--serif);
-  font-size: 1.62rem;
-  font-weight: 500;
-  letter-spacing: 0.035em;
-  line-height: 1.04;
-  color: var(--text);
+  font-size: 1.88rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.05;
+  color: #faf6ee;
+  text-shadow: 0 1px 12px rgba(201, 168, 106, 0.18);
 }
 
 .header-sep {
@@ -205,15 +210,18 @@ body::before {
 .subtitle {
   margin: 0;
   font-family: var(--sans);
-  font-size: 0.74rem;
-  letter-spacing: 0.04em;
-  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.035em;
+  color: #c7beb0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .source-pill {
+  grid-column: 3;
+  justify-self: end;
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
@@ -301,8 +309,9 @@ body::before {
 }
 
 .cat-tab.active {
-  color: var(--text);
-  border-bottom-color: var(--accent);
+  color: #faf6ee;
+  font-weight: 600;
+  border-bottom-color: var(--accent-bright);
 }
 
 .cat-tab.active .nav-icon {
@@ -327,7 +336,7 @@ body::before {
   background: transparent;
   color: var(--text-muted);
   font-family: var(--display);
-  font-size: 0.66rem;
+  font-size: 0.7rem;
   font-weight: 500;
   letter-spacing: 0.085em;
   text-transform: uppercase;
@@ -350,9 +359,10 @@ body::before {
 }
 
 .mod-tab.active {
-  color: var(--accent-bright);
-  border-color: var(--border-strong);
-  background: rgba(201, 168, 106, 0.1);
+  color: #faf6ee;
+  border-color: var(--accent);
+  background: rgba(201, 168, 106, 0.16);
+  box-shadow: 0 0 12px rgba(201, 168, 106, 0.12);
 }
 
 .mod-tab.active .nav-icon {
@@ -374,77 +384,6 @@ body::before {
   border-radius: 3px;
   border: 1px solid var(--border);
   color: var(--text-muted);
-}
-
-/* ============================================================================
- * ATELIER 3-SCHRITTE-LEISTE (OHNE REGENBOGEN-VERLAUF)
- * ============================================================================ */
-.intro-strip {
-  position: relative;
-  z-index: 2;
-  border-bottom: 1px solid var(--border-soft);
-  background: rgba(12, 12, 16, 0.65);
-}
-
-.intro-inner {
-  max-width: 1480px;
-  margin: 0 auto;
-  padding: 0.72rem 1.75rem;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1.25rem;
-}
-
-.intro-step {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.25rem 0.4rem;
-  border-left: 1px solid var(--border-soft);
-  padding-left: 0.9rem;
-}
-
-.intro-step:first-child {
-  border-left: none;
-  padding-left: 0;
-}
-
-.intro-step .step-num {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  line-height: 1;
-  font-family: var(--display);
-  font-size: 0.74rem;
-  font-weight: 600;
-  color: var(--accent-bright);
-  border: 1px solid var(--border-strong);
-  background: rgba(201, 168, 106, 0.09);
-}
-
-.intro-step strong,
-.intro-step.step-1 strong,
-.intro-step.step-2 strong,
-.intro-step.step-3 strong {
-  display: block;
-  font-family: var(--serif);
-  font-size: 0.96rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  color: var(--text);
-  line-height: 1.15;
-}
-
-.intro-step > div > span {
-  display: block;
-  font-size: 0.74rem;
-  color: var(--text-muted);
-  margin-top: 0.1rem;
 }
 
 /* ============================================================================
@@ -966,8 +905,9 @@ body::before {
 
 .field label {
   font-family: var(--display);
-  font-size: 0.66rem;
-  letter-spacing: 0.12em;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.11em;
   text-transform: uppercase;
   color: var(--text-muted);
   display: flex;
@@ -1003,6 +943,16 @@ body::before {
   border-color: var(--accent);
   background: #0d0d11;
   box-shadow: 0 0 0 2px rgba(201, 168, 106, 0.14);
+}
+
+.field input:-webkit-autofill,
+.field input:-webkit-autofill:hover,
+.field input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--text);
+  -webkit-box-shadow: 0 0 0 1000px var(--bg-inset) inset;
+  box-shadow: 0 0 0 1000px var(--bg-inset) inset;
+  transition: background-color 9999s ease-in-out 0s;
+  caret-color: var(--text);
 }
 
 .search-wrap {
@@ -1353,39 +1303,35 @@ body::before {
 }
 
 .ai-content {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
 }
 
 .ai-section-card {
   background: var(--bg-inset);
   border: 1px solid var(--border);
   border-radius: 6px;
-  padding: 1.25rem 1.35rem;
+  padding: 0.85rem 1.25rem;
   box-shadow: inset 0 1px 0 rgba(228, 201, 142, 0.05);
 }
 
-.ai-section-card:last-child:nth-child(odd) {
-  grid-column: 1 / -1;
-}
-
 .ai-section-card h3 {
-  margin: 0 0 0.7rem;
+  margin: 0 0 0.45rem;
   font-family: var(--serif);
-  font-size: 1.32rem;
-  font-weight: 500;
+  font-size: 1.18rem;
+  font-weight: 600;
   color: var(--accent-bright);
-  padding-bottom: 0.45rem;
+  padding-bottom: 0.3rem;
   border-bottom: 1px solid var(--border-soft);
 }
 
 .ai-section-card p {
-  margin: 0 0 0.7rem;
-  font-size: 0.91rem;
-  line-height: 1.72;
+  margin: 0 0 0.45rem;
+  font-size: 0.9rem;
+  line-height: 1.55;
   color: var(--text-body);
-  max-width: 72ch;
+  max-width: none;
 }
 
 .ai-section-card p:last-child {
@@ -2199,9 +2145,26 @@ tbody tr:hover { background: rgba(255, 255, 255, 0.025); }
   .submit-field { grid-column: 1 / -1; }
   .btn-primary { width: 100%; }
   .top-grid, .tables-grid, .big-three-grid, .ai-content, .bazi-pillars-grid, .tibetan-split-grid, .kartsi-grid { grid-template-columns: 1fr; }
-  .intro-inner, .elements-bars, .elements-bars.five-cols, .antardasha-grid { grid-template-columns: 1fr 1fr; }
+  .elements-bars, .elements-bars.five-cols, .antardasha-grid { grid-template-columns: 1fr 1fr; }
   .ziwei-board { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto; }
   .ziwei-center { grid-column: 1 / -1; grid-row: auto; order: -1; }
+}
+
+@media (max-width: 1120px) {
+  .header-inner {
+    grid-template-columns: 1fr auto;
+  }
+  .brand-inline {
+    grid-column: 1;
+    justify-self: start;
+  }
+  .brand-titles {
+    align-items: flex-start;
+    text-align: left;
+  }
+  .source-pill {
+    grid-column: 2;
+  }
 }
 
 /* ============================================================================
@@ -2241,10 +2204,11 @@ tbody tr:hover { background: rgba(255, 255, 255, 0.025); }
 
 @media (max-width: 768px) {
   .app-header { position: static; }
-  .header-inner { padding: 0.65rem 1rem; gap: 0.6rem; flex-wrap: nowrap; }
-  .brand-inline { gap: 0.65rem; flex: 1 1 auto; min-width: 0; }
+  .header-inner { display: flex; justify-content: center; padding: 0.65rem 1rem; gap: 0.6rem; flex-wrap: nowrap; }
+  .brand-inline { gap: 0.65rem; flex: 0 1 auto; min-width: 0; }
+  .brand-titles { align-items: center; text-align: center; }
   .brand-glyph, .brand-solar-svg { width: 32px; height: 32px; }
-  .brand-inline h1 { font-size: 1.35rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .brand-inline h1 { font-size: 1.48rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .subtitle, .header-sep, .source-pill { display: none; }
 
   .module-nav-wrapper { padding: 0.35rem 0.9rem 0.5rem; }
@@ -2289,4 +2253,1200 @@ tbody tr:hover { background: rgba(255, 255, 255, 0.025); }
   .roz-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+
+/* ============================================================================
+ * SÄULE 1: WORKSPACE-SWITCHER (HEADER) & PROFI-WERKSTATT-UI
+ * ============================================================================ */
+.workspace-bar-row {
+  display: flex;
+  justify-content: center;
+  padding-bottom: 0.52rem;
+  margin-bottom: 0.42rem;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.workspace-switcher {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.28rem;
+  padding: 0.24rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: rgba(15, 14, 18, 0.84);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.ws-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  padding: 0.36rem 0.78rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-soft);
+  font-family: var(--sans);
+  font-size: 0.76rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+  white-space: nowrap;
+}
+
+.ws-btn:hover {
+  color: #faf6ee;
+  background: rgba(201, 168, 106, 0.08);
+}
+
+.ws-btn.active {
+  color: #161412;
+  background: linear-gradient(135deg, #d7b676, #b8914a);
+  border-color: rgba(235, 206, 149, 0.7);
+  font-weight: 600;
+  box-shadow: 0 2px 10px rgba(201, 168, 106, 0.24);
+}
+
+.ws-btn .atelier-icon {
+  width: 14px;
+  height: 14px;
+}
+
+.ws-count {
+  font-size: 0.68rem;
+  padding: 0.06rem 0.42rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.09);
+  color: inherit;
+}
+
+.ws-btn.active .ws-count {
+  background: rgba(20, 17, 14, 0.18);
+}
+
+/* Mini-Geocoder & Person-B-Panel */
+.mini-geo-cluster {
+  position: relative;
+}
+
+.mini-geo-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.mini-geo-wrap input {
+  min-width: 210px;
+  padding-right: 1.8rem;
+}
+
+.mini-geo-clear {
+  position: absolute;
+  right: 6px;
+  background: transparent;
+  border: none;
+  color: var(--text-faint);
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 2px 4px;
+}
+
+.mini-geo-clear:hover {
+  color: var(--accent-bright);
+}
+
+.btn-sm {
+  padding: 0.34rem 0.72rem;
+  font-size: 0.76rem;
+}
+
+.partner-panel {
+  width: 100%;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.65rem;
+  padding: 0.85rem 1rem;
+  border-radius: 8px;
+  border: 1px solid rgba(201, 168, 106, 0.3);
+  background: rgba(201, 168, 106, 0.05);
+}
+
+.partner-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.partner-badge {
+  display: inline-block;
+  font-family: var(--display);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-bright);
+  margin-right: 0.6rem;
+}
+
+.partner-grid {
+  display: grid;
+  grid-template-columns: 1.2fr repeat(5, minmax(64px, 0.65fr)) 1.6fr;
+  gap: 0.55rem;
+  align-items: end;
+}
+
+.partner-loc-field .mini-geo-wrap input {
+  width: 100%;
+  min-width: 0;
+}
+
+/* Profi-Bi-Wheel & Subtabs */
+.profi-biwheel-layout {
+  display: grid;
+  grid-template-columns: minmax(340px, 1.05fr) minmax(320px, 1fr);
+  gap: 1.15rem;
+  align-items: start;
+}
+
+.biwheel-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.75rem;
+  color: var(--text-soft);
+}
+
+.leg-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.leg-dot.leg-inner {
+  background: #d7b676;
+}
+
+.leg-dot.leg-outer {
+  background: #6fa8dc;
+}
+
+.profi-tabs {
+  display: inline-flex;
+  gap: 0.25rem;
+  padding: 0.2rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-soft);
+  background: rgba(12, 12, 16, 0.65);
+}
+
+.profi-tab {
+  padding: 0.32rem 0.72rem;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-soft);
+  font-size: 0.75rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.profi-tab.active {
+  background: rgba(201, 168, 106, 0.18);
+  color: var(--accent-bright);
+}
+
+.profi-compact-list,
+.timeline-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  max-height: 440px;
+  overflow-y: auto;
+  padding-right: 0.2rem;
+}
+
+.profi-row-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.58rem 0.78rem;
+  border-radius: 7px;
+  border: 1px solid var(--border-soft);
+  background: rgba(255, 255, 255, 0.02);
+  font-size: 0.84rem;
+}
+
+.profi-row-card strong {
+  color: #f6efe2;
+}
+
+.profi-row-sub {
+  font-size: 0.76rem;
+  color: var(--text-faint);
+  margin-top: 0.15rem;
+}
+
+.profi-chip {
+  font-size: 0.7rem;
+  padding: 0.14rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  color: var(--accent-bright);
+  white-space: nowrap;
+}
+
+.profi-chip.harmonisch {
+  border-color: rgba(94, 180, 134, 0.5);
+  color: #82d4a5;
+}
+
+.profi-chip.spannend {
+  border-color: rgba(214, 104, 96, 0.5);
+  color: #ec8f88;
+}
+
+.profi-chip.voc {
+  border-color: rgba(226, 175, 92, 0.55);
+  color: #f2c97d;
+}
+
+/* Synastrie Resonanz-Balken */
+.resonance-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.65rem;
+  margin-top: 0.9rem;
+}
+
+.resonance-card {
+  padding: 0.65rem 0.75rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-soft);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.resonance-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 0.78rem;
+  margin-bottom: 0.35rem;
+}
+
+.resonance-score {
+  font-family: var(--serif);
+  font-size: 1rem;
+  color: var(--accent-bright);
+}
+
+.resonance-track {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  margin-bottom: 0.35rem;
+}
+
+.resonance-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #b8914a, #e2c280);
+}
+
+.resonance-fill.dynamics {
+  background: linear-gradient(90deg, #b5544b, #e08d6c);
+}
+
+/* Astrokartographie Weltkarte */
+.acg-filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.38rem;
+  margin-bottom: 0.75rem;
+}
+
+.acg-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  padding: 0.28rem 0.62rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-soft);
+  background: rgba(20, 20, 26, 0.7);
+  color: var(--text-soft);
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition: opacity 0.15s ease, border-color 0.15s ease;
+}
+
+.acg-chip.off {
+  opacity: 0.36;
+}
+
+.acg-chip-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.acg-line-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8rem;
+  font-size: 0.74rem;
+  color: var(--text-soft);
+  flex-wrap: wrap;
+}
+
+.pin-leg.natal {
+  color: #e6c67c;
+}
+
+.pin-leg.focus {
+  color: #6fd3c4;
+}
+
+.acg-map-wrap {
+  width: 100%;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: radial-gradient(circle at 50% 45%, #161822 0%, #0d0e14 100%);
+  overflow: hidden;
+}
+
+.acg-world-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+@media (max-width: 1120px) {
+  .profi-biwheel-layout {
+    grid-template-columns: 1fr;
+  }
+  .partner-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .partner-loc-field {
+    grid-column: 1 / -1;
+  }
+  .resonance-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .header-inner {
+    flex-direction: column;
+    align-items: center;
+  }
+  .ws-btn {
+    padding: 0.3rem 0.62rem;
+    font-size: 0.72rem;
+  }
+  .resonance-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Etappe 7B: Elektion, Sabische Symbole, Deklination-OOB & Temperamente */
+.check-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  font-size: 0.8rem;
+  color: var(--text-soft);
+  cursor: pointer;
+}
+
+.electional-top-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 0.75rem;
+}
+
+.el-card {
+  padding: 0.8rem 0.9rem;
+  border-radius: 9px;
+  border: 1px solid var(--border-soft);
+  background: rgba(255, 255, 255, 0.025);
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.el-card.rank-1 {
+  border-color: rgba(215, 182, 118, 0.6);
+  background: rgba(201, 168, 106, 0.07);
+}
+
+.el-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.el-score-pill {
+  font-family: var(--serif);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--accent-bright);
+  padding: 0.14rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid rgba(201, 168, 106, 0.45);
+  background: rgba(201, 168, 106, 0.12);
+}
+
+.el-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.sabian-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 0.75rem;
+}
+
+.sabian-card {
+  padding: 0.78rem 0.9rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-soft);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.sabian-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 0.3rem;
+}
+
+.sabian-title {
+  font-family: var(--serif);
+  font-size: 0.94rem;
+  color: #f6efe2;
+  margin-bottom: 0.25rem;
+}
+
+.decl-track {
+  position: relative;
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  margin: 0.35rem 0 0.15rem;
+  overflow: hidden;
+}
+
+.decl-center {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.decl-oob-band {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-left: 1px dashed rgba(215, 182, 118, 0.55);
+  border-right: 1px dashed rgba(215, 182, 118, 0.55);
+  background: rgba(201, 168, 106, 0.05);
+}
+
+.decl-dot {
+  position: absolute;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: #d7b676;
+}
+
+.decl-dot.oob {
+  background: #ec8f88;
+  box-shadow: 0 0 8px rgba(236, 143, 136, 0.7);
+}
+
+.medical-disclaimer {
+  padding: 0.55rem 0.78rem;
+  margin-bottom: 0.65rem;
+  border-radius: 7px;
+  border: 1px solid rgba(201, 168, 106, 0.32);
+  background: rgba(201, 168, 106, 0.07);
+  font-size: 0.76rem;
+  color: var(--text-soft);
+}
+
+/* ============================================================================
+ * SÄULE 2: ECHTE SPIELKARTEN, RIDER-WAITE-ARKANA, 3x3-MATRIX & GENE KEYS
+ * ============================================================================ */
+.arcana-cards-strip,
+.playing-cards-hero {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.75rem;
+}
+
+.real-card-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.42rem;
+  padding: 0.68rem 0.6rem;
+  border-radius: 10px;
+  border: 1px solid var(--border-soft);
+  background: rgba(255, 255, 255, 0.025);
+  transition: transform 0.16s ease, border-color 0.16s ease;
+}
+
+.real-card-tile:hover {
+  transform: translateY(-2px);
+  border-color: rgba(201, 168, 106, 0.55);
+}
+
+.real-card-tile.featured {
+  border-color: rgba(215, 182, 118, 0.62);
+  background: rgba(201, 168, 106, 0.08);
+}
+
+.real-card-role {
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent-bright);
+}
+
+.playing-card-img {
+  width: 96px;
+  height: auto;
+  border-radius: 6px;
+  background: #ffffff;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.48), 0 0 0 1px rgba(201, 168, 106, 0.45);
+  display: block;
+}
+
+.playing-card-mini {
+  width: 46px;
+  height: auto;
+  border-radius: 4px;
+  background: #ffffff;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+  flex-shrink: 0;
+}
+
+.arcana-card-img {
+  width: 92px;
+  aspect-ratio: 3 / 5.1;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 1px solid rgba(201, 168, 106, 0.55);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.52);
+  display: block;
+}
+
+.arcana-card-mini {
+  width: 44px;
+  aspect-ratio: 3 / 5.1;
+  object-fit: cover;
+  border-radius: 4px;
+  border: 1px solid rgba(201, 168, 106, 0.45);
+  flex-shrink: 0;
+}
+
+.card-row-rich {
+  display: flex;
+  align-items: center;
+  gap: 0.78rem;
+  padding: 0.58rem 0.78rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-soft);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.card-row-rich.active-today {
+  border-color: rgba(111, 211, 196, 0.68);
+  background: rgba(111, 211, 196, 0.08);
+}
+
+.num-matrix-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.45rem;
+  max-width: 310px;
+  margin: 0.25rem auto 0.5rem;
+}
+
+.num-matrix-cell {
+  padding: 0.65rem 0.4rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-soft);
+  background: rgba(255, 255, 255, 0.025);
+  text-align: center;
+}
+
+.num-matrix-cell.filled {
+  border-color: rgba(201, 168, 106, 0.52);
+  background: rgba(201, 168, 106, 0.08);
+}
+
+.num-matrix-val {
+  font-family: var(--serif);
+  font-size: 1.25rem;
+  color: var(--accent-bright);
+  letter-spacing: 0.08em;
+}
+
+.num-matrix-lbl {
+  font-size: 0.68rem;
+  color: var(--text-faint);
+  margin-top: 0.15rem;
+}
+
+.gk-spectrum {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin-top: 0.22rem;
+  font-size: 0.76rem;
+}
+
+.gk-pill-shadow { color: #e29188; }
+.gk-pill-gift { color: #8ad6a7; font-weight: 600; }
+.gk-pill-siddhi { color: #e8cd8d; font-style: italic; }
+
+.hebrew-trigram {
+  font-family: var(--serif);
+  font-size: 1.32rem;
+  letter-spacing: 0.12em;
+  color: var(--accent-bright);
+}
+
+/* ============================================================================
+ * Säule 3 (Stufe 9): Orakel & San Shi — Interaktive Ritual-Panels
+ * ============================================================================ */
+.oracle-ritual-panel {
+  flex-direction: column;
+  align-items: stretch !important;
+  gap: 0.85rem;
+  width: 100%;
+}
+
+.oracle-ritual-top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem 1.2rem;
+  align-items: flex-end;
+}
+
+.ic-ritual-box {
+  background: rgba(19, 18, 23, 0.85);
+  border: 1px solid rgba(201, 168, 106, 0.28);
+  border-radius: 10px;
+  padding: 0.85rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.ic-ritual-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  align-items: center;
+}
+
+.ic-ritual-status {
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.ic-ritual-slots {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 0.45rem;
+}
+
+.ic-slot {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.42rem 0.65rem;
+  border-radius: 7px;
+  background: rgba(11, 10, 14, 0.72);
+  border: 1px solid rgba(201, 168, 106, 0.16);
+  font-size: 0.82rem;
+}
+
+.ic-slot.filled {
+  border-color: rgba(201, 168, 106, 0.48);
+}
+
+.ic-slot.changing {
+  border-color: #e4c98e;
+  background: rgba(201, 168, 106, 0.09);
+}
+
+.ic-slot-num {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  min-width: 1.5rem;
+}
+
+.ic-bar-empty {
+  color: var(--text-muted);
+  font-style: italic;
+  flex: 1;
+}
+
+.ic-bar-yang {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--accent);
+  color: #0d0c10;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.ic-bar-yin {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex: 1;
+  color: #c76852;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.ic-bar-yin > span {
+  flex: 1;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+
+.ic-slot-lbl {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.ic-manual-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+  gap: 0.6rem;
+  padding: 0.75rem;
+  border-radius: 10px;
+  background: rgba(19, 18, 23, 0.82);
+  border: 1px solid rgba(201, 168, 106, 0.24);
+}
+
+.ic-manual-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.ic-manual-item label {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+/* --- Säule 3 (9B): Tarot/Lenormand Fächer, Keltisches Kreuz, Sand-Pad, Runen & Abjad --- */
+.tl-personal-details summary {
+  cursor: pointer;
+  font-size: 0.82rem;
+  color: var(--accent-bright);
+  padding: 0.3rem 0.55rem;
+  border: 1px dashed rgba(201, 168, 106, 0.35);
+  border-radius: 7px;
+}
+
+.tl-personal-inputs {
+  display: flex;
+  gap: 0.4rem;
+  margin-top: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.tl-card-fan {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.fan-card-back {
+  width: 38px;
+  height: 54px;
+  border-radius: 6px;
+  background: linear-gradient(155deg, #1b1824, #0d0c11);
+  border: 1px solid rgba(201, 168, 106, 0.42);
+  color: var(--accent);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  transition: transform 0.14s ease, border-color 0.14s ease;
+}
+
+.fan-card-back:hover:not(:disabled) {
+  transform: translateY(-4px);
+  border-color: var(--accent-bright);
+}
+
+.fan-card-back.picked {
+  background: rgba(201, 168, 106, 0.18);
+  border-color: #e4c98e;
+  color: #f2ece1;
+  font-weight: 700;
+}
+
+.fan-card-back:disabled:not(.picked) {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.tl-spread-board {
+  display: grid;
+  gap: 1rem;
+  margin-top: 0.85rem;
+}
+
+.tl-spread-board.single-board {
+  grid-template-columns: minmax(180px, 240px);
+  justify-content: center;
+}
+
+.tl-spread-board.row-board {
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+}
+
+.tl-spread-board.leno-nine-board {
+  grid-template-columns: repeat(3, minmax(145px, 1fr));
+}
+
+.tl-spread-board.leno-five-board {
+  grid-template-columns: repeat(3, minmax(145px, 1fr));
+  grid-template-areas:
+    ". l5t ."
+    "l5l l5c l5r"
+    ". l5b .";
+}
+.l5-top { grid-area: l5t; }
+.l5-left { grid-area: l5l; }
+.l5-center { grid-area: l5c; }
+.l5-right { grid-area: l5r; }
+.l5-bottom { grid-area: l5b; }
+
+.celtic-cross-board {
+  grid-template-columns: 2.2fr 1fr;
+  align-items: start;
+}
+
+.cc-cross-area {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(120px, 1fr));
+  grid-template-areas:
+    ". cct ."
+    "ccl ccc ccr"
+    ". ccb .";
+  gap: 0.75rem;
+  align-items: center;
+}
+.cc-top { grid-area: cct; }
+.cc-left { grid-area: ccl; }
+.cc-center { grid-area: ccc; display: flex; flex-direction: column; gap: 0.5rem; }
+.cc-right { grid-area: ccr; }
+.cc-bottom { grid-area: ccb; }
+
+.cc-staff-area {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(110px, 1fr));
+  gap: 0.65rem;
+}
+
+@media (max-width: 900px) {
+  .celtic-cross-board {
+    grid-template-columns: 1fr;
+  }
+  .tl-spread-board.leno-nine-board,
+  .tl-spread-board.leno-five-board {
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    grid-template-areas: none;
+  }
+  .l5-top, .l5-left, .l5-center, .l5-right, .l5-bottom { grid-area: auto; }
+}
+
+.oracle-card-tile {
+  background: rgba(15, 14, 19, 0.9);
+  border: 1px solid rgba(201, 168, 106, 0.3);
+  border-radius: 10px;
+  padding: 0.65rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.45rem;
+}
+
+.oracle-card-pos {
+  font-size: 0.74rem;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.oracle-card-img-wrap img {
+  width: 100%;
+  max-width: 145px;
+  border-radius: 6px;
+  border: 1px solid rgba(201, 168, 106, 0.4);
+  display: block;
+}
+
+.oracle-card-tile.cc-mini .oracle-card-img-wrap img {
+  max-width: 105px;
+}
+
+.oracle-card-img-wrap.is-reversed img {
+  transform: rotate(180deg);
+}
+
+.oracle-card-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  font-size: 0.84rem;
+}
+
+.leno-card-frame {
+  width: 100%;
+  max-width: 155px;
+  padding: 0.5rem;
+  border-radius: 8px;
+  background: #131217;
+  border: 1px solid rgba(201, 168, 106, 0.35);
+}
+
+.leno-card-top {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  color: var(--accent-bright);
+  margin-bottom: 0.3rem;
+}
+
+.leno-motif-svg {
+  width: 68px;
+  height: 68px;
+  display: block;
+  margin: 0 auto 0.25rem;
+}
+
+.leno-card-title {
+  font-family: var(--serif);
+  font-size: 0.96rem;
+  font-weight: 700;
+}
+
+.tl-personal-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 0.9rem;
+}
+
+.personal-arcana-card {
+  display: flex;
+  gap: 0.8rem;
+  align-items: flex-start;
+  padding: 0.75rem;
+  border-radius: 9px;
+  background: rgba(13, 12, 17, 0.85);
+  border: 1px solid rgba(201, 168, 106, 0.25);
+}
+
+.personal-arcana-card img {
+  width: 66px;
+  border-radius: 5px;
+  border: 1px solid rgba(201, 168, 106, 0.45);
+}
+
+.gm-sand-pad {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 0.65rem;
+}
+
+.gm-mother-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.55rem;
+  border-radius: 8px;
+  background: rgba(10, 9, 13, 0.7);
+  border: 1px solid rgba(201, 168, 106, 0.2);
+}
+
+.gm-mother-title {
+  font-size: 0.76rem;
+  font-family: var(--display);
+  color: var(--accent);
+}
+
+.gm-sand-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  padding: 0.35rem 0.55rem;
+  border-radius: 6px;
+  background: #141319;
+  border: 1px solid rgba(201, 168, 106, 0.16);
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.gm-sand-row.active {
+  border-color: var(--accent);
+  color: var(--accent-bright);
+}
+
+.gm-row-dots {
+  flex: 1;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  letter-spacing: 1px;
+}
+
+.og-stones-tray {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.38rem;
+}
+
+.rune-bag-stone {
+  width: 36px;
+  height: 40px;
+  border-radius: 10px 10px 8px 8px;
+  background: radial-gradient(circle at 35% 30%, #24212b, #100f14);
+  border: 1px solid rgba(201, 168, 106, 0.36);
+  color: var(--accent);
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.rune-bag-stone.picked {
+  border-color: #e4c98e;
+  background: rgba(201, 168, 106, 0.2);
+  color: #f2ece1;
+  font-weight: 700;
+}
+
+.rune-bag-stone:disabled:not(.picked) {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.og-drawn-stage {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 0.9rem;
+  margin-top: 0.85rem;
+}
+
+.drawn-sign-card {
+  padding: 0.9rem;
+  border-radius: 10px;
+  background: rgba(15, 14, 19, 0.9);
+  border: 1px solid rgba(201, 168, 106, 0.32);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.35rem;
+}
+
+.rune-stone-glyph {
+  font-size: 3.1rem;
+  line-height: 1.1;
+  color: #e4c98e;
+  margin: 0.35rem 0;
+}
+
+.rune-stone-glyph.reversed {
+  transform: rotate(180deg);
+  color: #c76852;
+}
+
+.ogham-stave-svg {
+  width: 74px;
+  height: 112px;
+}
+
+.ih-mosaic {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: flex-start;
+}
+
+.ih-letter-tile {
+  min-width: 96px;
+  padding: 0.5rem 0.65rem;
+  border-radius: 8px;
+  background: rgba(15, 14, 19, 0.9);
+  border: 1px solid var(--accent);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  text-align: center;
+}
+
+.ih-ar-char {
+  font-size: 1.75rem;
+  color: #f2ece1;
+  line-height: 1.15;
+}
+
+.ih-ar-val {
+  font-family: var(--mono);
+  font-size: 0.84rem;
+  color: #e4c98e;
+  font-weight: 700;
+}
+
+.ih-ar-name {
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+}
+
+.ih-ar-el {
+  font-size: 0.72rem;
+  font-weight: 600;
 }

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from datetime import datetime, timezone
 from typing import Any
 
@@ -261,4 +262,125 @@ def find_previous_syzygy_jd(jd_ut: float, flags: int = DEFAULT_SWE_FLAGS) -> dic
         "sun_longitude": sun_lon,
         "moon_longitude": moon_lon,
         "longitude": sun_lon if syz_type == "Neumond" else moon_lon,
+    }
+
+
+def circular_midpoint(lon_a: float, lon_b: float) -> float:
+    """Exakter Kürzeste-Bogen-Mittelpunkt zweier ekliptikaler Längen auf [0, 360)."""
+    a = float(lon_a) % 360.0
+    diff = signed_angle_diff(lon_b, a)
+    return (a + 0.5 * diff) % 360.0
+
+
+def spherical_geo_midpoint(
+    lat_a: float, lon_a: float, lat_b: float, lon_b: float
+) -> tuple[float, float]:
+    """Geographischer Großkreis-Mittelpunkt zweier Erdkoordinaten (für Davison-Horoskop)."""
+    lat1, lon1 = math.radians(float(lat_a)), math.radians(float(lon_a))
+    lat2, lon2 = math.radians(float(lat_b)), math.radians(float(lon_b))
+
+    x = (math.cos(lat1) * math.cos(lon1) + math.cos(lat2) * math.cos(lon2)) * 0.5
+    y = (math.cos(lat1) * math.sin(lon1) + math.cos(lat2) * math.sin(lon2)) * 0.5
+    z = (math.sin(lat1) + math.sin(lat2)) * 0.5
+
+    hyp = math.hypot(x, y)
+    if hyp < 1e-12 and abs(z) < 1e-12:
+        # Exakte Antipoden -> Fallback arithmetisch
+        return (round(0.5 * (lat_a + lat_b), 6), round(((lon_a + lon_b) * 0.5 + 180.0) % 360.0 - 180.0, 6))
+
+    mid_lat = math.degrees(math.atan2(z, hyp))
+    mid_lon = math.degrees(math.atan2(y, x))
+    return (round(mid_lat, 6), round(mid_lon, 6))
+
+
+def calc_equatorial_coords(
+    jd_ut: float,
+    swe_body: int,
+    flags: int = DEFAULT_SWE_FLAGS,
+) -> dict[str, float | bool]:
+    """Berechnet Rektaszension (RA), Deklination, wahre Ekliptikschiefe und Out-of-Bounds-Status."""
+    eq_flags = (flags & ~swe.FLG_HELCTR) | swe.FLG_EQUATORIAL
+    vals, _ = swe.calc_ut(float(jd_ut), int(swe_body), eq_flags)
+    nut, _ = swe.calc_ut(float(jd_ut), swe.ECL_NUT, 0)
+    ra_deg = float(vals[0]) % 360.0
+    decl_deg = float(vals[1])
+    obliquity = float(nut[0])
+    return {
+        "ra_deg": round(ra_deg, 6),
+        "decl_deg": round(decl_deg, 6),
+        "true_obliquity_deg": round(obliquity, 6),
+        "is_oob": abs(decl_deg) > obliquity,
+        "oob_excess_deg": round(max(0.0, abs(decl_deg) - obliquity), 4),
+    }
+
+
+_VOC_TARGET_PLANETS: tuple[tuple[str, str, int], ...] = (
+    ("sun", "Sonne", swe.SUN),
+    ("mercury", "Merkur", swe.MERCURY),
+    ("venus", "Venus", swe.VENUS),
+    ("mars", "Mars", swe.MARS),
+    ("jupiter", "Jupiter", swe.JUPITER),
+    ("saturn", "Saturn", swe.SATURN),
+)
+_VOC_ANGLES: tuple[tuple[float, str], ...] = (
+    (0.0, "Konjunktion"),
+    (60.0, "Sextil"),
+    (90.0, "Quadrat"),
+    (120.0, "Trigon"),
+    (180.0, "Opposition"),
+)
+_SIGN_NAMES_DE = (
+    "Widder", "Stier", "Zwillinge", "Krebs", "Löwe", "Jungfrau",
+    "Waage", "Skorpion", "Schütze", "Steinbock", "Wassermann", "Fische",
+)
+
+
+def calculate_void_of_course_moon(
+    jd_ut: float,
+    flags: int = DEFAULT_SWE_FLAGS,
+) -> dict[str, Any]:
+    """Prüft, ob der Mond zum Zeitpunkt `jd_ut` im Leerlauf (Void of Course) steht.
+
+    Klassische Definition: Der Mond bildet bis zum nächsten Zeichenwechsel keinen
+    exakten ptolemäischen Hauptaspekt (0°, 60°, 90°, 120°, 180°) mehr zu einem
+    der sechs klassischen Planeten (Sonne bis Saturn).
+    """
+    ingress = find_sign_ingress_jd(swe.MOON, float(jd_ut), flags=flags, max_days=3.5)
+    ingress_jd = float(ingress["jd_ut"])
+    cur_sign_idx = int(ingress["from_sign_index"]) % 12
+    next_sign_idx = int(ingress["to_sign_index"]) % 12
+    hours_to_ingress = max(0.0, (ingress_jd - float(jd_ut)) * 24.0)
+
+    earliest: dict[str, Any] | None = None
+    for p_key, p_name, swe_id in _VOC_TARGET_PLANETS:
+        for angle, asp_name in _VOC_ANGLES:
+            hit = find_next_exact_aspect_jd(
+                swe.MOON,
+                swe_id,
+                angle,
+                float(jd_ut),
+                ingress_jd,
+                flags=flags,
+                step_days=0.05,
+            )
+            if hit is not None and hit < ingress_jd:
+                if earliest is None or hit < earliest["jd_ut"]:
+                    earliest = {
+                        "planet_key": p_key,
+                        "planet_name": p_name,
+                        "aspect_name": asp_name,
+                        "angle": angle,
+                        "jd_ut": hit,
+                        "utc_iso": jd_to_utc_iso(hit),
+                        "hours_until": round((hit - float(jd_ut)) * 24.0, 2),
+                    }
+
+    return {
+        "is_void_of_course": earliest is None,
+        "moon_sign": _SIGN_NAMES_DE[cur_sign_idx],
+        "next_sign": _SIGN_NAMES_DE[next_sign_idx],
+        "next_ingress_jd": ingress_jd,
+        "next_ingress_utc": ingress["utc_iso"],
+        "hours_to_ingress": round(hours_to_ingress, 2),
+        "next_aspect": earliest,
     }

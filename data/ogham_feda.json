@@ -1,0 +1,37 @@
+{
+  "meta": {
+    "title": "Keltisches Ogham (20 Feda + 5 Forfeda)",
+    "note": "Das altirische Baum- & Kerbenalphabet der 4 Aicmí (Beithe, hÚatha, Muine, Ailme) ergänzt um die 5 späteren Forfeda."
+  },
+  "feda": [
+    { "index": 1,  "glyph": "ᚁ", "name": "Beith",    "tree": "Birke",       "aicme": "Beithe (B-Gruppe)", "side": "right",  "strokes": 1, "element": "Erde/Luft", "meaning": "Neuanfang, Reinigung, frischer erster Schritt nach dem Winter." },
+    { "index": 2,  "glyph": "ᚂ", "name": "Luis",     "tree": "Eberesche",   "aicme": "Beithe (B-Gruppe)", "side": "right",  "strokes": 2, "element": "Feuer",     "meaning": "Schutz vor Täuschung, wachsame Intuition, geistige Unterscheidung." },
+    { "index": 3,  "glyph": "ᚃ", "name": "Fearn",    "tree": "Erle",        "aicme": "Beithe (B-Gruppe)", "side": "right",  "strokes": 3, "element": "Wasser",    "meaning": "Wehrhafte Standfestigkeit am Übergang, Mut und Brückenbau." },
+    { "index": 4,  "glyph": "ᚄ", "name": "Saille",   "tree": "Weide",       "aicme": "Beithe (B-Gruppe)", "side": "right",  "strokes": 4, "element": "Wasser",    "meaning": "Mond-Rhythmus, Geschmeidigkeit, Träume und emotionale Heilung." },
+    { "index": 5,  "glyph": "ᚅ", "name": "Nion",     "tree": "Esche",       "aicme": "Beithe (B-Gruppe)", "side": "right",  "strokes": 5, "element": "Luft/Welt", "meaning": "Vernetzung zwischen Innen und Außen, weitreichende Konsequenzen." },
+
+    { "index": 6,  "glyph": "ᚆ", "name": "Úath",     "tree": "Weißdorn",    "aicme": "hÚatha (H-Gruppe)", "side": "left",   "strokes": 1, "element": "Feuer",     "meaning": "Schwellenprüfung, gesunde Grenzen, Schutz und Reinigung." },
+    { "index": 7,  "glyph": "ᚇ", "name": "Dair",     "tree": "Eiche",       "aicme": "hÚatha (H-Gruppe)", "side": "left",   "strokes": 2, "element": "Erde/Feuer","meaning": "Unerschütterliche Stärke, Tür zur Wahrheit, Würde und Ausdauer." },
+    { "index": 8,  "glyph": "ᚈ", "name": "Tinne",    "tree": "Stechpalme",  "aicme": "hÚatha (H-Gruppe)", "side": "left",   "strokes": 3, "element": "Feuer",     "meaning": "Gerechter Kampf, Ausgleich im Konflikt, entschlossener Schutz." },
+    { "index": 9,  "glyph": "ᚉ", "name": "Coll",     "tree": "Hasel",       "aicme": "hÚatha (H-Gruppe)", "side": "left",   "strokes": 4, "element": "Luft",      "meaning": "Konzentrierte Weisheit, dichterische Eingebung und Geistesblitz." },
+    { "index": 10, "glyph": "ᚊ", "name": "Quert",    "tree": "Apfelbaum",   "aicme": "hÚatha (H-Gruppe)", "side": "left",   "strokes": 5, "element": "Wasser",    "meaning": "Herzenswahl, Schönheit, Unsterblichkeit der Seele und Heilung." },
+
+    { "index": 11, "glyph": "ᚋ", "name": "Muin",     "tree": "Weinrebe",    "aicme": "Muine (M-Gruppe)",  "side": "across", "strokes": 1, "element": "Wasser",    "meaning": "Reife Ernte, Wahrheit im Rausch der Fülle, innere Vision." },
+    { "index": 12, "glyph": "ᚌ", "name": "Gort",     "tree": "Efeu",        "aicme": "Muine (M-Gruppe)",  "side": "across", "strokes": 2, "element": "Erde",      "meaning": "Beharrliches Weiterwachsen trotz Mauern, Spiralweg des Lebens." },
+    { "index": 13, "glyph": "ᚍ", "name": "nGéadal",  "tree": "Schilfrohr",  "aicme": "Muine (M-Gruppe)",  "side": "across", "strokes": 3, "element": "Luft/Wasser","meaning": "Direkte Ausrichtung, Heilung durch Rhythmus, klarer Schnitt." },
+    { "index": 14, "glyph": "ᚎ", "name": "Straif",   "tree": "Schwarzdorn", "aicme": "Muine (M-Gruppe)",  "side": "across", "strokes": 4, "element": "Feuer/Erde","meaning": "Unvermeidliche Konfrontation, Strenge, tiefe schicksalhafte Wende." },
+    { "index": 15, "glyph": "ᚏ", "name": "Ruis",     "tree": "Holunder",    "aicme": "Muine (M-Gruppe)",  "side": "across", "strokes": 5, "element": "Wasser",    "meaning": "Ende des Zyklus, Wandlung und weiser Übergang ins Neue." },
+
+    { "index": 16, "glyph": "ᚐ", "name": "Ailm",     "tree": "Tanne",       "aicme": "Ailme (Vokale)",    "side": "notch",  "strokes": 1, "element": "Luft",      "meaning": "Klarer Weitblick von oben, frischer Atem, neue Perspektive." },
+    { "index": 17, "glyph": "ᚑ", "name": "Onn",      "tree": "Stechginster","aicme": "Ailme (Vokale)",    "side": "notch",  "strokes": 2, "element": "Feuer",     "meaning": "Sammelnde Strahlkraft, Ausstrahlung, Reise und Energie-Schub." },
+    { "index": 18, "glyph": "ᚒ", "name": "Úr",       "tree": "Heidekraut",  "aicme": "Ailme (Vokale)",    "side": "notch",  "strokes": 3, "element": "Erde",      "meaning": "Heilung, Empfänglichkeit, Sanftmut und stille Erdverbundenheit." },
+    { "index": 19, "glyph": "ᚓ", "name": "Eadhadh",  "tree": "Espe",        "aicme": "Ailme (Vokale)",    "side": "notch",  "strokes": 4, "element": "Luft",      "meaning": "Überwinden von Furcht, feine Wahrnehmung und Ausdauer im Wind." },
+    { "index": 20, "glyph": "ᚔ", "name": "Iodhadh",  "tree": "Eibe",        "aicme": "Ailme (Vokale)",    "side": "notch",  "strokes": 5, "element": "Erde/Geist", "meaning": "Ewige Erneuerung, Ahnenweisheit, Tiefe über die Zeit hinaus." },
+
+    { "index": 21, "glyph": "ᚕ", "name": "Éabhadh",  "tree": "Espe/Hain",   "aicme": "Forfeda (Zusatz)",  "side": "forfed", "strokes": 1, "element": "Luft",      "meaning": "Heilender Rat, Schutz in der Gemeinschaft, Ausgleich." },
+    { "index": 22, "glyph": "ᚖ", "name": "Ór",       "tree": "Pfaffenhütchen","aicme": "Forfeda (Zusatz)","side": "forfed", "strokes": 2, "element": "Feuer",     "meaning": "Goldene Einsicht, Freude, innerer Wert und Großzügigkeit." },
+    { "index": 23, "glyph": "ᚗ", "name": "Uilleann", "tree": "Geißblatt",   "aicme": "Forfeda (Zusatz)",  "side": "forfed", "strokes": 3, "element": "Wasser",    "meaning": "Anziehung, verborgenes Geheimnis, süße Verflechtung." },
+    { "index": 24, "glyph": "ᚘ", "name": "Iphín",    "tree": "Stachelbeere","aicme": "Forfeda (Zusatz)",  "side": "forfed", "strokes": 4, "element": "Erde",      "meaning": "Süßes inmitten von Dornen — unerwarteter Gewinn durch Achtsamkeit." },
+    { "index": 25, "glyph": "ᚙ", "name": "Eamhancholl","tree": "Zwillingshasel","aicme": "Forfeda (Zusatz)","side": "forfed", "strokes": 5, "element": "Geist",     "meaning": "Synthese, Spiegelung, Auflösung von Gegensätzen und tiefes Verständnis." }
+  ]
+}

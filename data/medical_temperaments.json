@@ -1,0 +1,51 @@
+{
+  "disclaimer": "Historisch-traditionelle Temperamentenlehre und Zeichen-Melothesia nach Galen, Claudius Ptolemäus und William Lilly — rein kulturgeschichtliche Perspektive, ersetzt keine medizinische Diagnostik oder Beratung.",
+  "temperaments": {
+    "Sanguinisch": {
+      "element": "Luft",
+      "qualities": "Warm & Feucht",
+      "humor": "Blut (Sanguis)",
+      "planet_ruler": "Jupiter",
+      "traits": "Lebhaft, kontaktfreudig, optimistisch, geistig beweglich, begeisterungsfähig und verbindend.",
+      "balance_tip": "Fokus halten, Überreizung ausgleichen und Wärme in beständige Formen lenken."
+    },
+    "Cholerisch": {
+      "element": "Feuer",
+      "qualities": "Warm & Trocken",
+      "humor": "Gelbe Galle (Cholera)",
+      "planet_ruler": "Mars / Sonne",
+      "traits": "Willensstark, entschlossen, direkt, tatkräftig, mutig und von innerem Feuer angetrieben.",
+      "balance_tip": "Ruheinseln einplanen, Geduld kultivieren und Hitze in konstruktive Schöpfung kanalisieren."
+    },
+    "Melancholisch": {
+      "element": "Erde",
+      "qualities": "Kalt & Trocken",
+      "humor": "Schwarze Galle (Melancholia)",
+      "planet_ruler": "Saturn",
+      "traits": "Tiefgründig, sorgfältig, analytisch, verlässlich, strukturiert und feinfühlig für Nuancen.",
+      "balance_tip": "Leichtigkeit, Licht, Bewegung und wärmenden Austausch bewusst in den Alltag einladen."
+    },
+    "Phlegmatisch": {
+      "element": "Wasser",
+      "qualities": "Kalt & Feucht",
+      "humor": "Schleim / Lymphe (Phlegma)",
+      "planet_ruler": "Mond / Venus",
+      "traits": "Ruhig, empathisch, ausgleichend, beharrlich, tief empfindend und regenerativ.",
+      "balance_tip": "Aktive Impulse setzen, klare Grenzen ziehen und innere Trägheit sanft in Fluss bringen."
+    }
+  },
+  "melothesia": [
+    {"sign": "Widder", "body_area": "Kopf, Gesicht, Stirn & Antriebskraft", "planet": "Mars"},
+    {"sign": "Stier", "body_area": "Hals, Nacken, Kehlkopf & Schilddrüse", "planet": "Venus"},
+    {"sign": "Zwillinge", "body_area": "Schultern, Arme, Hände, Bronchien & Nervenleitbahnen", "planet": "Merkur"},
+    {"sign": "Krebs", "body_area": "Brustkorb, Magen, Rippen & Flüssigkeitshaushalt", "planet": "Mond"},
+    {"sign": "Löwe", "body_area": "Herz, Kreislauf, oberer Rücken & Wirbelsäule", "planet": "Sonne"},
+    {"sign": "Jungfrau", "body_area": "Verdauungstrakt, Darm, Milz & Stoffwechsel-Ordnung", "planet": "Merkur"},
+    {"sign": "Waage", "body_area": "Nieren, Lendenwirbel, Säure-Basen-Balance & Haut", "planet": "Venus"},
+    {"sign": "Skorpion", "body_area": "Becken, Fortpflanzungs- & Ausscheidungsorgane", "planet": "Mars / Pluto"},
+    {"sign": "Schütze", "body_area": "Hüften, Oberschenkel, Ischias & Leber", "planet": "Jupiter"},
+    {"sign": "Steinbock", "body_area": "Knie, Gelenke, Knochenbau, Zähne & Hautbarriere", "planet": "Saturn"},
+    {"sign": "Wassermann", "body_area": "Unterschenkel, Knöchel, Venen & Bio-Rhythmus", "planet": "Saturn / Uranus"},
+    {"sign": "Fische", "body_area": "Füße, Zehen, Lymphsystem & feinstoffliche Abwehr", "planet": "Jupiter / Neptun"}
+  ]
+}

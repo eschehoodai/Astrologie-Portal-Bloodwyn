@@ -3056,6 +3056,1725 @@ window.PortalModules = (() => {
       .join("");
   }
 
+  /* ============================================================================
+   * PROFI-WERKSTATT 1: TRANSITE & LIVE-HIMMEL
+   * ============================================================================ */
+  function renderTransits(payload) {
+    const tr = payload.transits;
+    const inp = payload.input || {};
+    const voc = tr.void_of_course_moon || {};
+    const strong = tr.aspect_summary?.strongest_aspect;
+    const retros = tr.retrogrades || [];
+
+    document.getElementById("tr-heading").textContent = inp.name
+      ? `Transite & Live-Himmel für ${inp.name}`
+      : "Transite & Live-Himmel";
+    document.getElementById("tr-subheading").textContent =
+      `Transit-Zeitpunkt: ${tr.transit_utc_iso.replace("T", " ").slice(0, 16)} UTC · ${tr.house_system_name}`;
+
+    const pills = [
+      `${tr.cross_aspects.length} aktive Transite`,
+      `${retros.length} rückläufig/stationär`,
+      voc.is_void_of_course ? "Mond im Leerlauf (VoC)" : "Mond aktiv",
+    ];
+    document.getElementById("tr-pills").innerHTML = pills.map((p) => `<span class="axis-badge">${esc(p)}</span>`).join("");
+
+    const strongTitle = strong
+      ? `${strong.outer_symbol} ${strong.outer_name} ${strong.symbol} ${strong.inner_symbol} ${strong.inner_name}`
+      : "Ruhige Transitlage";
+    const strongSub = strong
+      ? `${strong.name} · Orbis ${strong.orb}° (${strong.motion === "applying" ? "applikativ" : strong.motion === "exact" ? "exakt" : "separativ"})`
+      : "Aktuell keine engen Hauptaspekte im Transit-Orbis.";
+
+    const retroHtml = retros.length
+      ? retros.map((r) => `${esc(r.symbol)} ${esc(r.name)} <small>(${esc(r.status)}, Haus ${r.natal_house})</small>`).join(" · ")
+      : "Alle Hauptplaneten laufen direktläufig.";
+
+    const vocText = voc.is_void_of_course
+      ? `Leerlauf im ${voc.moon_sign} bis ${voc.next_sign} (noch ${voc.hours_to_ingress} h) — ideal für Abschluss & Reflexion.`
+      : voc.next_aspect
+      ? `Aktiv im ${voc.moon_sign}: nächster Aspekt ${voc.next_aspect.aspect_name} zu ${voc.next_aspect.planet_name} in ${voc.next_aspect.hours_until} h.`
+      : `Aktiv im ${voc.moon_sign} (Zeichenwechsel in ${voc.hours_to_ingress} h).`;
+
+    document.getElementById("tr-hero-grid").innerHTML = `
+      <div class="pillar-card">
+        <div class="pillar-top"><h3>Stärkster Auslöser</h3><span class="pillar-badge">Transit</span></div>
+        <div class="pillar-pos">${esc(strongTitle)}</div>
+        <p>${esc(strongSub)}</p>
+      </div>
+      <div class="pillar-card">
+        <div class="pillar-top"><h3>Void-of-Course-Mond</h3><span class="pillar-badge">${voc.is_void_of_course ? "VoC" : "Aktiv"}</span></div>
+        <div class="pillar-pos">${esc(voc.moon_sign || "")} → ${esc(voc.next_sign || "")}</div>
+        <p>${esc(vocText)}</p>
+      </div>
+      <div class="pillar-card">
+        <div class="pillar-top"><h3>Rückläufigkeiten</h3><span class="pillar-badge">${retros.length}</span></div>
+        <div class="pillar-pos">Planeten-Laufstatus</div>
+        <p>${retroHtml}</p>
+      </div>
+    `;
+
+    if (typeof window.renderBiWheelRadix === "function") {
+      window.renderBiWheelRadix(
+        document.getElementById("tr-biwheel-svg"),
+        tr.natal_chart,
+        tr.transit_chart,
+        tr.cross_aspects,
+        { innerLabel: "Natal", outerLabel: "Transit" }
+      );
+    }
+
+    const tbody = document.getElementById("tr-aspects-body");
+    tbody.innerHTML = tr.cross_aspects.length
+      ? tr.cross_aspects
+          .slice(0, 28)
+          .map(
+            (a) => `
+            <tr>
+              <td><strong>${esc(a.outer_symbol)} ${esc(a.outer_name)}</strong></td>
+              <td><span class="profi-chip ${esc(a.nature)}">${esc(a.symbol)} ${esc(a.name)}</span></td>
+              <td>${esc(a.inner_symbol)} ${esc(a.inner_name)}</td>
+              <td>${a.orb.toFixed(2)}°</td>
+              <td>${a.motion === "exact" ? "Exakt" : a.motion === "applying" ? "Applikativ" : "Separativ"}</td>
+            </tr>`
+          )
+          .join("")
+      : `<tr><td colspan="5" class="muted">Keine engen Transit-Hauptaspekte zu diesem Zeitpunkt.</td></tr>`;
+
+    document.getElementById("tr-houses-list").innerHTML = tr.transit_planets_in_natal_houses
+      .map(
+        (p) => `
+        <div class="profi-row-card">
+          <div>
+            <strong>${esc(p.symbol)} ${esc(p.name)}</strong> ${p.is_retrograde ? '<span class="profi-chip voc">R</span>' : ""}
+            <span class="muted"> · ${esc(p.formatted)}</span>
+            <div class="profi-row-sub">${esc(p.natal_house_theme)}</div>
+          </div>
+          <span class="profi-chip">Natal-Haus ${p.natal_house}</span>
+        </div>`
+      )
+      .join("");
+
+    document.getElementById("tr-timeline-heading").textContent = `Exakte Auslöser (${tr.timeline_days}-Tage-Vorschau)`;
+    document.getElementById("tr-timeline-list").innerHTML = tr.timeline.length
+      ? tr.timeline
+          .map(
+            (e) => `
+            <div class="profi-row-card">
+              <div>
+                <strong>${esc(e.transit_symbol)} ${esc(e.transit_name)} ${esc(e.aspect_symbol)} ${esc(e.natal_symbol)} ${esc(e.natal_name)}</strong>
+                <div class="profi-row-sub">${esc(e.utc_iso.replace("T", " ").slice(0, 16))} UTC · ${esc(e.position)}</div>
+              </div>
+              <span class="profi-chip ${esc(e.nature)}">+${e.days_from_now.toFixed(1)} d</span>
+            </div>`
+          )
+          .join("")
+      : `<div class="muted">Keine exakten Hauptaspekte im gewählten Fenster.</div>`;
+  }
+
+  /* ============================================================================
+   * PROFI-WERKSTATT 2: PROGRESSIONEN, SONNENBOGEN & RETURNS
+   * ============================================================================ */
+  function renderProgressions(payload) {
+    const pr = payload.progressions;
+    const inp = payload.input || {};
+    const sec = pr.secondary_progressions;
+    const sa = pr.solar_arc;
+    const sr = pr.solar_return;
+    const lr = pr.lunar_return;
+    const mp = sec.moon_phase;
+
+    document.getElementById("pr-heading").textContent = inp.name
+      ? `Progressionen & Returns für ${inp.name}`
+      : "Progressionen, Sonnenbogen & Returns";
+    document.getElementById("pr-subheading").textContent =
+      `Stichtag: ${pr.target_utc_iso.slice(0, 10)} · Lebensalter ${pr.age_years.toFixed(2)} Jahre · Sonnenbogen ${sa.arc_degrees.toFixed(2)}°`;
+
+    const pills = [
+      `Alter ${pr.age_years.toFixed(1)} J.`,
+      `Sonnenbogen ${sa.arc_degrees.toFixed(2)}°`,
+      `SR ${sr.year}: ${sr.location_label}`,
+    ];
+    document.getElementById("pr-pills").innerHTML = pills.map((p) => `<span class="axis-badge">${esc(p)}</span>`).join("");
+
+    document.getElementById("pr-hero-grid").innerHTML = `
+      <div class="pillar-card">
+        <div class="pillar-top"><h3>Progressive Mondphase</h3><span class="pillar-badge">${mp.elongation_deg}°</span></div>
+        <div class="pillar-pos">${esc(mp.phase_name)}</div>
+        <p>${esc(mp.theme)}</p>
+      </div>
+      <div class="pillar-card">
+        <div class="pillar-top"><h3>Sonnenbogen (Solar Arc)</h3><span class="pillar-badge">${sa.cross_aspects.length} Aspekte</span></div>
+        <div class="pillar-pos">+${sa.arc_degrees.toFixed(2)}° auf alle Faktoren</div>
+        <p>Sekundär-Ephemeridendatum: ${esc(sec.progressed_ephemeris_utc.slice(0, 10))}</p>
+      </div>
+      <div class="pillar-card">
+        <div class="pillar-top"><h3>Solar Return ${sr.year}</h3><span class="pillar-badge">${esc(sr.location_label)}</span></div>
+        <div class="pillar-pos">AC ${esc(sr.angles.AC.formatted)} · Sonne H${sr.sr_sun_house}</div>
+        <p>Exakt: ${esc(sr.exact_utc_iso.replace("T", " ").slice(0, 16))} UTC · SR-AC im Natal-Haus ${sr.sr_ac_in_natal_house}</p>
+      </div>
+    `;
+
+    if (typeof window.renderBiWheelRadix === "function") {
+      window.renderBiWheelRadix(
+        document.getElementById("pr-biwheel-svg"),
+        pr.natal_chart,
+        sec.chart,
+        sec.cross_aspects,
+        { innerLabel: "Natal", outerLabel: "Sekundärprogressiv" }
+      );
+    }
+
+    // Tab 1: Sekundärprogressionen
+    const secRows = sec.planets
+      .map(
+        (p) => `
+        <div class="profi-row-card">
+          <div>
+            <strong>${esc(p.symbol)} ${esc(p.name)}</strong> · ${esc(p.formatted)}
+            ${p.sign_changed ? '<span class="profi-chip voc">Zeichenwechsel</span>' : ""}
+            ${p.motion_changed ? '<span class="profi-chip spannend">Richtungswechsel</span>' : ""}
+            <div class="profi-row-sub">Natal: ${esc(p.natal_formatted)} → Prog. in Natal-Haus ${p.natal_house}</div>
+          </div>
+          <span class="profi-chip">Haus ${p.natal_house}</span>
+        </div>`
+      )
+      .join("");
+    const secAspRows = sec.cross_aspects.length
+      ? sec.cross_aspects
+          .slice(0, 12)
+          .map(
+            (a) => `
+            <div class="profi-row-card">
+              <div><strong>Prog. ${esc(a.outer_symbol)} ${esc(a.outer_name)} ${esc(a.symbol)} Natal ${esc(a.inner_symbol)} ${esc(a.inner_name)}</strong></div>
+              <span class="profi-chip ${esc(a.nature)}">${esc(a.name)} · ${a.orb.toFixed(2)}°</span>
+            </div>`
+          )
+          .join("")
+      : `<div class="muted">Aktuell keine engen sekundärprogressiven Hauptaspekte.</div>`;
+    document.getElementById("pr-tab-secondary").innerHTML = `
+      <h3 style="margin:0 0 0.5rem;font-size:0.95rem;">Aktive Progressiv-zu-Natal-Aspekte</h3>
+      <div class="profi-compact-list" style="max-height:210px;margin-bottom:0.85rem;">${secAspRows}</div>
+      <h3 style="margin:0 0 0.5rem;font-size:0.95rem;">Sekundärprogressive Planetenstände</h3>
+      <div class="profi-compact-list" style="max-height:250px;">${secRows}</div>
+    `;
+
+    // Tab 2: Sonnenbogen
+    const saAspHtml = sa.cross_aspects.length
+      ? sa.cross_aspects
+          .map(
+            (a) => `
+            <div class="profi-row-card">
+              <div><strong>SA ${esc(a.outer_symbol)} ${esc(a.outer_name)} ${esc(a.symbol)} Natal ${esc(a.inner_symbol)} ${esc(a.inner_name)}</strong></div>
+              <span class="profi-chip ${esc(a.nature)}">${esc(a.name)} · ${a.orb.toFixed(2)}°</span>
+            </div>`
+          )
+          .join("")
+      : `<div class="muted">Keine exakten Sonnenbogen-Aspekte innerhalb von 1,2° Orbis.</div>`;
+    const saPtsHtml = sa.points
+      .map(
+        (p) => `
+        <div class="profi-row-card">
+          <div><strong>SA ${esc(p.symbol)} ${esc(p.name)}</strong> · ${esc(p.formatted)}<div class="profi-row-sub">Natal: ${esc(p.natal_formatted)}</div></div>
+          <span class="profi-chip">Natal-Haus ${p.natal_house}</span>
+        </div>`
+      )
+      .join("");
+    document.getElementById("pr-tab-solar_arc").innerHTML = `
+      <h3 style="margin:0 0 0.5rem;font-size:0.95rem;">Aktive Sonnenbogen-Auslöser (Orbis ≤ 1,2°)</h3>
+      <div class="profi-compact-list" style="max-height:210px;margin-bottom:0.85rem;">${saAspHtml}</div>
+      <h3 style="margin:0 0 0.5rem;font-size:0.95rem;">Alle dirigierten Positionen (+${sa.arc_degrees.toFixed(2)}°)</h3>
+      <div class="profi-compact-list" style="max-height:250px;">${saPtsHtml}</div>
+    `;
+
+    // Tab 3: Solar Return & Lunar Return
+    const srPlHtml = sr.planets
+      .map(
+        (p) => `
+        <div class="profi-row-card">
+          <div><strong>${esc(p.symbol)} ${esc(p.name)}</strong> · ${esc(p.formatted)}</div>
+          <span class="profi-chip">SR-Haus ${p.interpretation_house}</span>
+        </div>`
+      )
+      .join("");
+    document.getElementById("pr-tab-returns").innerHTML = `
+      <div class="profi-row-card" style="margin-bottom:0.65rem;">
+        <div>
+          <strong>Solar Return ${sr.year} (${esc(sr.location_label)})</strong>
+          <div class="profi-row-sub">Exakt: ${esc(sr.exact_utc_iso.replace("T", " ").slice(0, 16))} UTC · AC ${esc(sr.angles.AC.formatted)} · MC ${esc(sr.angles.MC.formatted)}</div>
+        </div>
+        <span class="profi-chip">Sonne Haus ${sr.sr_sun_house}</span>
+      </div>
+      <div class="profi-row-card" style="margin-bottom:0.85rem;">
+        <div>
+          <strong>Aktiver Lunar Return (Mondmonat)</strong>
+          <div class="profi-row-sub">Start: ${esc(lr.exact_utc_iso.replace("T", " ").slice(0, 16))} UTC · Nächster: ${esc(lr.next_lunar_return_utc.slice(0, 10))} · AC ${esc(lr.angles.AC.formatted)}</div>
+        </div>
+        <span class="profi-chip">Mond Haus ${lr.lr_moon_house}</span>
+      </div>
+      <h3 style="margin:0 0 0.5rem;font-size:0.95rem;">Solar-Return-Planeten</h3>
+      <div class="profi-compact-list" style="max-height:300px;">${srPlHtml}</div>
+    `;
+  }
+
+  /* ============================================================================
+   * PROFI-WERKSTATT 3: PARTNERSCHAFT (SYNASTRIE, KOMPOSIT & DAVISON)
+   * ============================================================================ */
+  function renderSynastry(payload) {
+    const sy = payload.synastry;
+    const pa = sy.person_a;
+    const pb = sy.person_b;
+    const syn = sy.synastry;
+    const comp = sy.composite;
+    const dav = sy.davison;
+
+    document.getElementById("syn-heading").textContent = `Partnerschaft: ${pa.name} & ${pb.name}`;
+    document.getElementById("syn-subheading").textContent =
+      `${syn.total_aspects} Synastrie-Kreuzaspekte · Komposit-AC ${comp.angles.AC.sign} · Davison-Mitte ${dav.utc_iso.slice(0, 10)}`;
+
+    document.getElementById("syn-pills").innerHTML = [
+      `${syn.total_aspects} Kreuzaspekte`,
+      `Komposit-AC: ${comp.angles.AC.sign}`,
+      `Davison-AC: ${dav.angles.AC.sign}`,
+    ]
+      .map((t) => `<span class="axis-badge">${esc(t)}</span>`)
+      .join("");
+
+    document.getElementById("syn-hero-grid").innerHTML = `
+      <div class="pillar-card">
+        <div class="pillar-top"><h3>${esc(pa.name)}</h3><span class="pillar-badge">Innenring A</span></div>
+        <div class="pillar-pos">☉ ${esc(pa.sun_sign)} · ☽ ${esc(pa.moon_sign)} · AC ${esc(pa.ac_sign)}</div>
+        <p>${esc(pa.location || pa.utc_iso.slice(0, 10))}</p>
+      </div>
+      <div class="pillar-card">
+        <div class="pillar-top"><h3>${esc(pb.name)}</h3><span class="pillar-badge">Außenring B</span></div>
+        <div class="pillar-pos">☉ ${esc(pb.sun_sign)} · ☽ ${esc(pb.moon_sign)} · AC ${esc(pb.ac_sign)}</div>
+        <p>${esc(pb.location || pb.utc_iso.slice(0, 10))}</p>
+      </div>
+      <div class="pillar-card">
+        <div class="pillar-top"><h3>Gemeinsames „Wir“</h3><span class="pillar-badge">Komposit &amp; Davison</span></div>
+        <div class="pillar-pos">Komposit AC ${esc(comp.angles.AC.formatted)}</div>
+        <p>Davison (${esc(dav.utc_iso.slice(0, 10))}): AC ${esc(dav.angles.AC.formatted)} · MC ${esc(dav.angles.MC.formatted)}</p>
+      </div>
+    `;
+
+    document.getElementById("syn-dimensions-grid").innerHTML = (syn.dimensions || [])
+      .map(
+        (d) => `
+        <div class="resonance-card">
+          <div class="resonance-top">
+            <span>${esc(d.label)}</span>
+            <strong class="resonance-score">${d.score}</strong>
+          </div>
+          <div class="resonance-track"><div class="resonance-fill ${d.key === "dynamics" ? "dynamics" : ""}" style="width:${d.score}%"></div></div>
+          <div class="profi-row-sub">${esc(d.description)}</div>
+        </div>`
+      )
+      .join("");
+
+    document.getElementById("syn-wheel-sub").textContent = `Innenring: ${pa.name} · Außenring: ${pb.name}`;
+    document.getElementById("syn-leg-a").textContent = pa.name;
+    document.getElementById("syn-leg-b").textContent = pb.name;
+
+    if (typeof window.renderBiWheelRadix === "function") {
+      window.renderBiWheelRadix(
+        document.getElementById("syn-biwheel-svg"),
+        sy.chart_a,
+        sy.chart_b,
+        syn.cross_aspects,
+        { innerLabel: pa.name, outerLabel: pb.name }
+      );
+    }
+
+    // Tab 1: Synastrie-Kreuzaspekte
+    document.getElementById("syn-tab-synastry").innerHTML = `
+      <div class="profi-compact-list">
+        ${syn.cross_aspects
+          .slice(0, 30)
+          .map(
+            (a) => `
+            <div class="profi-row-card">
+              <div>
+                <strong>${esc(pb.name)} ${esc(a.outer_symbol)} ${esc(a.outer_name)} ${esc(a.symbol)} ${esc(pa.name)} ${esc(a.inner_symbol)} ${esc(a.inner_name)}</strong>
+                <div class="profi-row-sub">${esc(a.name)} · Stärke ${a.strength}%</div>
+              </div>
+              <span class="profi-chip ${esc(a.nature)}">${a.orb.toFixed(2)}°</span>
+            </div>`
+          )
+          .join("")}
+      </div>`;
+
+    // Tab 2: Komposit
+    document.getElementById("syn-tab-composite").innerHTML = `
+      <p class="muted" style="margin:0 0 0.65rem;font-size:0.8rem;">${esc(comp.method)} · AC ${esc(comp.angles.AC.formatted)} · MC ${esc(comp.angles.MC.formatted)}</p>
+      <div class="profi-compact-list">
+        ${comp.planets
+          .map(
+            (p) => `
+            <div class="profi-row-card">
+              <div><strong>${esc(p.symbol)} ${esc(p.name)}</strong> · ${esc(p.formatted)}</div>
+              <span class="profi-chip">Komposit-Haus ${p.interpretation_house}</span>
+            </div>`
+          )
+          .join("")}
+      </div>`;
+
+    // Tab 3: Davison
+    document.getElementById("syn-tab-davison").innerHTML = `
+      <p class="muted" style="margin:0 0 0.65rem;font-size:0.8rem;">Raum-Zeit-Mitte: ${esc(dav.utc_iso.replace("T", " ").slice(0, 16))} UTC · (${dav.latitude.toFixed(2)}°, ${dav.longitude.toFixed(2)}°) · AC ${esc(dav.angles.AC.formatted)}</p>
+      <div class="profi-compact-list">
+        ${dav.planets
+          .map(
+            (p) => `
+            <div class="profi-row-card">
+              <div><strong>${esc(p.symbol)} ${esc(p.name)}</strong> · ${esc(p.formatted)}</div>
+              <span class="profi-chip">Davison-Haus ${p.interpretation_house}</span>
+            </div>`
+          )
+          .join("")}
+      </div>`;
+
+    // Haus-Overlays
+    const renderOv = (title, list) => `
+      <div>
+        <h3 style="margin:0 0 0.55rem;font-size:0.95rem;">${esc(title)}</h3>
+        <div class="profi-compact-list" style="max-height:300px;">
+          ${list
+            .map(
+              (o) => `
+              <div class="profi-row-card">
+                <div><strong>${esc(o.symbol)} ${esc(o.name)}</strong> <span class="muted">(${esc(o.formatted)})</span><div class="profi-row-sub">${esc(o.theme)}</div></div>
+                <span class="profi-chip">Haus ${o.target_house}</span>
+              </div>`
+            )
+            .join("")}
+        </div>
+      </div>`;
+    document.getElementById("syn-overlays-grid").innerHTML =
+      renderOv(`${pb.name}s Planeten in ${pa.name}s Häusern`, syn.overlays_b_in_a) +
+      renderOv(`${pa.name}s Planeten in ${pb.name}s Häusern`, syn.overlays_a_in_b);
+  }
+
+  /* ============================================================================
+   * PROFI-WERKSTATT 4: ASTROKARTOGRAPHIE & PARANS (INTERAKTIVE SVG-WELTKARTE)
+   * ============================================================================ */
+  let acgHiddenPlanets = new Set();
+
+  function drawAstrocartographyMap(acg) {
+    const svg = document.getElementById("acg-world-svg");
+    if (!svg) return;
+    svg.innerHTML = "";
+
+    const W = 960;
+    const H = 480;
+    const projX = (lon) => ((lon + 180) / 360) * W;
+    const projY = (lat) => ((90 - lat) / 180) * H;
+
+    // Gradnetz (Meridiane alle 30°, Breitenkreise alle 30° inkl. Äquator & Wendekreise)
+    for (let lon = -150; lon <= 150; lon += 30) {
+      const x = projX(lon);
+      svg.appendChild(svgEl("line", { x1: x, y1: 0, x2: x, y2: H, stroke: "rgba(201,168,106,0.11)", "stroke-width": lon === 0 ? 1.1 : 0.7 }));
+    }
+    for (let lat = -60; lat <= 60; lat += 30) {
+      const y = projY(lat);
+      svg.appendChild(svgEl("line", { x1: 0, y1: y, x2: W, y2: y, stroke: lat === 0 ? "rgba(201,168,106,0.28)" : "rgba(201,168,106,0.11)", "stroke-width": lat === 0 ? 1.2 : 0.7 }));
+    }
+
+    // Kontinente aus world_map_simplified.json
+    (acg.world_map || []).forEach((poly) => {
+      const pts = (poly.points || []).map(([lon, lat]) => `${projX(lon).toFixed(1)},${projY(lat).toFixed(1)}`).join(" ");
+      svg.appendChild(
+        svgEl("polygon", {
+          points: pts,
+          fill: "rgba(201,168,106,0.13)",
+          stroke: "rgba(201,168,106,0.36)",
+          "stroke-width": 0.9,
+        })
+      );
+    });
+
+    // Planetenlinien (MC/IC vertikal, AC/DC sphärische Kurven)
+    (acg.planetary_lines || []).forEach((pl) => {
+      if (acgHiddenPlanets.has(pl.key)) return;
+      const g = svgEl("g", { opacity: "0.9" });
+
+      // MC (durchgezogen)
+      const xMc = projX(pl.mc_lon);
+      const mcLine = svgEl("line", { x1: xMc, y1: 12, x2: xMc, y2: H - 12, stroke: pl.color, "stroke-width": 1.6 });
+      const mcTitle = svgEl("title");
+      mcTitle.textContent = `${pl.name} · MC (${pl.mc_lon.toFixed(1)}°)`;
+      mcLine.appendChild(mcTitle);
+      g.appendChild(mcLine);
+      const mcLbl = svgEl("text", { x: xMc, y: 12, "text-anchor": "middle", "font-size": "10", fill: pl.color, "font-weight": "700" });
+      mcLbl.textContent = `${pl.symbol}MC`;
+      g.appendChild(mcLbl);
+
+      // IC (gestrichelt)
+      const xIc = projX(pl.ic_lon);
+      const icLine = svgEl("line", { x1: xIc, y1: 12, x2: xIc, y2: H - 12, stroke: pl.color, "stroke-width": 1.1, "stroke-dasharray": "5 4", opacity: "0.75" });
+      const icTitle = svgEl("title");
+      icTitle.textContent = `${pl.name} · IC (${pl.ic_lon.toFixed(1)}°)`;
+      icLine.appendChild(icTitle);
+      g.appendChild(icLine);
+      const icLbl = svgEl("text", { x: xIc, y: H - 3, "text-anchor": "middle", "font-size": "9", fill: pl.color, opacity: "0.8" });
+      icLbl.textContent = `${pl.symbol}IC`;
+      g.appendChild(icLbl);
+
+      // AC-Kurven (durchgezogen)
+      (pl.ac_segments || []).forEach((seg) => {
+        const d = seg.map(([lon, lat], i) => `${i === 0 ? "M" : "L"}${projX(lon).toFixed(1)},${projY(lat).toFixed(1)}`).join(" ");
+        const path = svgEl("path", { d, fill: "none", stroke: pl.color, "stroke-width": 1.5 });
+        const t = svgEl("title");
+        t.textContent = `${pl.name} · AC (Aufgangslinie)`;
+        path.appendChild(t);
+        g.appendChild(path);
+        if (seg.length >= 6) {
+          const mid = seg[Math.floor(seg.length / 2)];
+          const lbl = svgEl("text", { x: projX(mid[0]) + 4, y: projY(mid[1]) - 3, "font-size": "9", fill: pl.color, "font-weight": "700" });
+          lbl.textContent = `${pl.symbol}AC`;
+          g.appendChild(lbl);
+        }
+      });
+
+      // DC-Kurven (gestrichelt)
+      (pl.dc_segments || []).forEach((seg) => {
+        const d = seg.map(([lon, lat], i) => `${i === 0 ? "M" : "L"}${projX(lon).toFixed(1)},${projY(lat).toFixed(1)}`).join(" ");
+        const path = svgEl("path", { d, fill: "none", stroke: pl.color, "stroke-width": 1.15, "stroke-dasharray": "4 4", opacity: "0.78" });
+        const t = svgEl("title");
+        t.textContent = `${pl.name} · DC (Untergangslinie)`;
+        path.appendChild(t);
+        g.appendChild(path);
+      });
+
+      svg.appendChild(g);
+    });
+
+    // Fokus-Breitengradband (Paran-Linie)
+    const focusY = projY(acg.focus_location.latitude);
+    svg.appendChild(svgEl("line", { x1: 0, y1: focusY, x2: W, y2: focusY, stroke: "rgba(111,211,196,0.38)", "stroke-width": 1, "stroke-dasharray": "3 3" }));
+
+    // Geburtsort-Pin (Gold)
+    const nx = projX(acg.natal_location.longitude);
+    const ny = projY(acg.natal_location.latitude);
+    svg.appendChild(svgEl("circle", { cx: nx, cy: ny, r: 5.5, fill: "#e6c67c", stroke: "#101016", "stroke-width": 1.8 }));
+
+    // Fokus-/Relokations-Pin (Türkis-Raute), falls abweichend
+    if (acg.focus_location.is_relocated) {
+      const fx = projX(acg.focus_location.longitude);
+      const fy = projY(acg.focus_location.latitude);
+      const diamond = `${fx},${fy - 7} ${fx + 7},${fy} ${fx},${fy + 7} ${fx - 7},${fy}`;
+      svg.appendChild(svgEl("polygon", { points: diamond, fill: "#6fd3c4", stroke: "#101016", "stroke-width": 1.6 }));
+    }
+  }
+
+  function renderAstrocartography(payload) {
+    const acg = payload.astrocartography;
+    const inp = payload.input || {};
+    const focus = acg.focus_location;
+    const reloc = acg.relocation_comparison;
+
+    document.getElementById("acg-heading").textContent = inp.name
+      ? `Astrokartographie für ${inp.name}`
+      : "Astrokartographie & Parans";
+    document.getElementById("acg-subheading").textContent =
+      `Fokusort: ${focus.name} (${focus.latitude.toFixed(2)}°, ${focus.longitude.toFixed(2)}°) · GMST ${acg.gmst_hours.toFixed(2)} h`;
+
+    document.getElementById("acg-pills").innerHTML = [
+      `${acg.planetary_lines.length} Planeten · 44 Linien`,
+      `${acg.nearby_lines.length} Kraftlinien im Nahbereich`,
+      `${acg.parans.filter((p) => p.near_focus).length} Fokus-Parans`,
+    ]
+      .map((t) => `<span class="axis-badge">${esc(t)}</span>`)
+      .join("");
+
+    const topLine = acg.nearby_lines[0];
+    document.getElementById("acg-hero-grid").innerHTML = `
+      <div class="pillar-card">
+        <div class="pillar-top"><h3>Stärkste Orts-Linie</h3><span class="pillar-badge">${esc(focus.name)}</span></div>
+        <div class="pillar-pos">${topLine ? `${esc(topLine.planet_symbol)} ${esc(topLine.line_label)} (${topLine.distance_km} km)` : "Ruhige Zone (> 800 km)"}</div>
+        <p>${esc(topLine ? topLine.meaning : "Keine Hauptlinie im unmittelbaren 8°-Umkreis — dieser Ort wirkt neutral und ausgeglichen.")}</p>
+      </div>
+      <div class="pillar-card">
+        <div class="pillar-top"><h3>Relokations-AC</h3><span class="pillar-badge">Auftreten</span></div>
+        <div class="pillar-pos">${esc(reloc.focus_ac)}</div>
+        <p>Natal-AC: ${esc(reloc.natal_ac)}</p>
+      </div>
+      <div class="pillar-card">
+        <div class="pillar-top"><h3>Relokations-MC</h3><span class="pillar-badge">Berufung</span></div>
+        <div class="pillar-pos">${esc(reloc.focus_mc)}</div>
+        <p>Natal-MC: ${esc(reloc.natal_mc)}</p>
+      </div>
+    `;
+
+    // Interaktive Planeten-Filter-Chips
+    const filterWrap = document.getElementById("acg-planet-filters");
+    filterWrap.innerHTML = acg.planetary_lines
+      .map(
+        (pl) => `
+        <button type="button" class="acg-chip ${acgHiddenPlanets.has(pl.key) ? "off" : ""}" data-acg-key="${esc(pl.key)}">
+          <span class="acg-chip-dot" style="background:${esc(pl.color)}"></span>
+          <span>${esc(pl.symbol)} ${esc(pl.name)}</span>
+        </button>`
+      )
+      .join("");
+    filterWrap.querySelectorAll(".acg-chip").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const k = btn.dataset.acgKey;
+        if (acgHiddenPlanets.has(k)) acgHiddenPlanets.delete(k);
+        else acgHiddenPlanets.add(k);
+        btn.classList.toggle("off", acgHiddenPlanets.has(k));
+        drawAstrocartographyMap(acg);
+      });
+    });
+
+    drawAstrocartographyMap(acg);
+
+    document.getElementById("acg-nearby-heading").textContent = `Kraftlinien bei ${focus.name}`;
+    document.getElementById("acg-nearby-list").innerHTML = acg.nearby_lines.length
+      ? acg.nearby_lines
+          .map(
+            (n) => `
+            <div class="profi-row-card">
+              <div>
+                <strong>${esc(n.planet_symbol)} ${esc(n.line_label)}</strong>
+                <div class="profi-row-sub">${esc(n.meaning)}</div>
+              </div>
+              <span class="profi-chip">${n.distance_km} km · ${esc(n.intensity)}</span>
+            </div>`
+          )
+          .join("")
+      : `<div class="muted">Keine Planetenlinie innerhalb von 8° am Fokusort. Wähle eine andere Zielstadt zum Vergleichen.</div>`;
+
+    document.getElementById("acg-parans-list").innerHTML = acg.parans.length
+      ? acg.parans
+          .map(
+            (p) => `
+            <div class="profi-row-card">
+              <div>
+                <strong>${esc(p.planet_a_symbol)} ${esc(p.planet_a_name)} (${esc(p.angle_a)}) × ${esc(p.planet_b_symbol)} ${esc(p.planet_b_name)} (${esc(p.angle_b)})</strong>
+                <div class="profi-row-sub">Breitengrad ${Math.abs(p.latitude).toFixed(1)}° ${esc(p.hemisphere)} · Abstand zur Fokusbreite: ${p.distance_to_focus_lat.toFixed(1)}°</div>
+              </div>
+              <span class="profi-chip ${p.near_focus ? "harmonisch" : ""}">${p.near_focus ? "Aktiv am Ort" : `${p.latitude.toFixed(1)}°`}</span>
+            </div>`
+          )
+          .join("")
+      : `<div class="muted">Keine Parans im Bereich erkannt.</div>`;
+  }
+
+  /* ============================================================================
+   * PROFI-WERKSTATT 5: ELEKTIONELLE ASTROLOGIE (TERMINWAHL)
+   * ============================================================================ */
+  function renderElectional(payload) {
+    const el = payload.electional;
+    const inp = payload.input || {};
+
+    document.getElementById("el-heading").textContent = `Elektionelle Terminwahl · ${el.topic_label}`;
+    document.getElementById("el-subheading").textContent =
+      `${inp.location_label || "Gewählter Ort"} · ${el.window_days} Tage ab ${el.start_date_iso} (${el.evaluated_slots} Zeitfenster im 4h-Takt geprüft)`;
+
+    document.getElementById("el-pills").innerHTML = [
+      el.topic_label,
+      `${el.window_days} Tage Scan`,
+      el.natal_alignment_used ? "Inkl. Natal-Abgleich" : "Allgemeine Elektion",
+    ]
+      .map((t) => `<span class="axis-badge">${esc(t)}</span>`)
+      .join("");
+
+    document.getElementById("el-top-grid").innerHTML = (el.top_dates || [])
+      .map(
+        (c, idx) => `
+        <div class="el-card ${idx === 0 ? "rank-1" : ""}">
+          <div class="el-card-top">
+            <div>
+              <strong>#${idx + 1} · ${esc(c.weekday_de)}, ${esc(c.local_date)}</strong>
+              <div class="profi-row-sub">${esc(c.local_time)} Uhr · AC ${esc(c.ac_formatted)}</div>
+            </div>
+            <span class="el-score-pill">${c.score}/100</span>
+          </div>
+          <div class="profi-row-sub">☽ ${esc(c.moon_formatted)} · ${esc(c.moon_phase)}</div>
+          <div class="el-tags">
+            ${c.is_void_of_course ? '<span class="profi-chip voc">Mond im Leerlauf</span>' : '<span class="profi-chip harmonisch">Mond aktiv</span>'}
+            ${(c.pros || []).slice(0, 3).map((p) => `<span class="profi-chip harmonisch">+ ${esc(p)}</span>`).join("")}
+            ${(c.cons || []).slice(0, 2).map((n) => `<span class="profi-chip spannend">– ${esc(n)}</span>`).join("")}
+          </div>
+        </div>`
+      )
+      .join("");
+
+    document.getElementById("el-curve-grid").innerHTML = (el.daily_curve || [])
+      .map(
+        (d) => `
+        <div class="profi-row-card">
+          <div style="flex:1">
+            <strong>${esc(d.weekday)}, ${esc(d.date)} · Optimum ${esc(d.best_time)} Uhr</strong>
+            <div class="profi-row-sub">Mond im ${esc(d.moon_sign)} ${d.is_void_of_course ? "· Leerlauf-Phase beachten" : ""}</div>
+            <div class="resonance-track" style="margin-top:0.3rem;"><div class="resonance-fill" style="width:${d.score}%"></div></div>
+          </div>
+          <span class="profi-chip ${d.score >= 75 ? "harmonisch" : d.score < 55 ? "spannend" : ""}">${d.score}/100</span>
+        </div>`
+      )
+      .join("");
+  }
+
+  /* ============================================================================
+   * PROFI-WERKSTATT 6: DRAKONISCH & HELIOZENTRISCH
+   * ============================================================================ */
+  function renderDraconicHelio(payload) {
+    const dh = payload.draconic_helio;
+    const inp = payload.input || {};
+    const dr = dh.draconic;
+    const he = dh.heliocentric;
+
+    const drSun = dr.planets.find((p) => p.key === "sun") || {};
+    const drMoon = dr.planets.find((p) => p.key === "moon") || {};
+    const earth = he.planets.find((p) => p.key === "earth") || {};
+
+    document.getElementById("dh-heading").textContent = inp.name
+      ? `Drakonisch & Heliozentrisch für ${inp.name}`
+      : "Drakonische & Heliozentrische Astrologie";
+    document.getElementById("dh-subheading").textContent =
+      `Wahrer Nordknoten (Bezugspunkt 0° Widder): ${dh.true_node_formatted} · ${dh.house_system_name}`;
+
+    document.getElementById("dh-pills").innerHTML = [
+      `Drakonischer AC: ${dr.angles.AC.sign}`,
+      `Drakonische Sonne: ${drSun.sign || ""}`,
+      `Helio Erde: ${earth.sign || ""}`,
+    ]
+      .map((t) => `<span class="axis-badge">${esc(t)}</span>`)
+      .join("");
+
+    document.getElementById("dh-hero-grid").innerHTML = `
+      <div class="pillar-card">
+        <div class="pillar-top"><h3>Drakonische Sonne &amp; Mond</h3><span class="pillar-badge">Seelen-Kern</span></div>
+        <div class="pillar-pos">☉ ${esc(drSun.formatted || "")} · ☽ ${esc(drMoon.formatted || "")}</div>
+        <p>Drakonischer AC: ${esc(dr.angles.AC.formatted)} · MC: ${esc(dr.angles.MC.formatted)}</p>
+      </div>
+      <div class="pillar-card">
+        <div class="pillar-top"><h3>Heliozentrische Erde (⊕)</h3><span class="pillar-badge">Sonnen-Zentrum</span></div>
+        <div class="pillar-pos">⊕ ${esc(earth.formatted || "")}</div>
+        <p>${esc(earth.geo_comparison || "")} · Dein konkreter Standort aus Sicht der Sonne.</p>
+      </div>
+      <div class="pillar-card">
+        <div class="pillar-top"><h3>Drakonische Elemente</h3><span class="pillar-badge">Seelen-Klima</span></div>
+        <div class="pillar-pos">🔥 ${dr.elements.Feuer} · 🌱 ${dr.elements.Erde} · 🌬 ${dr.elements.Luft} · 🌊 ${dr.elements.Wasser}</div>
+        <p>Tropisch zum Vergleich: 🔥 ${dr.tropical_elements.Feuer} · 🌱 ${dr.tropical_elements.Erde} · 🌬 ${dr.tropical_elements.Luft} · 🌊 ${dr.tropical_elements.Wasser}</p>
+      </div>
+    `;
+
+    if (typeof window.renderBiWheelRadix === "function") {
+      const draconicChartObj = {
+        angles: dr.angles,
+        houses: dr.houses,
+        planets: dr.planets,
+      };
+      window.renderBiWheelRadix(
+        document.getElementById("dh-biwheel-svg"),
+        dh.tropical_chart,
+        draconicChartObj,
+        dr.draconic_to_tropical_aspects,
+        { innerLabel: "Tropisch", outerLabel: "Drakonisch" }
+      );
+    }
+
+    const drPlanetsHtml = dr.planets
+      .map(
+        (p) => `
+        <div class="profi-row-card">
+          <div>
+            <strong>${esc(p.symbol)} ${esc(p.name)}</strong> · ${esc(p.formatted)}
+            <div class="profi-row-sub">Tropisch: ${esc(p.tropical_formatted)}</div>
+          </div>
+          <span class="profi-chip">Dr. Haus ${p.interpretation_house}</span>
+        </div>`
+      )
+      .join("");
+    const drCrossHtml = (dr.draconic_to_tropical_aspects || [])
+      .slice(0, 12)
+      .map(
+        (a) => `
+        <div class="profi-row-card">
+          <div><strong>Dr. ${esc(a.outer_symbol)} ${esc(a.outer_name)} ${esc(a.symbol)} Trop. ${esc(a.inner_symbol)} ${esc(a.inner_name)}</strong></div>
+          <span class="profi-chip ${esc(a.nature)}">${esc(a.name)} · ${a.orb.toFixed(2)}°</span>
+        </div>`
+      )
+      .join("");
+    document.getElementById("dh-tab-draconic").innerHTML = `
+      <h3 style="margin:0 0 0.45rem;font-size:0.95rem;">Drakonisch ↔ Tropisch Brücken</h3>
+      <div class="profi-compact-list" style="max-height:200px;margin-bottom:0.85rem;">${drCrossHtml || '<div class="muted">Keine engen Brückenaspekte.</div>'}</div>
+      <h3 style="margin:0 0 0.45rem;font-size:0.95rem;">Drakonische Planetenstände (☊ = 0° Widder)</h3>
+      <div class="profi-compact-list" style="max-height:260px;">${drPlanetsHtml}</div>
+    `;
+
+    const helioPlanetsHtml = he.planets
+      .map(
+        (p) => `
+        <div class="profi-row-card">
+          <div>
+            <strong>${esc(p.symbol)} ${esc(p.name)}</strong> · ${esc(p.formatted)}
+            <div class="profi-row-sub">Geozentrisch: ${esc(p.geo_comparison)} · Abstand ${p.distance_au.toFixed(3)} AE</div>
+          </div>
+          <span class="profi-chip">${p.key === "earth" ? "Standpunkt Erde" : `Δ ${p.geo_helio_diff_deg}°`}</span>
+        </div>`
+      )
+      .join("");
+    const helioAspHtml = (he.aspects || [])
+      .slice(0, 14)
+      .map(
+        (a) => `
+        <div class="profi-row-card">
+          <div><strong>${esc(a.planet_a_symbol)} ${esc(a.planet_a)} ${esc(a.symbol)} ${esc(a.planet_b_symbol)} ${esc(a.planet_b)}</strong></div>
+          <span class="profi-chip ${esc(a.nature)}">${esc(a.name)} · ${a.orb.toFixed(2)}°</span>
+        </div>`
+      )
+      .join("");
+    document.getElementById("dh-tab-helio").innerHTML = `
+      <h3 style="margin:0 0 0.45rem;font-size:0.95rem;">Heliozentrische Positionen (Sonnen-Perspektive)</h3>
+      <div class="profi-compact-list" style="max-height:260px;margin-bottom:0.85rem;">${helioPlanetsHtml}</div>
+      <h3 style="margin:0 0 0.45rem;font-size:0.95rem;">Heliozentrische Aspekte</h3>
+      <div class="profi-compact-list" style="max-height:200px;">${helioAspHtml || '<div class="muted">Keine engen heliozentrischen Aspekte.</div>'}</div>
+    `;
+  }
+
+  /* ============================================================================
+   * PROFI-WERKSTATT 7: HARMONISCHE (H2–H12) & SABISCHE SYMBOLE
+   * ============================================================================ */
+  function renderHarmonicsSabian(payload) {
+    const hs = payload.harmonics_sabian;
+    const inp = payload.input || {};
+    const dom = hs.dominant_harmonics || [];
+    const sabs = hs.sabian_symbols || [];
+    const sunSab = sabs.find((s) => s.factor_key === "sun")?.sabian || {};
+    const acSab = sabs.find((s) => s.factor_key === "ac")?.sabian || {};
+
+    document.getElementById("hs-heading").textContent = inp.name
+      ? `Harmonische & Sabische Symbole für ${inp.name}`
+      : "Harmonische Astrologie & Sabische Symbole";
+    document.getElementById("hs-subheading").textContent =
+      `Gewählt: ${hs.selected_title} · Stärkste Resonanz: ${dom.map((d) => d.code).join(", ")}`;
+
+    document.getElementById("hs-pills").innerHTML = [
+      `Fokus: ${hs.selected_code}`,
+      `Top-Harmonik: ${dom[0]?.code || "—"}`,
+      `${hs.harmonic_conjunctions.length} Konjunktionen in ${hs.selected_code}`,
+    ]
+      .map((t) => `<span class="axis-badge">${esc(t)}</span>`)
+      .join("");
+
+    document.getElementById("hs-hero-grid").innerHTML = `
+      <div class="pillar-card">
+        <div class="pillar-top"><h3>Stärkste Harmonik</h3><span class="pillar-badge">${esc(dom[0]?.code || "")}</span></div>
+        <div class="pillar-pos">${esc(dom[0]?.title || "")}</div>
+        <p>${esc(dom[0]?.description || "")}</p>
+      </div>
+      <div class="pillar-card">
+        <div class="pillar-top"><h3>Sabische Sonne</h3><span class="pillar-badge">${esc(sunSab.label || "")}</span></div>
+        <div class="pillar-pos">${esc(sunSab.title || "")}</div>
+        <p>${esc(sunSab.theme || "")}</p>
+      </div>
+      <div class="pillar-card">
+        <div class="pillar-top"><h3>Sabischer Aszendent</h3><span class="pillar-badge">${esc(acSab.label || "")}</span></div>
+        <div class="pillar-pos">${esc(acSab.title || "")}</div>
+        <p>${esc(acSab.theme || "")}</p>
+      </div>
+    `;
+
+    document.getElementById("hs-spectrum-list").innerHTML = (hs.harmonic_ranking || [])
+      .map(
+        (r) => `
+        <div class="profi-row-card" style="${r.harmonic === hs.selected_harmonic ? "border-color:rgba(215,182,118,0.65);background:rgba(201,168,106,0.08);" : ""}">
+          <div style="flex:1">
+            <strong>${esc(r.title)}</strong>
+            <div class="profi-row-sub">${esc(r.description)}</div>
+            <div class="resonance-track" style="margin-top:0.3rem;"><div class="resonance-fill" style="width:${r.percent}%"></div></div>
+          </div>
+          <span class="profi-chip ${r.percent >= 80 ? "harmonisch" : ""}">${r.score.toFixed(1)} · ${r.tight_conjunctions} Konj.</span>
+        </div>`
+      )
+      .join("");
+
+    document.getElementById("hs-detail-heading").textContent = `${hs.selected_title}`;
+    const conjRows = (hs.harmonic_conjunctions || [])
+      .map(
+        (a) => `
+        <div class="profi-row-card">
+          <div><strong>${esc(a.planet_a_symbol)} ${esc(a.planet_a)} ☌ ${esc(a.planet_b_symbol)} ${esc(a.planet_b)}</strong></div>
+          <span class="profi-chip harmonisch">Konjunktion · ${a.orb.toFixed(2)}°</span>
+        </div>`
+      )
+      .join("");
+    const hPlanetRows = (hs.harmonic_planets || [])
+      .map(
+        (p) => `
+        <div class="profi-row-card">
+          <div><strong>${esc(p.symbol)} ${esc(p.name)}</strong> · ${esc(p.formatted)}<div class="profi-row-sub">Natal: ${esc(p.natal_formatted)}</div></div>
+          <span class="profi-chip">${esc(hs.selected_code)}</span>
+        </div>`
+      )
+      .join("");
+    document.getElementById("hs-harmonic-list").innerHTML =
+      (conjRows ? `<div style="margin-bottom:0.5rem;">${conjRows}</div>` : "") + hPlanetRows;
+
+    document.getElementById("hs-sabian-grid").innerHTML = sabs
+      .map(
+        (s) => `
+        <div class="sabian-card">
+          <div class="sabian-head">
+            <strong>${esc(s.symbol)} ${esc(s.factor_name)}</strong>
+            <span class="profi-chip">${esc(s.sabian.label)}</span>
+          </div>
+          <div class="sabian-title">„${esc(s.sabian.title)}“</div>
+          <div class="profi-row-sub">${esc(s.sabian.theme)}</div>
+        </div>`
+      )
+      .join("");
+  }
+
+  /* ============================================================================
+   * PROFI-WERKSTATT 8: DEKLINATIONEN (OOB), 4 TEMPERAMENTE, ASTEROIDEN & FIXSTERNE
+   * ============================================================================ */
+  function renderMedicalDeclinations(payload) {
+    const md = payload.medical_declinations;
+    const inp = payload.input || {};
+    const oob = md.oob_planets || [];
+    const temp = md.temperaments || {};
+    const stars = md.behenian_conjunctions || [];
+
+    document.getElementById("md-heading").textContent = inp.name
+      ? `Deklinationen, Temperamente & Fixsterne für ${inp.name}`
+      : "Deklinationen (OOB), 4 Temperamente, Asteroiden & Fixsterne";
+    document.getElementById("md-subheading").textContent =
+      `Ekliptikschiefe: ±${md.true_obliquity_deg.toFixed(2)}° · ${oob.length} Out-of-Bounds · ${stars.length} Behenische Fixstern-Treffer`;
+
+    document.getElementById("md-pills").innerHTML = [
+      `${oob.length} Out-of-Bounds`,
+      `${(md.parallels || []).length} Parallelen`,
+      `Temperament: ${temp.dominant}`,
+      `${stars.length} Fixstern-Treffer`,
+    ]
+      .map((t) => `<span class="axis-badge">${esc(t)}</span>`)
+      .join("");
+
+    document.getElementById("md-hero-grid").innerHTML = `
+      <div class="pillar-card">
+        <div class="pillar-top"><h3>Out-of-Bounds (OOB)</h3><span class="pillar-badge">±${md.true_obliquity_deg.toFixed(2)}°</span></div>
+        <div class="pillar-pos">${oob.length ? oob.map((o) => `${esc(o.symbol)} ${esc(o.name)} (${o.decl_deg}°)`).join(" · ") : "Alle Planeten innerhalb der Grenze"}</div>
+        <p>${oob.length ? "Planeten jenseits der Sonnenbahn wirken unkonventionell, intensiv und eigenständig." : "Kein Planet überschreitet die aktuelle Sonnenwende-Grenze."}</p>
+      </div>
+      <div class="pillar-card">
+        <div class="pillar-top"><h3>Dominantes Temperament</h3><span class="pillar-badge">${esc(temp.dominant)}</span></div>
+        <div class="pillar-pos">${esc(temp.dominant)} / ${esc(temp.secondary)}</div>
+        <p>${esc((temp.breakdown?.[0]?.qualities || "") + " · " + (temp.breakdown?.[0]?.traits || ""))}</p>
+      </div>
+      <div class="pillar-card">
+        <div class="pillar-top"><h3>Behenische Fixsterne</h3><span class="pillar-badge">${stars.length} Treffer ≤ 1,5°</span></div>
+        <div class="pillar-pos">${stars[0] ? `${esc(stars[0].star_name)} bei ${esc(stars[0].natal_name)}` : "Keine engen Konjunktionen"}</div>
+        <p>${stars[0] ? esc(stars[0].archetype) : "Unten findest du alle 15 Behenischen Fixsterne zum Geburtszeitpunkt."}</p>
+      </div>
+    `;
+
+    // Deklinations-Skala (-30° .. +30°)
+    const maxDeg = 30.0;
+    const obLeft = ((maxDeg - md.true_obliquity_deg) / (2 * maxDeg)) * 100;
+    const obWidth = ((2 * md.true_obliquity_deg) / (2 * maxDeg)) * 100;
+    document.getElementById("md-oob-sub").textContent =
+      `Grenze der Ekliptikschiefe: ±${md.true_obliquity_deg.toFixed(2)}° (gestrichelt) · Rot = Out-of-Bounds`;
+
+    document.getElementById("md-decl-list").innerHTML = (md.declinations || [])
+      .map((d) => {
+        const clamped = Math.max(-maxDeg, Math.min(maxDeg, d.decl_deg));
+        const pct = ((clamped + maxDeg) / (2 * maxDeg)) * 100;
+        return `
+          <div class="profi-row-card" style="flex-direction:column;align-items:stretch;gap:0.2rem;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong>${esc(d.symbol)} ${esc(d.name)} · ${d.decl_deg >= 0 ? "+" : ""}${d.decl_deg.toFixed(2)}°</strong>
+              ${d.is_oob ? `<span class="profi-chip spannend">OOB +${d.oob_excess_deg.toFixed(2)}°</span>` : `<span class="profi-chip">${esc(d.hemisphere)}</span>`}
+            </div>
+            <div class="decl-track">
+              <div class="decl-oob-band" style="left:${obLeft.toFixed(1)}%;width:${obWidth.toFixed(1)}%"></div>
+              <div class="decl-center"></div>
+              <div class="decl-dot ${d.is_oob ? "oob" : ""}" style="left:${pct.toFixed(1)}%"></div>
+            </div>
+          </div>`;
+      })
+      .join("");
+
+    document.getElementById("md-parallels-list").innerHTML = (md.parallels || []).length
+      ? md.parallels
+          .map(
+            (p) => `
+            <div class="profi-row-card">
+              <div><strong>${esc(p.symbol_a)} ${esc(p.planet_a)} × ${esc(p.symbol_b)} ${esc(p.planet_b)}</strong><div class="profi-row-sub">${esc(p.meaning)}</div></div>
+              <span class="profi-chip ${p.type === "Parallel" ? "harmonisch" : "spannend"}">${esc(p.type)} ${p.orb.toFixed(2)}°</span>
+            </div>`
+          )
+          .join("")
+      : `<div class="muted">Keine Parallelen oder Kontraparallelen innerhalb von 1,2°.</div>`;
+
+    // 4 Temperamente & Melothesia + Pflicht-Disclaimer
+    document.getElementById("md-disclaimer").textContent = temp.disclaimer || "";
+    document.getElementById("md-temp-bars").innerHTML = (temp.breakdown || [])
+      .map(
+        (t) => `
+        <div class="profi-row-card" style="flex-direction:column;align-items:stretch;gap:0.25rem;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong>${esc(t.name)} (${esc(t.element)} · ${esc(t.qualities)})</strong>
+            <span class="profi-chip">${t.percent}% (${t.score} Pkt.)</span>
+          </div>
+          <div class="resonance-track"><div class="resonance-fill" style="width:${t.percent}%"></div></div>
+          <div class="profi-row-sub">${esc(t.balance_tip)}</div>
+        </div>`
+      )
+      .join("");
+
+    document.getElementById("md-melothesia-list").innerHTML = (temp.melothesia_highlights || [])
+      .map(
+        (m) => `
+        <div class="profi-row-card">
+          <div><strong>${esc(m.source)}: ${esc(m.sign)}</strong><div class="profi-row-sub">${esc(m.body_area)}</div></div>
+          <span class="profi-chip">${esc(m.planet)}</span>
+        </div>`
+      )
+      .join("");
+
+    // Asteroiden
+    const astCards = (md.asteroids || [])
+      .map(
+        (a) => `
+        <div class="profi-row-card">
+          <div>
+            <strong>${esc(a.symbol)} ${esc(a.name)}</strong> · ${esc(a.formatted)} ${a.is_retrograde ? '<span class="profi-chip voc">R</span>' : ""}
+            <div class="profi-row-sub">${esc(a.theme)}</div>
+          </div>
+          <span class="profi-chip">Haus ${a.interpretation_house}</span>
+        </div>`
+      )
+      .join("");
+    const astAsp = (md.asteroid_aspects || [])
+      .slice(0, 8)
+      .map(
+        (a) => `
+        <div class="profi-row-card">
+          <div><strong>${esc(a.outer_symbol)} ${esc(a.outer_name)} ${esc(a.symbol)} ${esc(a.inner_symbol)} ${esc(a.inner_name)}</strong></div>
+          <span class="profi-chip ${esc(a.nature)}">${esc(a.name)} ${a.orb.toFixed(2)}°</span>
+        </div>`
+      )
+      .join("");
+    document.getElementById("md-asteroids-list").innerHTML =
+      astCards + (astAsp ? `<h3 style="margin:0.65rem 0 0.35rem;font-size:0.9rem;">Asteroiden-Aspekte (Orbis ≤ 3°)</h3>${astAsp}` : "");
+
+    // 15 Behenische Fixsterne
+    const starHitsHtml = stars
+      .map(
+        (s) => `
+        <div class="profi-row-card" style="border-color:rgba(215,182,118,0.55);background:rgba(201,168,106,0.07);">
+          <div>
+            <strong>★ ${esc(s.star_name)} ☌ ${esc(s.natal_symbol)} ${esc(s.natal_name)}</strong>
+            <div class="profi-row-sub">${esc(s.archetype)} · Stein: ${esc(s.stone)} · Pflanze: ${esc(s.plant)}</div>
+          </div>
+          <span class="profi-chip harmonisch">${s.orb.toFixed(2)}°</span>
+        </div>`
+      )
+      .join("");
+    const allStarsHtml = (md.behenian_stars || [])
+      .map(
+        (s) => `
+        <div class="profi-row-card">
+          <div>
+            <strong>${esc(s.name)}</strong> <span class="muted">· ${esc(s.formatted)}</span>
+            <div class="profi-row-sub">${esc(s.constellation)} · Natur: ${esc(s.planet_nature)} · Stein: ${esc(s.stone)}</div>
+          </div>
+          <span class="profi-chip">${esc(s.sign)}</span>
+        </div>`
+      )
+      .join("");
+    document.getElementById("md-stars-list").innerHTML = starHitsHtml + allStarsHtml;
+  }
+
+  /* ============================================================================
+   * SÄULE 2 · 1: GENE KEYS (HOLOGENETISCHES PROFIL + SVG)
+   * ============================================================================ */
+  function drawGeneKeysSvg(gk) {
+    const svg = document.getElementById("gk-svg");
+    if (!svg) return;
+    svg.innerHTML = "";
+    const s = gk.spheres_by_id;
+
+    // Koordinaten für alle 11 Sphären (Hologenetisches Profil)
+    const nodes = [
+      { id: "life_work", x: 300, y: 58, col: "#6ea884", lbl: "Lebenswerk" },
+      { id: "evolution", x: 470, y: 155, col: "#6ea884", lbl: "Evolution" },
+      { id: "radiance", x: 130, y: 155, col: "#6ea884", lbl: "Ausstrahlung" },
+      { id: "purpose", x: 300, y: 472, col: "#6ea884", lbl: "Bestimmung" },
+      { id: "attraction", x: 300, y: 378, col: "#c96876", lbl: "Anziehung" },
+      { id: "iq", x: 418, y: 298, col: "#c96876", lbl: "IQ" },
+      { id: "eq", x: 182, y: 298, col: "#c96876", lbl: "EQ" },
+      { id: "sq", x: 300, y: 268, col: "#c96876", lbl: "SQ" },
+      { id: "core", x: 192, y: 215, col: "#c96876", lbl: "Kern / Berufung" },
+      { id: "culture", x: 408, y: 215, col: "#6b96c9", lbl: "Kultur" },
+      { id: "pearl", x: 300, y: 155, col: "#d7b676", lbl: "Perle" },
+    ];
+    const byId = Object.fromEntries(nodes.map((n) => [n.id, n]));
+    const edges = [
+      ["life_work", "evolution", "#6ea884"],
+      ["evolution", "radiance", "#6ea884"],
+      ["radiance", "purpose", "#6ea884"],
+      ["purpose", "attraction", "#c96876"],
+      ["attraction", "iq", "#c96876"],
+      ["iq", "eq", "#c96876"],
+      ["eq", "sq", "#c96876"],
+      ["sq", "core", "#c96876"],
+      ["core", "culture", "#6b96c9"],
+      ["culture", "life_work", "#6b96c9"],
+      ["core", "pearl", "#d7b676"],
+      ["culture", "pearl", "#d7b676"],
+      ["life_work", "pearl", "#d7b676"],
+    ];
+
+    edges.forEach(([a, b, col]) => {
+      const na = byId[a], nb = byId[b];
+      svg.appendChild(svgEl("line", { x1: na.x, y1: na.y, x2: nb.x, y2: nb.y, stroke: col, "stroke-width": 2, "stroke-opacity": 0.55 }));
+    });
+
+    nodes.forEach((n) => {
+      const sp = s[n.id];
+      if (!sp) return;
+      const g = svgEl("g");
+      const title = svgEl("title");
+      title.textContent = `${sp.title} (${sp.label}): ${sp.shadow} → ${sp.gift} → ${sp.siddhi}`;
+      g.appendChild(title);
+
+      g.appendChild(svgEl("circle", { cx: n.x, cy: n.y, r: 30, fill: "#121218", stroke: n.col, "stroke-width": 2.4 }));
+      const tNum = svgEl("text", { x: n.x, y: n.y - 2, "text-anchor": "middle", "font-size": "13.5", "font-weight": "700", fill: "#faf6ee" });
+      tNum.textContent = sp.label;
+      g.appendChild(tNum);
+
+      const tGift = svgEl("text", { x: n.x, y: n.y + 13, "text-anchor": "middle", "font-size": "9", fill: n.col });
+      tGift.textContent = sp.gift.slice(0, 14);
+      g.appendChild(tGift);
+
+      const tLbl = svgEl("text", { x: n.x, y: n.y + 44, "text-anchor": "middle", "font-size": "10", fill: "#cfc7b8" });
+      tLbl.textContent = n.lbl;
+      g.appendChild(tLbl);
+      svg.appendChild(g);
+    });
+  }
+
+  function renderGeneKeys(payload) {
+    const gk = payload.gene_keys;
+    const inp = payload.input || {};
+    const pg = gk.prime_gifts || [];
+
+    document.getElementById("gk-heading").textContent = inp.name
+      ? `Gene Keys · Hologenetisches Profil für ${inp.name}`
+      : "Gene Keys · Hologenetisches Profil";
+    document.getElementById("gk-subheading").textContent =
+      `Aktivierungs-, Venus- & Perlensequenz · ${gk.codon_rings.length} aktive Codon-Ringe`;
+
+    document.getElementById("gk-pills").innerHTML = [
+      `Lebenswerk ${pg[0]?.label || ""}`,
+      `Evolution ${pg[1]?.label || ""}`,
+      `Perle ${gk.spheres_by_id.pearl?.label || ""}`,
+    ]
+      .map((t) => `<span class="axis-badge">${esc(t)}</span>`)
+      .join("");
+
+    document.getElementById("gk-hero-grid").innerHTML = pg
+      .slice(0, 3)
+      .map(
+        (s) => `
+        <div class="pillar-card">
+          <div class="pillar-top"><h3>${esc(s.title)}</h3><span class="pillar-badge">${esc(s.label)}</span></div>
+          <div class="pillar-pos">${esc(s.gift)} <small style="color:var(--text-faint)">(${esc(s.siddhi)})</small></div>
+          <div class="gk-spectrum"><span class="gk-pill-shadow">${esc(s.shadow)}</span> → <span class="gk-pill-gift">${esc(s.gift)}</span> → <span class="gk-pill-siddhi">${esc(s.siddhi)}</span></div>
+          <p>${esc(s.summary)}</p>
+        </div>`
+      )
+      .join("");
+
+    drawGeneKeysSvg(gk);
+
+    const seqOrder = ["activation", "venus", "pearl"];
+    document.getElementById("gk-sequences-wrap").innerHTML = seqOrder
+      .map((k) => {
+        const seq = gk.sequences[k];
+        const rows = seq.spheres
+          .map(
+            (sp) => `
+            <div class="profi-row-card" style="border-left:3px solid ${esc(seq.color)};">
+              <div>
+                <strong>${esc(sp.title)} · Schlüssel ${esc(sp.label)}</strong> <span class="muted">(${esc(sp.source)})</span>
+                <div class="gk-spectrum"><span class="gk-pill-shadow">${esc(sp.shadow)}</span> → <span class="gk-pill-gift">${esc(sp.gift)}</span> → <span class="gk-pill-siddhi">${esc(sp.siddhi)}</span></div>
+                <div class="profi-row-sub">Linie ${sp.line} (${esc(sp.line_theme)}): ${esc(sp.line_focus)} · ${esc(sp.codon_ring)}</div>
+              </div>
+              <span class="profi-chip">${esc(sp.label)}</span>
+            </div>`
+          )
+          .join("");
+        return `<h3 style="margin:0.6rem 0 0.35rem;font-size:0.95rem;color:${esc(seq.color)};">${esc(seq.title)}</h3>${rows}`;
+      })
+      .join("");
+  }
+
+  /* ============================================================================
+   * SÄULE 2 · 2: DESTINY MATRIX (OKTAGRAMM SVG + ECHTE RIDER-WAITE-KARTEN)
+   * ============================================================================ */
+  function drawDestinyMatrixSvg(dm) {
+    const svg = document.getElementById("dm-octagram-svg");
+    if (!svg) return;
+    svg.innerHTML = "";
+    const n = dm.nodes;
+    const cx = 280, cy = 280, R = 205;
+    const d = R * Math.SQRT1_2;
+
+    // Persönliches Quadrat (Spitzen A, B, C, D)
+    svg.appendChild(svgEl("polygon", {
+      points: `${cx - R},${cy} ${cx},${cy - R} ${cx + R},${cy} ${cx},${cy + R}`,
+      fill: "rgba(201,168,106,0.05)", stroke: "#c9a86a", "stroke-width": 1.8,
+    }));
+    // Ahnen-Quadrat (Ecken F, G, H, I)
+    svg.appendChild(svgEl("polygon", {
+      points: `${cx - d},${cy - d} ${cx + d},${cy - d} ${cx + d},${cy + d} ${cx - d},${cy + d}`,
+      fill: "rgba(111,168,220,0.04)", stroke: "rgba(111,168,220,0.55)", "stroke-width": 1.4,
+    }));
+    // Achsen + Geld/Liebes-Linie
+    svg.appendChild(svgEl("line", { x1: cx - R, y1: cy, x2: cx + R, y2: cy, stroke: "rgba(201,168,106,0.35)", "stroke-width": 1.1 }));
+    svg.appendChild(svgEl("line", { x1: cx, y1: cy - R, x2: cx, y2: cy + R, stroke: "rgba(201,168,106,0.35)", "stroke-width": 1.1 }));
+    svg.appendChild(svgEl("line", { x1: cx - d, y1: cy - d, x2: cx + d, y2: cy + d, stroke: "rgba(111,168,220,0.28)", "stroke-width": 1, "stroke-dasharray": "4 3" }));
+    svg.appendChild(svgEl("line", { x1: cx + d, y1: cy - d, x2: cx - d, y2: cy + d, stroke: "rgba(111,168,220,0.28)", "stroke-width": 1, "stroke-dasharray": "4 3" }));
+    svg.appendChild(svgEl("line", { x1: cx + 100, y1: cy, x2: cx, y2: cy + 100, stroke: "#82d4a5", "stroke-width": 1.5, "stroke-dasharray": "3 3" }));
+
+    const drawNode = (x, y, val, r, stroke, fill = "#121218", sub = "") => {
+      svg.appendChild(svgEl("circle", { cx: x, cy: y, r, fill, stroke, "stroke-width": 2 }));
+      const t = svgEl("text", { x, y: y + 4.5, "text-anchor": "middle", "font-size": r >= 22 ? "14" : "11.5", "font-weight": "700", fill: "#faf6ee" });
+      t.textContent = String(val);
+      svg.appendChild(t);
+      if (sub) {
+        const tl = svgEl("text", { x, y: y + r + 13, "text-anchor": "middle", "font-size": "9.5", fill: "#cfc7b8" });
+        tl.textContent = sub;
+        svg.appendChild(tl);
+      }
+    };
+
+    // Hauptknoten
+    drawNode(cx - R, cy, n.A, 23, "#c98b2e", "#1c1710", "A · Porträt");
+    drawNode(cx, cy - R, n.B, 23, "#7a5ec7", "#161321", "B · Talent");
+    drawNode(cx + R, cy, n.C, 23, "#c4473b", "#1e1212", "C · Materie");
+    drawNode(cx, cy + R, n.D, 23, "#c4473b", "#1e1212", "D · Karma");
+    drawNode(cx, cy, n.E, 26, "#e4c98e", "#221d12", "E · Seele");
+
+    // Ahnen-Ecken
+    drawNode(cx - d, cy - d, n.F, 18, "#6fa8dc");
+    drawNode(cx + d, cy - d, n.G, 18, "#6fa8dc");
+    drawNode(cx + d, cy + d, n.H, 18, "#6fa8dc");
+    drawNode(cx - d, cy + d, n.I, 18, "#6fa8dc");
+
+    // Innere Punkte + Geld-/Liebeskanal
+    drawNode(cx - 102, cy, n.a1, 14, "#6ea884");
+    drawNode(cx, cy - 102, n.b1, 14, "#6ea884");
+    drawNode(cx + 102, cy, n.c1, 15, "#82d4a5");
+    drawNode(cx, cy + 102, n.d1, 15, "#e29188");
+    drawNode(cx, cy + 154, n.d2, 13, "#e29188");
+    drawNode(cx + 51, cy + 51, n.m, 14, "#e4c98e");
+    drawNode(cx + 77, cy + 26, n.money_mid, 13, "#82d4a5", "#121d17", "$");
+    drawNode(cx + 26, cy + 77, n.love_mid, 13, "#e29188", "#211216", "♥");
+  }
+
+  function renderDestinyMatrix(payload) {
+    const dm = payload.destiny_matrix;
+    const inp = payload.input || {};
+    const tail = dm.karmic_tail;
+    const purp = dm.purposes;
+
+    document.getElementById("dm-heading").textContent = inp.name
+      ? `Destiny Matrix für ${inp.name}`
+      : "Destiny Matrix (22 Große Arkana)";
+    document.getElementById("dm-subheading").textContent =
+      `Geburtsdatum ${dm.date_iso} · Seelenkern (E): Arkana ${dm.nodes.E} · Karmaschwanz: ${tail.code}`;
+
+    document.getElementById("dm-pills").innerHTML = [
+      `Seele (E): ${dm.nodes.E}`,
+      `Karmaschwanz: ${tail.code}`,
+      `Geld: ${dm.money_channel.sequence.join("-")}`,
+      `Liebe: ${dm.love_channel.sequence.join("-")}`,
+    ]
+      .map((t) => `<span class="axis-badge">${esc(t)}</span>`)
+      .join("");
+
+    // Echte Rider-Waite-Smith Arkana-Kartenleiste
+    document.getElementById("dm-cards-strip").innerHTML = (dm.key_cards || [])
+      .map(
+        (c, idx) => `
+        <div class="real-card-tile ${idx === 2 ? "featured" : ""}">
+          <span class="real-card-role">${esc(c.role)}</span>
+          <img class="arcana-card-img" src="${esc(c.image_url)}" alt="${esc(c.name)}" loading="lazy" />
+          <strong>${c.number} · ${esc(c.name)}</strong>
+          <div class="profi-row-sub">${esc(c.plus)}</div>
+        </div>`
+      )
+      .join("");
+
+    drawDestinyMatrixSvg(dm);
+
+    const miniArcanaRow = (title, seq, desc, cards) => `
+      <div class="profi-row-card" style="flex-direction:column;align-items:stretch;gap:0.45rem;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong>${esc(title)}</strong>
+          <span class="profi-chip">${esc(seq)}</span>
+        </div>
+        <div class="profi-row-sub">${esc(desc)}</div>
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.2rem;">
+          ${cards
+            .map(
+              (c) => `
+              <div style="display:flex;align-items:center;gap:0.42rem;padding:0.25rem 0.5rem;border:1px solid var(--border-soft);border-radius:6px;">
+                <img class="arcana-card-mini" src="${esc(c.image_url)}" alt="${esc(c.name)}" loading="lazy" />
+                <div><strong style="font-size:0.8rem;">${c.number} · ${esc(c.name)}</strong></div>
+              </div>`
+            )
+            .join("")}
+        </div>
+      </div>`;
+
+    document.getElementById("dm-channels-wrap").innerHTML =
+      miniArcanaRow(`Karmaschwanz: ${tail.name}`, tail.code, tail.theme, tail.cards) +
+      miniArcanaRow("Geld- & Berufungslinie ($)", dm.money_channel.sequence.join(" – "), dm.money_channel.cards[1].money, dm.money_channel.cards) +
+      miniArcanaRow("Liebes- & Beziehungslinie (♥)", dm.love_channel.sequence.join(" – "), dm.love_channel.cards[1].love, dm.love_channel.cards) +
+      `
+      <div class="profi-row-card">
+        <div><strong>Persönliche Bestimmung (${esc(purp.personal.age_span)})</strong><div class="profi-row-sub">Himmel ${purp.personal.sky} + Erde ${purp.personal.earth} → ${esc(purp.personal.arcana.name)}</div></div>
+        <span class="profi-chip">${purp.personal.result}</span>
+      </div>
+      <div class="profi-row-card">
+        <div><strong>Soziale Bestimmung (${esc(purp.social.age_span)})</strong><div class="profi-row-sub">Männlich ${purp.social.male} + Weiblich ${purp.social.female} → ${esc(purp.social.arcana.name)}</div></div>
+        <span class="profi-chip">${purp.social.result}</span>
+      </div>
+      <div class="profi-row-card">
+        <div><strong>Spirituelle Gesamtbestimmung (${esc(purp.spiritual.age_span)})</strong><div class="profi-row-sub">${esc(purp.spiritual.arcana.name)} — ${esc(purp.spiritual.arcana.plus)}</div></div>
+        <span class="profi-chip harmonisch">${purp.spiritual.result}</span>
+      </div>`;
+
+    document.getElementById("dm-chakras-body").innerHTML = (dm.chakras || [])
+      .map(
+        (ch) => `
+        <tr>
+          <td><strong>${esc(ch.name)}</strong></td>
+          <td class="muted">${esc(ch.theme)}</td>
+          <td>${ch.physics}</td>
+          <td>${ch.energy}</td>
+          <td><span class="profi-chip">${ch.emotion} · ${esc(ch.emotion_arcana)}</span></td>
+        </tr>`
+      )
+      .join("");
+  }
+
+  /* ============================================================================
+   * SÄULE 2 · 3: NUMEROLOGIE (PYTHAGORÄISCH, CHALDÄISCH & GEMATRIA)
+   * ============================================================================ */
+  function renderNumerology(payload) {
+    const nu = payload.numerology;
+    const lp = nu.life_path;
+    const bd = nu.birthday_number;
+    const py = nu.personal_year;
+    const na = nu.name_analysis;
+
+    document.getElementById("nu-heading").textContent = na
+      ? `Numerologie für ${na.raw_name}`
+      : "Numerologie (Pythagoräisch, Chaldäisch & Gematria)";
+    document.getElementById("nu-subheading").textContent =
+      `Geburtsdatum ${nu.date_iso} · Lebenszahl ${lp.value} · Persönliches Jahr ${py.year}: ${py.number}`;
+
+    document.getElementById("nu-pills").innerHTML = [
+      `Lebenszahl ${lp.value}${lp.is_master ? " (Meisterzahl)" : ""}`,
+      `Persönliches Jahr ${py.year}: ${py.number}`,
+      na ? `Ausdruck ${na.expression.value}` : "Name optional",
+    ]
+      .map((t) => `<span class="axis-badge">${esc(t)}</span>`)
+      .join("");
+
+    document.getElementById("nu-hero-grid").innerHTML = `
+      <div class="pillar-card">
+        <div class="pillar-top"><h3>Lebenszahl</h3><span class="pillar-badge">${lp.value}</span></div>
+        <div class="pillar-pos">${esc(lp.title)}</div>
+        <p>${esc(lp.description)} <br/><small class="muted">${esc(lp.components)} (${esc(lp.chain)})</small></p>
+      </div>
+      <div class="pillar-card">
+        <div class="pillar-top"><h3>Geburtstagszahl</h3><span class="pillar-badge">${bd.value}</span></div>
+        <div class="pillar-pos">${esc(bd.title)}</div>
+        <p>${esc(bd.keywords)} — besondere natürliche Gabe deines Geburtstags.</p>
+      </div>
+      <div class="pillar-card">
+        <div class="pillar-top"><h3>Persönliches Jahr ${py.year}</h3><span class="pillar-badge">${py.number}</span></div>
+        <div class="pillar-pos">Jahreszyklus ${py.number}</div>
+        <p>${esc(py.theme)}</p>
+      </div>
+    `;
+
+    if (na) {
+      const cardRow = (lbl, obj) => obj ? `
+        <div class="profi-row-card">
+          <div>
+            <strong>${esc(lbl)}: ${obj.value} · ${esc(obj.title)}</strong>
+            <div class="profi-row-sub">${esc(obj.description)} (${esc(obj.chain)})</div>
+            ${obj.karmic_debt_info ? `<div class="profi-row-sub" style="color:#f2c97d;">⚠ ${esc(obj.karmic_debt_info.name)}: ${esc(obj.karmic_debt_info.theme)}</div>` : ""}
+          </div>
+          <span class="profi-chip ${obj.is_master ? "harmonisch" : ""}">${obj.value}</span>
+        </div>` : "";
+      document.getElementById("nu-name-wrap").innerHTML =
+        `<div class="profi-row-sub" style="margin-bottom:0.3rem;">Normalisiert (${na.umlaut_mode === "expand" ? "Standard AE/OE/UE/SS" : "Einfach A/O/U/S"}): <strong>${esc(na.normalized_name)}</strong></div>` +
+        cardRow("Ausdrucks- / Schicksalszahl (Pythagoräisch)", na.expression) +
+        cardRow("Herzenswunsch / Seelenzahl (Vokale)", na.soul_urge) +
+        cardRow("Persönlichkeitszahl (Konsonanten)", na.personality) +
+        cardRow("Reifezahl (Lebenszahl + Ausdruck)", na.maturity) +
+        `
+        <div class="profi-row-card">
+          <div>
+            <strong>Chaldäische Namenszahl: ${na.chaldean.compound} → ${na.chaldean.reduced}</strong>
+            <div class="profi-row-sub">${esc(na.chaldean.compound_meaning)} (${esc(na.chaldean.chain)})</div>
+          </div>
+          <span class="profi-chip">${na.chaldean.compound}/${na.chaldean.reduced}</span>
+        </div>
+        <div class="profi-row-card">
+          <div>
+            <strong>Gematria-Brücke (${na.gematria.letter_count} Buchstaben)</strong>
+            <div class="profi-row-sub">Ordinal-Summe: ${na.gematria.ordinal_sum} · Mispar-Gadol-Summe: ${na.gematria.mispar_gadol_sum} (Reduktion ${na.gematria.mispar_reduced})</div>
+          </div>
+          <span class="profi-chip">${na.gematria.mispar_gadol_sum}</span>
+        </div>`;
+    } else {
+      document.getElementById("nu-name-wrap").innerHTML =
+        `<div class="profi-row-card"><div><strong>Noch kein Name eingetragen</strong><div class="profi-row-sub">Trage oben im Feld „Name“ deinen vollständigen Geburtsnamen ein und klicke auf „Berechnen“, um Ausdruckszahl, Seelenzahl, Persönlichkeit, Chaldäische Verbundzahl &amp; Gematria freizuschalten.</div></div></div>`;
+    }
+
+    document.getElementById("nu-matrix-grid").innerHTML = (nu.birth_matrix || [])
+      .map(
+        (cell) => `
+        <div class="num-matrix-cell ${cell.count > 0 ? "filled" : ""}">
+          <div class="num-matrix-val">${esc(cell.display)}</div>
+          <div class="num-matrix-lbl">Ziffer ${cell.digit} (${cell.count}×)</div>
+        </div>`
+      )
+      .join("");
+
+    document.getElementById("nu-pinnacles-list").innerHTML = (nu.pinnacles || [])
+      .map(
+        (p) => `
+        <div class="profi-row-card">
+          <div>
+            <strong>Gipfel ${p.index} (${esc(p.age_span)}): ${p.pinnacle_number} · ${esc(p.pinnacle_title)}</strong>
+            <div class="profi-row-sub">${esc(p.pinnacle_keywords)} · Herausforderung: ${p.challenge_number}</div>
+          </div>
+          <span class="profi-chip">${p.pinnacle_number} / H${p.challenge_number}</span>
+        </div>`
+      )
+      .join("");
+  }
+
+  /* ============================================================================
+   * SÄULE 2 · 4: CARDS OF DESTINY (ECHTE VEKTOR-SPIELKARTEN + 52-TAGE-ZYKLUS)
+   * ============================================================================ */
+  function renderCardsOfDestiny(payload) {
+    const cd = payload.cards_of_destiny;
+    const inp = payload.input || {};
+    const bc = cd.birth_card;
+
+    document.getElementById("cd-heading").textContent = inp.name
+      ? `Cards of Destiny für ${inp.name}: ${bc.name} (${bc.code})`
+      : `Cards of Destiny · ${bc.name} (${bc.code})`;
+    document.getElementById("cd-subheading").textContent =
+      `Geburtsdatum ${cd.date_iso} · ${cd.zodiac_sign} (Herrscher ${cd.zodiac_ruler}) · ${cd.card_status}`;
+
+    document.getElementById("cd-pills").innerHTML = [
+      `Geburtskarte: ${bc.code}`,
+      `PRC: ${cd.planetary_ruling_card.code}`,
+      cd.card_status,
+      `Zieljahr ${cd.target_year}`,
+    ]
+      .map((t) => `<span class="axis-badge">${esc(t)}</span>`)
+      .join("");
+
+    const heroCards = [
+      { role: "Geburtskarte", card: bc, featured: true },
+      { role: `Planeten-Herrscher (${cd.zodiac_ruler})`, card: cd.planetary_ruling_card },
+      { role: "1. Karma-Karte", card: cd.first_karma_card },
+      { role: "2. Karma-Karte", card: cd.second_karma_card },
+      { role: `Langfrist-Karte ${cd.target_year}`, card: cd.long_range_card },
+    ];
+    document.getElementById("cd-key-cards").innerHTML = heroCards
+      .map(
+        (h) => `
+        <div class="real-card-tile ${h.featured ? "featured" : ""}">
+          <span class="real-card-role">${esc(h.role)}</span>
+          <img class="playing-card-img" src="${esc(h.card.image_url)}" alt="${esc(h.card.name)}" loading="lazy" />
+          <strong>${esc(h.card.code)} · ${esc(h.card.name)}</strong>
+          <div class="profi-row-sub">${esc(h.card.title)}</div>
+        </div>`
+      )
+      .join("");
+
+    document.getElementById("cd-yearly-heading").textContent =
+      `Jahres-Spread ${cd.target_year} (Alter ${cd.age_in_target_year} · 7 × 52-Tage-Perioden)`;
+
+    document.getElementById("cd-periods-list").innerHTML = (cd.yearly_periods || [])
+      .map(
+        (p) => `
+        <div class="card-row-rich ${p.is_active_today ? "active-today" : ""}">
+          <img class="playing-card-mini" src="${esc(p.card.image_url)}" alt="${esc(p.card.name)}" loading="lazy" />
+          <div style="flex:1">
+            <strong>${esc(p.symbol)} ${esc(p.name)} · ${esc(p.card.code)} ${esc(p.card.name)}</strong>
+            ${p.is_active_today ? ' <span class="profi-chip harmonisch">Heute aktiv</span>' : ""}
+            <div class="profi-row-sub">${esc(p.start_date)} – ${esc(p.end_date)} · ${esc(p.card.title)}</div>
+            <div class="profi-row-sub">${esc(p.theme)}</div>
+          </div>
+        </div>`
+      )
+      .join("");
+
+    document.getElementById("cd-lifepath-list").innerHTML = (cd.life_path || [])
+      .map(
+        (lp) => `
+        <div class="card-row-rich">
+          <img class="playing-card-mini" src="${esc(lp.card.image_url)}" alt="${esc(lp.card.name)}" loading="lazy" />
+          <div style="flex:1">
+            <strong>${esc(lp.symbol)} ${esc(lp.name.replace("-Periode", ""))}: ${esc(lp.card.code)} · ${esc(lp.card.name)}</strong>
+            <div class="profi-row-sub">${esc(lp.card.title)} — ${esc(lp.card.traits)}</div>
+          </div>
+        </div>`
+      )
+      .join("");
+  }
+
+  /* ============================================================================
+   * SÄULE 2 · 5: SHEM HAMEPHORASH – DIE 72 ENGEL DER KABBALA (+ 72-RAD SVG)
+   * ============================================================================ */
+  function drawShemWheelSvg(sh) {
+    const svg = document.getElementById("sh-wheel-svg");
+    if (!svg) return;
+    svg.innerHTML = "";
+    const cx = 280, cy = 280;
+    const rOuter = 232, rMid = 178, rInner = 112;
+
+    const gNum = sh.guardian_angel.number;
+    const hNum = sh.heart_angel.number;
+    const iNum = sh.intellect_angel ? sh.intellect_angel.number : -1;
+
+    svg.appendChild(svgEl("circle", { cx, cy, r: rOuter + 12, fill: "#101016", stroke: "#5c4d32", "stroke-width": 1.4 }));
+
+    // 72 Segmente à 5°
+    for (let k = 1; k <= 72; k++) {
+      const a1 = ((k - 1) * 5 - 90) * (Math.PI / 180);
+      const a2 = (k * 5 - 90) * (Math.PI / 180);
+      const x1 = cx + rMid * Math.cos(a1), y1 = cy + rMid * Math.sin(a1);
+      const x2 = cx + rOuter * Math.cos(a1), y2 = cy + rOuter * Math.sin(a1);
+      const x3 = cx + rOuter * Math.cos(a2), y3 = cy + rOuter * Math.sin(a2);
+      const x4 = cx + rMid * Math.cos(a2), y4 = cy + rMid * Math.sin(a2);
+
+      let fill = k % 2 === 0 ? "rgba(201,168,106,0.06)" : "rgba(255,255,255,0.02)";
+      let stroke = "rgba(201,168,106,0.22)";
+      if (k === gNum) { fill = "rgba(228,201,142,0.55)"; stroke = "#e4c98e"; }
+      else if (k === hNum) { fill = "rgba(111,211,196,0.48)"; stroke = "#6fd3c4"; }
+      else if (k === iNum) { fill = "rgba(167,139,250,0.48)"; stroke = "#a78bfa"; }
+
+      const path = svgEl("path", {
+        d: `M${x1.toFixed(1)},${y1.toFixed(1)} L${x2.toFixed(1)},${y2.toFixed(1)} A${rOuter},${rOuter} 0 0,1 ${x3.toFixed(1)},${y3.toFixed(1)} L${x4.toFixed(1)},${y4.toFixed(1)} A${rMid},${rMid} 0 0,0 ${x1.toFixed(1)},${y1.toFixed(1)} Z`,
+        fill, stroke, "stroke-width": 0.8,
+      });
+      const t = svgEl("title");
+      t.textContent = `Engel #${k} (${(k - 1) * 5}°–${k * 5}°)`;
+      path.appendChild(t);
+      svg.appendChild(path);
+    }
+
+    // 9 Engelchöre (je 40°)
+    (sh.choirs || []).forEach((ch, idx) => {
+      const aMid = (idx * 40 + 20 - 90) * (Math.PI / 180);
+      const aLine = (idx * 40 - 90) * (Math.PI / 180);
+      svg.appendChild(svgEl("line", {
+        x1: cx + rInner * Math.cos(aLine), y1: cy + rInner * Math.sin(aLine),
+        x2: cx + rOuter * Math.cos(aLine), y2: cy + rOuter * Math.sin(aLine),
+        stroke: "rgba(201,168,106,0.5)", "stroke-width": 1.1,
+      }));
+      const lx = cx + ((rInner + rMid) / 2) * Math.cos(aMid);
+      const ly = cy + ((rInner + rMid) / 2) * Math.sin(aMid);
+      const lbl = svgEl("text", { x: lx, y: ly + 3, "text-anchor": "middle", "font-size": "9.5", fill: "#cfc7b8" });
+      lbl.textContent = ch.name.split(" ")[0];
+      svg.appendChild(lbl);
+    });
+
+    // Zentrum mit Triagramm des Schutzengels
+    svg.appendChild(svgEl("circle", { cx, cy, r: rInner, fill: "#14131a", stroke: "#c9a86a", "stroke-width": 1.4 }));
+    const tHeb = svgEl("text", { x: cx, y: cy - 8, "text-anchor": "middle", "font-size": "30", fill: "#e4c98e", "font-weight": "700" });
+    tHeb.textContent = sh.guardian_angel.hebrew;
+    svg.appendChild(tHeb);
+    const tNam = svgEl("text", { x: cx, y: cy + 18, "text-anchor": "middle", "font-size": "13.5", fill: "#faf6ee", "font-weight": "600" });
+    tNam.textContent = `#${gNum} ${sh.guardian_angel.name}`;
+    svg.appendChild(tNam);
+    const tSub = svgEl("text", { x: cx, y: cy + 36, "text-anchor": "middle", "font-size": "10", fill: "#a89f91" });
+    tSub.textContent = sh.guardian_angel.choir_name;
+    svg.appendChild(tSub);
+  }
+
+  function renderShemAngels(payload) {
+    const sh = payload.shem_angels;
+    const inp = payload.input || {};
+    const g = sh.guardian_angel;
+    const h = sh.heart_angel;
+    const i = sh.intellect_angel;
+
+    document.getElementById("sh-heading").textContent = inp.name
+      ? `72 Engel der Kabbala für ${inp.name}`
+      : "Shem HaMephorash · Die 72 Engel der Kabbala";
+    document.getElementById("sh-subheading").textContent =
+      `Sonnenlänge ${sh.sun_formatted} (${sh.sun_longitude}°) · Schutzengel #${g.number} ${g.name}`;
+
+    document.getElementById("sh-pills").innerHTML = [
+      `Schutz: #${g.number} ${g.name}`,
+      `Herz: #${h.number} ${h.name}`,
+      i ? `Geist: #${i.number} ${i.name}` : "Geist: Uhrzeit optional",
+    ]
+      .map((t) => `<span class="axis-badge">${esc(t)}</span>`)
+      .join("");
+
+    const angelCard = (role, badge, a, extra) => a ? `
+      <div class="pillar-card">
+        <div class="pillar-top"><h3>${esc(role)}</h3><span class="pillar-badge">${esc(badge)}</span></div>
+        <div class="pillar-pos">#${a.number} ${esc(a.name)} · <span class="hebrew-trigram">${esc(a.hebrew)}</span></div>
+        <p><strong>${esc(a.choir_name)}</strong> (${esc(a.sephira)} · ${esc(a.archangel)})<br/>${esc(a.quality)}<br/><small class="muted">${esc(extra)}</small></p>
+      </div>` : `
+      <div class="pillar-card">
+        <div class="pillar-top"><h3>${esc(role)}</h3><span class="pillar-badge">Optional</span></div>
+        <div class="pillar-pos">Uhrzeit erforderlich</div>
+        <p>Gib oben deine Geburtsuhrzeit ein, um auch deinen Geistesengel im exakten 20-Minuten-Zeitfenster zu berechnen.</p>
+      </div>`;
+
+    document.getElementById("sh-hero-grid").innerHTML =
+      angelCard("Schutzengel (Körper)", g.degree_range, g, `${g.psalm} · Ausgleich: ${g.balance}`) +
+      angelCard("Herzensengel (Emotion)", h.is_regent_day ? "Regententag" : "72-Tage-Zyklus", h, `${h.psalm} · Ausgleich: ${h.balance}`) +
+      angelCard("Geistesengel (Intellekt)", i ? i.time_window : "20-Min-Fenster", i, i ? `${i.psalm} · Ausgleich: ${i.balance}` : "");
+
+    drawShemWheelSvg(sh);
+
+    document.getElementById("sh-details-list").innerHTML = (sh.choirs || [])
+      .map(
+        (ch) => `
+        <div class="profi-row-card" style="${ch.name === g.choir_name ? "border-color:rgba(215,182,118,0.65);background:rgba(201,168,106,0.08);" : ""}">
+          <div>
+            <strong>Chor ${ch.index}: ${esc(ch.name)}</strong> <span class="muted">(${esc(ch.sephira)} · Erzengel ${esc(ch.archangel)})</span>
+            <div class="profi-row-sub">${esc(ch.theme)}</div>
+          </div>
+          <span class="profi-chip">Engel ${(ch.index - 1) * 8 + 1}–${ch.index * 8}</span>
+        </div>`
+      )
+      .join("");
+  }
+
+  /* ============================================================================
+   * SÄULE 2 · 6: DREAMSPELL / 13-MONDE-SYNCHRONOMETER (+ 5ER-ORAKEL SVG)
+   * ============================================================================ */
+  function drawDreamspellOracleSvg(dr) {
+    const svg = document.getElementById("dr-oracle-svg");
+    if (!svg) return;
+    svg.innerHTML = "";
+    const o = dr.oracle;
+    const cx = 270, cy = 230;
+
+    // Verbindungslinien des 5er-Kreuzes
+    svg.appendChild(svgEl("line", { x1: cx, y1: 68, x2: cx, y2: 392, stroke: "rgba(201,168,106,0.45)", "stroke-width": 2 }));
+    svg.appendChild(svgEl("line", { x1: 95, y1: cy, x2: 445, y2: cy, stroke: "rgba(201,168,106,0.45)", "stroke-width": 2 }));
+
+    const boxes = [
+      { role: "Führung (Oben)", k: o.guide, x: cx, y: 74 },
+      { role: "Antipode (Links)", k: o.antipode, x: 102, y: cy },
+      { role: "Ziel-Kin (Mitte)", k: o.destiny, x: cx, y: cy, center: true },
+      { role: "Analog (Rechts)", k: o.analog, x: 438, y: cy },
+      { role: "Okkult (Unten)", k: o.occult, x: cx, y: 386 },
+    ];
+
+    boxes.forEach((b) => {
+      const w = b.center ? 148 : 134;
+      const h = b.center ? 104 : 92;
+      svg.appendChild(svgEl("rect", {
+        x: b.x - w / 2, y: b.y - h / 2, width: w, height: h, rx: 12,
+        fill: "#13131a", stroke: b.k.color_hex, "stroke-width": b.center ? 3 : 2,
+      }));
+      const tRole = svgEl("text", { x: b.x, y: b.y - 24, "text-anchor": "middle", "font-size": "9.5", fill: "#b5aca0" });
+      tRole.textContent = b.role;
+      svg.appendChild(tRole);
+
+      const tKin = svgEl("text", { x: b.x, y: b.y - 4, "text-anchor": "middle", "font-size": "13", "font-weight": "700", fill: b.k.color_hex });
+      tKin.textContent = `Kin ${b.k.kin} · Ton ${b.k.tone_number}`;
+      svg.appendChild(tKin);
+
+      const tSeal = svgEl("text", { x: b.x, y: b.y + 15, "text-anchor": "middle", "font-size": "11.5", "font-weight": "600", fill: "#faf6ee" });
+      tSeal.textContent = b.k.seal_name;
+      svg.appendChild(tSeal);
+
+      const tPow = svgEl("text", { x: b.x, y: b.y + 32, "text-anchor": "middle", "font-size": "9.5", fill: "#cfc7b8" });
+      tPow.textContent = `${b.k.seal_power} · ${b.k.tone_name}`;
+      svg.appendChild(tPow);
+    });
+  }
+
+  function renderDreamspell(payload) {
+    const dr = payload.dreamspell;
+    const inp = payload.input || {};
+    const sig = dr.signature;
+    const ora = dr.oracle;
+
+    document.getElementById("dr-heading").textContent = inp.name
+      ? `Dreamspell für ${inp.name}: ${sig.full_title}`
+      : `Dreamspell · ${sig.full_title}`;
+    document.getElementById("dr-subheading").textContent =
+      `${dr.date_iso} · ${dr.moon_date.label} · Plasma: ${dr.moon_date.plasma}`;
+
+    document.getElementById("dr-pills").innerHTML = [
+      `Kin ${sig.kin}`,
+      `Welle #${dr.wavespell.number}: ${dr.wavespell.leader_seal}`,
+      dr.is_gap_portal ? "★ GAP-Portaltag" : "Standard-Kin",
+      dr.is_hunab_ku ? "0.0 Hunab Ku" : dr.is_day_out_of_time ? "Tag außerhalb der Zeit" : sig.family,
+    ]
+      .map((t) => `<span class="axis-badge">${esc(t)}</span>`)
+      .join("");
+
+    document.getElementById("dr-hero-grid").innerHTML = `
+      <div class="pillar-card" style="border-top:3px solid ${esc(sig.color_hex)};">
+        <div class="pillar-top"><h3>Galaktische Signatur</h3><span class="pillar-badge">Kin ${sig.kin}</span></div>
+        <div class="pillar-pos">${esc(sig.seal_name)} · Ton ${sig.tone_number} (${esc(sig.tone_name)})</div>
+        <p>Kraft: <strong>${esc(sig.seal_power)}</strong> · Aktion: ${esc(sig.seal_action)} · Essenz: ${esc(sig.seal_essence)} (${esc(sig.maya_name)})</p>
+      </div>
+      <div class="pillar-card">
+        <div class="pillar-top"><h3>Welle &amp; Schloss</h3><span class="pillar-badge">Welle #${dr.wavespell.number}</span></div>
+        <div class="pillar-pos">${esc(dr.wavespell.leader_seal)} (${esc(dr.wavespell.leader_power)})</div>
+        <p>${esc(dr.castle.name)} — ${esc(dr.castle.theme)}</p>
+      </div>
+      <div class="pillar-card">
+        <div class="pillar-top"><h3>13-Monde-Synchronometer</h3><span class="pillar-badge">${esc(dr.moon_date.plasma.split(" ")[0])}</span></div>
+        <div class="pillar-pos">${esc(dr.moon_date.label)}</div>
+        <p>Jahresträger: <strong>${esc(dr.year_bearer.full_title)}</strong> · ${esc(sig.family)} (${esc(sig.direction)})</p>
+      </div>
+    `;
+
+    drawDreamspellOracleSvg(dr);
+
+    const oracleRows = [
+      ["Führung (Oben)", "Weist die Richtung & das höchste Potenzial", ora.guide],
+      ["Analog (Rechts)", "Natürliche Unterstützung & harmonischer Gefährte", ora.analog],
+      ["Antipode (Links)", "Herausforderung, Stärkung & Spiegelkraft", ora.antipode],
+      ["Okkult (Unten)", "Verborgene Gabe & unerwarteter Durchbruch", ora.occult],
+    ];
+    document.getElementById("dr-details-list").innerHTML = oracleRows
+      .map(
+        ([role, desc, k]) => `
+        <div class="profi-row-card" style="border-left:3px solid ${esc(k.color_hex)};">
+          <div>
+            <strong>${esc(role)}: ${esc(k.full_title)}</strong>
+            <div class="profi-row-sub">${esc(desc)} · Kraft: ${esc(k.seal_power)} (${esc(k.seal_essence)})</div>
+          </div>
+          <span class="profi-chip">Kin ${k.kin}</span>
+        </div>`
+      )
+      .join("");
+  }
+
   return {
     renderAspectTableRows,
     renderPatternCards,
@@ -3096,5 +4815,19 @@ window.PortalModules = (() => {
     renderHumanDesign,
     renderBaZi,
     renderFengShui,
+    renderTransits,
+    renderProgressions,
+    renderSynastry,
+    renderAstrocartography,
+    renderElectional,
+    renderDraconicHelio,
+    renderHarmonicsSabian,
+    renderMedicalDeclinations,
+    renderGeneKeys,
+    renderDestinyMatrix,
+    renderNumerology,
+    renderCardsOfDestiny,
+    renderShemAngels,
+    renderDreamspell,
   };
 })();

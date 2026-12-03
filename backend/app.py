@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -70,7 +70,23 @@ from src.interpreter import (
     generate_zoroastrian_interpretation,
     generate_nordic_runes_interpretation,
     generate_slavic_wheel_interpretation,
+    generate_transits_interpretation,
+    generate_progressions_interpretation,
+    generate_synastry_interpretation,
+    generate_astrocartography_interpretation,
+    generate_electional_interpretation,
+    generate_draconic_helio_interpretation,
+    generate_harmonics_sabian_interpretation,
+    generate_medical_declinations_interpretation,
+    generate_gene_keys_interpretation,
+    generate_destiny_matrix_interpretation,
+    generate_numerology_interpretation,
+    generate_cards_of_destiny_interpretation,
+    generate_shem_angels_interpretation,
+    generate_dreamspell_interpretation,
 )
+from backend.oracle_routes import oracle_router
+from src.oracle_interpreter import ORACLE_INTERPRET_DISPATCH
 from src.australian_emu import calculate_australian_emu
 from src.babylonian import calculate_babylonian
 from src.native_wheel import calculate_native_wheel
@@ -100,6 +116,20 @@ from src.traditional import DIGNITIES_PATH, calculate_traditional
 from src.uranian import calculate_uranian
 from src.vedic import calculate_vedic
 from src.ziwei import calculate_ziwei
+from src.transits import calculate_transits
+from src.progressions import calculate_progressions
+from src.synastry import calculate_synastry
+from src.astrocartography import calculate_astrocartography
+from src.electional import calculate_electional
+from src.draconic_helio import calculate_draconic_helio
+from src.harmonics_sabian import calculate_harmonics_sabian
+from src.medical_declinations import calculate_medical_declinations
+from src.gene_keys import calculate_gene_keys
+from src.destiny_matrix import calculate_destiny_matrix
+from src.numerology import calculate_numerology
+from src.cards_of_destiny import calculate_cards_of_destiny
+from src.shem_angels import calculate_shem_angels
+from src.dreamspell import calculate_dreamspell
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 BACKEND_EPHE_DIR = PROJECT_ROOT / "backend" / "ephe"
@@ -134,9 +164,19 @@ async def lifespan(_app: FastAPI):
 
 app = FastAPI(
     title="Astrologie- & Metaphysik-Portal API",
-    version="2.1.0",
+    version="2.2.0",
     lifespan=lifespan,
 )
+app.include_router(oracle_router)
+
+@app.middleware("http")
+async def _no_stale_frontend_cache(request: Request, call_next):
+    response = await call_next(request)
+    path = request.url.path
+    if path == "/" or (path.startswith("/static/") and path.endswith((".js", ".css"))):
+        response.headers["Cache-Control"] = "no-cache"
+    return response
+
 
 if FRONTEND_DIR.is_dir():
     app.mount("/static", StaticFiles(directory=str(FRONTEND_DIR)), name="static")
@@ -331,6 +371,106 @@ class SlavicWheelRequest(CalendarDateRequest):
 class InterpretRequest(BaseModel):
     module: str = Field(default="western")
     chart_data: dict[str, Any]
+
+
+class TransitsRequest(BaseBirthRequest):
+    house_system: str = Field(default="P", min_length=1, max_length=2)
+    transit_year: int | None = Field(default=None, ge=1800, le=2399)
+    transit_month: int | None = Field(default=None, ge=1, le=12)
+    transit_day: int | None = Field(default=None, ge=1, le=31)
+    transit_hour: int | None = Field(default=None, ge=0, le=23)
+    transit_minute: int | None = Field(default=None, ge=0, le=59)
+    timeline_days: int = Field(default=30, ge=7, le=60)
+
+
+class ProgressionsRequest(BaseBirthRequest):
+    house_system: str = Field(default="P", min_length=1, max_length=2)
+    target_year: int | None = Field(default=None, ge=1800, le=2399)
+    target_month: int | None = Field(default=None, ge=1, le=12)
+    target_day: int | None = Field(default=None, ge=1, le=31)
+    return_year: int | None = Field(default=None, ge=1800, le=2399)
+    relocation_latitude: float | None = Field(default=None, ge=-89.9, le=89.9)
+    relocation_longitude: float | None = Field(default=None, ge=-180.0, le=180.0)
+    relocation_label: str = Field(default="", max_length=200)
+
+
+class SynastryRequest(BaseBirthRequest):
+    house_system: str = Field(default="P", min_length=1, max_length=2)
+    partner_name: str = Field(default="Person B", max_length=120)
+    partner_day: int = Field(..., ge=1, le=31)
+    partner_month: int = Field(..., ge=1, le=12)
+    partner_year: int = Field(..., ge=1800, le=2399)
+    partner_hour: int = Field(..., ge=0, le=23)
+    partner_minute: int = Field(..., ge=0, le=59)
+    partner_latitude: float = Field(..., ge=-89.9, le=89.9)
+    partner_longitude: float = Field(..., ge=-180.0, le=180.0)
+    partner_timezone: str = Field(..., min_length=1, max_length=80)
+    partner_location_label: str = Field(default="", max_length=200)
+
+
+class AstrocartographyRequest(BaseBirthRequest):
+    house_system: str = Field(default="P", min_length=1, max_length=2)
+    relocation_latitude: float | None = Field(default=None, ge=-89.9, le=89.9)
+    relocation_longitude: float | None = Field(default=None, ge=-180.0, le=180.0)
+    relocation_label: str = Field(default="", max_length=200)
+
+
+class ElectionalRequest(BaseModel):
+    topic: str = Field(default="hochzeit", max_length=40)
+    start_day: int = Field(..., ge=1, le=31)
+    start_month: int = Field(..., ge=1, le=12)
+    start_year: int = Field(..., ge=1800, le=2399)
+    window_days: int = Field(default=14, ge=3, le=30)
+    latitude: float = Field(..., ge=-89.9, le=89.9)
+    longitude: float = Field(..., ge=-180.0, le=180.0)
+    timezone: str = Field(..., min_length=1, max_length=80)
+    location_label: str = Field(default="", max_length=200)
+    house_system: str = Field(default="P", min_length=1, max_length=2)
+    # Optionaler Geburtsabgleich
+    use_natal: bool = Field(default=False)
+    day: int | None = Field(default=None, ge=1, le=31)
+    month: int | None = Field(default=None, ge=1, le=12)
+    year: int | None = Field(default=None, ge=1800, le=2399)
+    hour: int | None = Field(default=None, ge=0, le=23)
+    minute: int | None = Field(default=None, ge=0, le=59)
+
+
+class DraconicHelioRequest(BaseBirthRequest):
+    house_system: str = Field(default="P", min_length=1, max_length=2)
+
+
+class HarmonicsSabianRequest(BaseBirthRequest):
+    house_system: str = Field(default="P", min_length=1, max_length=2)
+    harmonic: int = Field(default=5, ge=2, le=12)
+
+
+class MedicalDeclinationsRequest(BaseBirthRequest):
+    house_system: str = Field(default="P", min_length=1, max_length=2)
+
+
+class GeneKeysRequest(BaseBirthRequest):
+    pass
+
+
+class DestinyMatrixRequest(CalendarDateRequest):
+    pass
+
+
+class NumerologyRequest(CalendarDateRequest):
+    target_year: int | None = Field(default=None, ge=1800, le=2399)
+    umlaut_mode: str = Field(default="expand", max_length=16)
+
+
+class CardsOfDestinyRequest(CalendarDateRequest):
+    target_year: int | None = Field(default=None, ge=1800, le=2399)
+
+
+class ShemAngelsRequest(CalendarDateRequest):
+    pass
+
+
+class DreamspellRequest(CalendarDateRequest):
+    pass
 
 
 def _validate_and_convert_time(req: BaseBirthRequest) -> dict[str, Any]:
@@ -1338,6 +1478,338 @@ def slavic_wheel_endpoint(req: SlavicWheelRequest) -> dict[str, Any]:
     return {"input": req.model_dump(), "slavic_wheel": sl}
 
 
+def _resolve_optional_target_jd(
+    year: int | None,
+    month: int | None,
+    day: int | None,
+    hour: int | None,
+    minute: int | None,
+    timezone_name: str,
+) -> dict[str, Any]:
+    if year is not None and month is not None and day is not None:
+        h = 12 if hour is None else hour
+        m = 0 if minute is None else minute
+        try:
+            datetime(year, month, day, h, m)
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=f"Ungültiges Zieldatum: {exc}") from exc
+        return convert_local_to_utc_and_jd(
+            year=year, month=month, day=day, hour=h, minute=m, timezone_name=timezone_name
+        )
+    now_local = datetime.now(ZoneInfo(timezone_name))
+    return convert_local_to_utc_and_jd(
+        year=now_local.year,
+        month=now_local.month,
+        day=now_local.day,
+        hour=now_local.hour,
+        minute=now_local.minute,
+        timezone_name=timezone_name,
+    )
+
+
+@app.post("/api/transits")
+def transits_endpoint(req: TransitsRequest) -> dict[str, Any]:
+    natal_time = _validate_and_convert_time(req)
+    transit_time = _resolve_optional_target_jd(
+        req.transit_year, req.transit_month, req.transit_day, req.transit_hour, req.transit_minute, req.timezone
+    )
+    try:
+        tr = calculate_transits(
+            natal_jd_ut=natal_time["jd_ut"],
+            natal_lat=req.latitude,
+            natal_lon=req.longitude,
+            transit_jd_ut=transit_time["jd_ut"],
+            house_system=req.house_system,
+            timeline_days=req.timeline_days,
+            ephe_path=BACKEND_EPHE_DIR,
+        )
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Transit-Fehler: {exc}") from exc
+    return {
+        "input": req.model_dump(),
+        "time": natal_time,
+        "transit_time": transit_time,
+        "transits": tr,
+    }
+
+
+@app.post("/api/progressions")
+def progressions_endpoint(req: ProgressionsRequest) -> dict[str, Any]:
+    natal_time = _validate_and_convert_time(req)
+    target_time = _resolve_optional_target_jd(
+        req.target_year, req.target_month, req.target_day, 12, 0, req.timezone
+    )
+    try:
+        pr = calculate_progressions(
+            natal_jd_ut=natal_time["jd_ut"],
+            natal_lat=req.latitude,
+            natal_lon=req.longitude,
+            target_jd_ut=target_time["jd_ut"],
+            return_year=req.return_year,
+            relocation_lat=req.relocation_latitude,
+            relocation_lon=req.relocation_longitude,
+            relocation_name=req.relocation_label or None,
+            house_system=req.house_system,
+            ephe_path=BACKEND_EPHE_DIR,
+        )
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Progressionen-Fehler: {exc}") from exc
+    return {
+        "input": req.model_dump(),
+        "time": natal_time,
+        "target_time": target_time,
+        "progressions": pr,
+    }
+
+
+@app.post("/api/synastry")
+def synastry_endpoint(req: SynastryRequest) -> dict[str, Any]:
+    time_a = _validate_and_convert_time(req)
+    try:
+        datetime(req.partner_year, req.partner_month, req.partner_day, req.partner_hour, req.partner_minute)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=f"Ungültiges Datum für Person B: {exc}") from exc
+    try:
+        ZoneInfo(req.partner_timezone)
+    except (ZoneInfoNotFoundError, KeyError, ValueError) as exc:
+        raise HTTPException(status_code=422, detail=f"Unbekannte Zeitzone für Person B: '{req.partner_timezone}'") from exc
+
+    time_b = convert_local_to_utc_and_jd(
+        year=req.partner_year,
+        month=req.partner_month,
+        day=req.partner_day,
+        hour=req.partner_hour,
+        minute=req.partner_minute,
+        timezone_name=req.partner_timezone,
+    )
+    try:
+        sy = calculate_synastry(
+            person_a={
+                "name": req.name or "Person A",
+                "jd_ut": time_a["jd_ut"],
+                "latitude": req.latitude,
+                "longitude": req.longitude,
+                "utc_iso": time_a["utc_iso"],
+                "location": req.location_label,
+            },
+            person_b={
+                "name": req.partner_name or "Person B",
+                "jd_ut": time_b["jd_ut"],
+                "latitude": req.partner_latitude,
+                "longitude": req.partner_longitude,
+                "utc_iso": time_b["utc_iso"],
+                "location": req.partner_location_label,
+            },
+            house_system=req.house_system,
+            ephe_path=BACKEND_EPHE_DIR,
+        )
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Synastrie-Fehler: {exc}") from exc
+    return {
+        "input": req.model_dump(),
+        "time_a": time_a,
+        "time_b": time_b,
+        "synastry": sy,
+    }
+
+
+@app.post("/api/astrocartography")
+def astrocartography_endpoint(req: AstrocartographyRequest) -> dict[str, Any]:
+    natal_time = _validate_and_convert_time(req)
+    try:
+        acg = calculate_astrocartography(
+            jd_ut=natal_time["jd_ut"],
+            natal_lat=req.latitude,
+            natal_lon=req.longitude,
+            relocation_lat=req.relocation_latitude,
+            relocation_lon=req.relocation_longitude,
+            relocation_name=req.relocation_label or None,
+            house_system=req.house_system,
+            ephe_path=BACKEND_EPHE_DIR,
+        )
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Astrokartographie-Fehler: {exc}") from exc
+    return {
+        "input": req.model_dump(),
+        "time": natal_time,
+        "astrocartography": acg,
+    }
+
+
+@app.post("/api/electional")
+def electional_endpoint(req: ElectionalRequest) -> dict[str, Any]:
+    try:
+        datetime(req.start_year, req.start_month, req.start_day, 8, 0)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=f"Ungültiges Startdatum: {exc}") from exc
+    try:
+        ZoneInfo(req.timezone)
+    except (ZoneInfoNotFoundError, KeyError, ValueError) as exc:
+        raise HTTPException(status_code=422, detail=f"Unbekannte Zeitzone: '{req.timezone}'") from exc
+
+    natal_jd: float | None = None
+    if req.use_natal and req.year and req.month and req.day:
+        h = 12 if req.hour is None else req.hour
+        m = 0 if req.minute is None else req.minute
+        try:
+            datetime(req.year, req.month, req.day, h, m)
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=f"Ungültiges Geburtsdatum: {exc}") from exc
+        natal_time = convert_local_to_utc_and_jd(
+            year=req.year, month=req.month, day=req.day, hour=h, minute=m, timezone_name=req.timezone
+        )
+        natal_jd = float(natal_time["jd_ut"])
+
+    try:
+        el = calculate_electional(
+            start_year=req.start_year,
+            start_month=req.start_month,
+            start_day=req.start_day,
+            latitude=req.latitude,
+            longitude=req.longitude,
+            timezone_name=req.timezone,
+            topic=req.topic,
+            window_days=req.window_days,
+            natal_jd_ut=natal_jd,
+            house_system=req.house_system,
+            ephe_path=BACKEND_EPHE_DIR,
+        )
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Elektion-Fehler: {exc}") from exc
+    return {"input": req.model_dump(), "electional": el}
+
+
+@app.post("/api/draconic-helio")
+def draconic_helio_endpoint(req: DraconicHelioRequest) -> dict[str, Any]:
+    natal_time = _validate_and_convert_time(req)
+    try:
+        dh = calculate_draconic_helio(
+            jd_ut=natal_time["jd_ut"],
+            latitude=req.latitude,
+            longitude=req.longitude,
+            house_system=req.house_system,
+            ephe_path=BACKEND_EPHE_DIR,
+        )
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Drakonisch/Helio-Fehler: {exc}") from exc
+    return {"input": req.model_dump(), "time": natal_time, "draconic_helio": dh}
+
+
+@app.post("/api/harmonics-sabian")
+def harmonics_sabian_endpoint(req: HarmonicsSabianRequest) -> dict[str, Any]:
+    natal_time = _validate_and_convert_time(req)
+    try:
+        hs = calculate_harmonics_sabian(
+            jd_ut=natal_time["jd_ut"],
+            latitude=req.latitude,
+            longitude=req.longitude,
+            harmonic=req.harmonic,
+            house_system=req.house_system,
+            ephe_path=BACKEND_EPHE_DIR,
+        )
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Harmonische/Sabisch-Fehler: {exc}") from exc
+    return {"input": req.model_dump(), "time": natal_time, "harmonics_sabian": hs}
+
+
+@app.post("/api/medical-declinations")
+def medical_declinations_endpoint(req: MedicalDeclinationsRequest) -> dict[str, Any]:
+    natal_time = _validate_and_convert_time(req)
+    try:
+        md = calculate_medical_declinations(
+            jd_ut=natal_time["jd_ut"],
+            latitude=req.latitude,
+            longitude=req.longitude,
+            house_system=req.house_system,
+            ephe_path=BACKEND_EPHE_DIR,
+        )
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Deklination/Fixstern-Fehler: {exc}") from exc
+    return {"input": req.model_dump(), "time": natal_time, "medical_declinations": md}
+
+
+@app.post("/api/gene-keys")
+def gene_keys_endpoint(req: GeneKeysRequest) -> dict[str, Any]:
+    natal_time = _validate_and_convert_time(req)
+    try:
+        gk = calculate_gene_keys(jd_ut=natal_time["jd_ut"], ephe_path=BACKEND_EPHE_DIR)
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Gene-Keys-Fehler: {exc}") from exc
+    return {"input": req.model_dump(), "time": natal_time, "gene_keys": gk}
+
+
+@app.post("/api/destiny-matrix")
+def destiny_matrix_endpoint(req: DestinyMatrixRequest) -> dict[str, Any]:
+    _validate_calendar_date(req)
+    try:
+        dm = calculate_destiny_matrix(day=req.day, month=req.month, year=req.year)
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Destiny-Matrix-Fehler: {exc}") from exc
+    return {"input": req.model_dump(), "destiny_matrix": dm}
+
+
+@app.post("/api/numerology")
+def numerology_endpoint(req: NumerologyRequest) -> dict[str, Any]:
+    _validate_calendar_date(req)
+    try:
+        nu = calculate_numerology(
+            day=req.day,
+            month=req.month,
+            year=req.year,
+            full_name=req.name,
+            target_year=req.target_year,
+            umlaut_mode=req.umlaut_mode,
+        )
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Numerologie-Fehler: {exc}") from exc
+    return {"input": req.model_dump(), "numerology": nu}
+
+
+@app.post("/api/cards-of-destiny")
+def cards_of_destiny_endpoint(req: CardsOfDestinyRequest) -> dict[str, Any]:
+    _validate_calendar_date(req)
+    try:
+        cd = calculate_cards_of_destiny(
+            day=req.day,
+            month=req.month,
+            year=req.year,
+            target_year=req.target_year,
+        )
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Cards-of-Destiny-Fehler: {exc}") from exc
+    return {"input": req.model_dump(), "cards_of_destiny": cd}
+
+
+@app.post("/api/shem-angels")
+def shem_angels_endpoint(req: ShemAngelsRequest) -> dict[str, Any]:
+    _validate_calendar_date(req)
+    try:
+        sh = calculate_shem_angels(
+            day=req.day,
+            month=req.month,
+            year=req.year,
+            hour=req.hour,
+            minute=req.minute,
+            latitude=req.latitude,
+            longitude=req.longitude,
+            timezone_name=req.timezone,
+            ephe_path=BACKEND_EPHE_DIR,
+        )
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"72-Engel-Fehler: {exc}") from exc
+    return {"input": req.model_dump(), "shem_angels": sh}
+
+
+@app.post("/api/dreamspell")
+def dreamspell_endpoint(req: DreamspellRequest) -> dict[str, Any]:
+    _validate_calendar_date(req)
+    try:
+        dr = calculate_dreamspell(day=req.day, month=req.month, year=req.year)
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Dreamspell-Fehler: {exc}") from exc
+    return {"input": req.model_dump(), "dreamspell": dr}
+
+
 @app.post("/api/interpret")
 def interpret_endpoint(req: InterpretRequest) -> dict[str, Any]:
     module = req.module.strip().lower()
@@ -1388,6 +1860,21 @@ def interpret_endpoint(req: InterpretRequest) -> dict[str, Any]:
         "zoroastrian": generate_zoroastrian_interpretation,
         "nordic_runes": generate_nordic_runes_interpretation,
         "slavic_wheel": generate_slavic_wheel_interpretation,
+        "transits": generate_transits_interpretation,
+        "progressions": generate_progressions_interpretation,
+        "synastry": generate_synastry_interpretation,
+        "astrocartography": generate_astrocartography_interpretation,
+        "electional": generate_electional_interpretation,
+        "draconic_helio": generate_draconic_helio_interpretation,
+        "harmonics_sabian": generate_harmonics_sabian_interpretation,
+        "medical_declinations": generate_medical_declinations_interpretation,
+        "gene_keys": generate_gene_keys_interpretation,
+        "destiny_matrix": generate_destiny_matrix_interpretation,
+        "numerology": generate_numerology_interpretation,
+        "cards_of_destiny": generate_cards_of_destiny_interpretation,
+        "shem_angels": generate_shem_angels_interpretation,
+        "dreamspell": generate_dreamspell_interpretation,
+        **ORACLE_INTERPRET_DISPATCH,
     }
     handler = dispatch.get(module)
     if handler is not None:

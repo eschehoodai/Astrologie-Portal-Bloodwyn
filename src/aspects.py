@@ -89,6 +89,36 @@ ORB_PROFILES: dict[str, dict[str, float]] = {
         "semisquare": 1.5,
         "sesquiquadrate": 1.5,
     },
+    "transit": {
+        "conjunction": 2.5,
+        "opposition": 2.5,
+        "trine": 2.5,
+        "square": 2.5,
+        "sextile": 2.0,
+        "quincunx": 1.5,
+        "semisextile": 1.0,
+        "semisquare": 1.0,
+        "sesquiquadrate": 1.0,
+    },
+    "progression": {
+        "conjunction": 1.5,
+        "opposition": 1.5,
+        "trine": 1.5,
+        "square": 1.5,
+        "sextile": 1.2,
+        "quincunx": 1.0,
+    },
+    "synastry": {
+        "conjunction": 6.0,
+        "opposition": 6.0,
+        "trine": 5.5,
+        "square": 5.5,
+        "sextile": 4.0,
+        "quincunx": 2.0,
+        "semisextile": 1.5,
+        "semisquare": 1.5,
+        "sesquiquadrate": 1.5,
+    },
 }
 
 
@@ -292,4 +322,98 @@ def calculate_aspects(
         "patterns": patterns,
         "counts_by_type": dict(counts_by_type),
         "counts_by_color": counts_by_color,
+    }
+
+
+def calculate_cross_aspects(
+    outer_points: list[dict[str, Any]],
+    inner_points: list[dict[str, Any]],
+    profile: str = "synastry",
+    include_minor: bool = False,
+    max_orb_override: float | None = None,
+) -> dict[str, Any]:
+    """Berechnet Kreuzaspekte zwischen zwei Horoskopen (z. B. Transit->Natal oder A<->B)."""
+    profile_key = profile if profile in ORB_PROFILES else "synastry"
+    found: list[dict[str, Any]] = []
+
+    for po in outer_points:
+        key_o = po.get("key")
+        if not key_o or "longitude" not in po:
+            continue
+        lon_o = float(po["longitude"])
+        spd_o = float(po.get("speed", 0.0))
+
+        for pi in inner_points:
+            key_i = pi.get("key")
+            if not key_i or "longitude" not in pi:
+                continue
+            lon_i = float(pi["longitude"])
+            spd_i = float(pi.get("speed", 0.0))
+            dist = angular_distance(lon_o, lon_i)
+
+            best_match: tuple[float, AspectSpec, float] | None = None
+            for spec in ASPECT_SPECS:
+                if not include_minor and not spec.is_major:
+                    continue
+                if max_orb_override is not None:
+                    max_orb = float(max_orb_override)
+                else:
+                    max_orb = _effective_orb(profile_key, spec.key, key_o, key_i)
+                    if max_orb is None:
+                        continue
+                    if profile_key in ("transit", "progression"):
+                        # Für Transite/Progressionen kein großer Luminaries-Bonus, max +0.5°
+                        base = ORB_PROFILES[profile_key].get(spec.key, max_orb)
+                        max_orb = base + (0.5 if (key_o in LUMINARIES or key_i in LUMINARIES) else 0.0)
+                orb = abs(dist - spec.angle)
+                if orb <= max_orb:
+                    if best_match is None or orb < best_match[0]:
+                        best_match = (orb, spec, max_orb)
+
+            if best_match is None:
+                continue
+
+            orb, spec, max_orb = best_match
+            motion = _motion_state(lon_o, spd_o, lon_i, spd_i, spec.angle) if (spd_o != 0.0 or spd_i != 0.0) else "static"
+            strength = round(max(0.0, 1.0 - (orb / max(max_orb, 0.1))) * 100.0, 1)
+            found.append(
+                {
+                    "outer_key": key_o,
+                    "outer_name": po.get("name", key_o),
+                    "outer_symbol": po.get("symbol", ""),
+                    "outer_longitude": round(lon_o, 4),
+                    "inner_key": key_i,
+                    "inner_name": pi.get("name", key_i),
+                    "inner_symbol": pi.get("symbol", ""),
+                    "inner_longitude": round(lon_i, 4),
+                    "type": spec.key,
+                    "name": spec.name_de,
+                    "symbol": spec.symbol,
+                    "angle": spec.angle,
+                    "exact_distance": round(dist, 4),
+                    "orb": round(orb, 3),
+                    "max_orb": round(max_orb, 2),
+                    "strength": strength,
+                    "is_major": spec.is_major,
+                    "huber_color": spec.huber_color,
+                    "motion": motion,
+                    "is_applying": motion in ("applying", "exact"),
+                    "nature": spec.nature,
+                }
+            )
+
+    found.sort(key=lambda item: (item["orb"], -item["strength"]))
+
+    counts_by_type: dict[str, int] = defaultdict(int)
+    counts_by_nature: dict[str, int] = defaultdict(int)
+    for asp in found:
+        counts_by_type[asp["name"]] += 1
+        counts_by_nature[asp["nature"]] += 1
+
+    return {
+        "profile": profile_key,
+        "total_aspects": len(found),
+        "aspects": found,
+        "counts_by_type": dict(counts_by_type),
+        "counts_by_nature": dict(counts_by_nature),
     }

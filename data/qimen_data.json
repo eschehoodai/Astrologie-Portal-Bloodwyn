@@ -1,0 +1,58 @@
+{
+  "meta": {
+    "title": "Qi Men Dun Jia (奇門遁甲)",
+    "method": "Chai Bu (拆補) Stunden-Tafel · Rotierende Scheibe (Zhuan Pan 轉盤)",
+    "note": "Klassische chinesische Zeit-Raum-Strategie aus den Drei Kaiserlichen Künsten (San Shi). Süden liegt traditionell oben, Norden unten."
+  },
+  "palaces": {
+    "1": { "number": 1, "trigram": "Kan", "chinese": "坎", "direction": "N", "direction_de": "Norden", "element": "Wasser", "body": "Nieren / Ohren", "theme": "Weisheit, Risiko, Karrierefluss & Verborgenheit" },
+    "2": { "number": 2, "trigram": "Kun", "chinese": "坤", "direction": "SW", "direction_de": "Südwesten", "element": "Erde", "body": "Bauch / Milz", "theme": "Empfänglichkeit, Immobilien, Geduld & Nährboden" },
+    "3": { "number": 3, "trigram": "Zhen", "chinese": "震", "direction": "O", "direction_de": "Osten", "element": "Holz", "body": "Leber / Füße", "theme": "Aufbruch, Initiative, Bewegung & Impuls" },
+    "4": { "number": 4, "trigram": "Xun", "chinese": "巽", "direction": "SO", "direction_de": "Südosten", "element": "Holz", "body": "Galle / Oberschenkel", "theme": "Wohlstand, Diplomatie, Handel & flexibler Wind" },
+    "5": { "number": 5, "trigram": "Zhong", "chinese": "中", "direction": "Zentrum", "direction_de": "Zentrum", "element": "Erde", "body": "Zentrum", "theme": "Achse des Himmels (fließt im Zhuan Pan mit Palast 2 Kun)" },
+    "6": { "number": 6, "trigram": "Qian", "chinese": "乾", "direction": "NW", "direction_de": "Nordwesten", "element": "Metall", "body": "Kopf / Lunge", "theme": "Führung, Mentoren, Autorität & Strategie" },
+    "7": { "number": 7, "trigram": "Dui", "chinese": "兑", "direction": "W", "direction_de": "Westen", "element": "Metall", "body": "Mund / Lunge", "theme": "Rede, Verhandlung, Freude & Verträge" },
+    "8": { "number": 8, "trigram": "Gen", "chinese": "艮", "direction": "NO", "direction_de": "Nordosten", "element": "Erde", "body": "Hände / Rücken", "theme": "Standhaftigkeit, Vermögensaufbau, Rückzug & Fokus" },
+    "9": { "number": 9, "trigram": "Li", "chinese": "离", "direction": "S", "direction_de": "Süden", "element": "Feuer", "body": "Herz / Augen", "theme": "Sichtbarkeit, Ruhm, Klarheit, Verträge & Vision" }
+  },
+  "doors": {
+    "休": { "chinese": "休门", "pinyin": "Xiu Men", "name_de": "Ruhe-Tür", "home_palace": 1, "element": "Wasser", "auspiciousness": "günstig", "score": 3, "meaning": "Heilung, Mentoren, harmonische Gespräche, Erholung und sanfter Fortschritt." },
+    "生": { "chinese": "生门", "pinyin": "Sheng Men", "name_de": "Lebens-Tür", "home_palace": 8, "element": "Erde", "auspiciousness": "sehr günstig", "score": 4, "meaning": "Wachstum, Profit, Immobilien, neue Vorhaben, Lebenskraft und nachhaltiger Aufbau." },
+    "伤": { "chinese": "伤门", "pinyin": "Shang Men", "name_de": "Verletzungs-Tür", "home_palace": 3, "element": "Holz", "auspiciousness": "herausfordernd", "score": -2, "meaning": "Durchsetzung, Wettbewerb, Sport, Schulden eintreiben — aber Risiko für Konflikt oder Schaden." },
+    "杜": { "chinese": "杜门", "pinyin": "Du Men", "name_de": "Verschluss-Tür", "home_palace": 4, "element": "Holz", "auspiciousness": "neutral", "score": 0, "meaning": "Rückzug, Geheimhaltung, Forschung, Schutz und technisches Handwerk — nicht für Offensive." },
+    "景": { "chinese": "景门", "pinyin": "Jing Men", "name_de": "Szenen-Tür", "home_palace": 9, "element": "Feuer", "auspiciousness": "neutral-günstig", "score": 1, "meaning": "Präsentation, Sichtbarkeit, Verträge, Kreativität und Marketing — prüfe Substanz hinter Glanz." },
+    "死": { "chinese": "死门", "pinyin": "Si Men", "name_de": "Todes-Tür", "home_palace": 2, "element": "Erde", "auspiciousness": "ungünstig", "score": -3, "meaning": "Stillstand, Abschluss, Loslassen alter Strukturen; nur günstig für Beendigung oder Grundstücke." },
+    "惊": { "chinese": "惊门", "pinyin": "Jing Men (Schreck)", "name_de": "Schreck-Tür", "home_palace": 7, "element": "Metall", "auspiciousness": "herausfordernd", "score": -2, "meaning": "Aufruhr, Debatte, Rechtssachen, öffentliche Rede — weckt Aufmerksamkeit, birgt aber Unruhe." },
+    "开": { "chinese": "开门", "pinyin": "Kai Men", "name_de": "Öffnungs-Tür", "home_palace": 6, "element": "Metall", "auspiciousness": "sehr günstig", "score": 4, "meaning": "Karriere, Durchbruch, Eröffnung, offene Türen, Geschäftsstart und klare Entscheidung." }
+  },
+  "stars": {
+    "天蓬": { "chinese": "天蓬", "pinyin": "Tian Peng", "name_de": "Himmels-Baldachin", "home_palace": 1, "element": "Wasser", "auspiciousness": "herausfordernd", "score": -1, "meaning": "Kühne Strategie, großes Risiko, Intelligenz im Verborgenen — verlangt strenge Ethik." },
+    "天芮": { "chinese": "天芮", "pinyin": "Tian Rui", "name_de": "Himmels-Korn", "home_palace": 2, "element": "Erde", "auspiciousness": "herausfordernd", "score": -1, "meaning": "Lernen, Freundschaften und Diagnose — zeigt aber Schwachstellen oder gesundheitliche Themen." },
+    "天冲": { "chinese": "天冲", "pinyin": "Tian Chong", "name_de": "Himmels-Impuls", "home_palace": 3, "element": "Holz", "auspiciousness": "günstig", "score": 2, "meaning": "Schnelles Handeln, Mut, pionierhafter Durchbruch und direkte Tatkraft." },
+    "天辅": { "chinese": "天辅", "pinyin": "Tian Fu", "name_de": "Himmels-Helfer", "home_palace": 4, "element": "Holz", "auspiciousness": "sehr günstig", "score": 3, "meaning": "Bildung, Kultur, weise Berater, Strategie und kultivierte Unterstützung." },
+    "天禽": { "chinese": "天禽", "pinyin": "Tian Qin", "name_de": "Himmels-Vogel", "home_palace": 5, "element": "Erde", "auspiciousness": "sehr günstig", "score": 3, "meaning": "Loyalität, Balance und noble Mitte (reist gemeinsam mit Tian Rui)." },
+    "天心": { "chinese": "天心", "pinyin": "Tian Xin", "name_de": "Himmels-Herz", "home_palace": 6, "element": "Metall", "auspiciousness": "sehr günstig", "score": 3, "meaning": "Führung, Organisation, Heilung, kluge Planung und strategische Klarheit." },
+    "天柱": { "chinese": "天柱", "pinyin": "Tian Zhu", "name_de": "Himmels-Säule", "home_palace": 7, "element": "Metall", "auspiciousness": "herausfordernd", "score": -1, "meaning": "Rhetorik, Widerspruch, Abbau alter Formen — stark in Debatten, sonst unruhig." },
+    "天任": { "chinese": "天任", "pinyin": "Tian Ren", "name_de": "Himmels-Verantwortung", "home_palace": 8, "element": "Erde", "auspiciousness": "günstig", "score": 2, "meaning": "Verlässlichkeit, Geduld, ehrliche Arbeit und nachhaltiger Reichtum." },
+    "天英": { "chinese": "天英", "pinyin": "Tian Ying", "name_de": "Himmels-Held", "home_palace": 9, "element": "Feuer", "auspiciousness": "neutral", "score": 1, "meaning": "Ausstrahlung, Sichtbarkeit, Leidenschaft — brillant für Auftritte, doch hitzig." }
+  },
+  "deities": {
+    "值符": { "chinese": "值符", "pinyin": "Zhi Fu", "name_de": "Oberster Führer", "auspiciousness": "sehr günstig", "score": 3, "meaning": "Höchster Schutz, edle Helfer, Legitimität und Auflösung von Hindernissen." },
+    "腾蛇": { "chinese": "腾蛇", "pinyin": "Teng She", "name_de": "Fliegende Schlange", "auspiciousness": "herausfordernd", "score": -1, "meaning": "Verwirrung, Sorgen, überraschende Wendungen — aber auch starke Intuition." },
+    "太阴": { "chinese": "太阴", "pinyin": "Tai Yin", "name_de": "Großes Yin", "auspiciousness": "günstig", "score": 2, "meaning": "Stille Planung, feine Diplomatie, verborgene Hilfe und strategische Tiefe." },
+    "六合": { "chinese": "六合", "pinyin": "Liu He", "name_de": "Sechs Harmonien", "auspiciousness": "sehr günstig", "score": 3, "meaning": "Partnerschaft, Vermittlung, Verträge, Netzwerke und Win-Win-Einigung." },
+    "白虎": { "chinese": "白虎", "pinyin": "Bai Hu", "name_de": "Weißer Tiger", "auspiciousness": "herausfordernd", "score": -2, "meaning": "Rohe Durchsetzungskraft, Druck, Risiko — nur bei kompromissloser Entschlossenheit nützlich." },
+    "玄武": { "chinese": "玄武", "pinyin": "Xuan Wu", "name_de": "Schwarze Schildkröte", "auspiciousness": "herausfordernd", "score": -2, "meaning": "Undurchsichtigkeit, Täuschung, verborgene Motive — genau prüfen statt blind vertrauen." },
+    "九地": { "chinese": "九地", "pinyin": "Jiu Di", "name_de": "Neun Erden", "auspiciousness": "günstig", "score": 2, "meaning": "Tiefe Stabilität, Geduld, langfristige Basis, Defensive und Immobilien." },
+    "九天": { "chinese": "九天", "pinyin": "Jiu Tian", "name_de": "Neun Himmel", "auspiciousness": "sehr günstig", "score": 3, "meaning": "Weitblick, Aufbruch, Expansion, Reisen, Mut und großer Horizont." }
+  },
+  "topics": {
+    "allgemein": { "label": "Allgemeine Strategie & Ausrichtung", "preferred_doors": ["开", "生", "休"], "preferred_deities": ["值符", "九天", "六合"] },
+    "karriere": { "label": "Karriere, Führung & Projektstart", "preferred_doors": ["开", "生"], "preferred_deities": ["值符", "九天"] },
+    "finanzen": { "label": "Finanzen, Handel & Vermögen", "preferred_doors": ["生", "开"], "preferred_deities": ["值符", "九地", "六合"] },
+    "verhandlung": { "label": "Verhandlung, Vertrag & Gespräch", "preferred_doors": ["休", "景", "开"], "preferred_deities": ["六合", "太阴", "值符"] },
+    "beziehung": { "label": "Beziehung, Begegnung & Harmonie", "preferred_doors": ["休", "生"], "preferred_deities": ["六合", "太阴"] },
+    "reise": { "label": "Reise, Ortswechsel & Aufbruch", "preferred_doors": ["开", "休", "生"], "preferred_deities": ["九天", "值符"] },
+    "gesundheit": { "label": "Heilung, Regeneration & Balance", "preferred_doors": ["休", "生"], "preferred_deities": ["值符", "九地"] }
+  }
+}

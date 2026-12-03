@@ -1,0 +1,49 @@
+{
+  "meta": {
+    "title": "Sufi Ilm al-Huruf (علم الحروف · Wissenschaft der Buchstaben)",
+    "note": "Klassische Abjad-Element-Analyse nach Ibn Arabi & Al-Buni: 28 arabische Buchstaben mit Maschriqi-/Maghribi-Zahlenwerten, 4 Elementen (Nar/Hawa/Ma/Turab), 28 Mondstationen (Manazil al-Qamar) und Licht-/Dunkelbuchstaben."
+  },
+  "letters": [
+    { "order": 1,  "char": "ا", "name": "Alif",  "mashriqi": 1,    "maghribi": 1,    "element": "Feuer",  "nature": "Warm & Trocken", "luminous": true,  "sun_moon": "Mond",  "mansion": "Ash-Sharatan",   "planet": "Sonne",   "meaning": "Einheit, Ursprung, göttlicher Strahl und gerader Beginn." },
+    { "order": 2,  "char": "ب", "name": "Ba",    "mashriqi": 2,    "maghribi": 2,    "element": "Erde",   "nature": "Kalt & Trocken", "luminous": false, "sun_moon": "Mond",  "mansion": "Al-Butain",      "planet": "Mond",    "meaning": "Gefäß, Tor der Schöpfung, empfängliche Basis und Segen." },
+    { "order": 3,  "char": "ج", "name": "Dschim","mashriqi": 3,    "maghribi": 3,    "element": "Wasser", "nature": "Kalt & Feucht",  "luminous": false, "sun_moon": "Mond",  "mansion": "Ath-Thurayya",   "planet": "Jupiter", "meaning": "Schönheit (Jamal), Versammlung und fließende Fülle." },
+    { "order": 4,  "char": "د", "name": "Dal",   "mashriqi": 4,    "maghribi": 4,    "element": "Luft",   "nature": "Warm & Feucht",  "luminous": false, "sun_moon": "Sonne", "mansion": "Ad-Dabaran",     "planet": "Merkur",  "meaning": "Schwelle, Führung (Dalil), Offenheit und Orientierung." },
+    { "order": 5,  "char": "ه", "name": "Ha",    "mashriqi": 5,    "maghribi": 5,    "element": "Feuer",  "nature": "Warm & Trocken", "luminous": true,  "sun_moon": "Mond",  "mansion": "Al-Haq'ah",      "planet": "Venus",   "meaning": "Lebensatem, Wesenskern (Huwa) und subtile Präsenz." },
+    { "order": 6,  "char": "و", "name": "Waw",   "mashriqi": 6,    "maghribi": 6,    "element": "Erde",   "nature": "Kalt & Trocken", "luminous": false, "sun_moon": "Mond",  "mansion": "Al-Han'ah",      "planet": "Mars",    "meaning": "Verbindung („und“), Brücke zwischen Himmel und Erde." },
+    { "order": 7,  "char": "ز", "name": "Zay",   "mashriqi": 7,    "maghribi": 7,    "element": "Wasser", "nature": "Kalt & Feucht",  "luminous": false, "sun_moon": "Sonne", "mansion": "Adh-Dhira",      "planet": "Saturn",  "meaning": "Schmuck, Läuterung, wachsame Bewegung und Unterscheidung." },
+    { "order": 8,  "char": "ح", "name": "Ha'",   "mashriqi": 8,    "maghribi": 8,    "element": "Luft",   "nature": "Warm & Feucht",  "luminous": true,  "sun_moon": "Mond",  "mansion": "An-Nathrah",     "planet": "Sonne",   "meaning": "Leben (Hayat), Weisheit (Hikma) und Weite des Herzens." },
+    { "order": 9,  "char": "ط", "name": "Ta'",   "mashriqi": 9,    "maghribi": 9,    "element": "Feuer",  "nature": "Warm & Trocken", "luminous": true,  "sun_moon": "Sonne", "mansion": "At-Tarf",        "planet": "Jupiter", "meaning": "Reinheit (Tayyib), Aufstieg und geistige Kraft." },
+    { "order": 10, "char": "ي", "name": "Ya",    "mashriqi": 10,   "maghribi": 10,   "element": "Erde",   "nature": "Kalt & Trocken", "luminous": true,  "sun_moon": "Mond",  "mansion": "Al-Jabhah",      "planet": "Merkur",  "meaning": "Hand des Wirkens (Yad), innere Einsicht und feiner Fluss." },
+    { "order": 11, "char": "ك", "name": "Kaf",   "mashriqi": 20,   "maghribi": 20,   "element": "Wasser", "nature": "Kalt & Feucht",  "luminous": true,  "sun_moon": "Mond",  "mansion": "Az-Zubrah",      "planet": "Venus",   "meaning": "Gleichnis, Umfassung und schützende Handfläche." },
+    { "order": 12, "char": "ل", "name": "Lam",   "mashriqi": 30,   "maghribi": 30,   "element": "Luft",   "nature": "Warm & Feucht",  "luminous": true,  "sun_moon": "Sonne", "mansion": "As-Sarfah",      "planet": "Mars",    "meaning": "Zugehörigkeit, Hingabe, Feingefühl und Lichtträger." },
+    { "order": 13, "char": "م", "name": "Mim",   "mashriqi": 40,   "maghribi": 40,   "element": "Feuer",  "nature": "Warm & Trocken", "luminous": true,  "sun_moon": "Mond",  "mansion": "Al-Awwa",        "planet": "Saturn",  "meaning": "Quelle der Vollendung, Königswürde und Barmherzigkeit." },
+    { "order": 14, "char": "ن", "name": "Nun",   "mashriqi": 50,   "maghribi": 50,   "element": "Erde",   "nature": "Kalt & Trocken", "luminous": true,  "sun_moon": "Sonne", "mansion": "As-Simak",       "planet": "Mond",    "meaning": "Tintenfass des Wissens, Fisch im tiefen Meer und Licht (Nur)." },
+    { "order": 15, "char": "س", "name": "Sin",   "mashriqi": 60,   "maghribi": 300,  "element": "Wasser", "nature": "Kalt & Feucht",  "luminous": true,  "sun_moon": "Sonne", "mansion": "Al-Ghafr",       "planet": "Sonne",   "meaning": "Geheimnis (Sirr), Frieden (Salam) und sanfte Klarheit." },
+    { "order": 16, "char": "ع", "name": "Ayn",   "mashriqi": 70,   "maghribi": 70,   "element": "Luft",   "nature": "Warm & Feucht",  "luminous": true,  "sun_moon": "Mond",  "mansion": "Az-Zubana",      "planet": "Jupiter", "meaning": "Auge der Schau, Urquelle und tiefes Wissen (Ilm)." },
+    { "order": 17, "char": "ف", "name": "Fa",    "mashriqi": 80,   "maghribi": 80,   "element": "Feuer",  "nature": "Warm & Trocken", "luminous": false, "sun_moon": "Mond",  "mansion": "Al-Iklil",       "planet": "Merkur",  "meaning": "Öffnung (Fath), Mund des Wortes und rascher Aufbruch." },
+    { "order": 18, "char": "ص", "name": "Sad",   "mashriqi": 90,   "maghribi": 60,   "element": "Erde",   "nature": "Kalt & Trocken", "luminous": true,  "sun_moon": "Sonne", "mansion": "Al-Qalb",        "planet": "Venus",   "meaning": "Wahrhaftigkeit (Sidq), Geduld (Sabr) und Standfestigkeit." },
+    { "order": 19, "char": "ق", "name": "Qaf",   "mashriqi": 100,  "maghribi": 100,  "element": "Wasser", "nature": "Kalt & Feucht",  "luminous": true,  "sun_moon": "Mond",  "mansion": "Ash-Shaulah",    "planet": "Mars",    "meaning": "Herz (Qalb), Kraft (Quwwa) und kosmischer Berg Qaf." },
+    { "order": 20, "char": "ر", "name": "Ra",    "mashriqi": 200,  "maghribi": 200,  "element": "Luft",   "nature": "Warm & Feucht",  "luminous": true,  "sun_moon": "Sonne", "mansion": "An-Na'aim",      "planet": "Saturn",  "meaning": "Barmherzigkeit (Rahma), Geist (Ruh) und weite Sicht." },
+    { "order": 21, "char": "ش", "name": "Schin", "mashriqi": 300,  "maghribi": 1000, "element": "Feuer",  "nature": "Warm & Trocken", "luminous": false, "sun_moon": "Sonne", "mansion": "Al-Baldah",      "planet": "Mond",    "meaning": "Sonnenlicht (Schams), Ausstrahlung und Dank (Schukr)." },
+    { "order": 22, "char": "ت", "name": "Ta",    "mashriqi": 400,  "maghribi": 400,  "element": "Erde",   "nature": "Kalt & Trocken", "luminous": false, "sun_moon": "Sonne", "mansion": "Sa'd adh-Dhabih","planet": "Sonne",   "meaning": "Vollendung, Umkehr zum Kern (Tawba) und Beständigkeit." },
+    { "order": 23, "char": "ث", "name": "Tha",   "mashriqi": 500,  "maghribi": 500,  "element": "Wasser", "nature": "Kalt & Feucht",  "luminous": false, "sun_moon": "Sonne", "mansion": "Sa'd Bula",      "planet": "Jupiter", "meaning": "Beständigkeit (Thabat), Reichtum und verlässliche Frucht." },
+    { "order": 24, "char": "خ", "name": "Cha",   "mashriqi": 600,  "maghribi": 600,  "element": "Luft",   "nature": "Warm & Feucht",  "luminous": false, "sun_moon": "Mond",  "mansion": "Sa'd as-Su'ud",  "planet": "Merkur",  "meaning": "Güte (Khayr), inneres Wissen und feine Unterscheidung." },
+    { "order": 25, "char": "ذ", "name": "Dhal",  "mashriqi": 700,  "maghribi": 700,  "element": "Feuer",  "nature": "Warm & Trocken", "luminous": false, "sun_moon": "Sonne", "mansion": "Sa'd al-Akhbiya","planet": "Venus",   "meaning": "Erinnerung (Dhikr), Demut und Wesenhaftigkeit (Dhat)." },
+    { "order": 26, "char": "ض", "name": "Dad",   "mashriqi": 800,  "maghribi": 90,   "element": "Erde",   "nature": "Kalt & Trocken", "luminous": false, "sun_moon": "Sonne", "mansion": "Al-Fargh al-Awwal","planet": "Mars",  "meaning": "Lichtfülle (Diya), Sammlung und tiefe Verankerung." },
+    { "order": 27, "char": "ظ", "name": "Za'",   "mashriqi": 900,  "maghribi": 800,  "element": "Wasser", "nature": "Kalt & Feucht",  "luminous": false, "sun_moon": "Sonne", "mansion": "Al-Fargh ath-Thani","planet": "Saturn","meaning": "Offenbarkeit (Zahir), Schutz und bewusster Blick." },
+    { "order": 28, "char": "غ", "name": "Ghayn", "mashriqi": 1000, "maghribi": 900,  "element": "Luft",   "nature": "Warm & Feucht",  "luminous": false, "sun_moon": "Mond",  "mansion": "Batn al-Hut",    "planet": "Mond",    "meaning": "Geheimnis des Verborgenen (Ghayb), Fülle und Unabhängigkeit." }
+  ],
+  "arabic_aliases": {
+    "أ": "ا", "إ": "ا", "آ": "ا", "ٱ": "ا",
+    "ة": "ه", "ى": "ي", "ئ": "ي", "ؤ": "و", "گ": "ك", "پ": "ب", "چ": "ج", "ژ": "ز", "ڤ": "ف"
+  },
+  "latin_digraphs": {
+    "sch": "ش", "sh": "ش", "ch": "خ", "kh": "خ", "gh": "غ", "th": "ث", "dh": "ذ", "ph": "ف", "ts": "ص", "dz": "ز"
+  },
+  "latin_single": {
+    "a": "ا", "ä": "ا", "b": "ب", "c": "ك", "d": "د", "e": "ه", "f": "ف", "g": "غ",
+    "h": "ه", "i": "ي", "j": "ج", "k": "ك", "l": "ل", "m": "م", "n": "ن", "o": "و",
+    "ö": "و", "p": "ب", "q": "ق", "r": "ر", "s": "س", "ß": "س", "t": "ت", "u": "و",
+    "ü": "ي", "v": "ف", "w": "و", "x": "ك", "y": "ي", "z": "ز"
+  }
+}

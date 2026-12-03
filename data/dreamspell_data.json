@@ -1,0 +1,73 @@
+{
+  "meta": {
+    "system": "Dreamspell · 13-Monde-Synchronometer (José Argüelles)",
+    "note": "Eigenständiges modernes 13×28-Tage-Synchronometer (26. Juli Jahresbeginn, 25. Juli = Tag außerhalb der Zeit, 29. Februar = 0.0 Hunab Ku) — getrennt vom historischen Maya-Tzolkin."
+  },
+  "colors": {
+    "Rot": {"hex": "#c9584f", "action": "Initiiert", "direction": "Osten"},
+    "Weiß": {"hex": "#d9d4c7", "action": "Verfeinert", "direction": "Norden"},
+    "Blau": {"hex": "#5b8ec4", "action": "Transformiert", "direction": "Westen"},
+    "Gelb": {"hex": "#d7b45b", "action": "Reift", "direction": "Süden"}
+  },
+  "seals": [
+    {"index": 1, "name": "Roter Drache", "maya": "Imix", "color": "Rot", "power": "Geburt", "action": "Nährt", "essence": "Sein", "family": "Kardinale Familie"},
+    {"index": 2, "name": "Weißer Wind", "maya": "Ik", "color": "Weiß", "power": "Geist", "action": "Kommuniziert", "essence": "Atem", "family": "Kern-Familie"},
+    {"index": 3, "name": "Blaue Nacht", "maya": "Akbal", "color": "Blau", "power": "Fülle", "action": "Träumt", "essence": "Intuition", "family": "Signal-Familie"},
+    {"index": 4, "name": "Gelber Samen", "maya": "Kan", "color": "Gelb", "power": "Erblühen", "action": "Zielt", "essence": "Aufmerksamkeit", "family": "Tor-Familie"},
+    {"index": 5, "name": "Rote Schlange", "maya": "Chicchan", "color": "Rot", "power": "Lebenskraft", "action": "Überlebt", "essence": "Instinkt", "family": "Polare Familie"},
+    {"index": 6, "name": "Weißer Weltenüberbrücker", "maya": "Cimi", "color": "Weiß", "power": "Tod / Wandel", "action": "Gleicht aus", "essence": "Gelegenheit", "family": "Kardinale Familie"},
+    {"index": 7, "name": "Blaue Hand", "maya": "Manik", "color": "Blau", "power": "Vollendung", "action": "Weiß", "essence": "Heilung", "family": "Kern-Familie"},
+    {"index": 8, "name": "Gelber Stern", "maya": "Lamat", "color": "Gelb", "power": "Eleganz", "action": "Verschönert", "essence": "Kunst", "family": "Signal-Familie"},
+    {"index": 9, "name": "Roter Mond", "maya": "Muluc", "color": "Rot", "power": "Universelles Wasser", "action": "Reinigt", "essence": "Fluss", "family": "Tor-Familie"},
+    {"index": 10, "name": "Weißer Hund", "maya": "Oc", "color": "Weiß", "power": "Herz", "action": "Liebt", "essence": "Loyalität", "family": "Polare Familie"},
+    {"index": 11, "name": "Blauer Affe", "maya": "Chuen", "color": "Blau", "power": "Magie", "action": "Spielt", "essence": "Illusion / Humor", "family": "Kardinale Familie"},
+    {"index": 12, "name": "Gelber Mensch", "maya": "Eb", "color": "Gelb", "power": "Freier Wille", "action": "Beeinflusst", "essence": "Weisheit", "family": "Kern-Familie"},
+    {"index": 13, "name": "Roter Himmelswanderer", "maya": "Ben", "color": "Rot", "power": "Raum", "action": "Erforscht", "essence": "Wachsamkeit", "family": "Signal-Familie"},
+    {"index": 14, "name": "Weißer Magier", "maya": "Ix", "color": "Weiß", "power": "Zeitlosigkeit", "action": "Verzaubert", "essence": "Empfänglichkeit", "family": "Tor-Familie"},
+    {"index": 15, "name": "Blauer Adler", "maya": "Men", "color": "Blau", "power": "Vision", "action": "Erschafft", "essence": "Geist", "family": "Polare Familie"},
+    {"index": 16, "name": "Gelber Krieger", "maya": "Cib", "color": "Gelb", "power": "Intelligenz", "action": "Fragt", "essence": "Furchtlosigkeit", "family": "Kardinale Familie"},
+    {"index": 17, "name": "Rote Erde", "maya": "Caban", "color": "Rot", "power": "Navigation", "action": "Entwickelt", "essence": "Synchronizität", "family": "Kern-Familie"},
+    {"index": 18, "name": "Weißer Spiegel", "maya": "Etznab", "color": "Weiß", "power": "Endlosigkeit", "action": "Reflektiert", "essence": "Ordnung", "family": "Signal-Familie"},
+    {"index": 19, "name": "Blauer Sturm", "maya": "Cauac", "color": "Blau", "power": "Selbsterneuerung", "action": "Katalysiert", "essence": "Energie", "family": "Tor-Familie"},
+    {"index": 20, "name": "Gelbe Sonne", "maya": "Ahau", "color": "Gelb", "power": "Universelles Feuer", "action": "Erleuchtet", "essence": "Leben", "family": "Polare Familie"}
+  ],
+  "tones": [
+    {"number": 1, "name": "Magnetisch", "power": "Vereint", "action": "Zieht an", "essence": "Ziel"},
+    {"number": 2, "name": "Lunar", "power": "Polarisiert", "action": "Stabilisiert", "essence": "Herausforderung"},
+    {"number": 3, "name": "Elektrisch", "power": "Aktiviert", "action": "Bindet", "essence": "Dienst"},
+    {"number": 4, "name": "Selbstbestehend", "power": "Definiert", "action": "Misst", "essence": "Form"},
+    {"number": 5, "name": "Oberton", "power": "Ermächtigt", "action": "Befiehlt", "essence": "Ausstrahlung"},
+    {"number": 6, "name": "Rhythmisch", "power": "Organisiert", "action": "Gleicht aus", "essence": "Gleichgewicht"},
+    {"number": 7, "name": "Resonant", "power": "Kanalisiert", "action": "Inspiriert", "essence": "Einstimmung"},
+    {"number": 8, "name": "Galaktisch", "power": "Harmonisiert", "action": "Formt vorbildlich", "essence": "Integrität"},
+    {"number": 9, "name": "Solar", "power": "Pulsiert", "action": "Verwirklicht", "essence": "Absicht"},
+    {"number": 10, "name": "Planetar", "power": "Vervollkommnet", "action": "Manifestiert", "essence": "Produktion"},
+    {"number": 11, "name": "Spektral", "power": "Löst auf", "action": "Befreit", "essence": "Befreiung"},
+    {"number": 12, "name": "Kristall", "power": "Widmet", "action": "Universalisiert", "essence": "Kooperation"},
+    {"number": 13, "name": "Kosmisch", "power": "Hält stand", "action": "Transzendiert", "essence": "Präsenz"}
+  ],
+  "moons": [
+    {"number": 1, "name": "Magnetischer Mond (Fledermaus)", "start": "26.07."},
+    {"number": 2, "name": "Lunarer Mond (Skorpion)", "start": "23.08."},
+    {"number": 3, "name": "Elektrischer Mond (Hirsch)", "start": "20.09."},
+    {"number": 4, "name": "Selbstbestehender Mond (Eule)", "start": "18.10."},
+    {"number": 5, "name": "Oberton-Mond (Pfau)", "start": "15.11."},
+    {"number": 6, "name": "Rhythmischer Mond (Eidechse)", "start": "13.12."},
+    {"number": 7, "name": "Resonanter Mond (Affe)", "start": "10.01."},
+    {"number": 8, "name": "Galaktischer Mond (Falke)", "start": "07.02."},
+    {"number": 9, "name": "Solarer Mond (Jaguar)", "start": "07.03."},
+    {"number": 10, "name": "Planetarer Mond (Hund)", "start": "04.04."},
+    {"number": 11, "name": "Spektraler Mond (Schlange)", "start": "02.05."},
+    {"number": 12, "name": "Kristall-Mond (Hase)", "start": "30.05."},
+    {"number": 13, "name": "Kosmischer Mond (Schildkröte)", "start": "27.06."}
+  ],
+  "castles": [
+    {"number": 1, "name": "Rotes Schloss des Ostens (Drehen)", "theme": "Hof der Geburt · Initiation neuer Zyklen (Kin 1–52)"},
+    {"number": 2, "name": "Weißes Schloss des Nordens (Kreuzen)", "theme": "Hof des Todes/Wandels · Verfeinerung & Klärung (Kin 53–104)"},
+    {"number": 3, "name": "Blaues Schloss des Westens (Brennen)", "theme": "Hof der Magie · Tiefe Transformation (Kin 105–156)"},
+    {"number": 4, "name": "Gelbes Schloss des Südens (Geben)", "theme": "Hof der Intelligenz · Reifung & Ernte (Kin 157–208)"},
+    {"number": 5, "name": "Grünes Schloss der Mitte (Verzaubern)", "theme": "Hof der Matrix · Synchronisation & Vollendung (Kin 209–260)"}
+  ],
+  "plasmas": ["Dali (Krone)", "Seli (Wurzel)", "Gamma (Drittes Auge)", "Kali (Sakral)", "Alpha (Hals)", "Limi (Solarplexus)", "Silio (Herz)"],
+  "gap_kins": [1,20,22,39,43,50,51,58,64,69,72,77,85,88,93,96,106,107,108,109,110,111,112,113,114,115,146,147,148,149,150,151,152,153,154,155,165,168,173,176,184,189,192,197,203,210,211,218,222,239,241,260]
+}
