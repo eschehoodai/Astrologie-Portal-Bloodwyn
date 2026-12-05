@@ -18,6 +18,7 @@ from src.bazi import calculate_bazi
 from src.calculator import (
     build_horizons_verification_url,
     calculate_chart,
+    calculate_moon_day_span,
     normalize_house_system,
 )
 from src.celtic import CELTIC_PATH, calculate_celtic
@@ -86,7 +87,11 @@ from src.interpreter import (
     generate_dreamspell_interpretation,
 )
 from backend.oracle_routes import oracle_router
+from backend.holistic_routes import holistic_router
+from backend.cosmos_bio_routes import cosmos_bio_router
 from src.oracle_interpreter import ORACLE_INTERPRET_DISPATCH
+from src.holistic_interpreter import HOLISTIC_INTERPRET_DISPATCH
+from src.cosmos_bio_interpreter import COSMOS_BIO_INTERPRET_DISPATCH
 from src.australian_emu import calculate_australian_emu
 from src.babylonian import calculate_babylonian
 from src.native_wheel import calculate_native_wheel
@@ -164,10 +169,12 @@ async def lifespan(_app: FastAPI):
 
 app = FastAPI(
     title="Astrologie- & Metaphysik-Portal API",
-    version="2.2.0",
+    version="2.3.0",
     lifespan=lifespan,
 )
 app.include_router(oracle_router)
+app.include_router(holistic_router)
+app.include_router(cosmos_bio_router)
 
 @app.middleware("http")
 async def _no_stale_frontend_cache(request: Request, call_next):
@@ -187,8 +194,9 @@ class BaseBirthRequest(BaseModel):
     day: int = Field(..., ge=1, le=31)
     month: int = Field(..., ge=1, le=12)
     year: int = Field(..., ge=1800, le=2399)
-    hour: int = Field(..., ge=0, le=23)
-    minute: int = Field(..., ge=0, le=59)
+    hour: int = Field(default=12, ge=0, le=23)
+    minute: int = Field(default=0, ge=0, le=59)
+    birth_time_unknown: bool = Field(default=False)
     latitude: float = Field(..., ge=-89.9, le=89.9)
     longitude: float = Field(..., ge=-180.0, le=180.0)
     timezone: str = Field(..., min_length=1, max_length=80)
@@ -381,6 +389,7 @@ class TransitsRequest(BaseBirthRequest):
     transit_hour: int | None = Field(default=None, ge=0, le=23)
     transit_minute: int | None = Field(default=None, ge=0, le=59)
     timeline_days: int = Field(default=30, ge=7, le=60)
+    include_yearly_slow: bool = Field(default=True)
 
 
 class ProgressionsRequest(BaseBirthRequest):
@@ -474,8 +483,10 @@ class DreamspellRequest(CalendarDateRequest):
 
 
 def _validate_and_convert_time(req: BaseBirthRequest) -> dict[str, Any]:
+    eff_hour = 12 if req.birth_time_unknown else req.hour
+    eff_min = 0 if req.birth_time_unknown else req.minute
     try:
-        datetime(req.year, req.month, req.day, req.hour, req.minute)
+        datetime(req.year, req.month, req.day, eff_hour, eff_min)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=f"Ungültiges Datum oder Uhrzeit: {exc}") from exc
 
@@ -486,14 +497,16 @@ def _validate_and_convert_time(req: BaseBirthRequest) -> dict[str, Any]:
             status_code=422, detail=f"Unbekannte IANA-Zeitzone: '{req.timezone}'"
         ) from exc
 
-    return convert_local_to_utc_and_jd(
+    info = convert_local_to_utc_and_jd(
         year=req.year,
         month=req.month,
         day=req.day,
-        hour=req.hour,
-        minute=req.minute,
+        hour=eff_hour,
+        minute=eff_min,
         timezone_name=req.timezone,
     )
+    info["birth_time_unknown"] = bool(req.birth_time_unknown)
+    return info
 
 
 @app.api_route("/", methods=["GET", "HEAD"])
@@ -585,6 +598,12 @@ def calculate_endpoint(req: CalculateRequest) -> dict[str, Any]:
     except Exception as exc:
         raise HTTPException(status_code=500, detail=f"Berechnungsfehler: {exc}") from exc
 
+    moon_day_span = None
+    if req.birth_time_unknown:
+        t_start = convert_local_to_utc_and_jd(req.year, req.month, req.day, 0, 0, req.timezone)
+        t_end = convert_local_to_utc_and_jd(req.year, req.month, req.day, 23, 59, req.timezone)
+        moon_day_span = calculate_moon_day_span(t_start["jd_ut"], t_end["jd_ut"], ephe_path=BACKEND_EPHE_DIR)
+
     utc_iso = time_info["utc_iso"]
     horizons_links = {
         "sun": build_horizons_verification_url(utc_iso, command="10"),
@@ -599,8 +618,9 @@ def calculate_endpoint(req: CalculateRequest) -> dict[str, Any]:
             "day": req.day,
             "month": req.month,
             "year": req.year,
-            "hour": req.hour,
-            "minute": req.minute,
+            "hour": 12 if req.birth_time_unknown else req.hour,
+            "minute": 0 if req.birth_time_unknown else req.minute,
+            "birth_time_unknown": bool(req.birth_time_unknown),
             "latitude": req.latitude,
             "longitude": req.longitude,
             "timezone": req.timezone,
@@ -611,6 +631,8 @@ def calculate_endpoint(req: CalculateRequest) -> dict[str, Any]:
         },
         "metadata": {
             **time_info,
+            "birth_time_unknown": bool(req.birth_time_unknown),
+            "moon_day_span": moon_day_span,
             "latitude": req.latitude,
             "longitude": req.longitude,
             "ephemeris_source": chart["ephemeris_source"],
@@ -620,6 +642,8 @@ def calculate_endpoint(req: CalculateRequest) -> dict[str, Any]:
             "horizons_url": horizons_links["sun"],
             "horizons_links": horizons_links,
         },
+        "birth_time_unknown": bool(req.birth_time_unknown),
+        "moon_day_span": moon_day_span,
         "house_system": chart["house_system"],
         "house_system_name": chart["house_system_name"],
         "angles": chart["angles"],
@@ -1521,6 +1545,7 @@ def transits_endpoint(req: TransitsRequest) -> dict[str, Any]:
             transit_jd_ut=transit_time["jd_ut"],
             house_system=req.house_system,
             timeline_days=req.timeline_days,
+            include_yearly_slow=req.include_yearly_slow,
             ephe_path=BACKEND_EPHE_DIR,
         )
     except Exception as exc:
@@ -1875,6 +1900,8 @@ def interpret_endpoint(req: InterpretRequest) -> dict[str, Any]:
         "shem_angels": generate_shem_angels_interpretation,
         "dreamspell": generate_dreamspell_interpretation,
         **ORACLE_INTERPRET_DISPATCH,
+        **HOLISTIC_INTERPRET_DISPATCH,
+        **COSMOS_BIO_INTERPRET_DISPATCH,
     }
     handler = dispatch.get(module)
     if handler is not None:

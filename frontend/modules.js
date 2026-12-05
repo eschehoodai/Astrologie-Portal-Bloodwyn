@@ -67,20 +67,21 @@ window.PortalModules = (() => {
       .join("");
   }
 
-  function renderAspectTableRows(tbodySelector, aspects, includeNature = false) {
+  function renderAspectTableRows(tbodySelector, aspects, includeNature = false, options = {}) {
     const tbody = document.querySelector(tbodySelector);
     if (!tbody) return;
     if (!aspects || !aspects.length) {
-      tbody.innerHTML = `<tr><td colspan="${includeNature ? 4 : 3}" class="muted">Keine Aspekte im gewählten Orbis.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="${includeNature ? 4 : 3}" class="muted">Keine Aspekte im gewählten Filter / Orbis.</td></tr>`;
       return;
     }
+    const clickable = typeof options.onRowClick === "function";
     tbody.innerHTML = aspects
-      .map((a) => {
+      .map((a, idx) => {
         const motionLabel =
           a.motion === "exact" ? "Exakt" : a.motion === "applying" ? "Zulaufend (App.)" : "Ablaufend (Sep.)";
         const colorCls = `aspect-${esc(a.huber_color || "gelb")}`;
         return `
-          <tr>
+          <tr${clickable ? ` class="planet-row-interactive" data-asp-idx="${idx}"` : ""}>
             <td>
               <strong>${esc(a.planet_a_symbol)} ${esc(a.planet_a)}</strong>
               <span class="aspect-badge ${colorCls}">${esc(a.symbol)} ${esc(a.name)}</span>
@@ -93,26 +94,54 @@ window.PortalModules = (() => {
         `;
       })
       .join("");
+    if (clickable) {
+      tbody.querySelectorAll("tr[data-asp-idx]").forEach((tr) => {
+        tr.addEventListener("click", () => {
+          const item = aspects[Number(tr.dataset.aspIdx)];
+          if (item) options.onRowClick(item, Number(tr.dataset.aspIdx));
+        });
+      });
+    }
   }
 
-  function renderPatternCards(containerId, patterns) {
+  function renderPatternCards(containerId, patterns, options = {}) {
     const box = document.getElementById(containerId);
     if (!box) return;
     if (!patterns || !patterns.length) {
       box.innerHTML = `<div class="guide-card"><strong>Keine geschlossenen Aspektfiguren</strong><p>Die Planeten wirken über einzelne Haupt- und Nebenaspekte statt über mehrteilige Figuren.</p></div>`;
       return;
     }
+    const interactive = typeof options.onSelect === "function";
+    const activeKeysJson = options.activeKeys ? JSON.stringify(options.activeKeys) : "";
     box.innerHTML = patterns
-      .map(
-        (pt) => `
-      <div class="guide-card">
-        <strong>${esc(pt.type)} (${esc(pt.huber_color)})</strong>
-        <p>${esc((pt.planet_names || []).join(" · "))}${pt.apex_name ? ` — Apex: <code>${esc(pt.apex_name)}</code>` : ""}</p>
-        <p style="margin-top:3px;">${esc(pt.description)}</p>
-      </div>
-    `
-      )
+      .map((pt, idx) => {
+        const isAct = interactive && activeKeysJson && JSON.stringify(pt.planet_keys || []) === activeKeysJson;
+        if (interactive) {
+          return `
+            <button type="button" class="guide-card pattern-card-interactive${isAct ? " is-active" : ""}" data-pat-idx="${idx}">
+              <strong>${/yod/i.test(pt.type) ? "✦ " : "◈ "}${esc(pt.type)} (${esc(pt.huber_color)})</strong>
+              <p>${esc((pt.planet_names || []).join(" · "))}${pt.apex_name ? ` — Apex: <code>${esc(pt.apex_name)}</code>` : ""}</p>
+              <p style="margin-top:3px;">${esc(pt.description)}</p>
+            </button>
+          `;
+        }
+        return `
+          <div class="guide-card">
+            <strong>${esc(pt.type)} (${esc(pt.huber_color)})</strong>
+            <p>${esc((pt.planet_names || []).join(" · "))}${pt.apex_name ? ` — Apex: <code>${esc(pt.apex_name)}</code>` : ""}</p>
+            <p style="margin-top:3px;">${esc(pt.description)}</p>
+          </div>
+        `;
+      })
       .join("");
+    if (interactive) {
+      box.querySelectorAll(".pattern-card-interactive[data-pat-idx]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.dataset.patIdx);
+          options.onSelect(patterns[idx], idx);
+        });
+      });
+    }
   }
 
   function renderTraditional(payload) {
@@ -3170,6 +3199,46 @@ window.PortalModules = (() => {
           )
           .join("")
       : `<div class="muted">Keine exakten Hauptaspekte im gewählten Fenster.</div>`;
+
+    // 12-Monats-Langsamläufer-Vorschau (Jupiter bis Pluto)
+    const slow = tr.slow_year;
+    const activeEl = document.getElementById("tr-slow-active-list");
+    const upEl = document.getElementById("tr-slow-upcoming-list");
+    const badgeEl = document.getElementById("tr-slow-year-badge");
+    if (slow && activeEl && upEl) {
+      if (badgeEl) {
+        badgeEl.innerHTML = `<span class="axis-badge">${(slow.active_now || []).length} aktiv</span><span class="axis-badge">${(slow.upcoming_12m || []).length} exakte Übergänge (365 T.)</span>`;
+      }
+      activeEl.innerHTML = (slow.active_now || []).length
+        ? slow.active_now
+            .map(
+              (a) => `
+              <div class="profi-row-card">
+                <div>
+                  <strong>${esc(a.outer_symbol)} ${esc(a.outer_name)} ${esc(a.symbol)} ${esc(a.inner_symbol)} ${esc(a.inner_name)}</strong>
+                  <div class="profi-row-sub">${esc(a.name)} · Orbis ${a.orb.toFixed(2)}° (${a.motion === "applying" ? "applikativ" : a.motion === "exact" ? "exakt" : "separativ"})</div>
+                </div>
+                <span class="profi-chip ${esc(a.nature)}">Aktiv</span>
+              </div>`
+            )
+            .join("")
+        : `<div class="muted">Aktuell keine langsamen Transite im 2,5°-Orbis.</div>`;
+
+      upEl.innerHTML = (slow.upcoming_12m || []).length
+        ? slow.upcoming_12m
+            .map(
+              (e) => `
+              <div class="profi-row-card">
+                <div>
+                  <strong>${esc(e.transit_symbol)} ${esc(e.transit_name)} ${esc(e.aspect_symbol)} ${esc(e.natal_symbol)} ${esc(e.natal_name)}</strong>
+                  <div class="profi-row-sub">${esc(e.utc_iso.slice(0, 10))} · ${esc(e.position)}${e.pass_label ? ` · ${esc(e.pass_label)}` : ""}</div>
+                </div>
+                <span class="profi-chip ${esc(e.nature)}">+${Math.round(e.days_from_now)} T.</span>
+              </div>`
+            )
+            .join("")
+        : `<div class="muted">Keine exakten Langsamläufer-Übergänge in den nächsten 12 Monaten.</div>`;
+    }
   }
 
   /* ============================================================================
@@ -4415,7 +4484,7 @@ window.PortalModules = (() => {
           <div>
             <strong>${esc(lbl)}: ${obj.value} · ${esc(obj.title)}</strong>
             <div class="profi-row-sub">${esc(obj.description)} (${esc(obj.chain)})</div>
-            ${obj.karmic_debt_info ? `<div class="profi-row-sub" style="color:#f2c97d;">⚠ ${esc(obj.karmic_debt_info.name)}: ${esc(obj.karmic_debt_info.theme)}</div>` : ""}
+            ${obj.karmic_debt_info ? `<div class="profi-row-sub" style="color:var(--accent-bright);">⚠ ${esc(obj.karmic_debt_info.name)}: ${esc(obj.karmic_debt_info.theme)}</div>` : ""}
           </div>
           <span class="profi-chip ${obj.is_master ? "harmonisch" : ""}">${obj.value}</span>
         </div>` : "";

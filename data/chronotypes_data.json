@@ -1,0 +1,368 @@
+{
+  "chronotypes": {
+    "lion": {
+      "id": "lion",
+      "name": "Löwe",
+      "subtitle": "Frühaufsteher · Morgen-Hoch",
+      "archetype": "Der strukturierte Frühstarter",
+      "population_share": "ca. 15–20 %",
+      "color": "#c9a86a",
+      "wake_window": "05:30 – 06:30 Uhr",
+      "sleep_window": "22:00 – 22:30 Uhr",
+      "peak_focus": "07:30 – 11:30 Uhr",
+      "peak_consulting": "09:00 – 12:30 Uhr",
+      "peak_creativity": "15:00 – 17:30 Uhr",
+      "peak_movement": "06:30 – 08:30 Uhr / 17:00 Uhr",
+      "caffeine_cutoff": "13:00 Uhr",
+      "melatonin_dlmo": "ca. 20:30 Uhr",
+      "strengths": "Hohe Morgendisziplin, klare Zielorientierung, verlässliche Entscheidungskraft vor Mittag.",
+      "stress_signals": "Nachmittags-Abfall ab 15 Uhr, Ungeduld bei späten Abendterminen, Schlafdefizit bei sozialen Events.",
+      "consulting_tips": "Lege anspruchsvolle Erstanalysen und Strategiegespräche in den Vormittag (09:00–12:00 Uhr). Abends keine schweren Lebensthemen ansetzen.",
+      "energy_curve_24h": [12, 10, 10, 15, 32, 64, 86, 95, 98, 96, 90, 82, 70, 62, 58, 66, 70, 64, 52, 40, 28, 18, 14, 12]
+    },
+    "bear": {
+      "id": "bear",
+      "name": "Bär",
+      "subtitle": "Solarer Takt · Mittags-Hoch",
+      "archetype": "Der harmonische Sonnen-Rhythmus",
+      "population_share": "ca. 50–55 %",
+      "color": "#6e9678",
+      "wake_window": "07:00 – 07:30 Uhr",
+      "sleep_window": "23:00 – 23:30 Uhr",
+      "peak_focus": "09:30 – 13:00 Uhr",
+      "peak_consulting": "10:00 – 14:00 Uhr & 16:00 – 18:00 Uhr",
+      "peak_creativity": "16:00 – 18:30 Uhr",
+      "peak_movement": "12:00 – 13:00 Uhr / 17:30 – 19:00 Uhr",
+      "caffeine_cutoff": "14:00 Uhr",
+      "melatonin_dlmo": "ca. 21:30 Uhr",
+      "strengths": "Stabile Tageskurve im Einklang mit dem Lichtzyklus, hohe soziale Anpassungsfähigkeit, gleichmäßige Ausdauer.",
+      "stress_signals": "Post-Lunch-Tief (14–15 Uhr), Erschöpfung durch zu frühe Wecker (< 06:00) oder chronischen Jetlag am Wochenende.",
+      "consulting_tips": "Ideal für Vormittags- bis Nachmittagssitzungen (10:00–13:30 Uhr oder nach der Mittagspause ab 16:00 Uhr). Nachmittags-Tief bewusst für Pausen nutzen.",
+      "energy_curve_24h": [14, 12, 10, 10, 14, 24, 48, 72, 86, 94, 96, 92, 80, 66, 60, 68, 78, 80, 74, 62, 48, 34, 22, 16]
+    },
+    "wolf": {
+      "id": "wolf",
+      "name": "Wolf",
+      "subtitle": "Spät-Chronotyp · Abend-Hoch",
+      "archetype": "Der kreative Tiefendenker der Dämmerung",
+      "population_share": "ca. 15–20 %",
+      "color": "#8e78a6",
+      "wake_window": "08:30 – 09:30 Uhr",
+      "sleep_window": "00:30 – 01:30 Uhr",
+      "peak_focus": "16:30 – 21:30 Uhr",
+      "peak_consulting": "15:00 – 19:30 Uhr",
+      "peak_creativity": "19:00 – 23:00 Uhr",
+      "peak_movement": "17:30 – 19:30 Uhr",
+      "caffeine_cutoff": "16:00 Uhr",
+      "melatonin_dlmo": "ca. 23:00 Uhr",
+      "strengths": "Tiefe Intuition, kreative Durchbrüche am späten Nachmittag/Abend, emotionale Intensität und Unabhängigkeit.",
+      "stress_signals": "Morgendliche Trägheit (Social Jetlag durch 8-Uhr-Termine), Reizbarkeit vor 10 Uhr, spätes Gedankenkreisen.",
+      "consulting_tips": "Keine tiefgehenden Radix-Analysen vor 11:00 Uhr buchen — Wölfe öffnen sich und verarbeiten komplexe Deutungen optimal zwischen 15:30 und 19:30 Uhr.",
+      "energy_curve_24h": [42, 28, 18, 12, 10, 12, 18, 30, 46, 60, 70, 74, 72, 74, 80, 86, 92, 96, 95, 90, 82, 72, 60, 50]
+    },
+    "dolphin": {
+      "id": "dolphin",
+      "name": "Delfin",
+      "subtitle": "Sensibler Schläfer · Wachsame Kurve",
+      "archetype": "Der feinfühlige Analytiker",
+      "population_share": "ca. 10 %",
+      "color": "#5d84a6",
+      "wake_window": "06:30 – 07:30 Uhr (oft fragmentiert)",
+      "sleep_window": "23:30 – 00:30 Uhr",
+      "peak_focus": "10:00 – 12:30 Uhr & 15:30 – 18:00 Uhr",
+      "peak_consulting": "10:30 – 13:00 Uhr",
+      "peak_creativity": "15:30 – 18:30 Uhr",
+      "peak_movement": "07:30 – 09:00 Uhr (sanft, tageslichtnah)",
+      "caffeine_cutoff": "12:00 Uhr",
+      "melatonin_dlmo": "variabel (ca. 22:00 Uhr)",
+      "strengths": "Hohe Detailwahrnehmung, wache Intuition, feines Sensorium für subtile Stimmungs- und Umfeldwechsel.",
+      "stress_signals": "Leichter Schlaf, Cortisol-Spitzen bei Zeitdruck, Überreizung durch Bildschirme/Lärm am Abend und Vollmond-Unruhe.",
+      "consulting_tips": "Ruhiges Gesprächstempo, klare Struktur und Erdungsanker. Beratungen ideal am späten Vormittag (10:30–12:30 Uhr) mit anschließender Integrationspause.",
+      "energy_curve_24h": [24, 18, 15, 16, 22, 34, 52, 66, 74, 84, 90, 88, 76, 68, 72, 82, 86, 80, 70, 58, 48, 40, 34, 28]
+    }
+  },
+  "assessment_questions": [
+    {
+      "id": "q1_wake",
+      "question": "Wann wachst du im Urlaub (ohne Wecker und Verpflichtungen) von selbst auf?",
+      "options": [
+        { "label": "Vor 06:30 Uhr – ich bin sofort wach", "scores": { "lion": 3, "bear": 1, "wolf": 0, "dolphin": 1 } },
+        { "label": "Zwischen 06:45 und 08:00 Uhr", "scores": { "lion": 1, "bear": 3, "wolf": 0, "dolphin": 1 } },
+        { "label": "Nach 08:30 Uhr oder später", "scores": { "lion": 0, "bear": 1, "wolf": 3, "dolphin": 0 } },
+        { "label": "Unregelmäßig – ich schlafe oft leicht und wache früh auf", "scores": { "lion": 0, "bear": 0, "wolf": 1, "dolphin": 3 } }
+      ]
+    },
+    {
+      "id": "q2_morning_mood",
+      "question": "Wie fühlst du dich in den ersten 30 Minuten nach dem Aufstehen?",
+      "options": [
+        { "label": "Sofort klar, tatkräftig und gesprächsbereit", "scores": { "lion": 3, "bear": 1, "wolf": 0, "dolphin": 0 } },
+        { "label": "Nach Licht, Wasser oder Kaffee angenehm betriebsbereit", "scores": { "lion": 1, "bear": 3, "wolf": 0, "dolphin": 1 } },
+        { "label": "Benebelt – ich brauche Zeit und Ruhe zum Anlaufen", "scores": { "lion": 0, "bear": 0, "wolf": 3, "dolphin": 1 } },
+        { "label": "Gedanklich schon aktiv, aber körperlich noch angespannt", "scores": { "lion": 0, "bear": 0, "wolf": 1, "dolphin": 3 } }
+      ]
+    },
+    {
+      "id": "q3_peak_focus",
+      "question": "Wann gelingt dir komplexe geistige Arbeit (Analyse, Planung, Lernen) am leichtesten?",
+      "options": [
+        { "label": "Früh am Morgen (07:00 – 11:00 Uhr)", "scores": { "lion": 3, "bear": 1, "wolf": 0, "dolphin": 0 } },
+        { "label": "Am späten Vormittag (09:30 – 13:00 Uhr)", "scores": { "lion": 1, "bear": 3, "wolf": 0, "dolphin": 2 } },
+        { "label": "Spätnachmittag bis Abend (16:30 – 22:00 Uhr)", "scores": { "lion": 0, "bear": 0, "wolf": 3, "dolphin": 1 } },
+        { "label": "In fokussierten Schüben vormittags & spätnachmittags", "scores": { "lion": 0, "bear": 1, "wolf": 1, "dolphin": 3 } }
+      ]
+    },
+    {
+      "id": "q4_sleep_depth",
+      "question": "Wie würdest du deine Schlafqualität beschreiben?",
+      "options": [
+        { "label": "Tief und erholsam, wenn ich früh ins Bett gehe", "scores": { "lion": 3, "bear": 2, "wolf": 0, "dolphin": 0 } },
+        { "label": "Solide 7–8 Stunden, kaum Schlafprobleme", "scores": { "lion": 1, "bear": 3, "wolf": 1, "dolphin": 0 } },
+        { "label": "Tief, aber erst ab Mitternacht oder später", "scores": { "lion": 0, "bear": 1, "wolf": 3, "dolphin": 0 } },
+        { "label": "Leicht, geräuschempfindlich, häufiges Aufwachen", "scores": { "lion": 0, "bear": 0, "wolf": 0, "dolphin": 3 } }
+      ]
+    },
+    {
+      "id": "q5_afternoon",
+      "question": "Was passiert bei dir zwischen 14:00 und 16:00 Uhr?",
+      "options": [
+        { "label": "Deutlicher Wunsch nach Rückzug oder Ruhe", "scores": { "lion": 2, "bear": 3, "wolf": 0, "dolphin": 1 } },
+        { "label": "Meine erste Energieflaute, danach nur noch Routine", "scores": { "lion": 3, "bear": 1, "wolf": 0, "dolphin": 0 } },
+        { "label": "Ich werde langsam erst richtig kreativ und wach", "scores": { "lion": 0, "bear": 0, "wolf": 3, "dolphin": 1 } },
+        { "label": "Zweite Konzentrationwelle ab ca. 15:30 Uhr", "scores": { "lion": 0, "bear": 1, "wolf": 1, "dolphin": 3 } }
+      ]
+    },
+    {
+      "id": "q6_evening",
+      "question": "Wie erlebst du die Stunden ab 21:00 Uhr?",
+      "options": [
+        { "label": "Ich bin müde und schalte bewusst ab", "scores": { "lion": 3, "bear": 1, "wolf": 0, "dolphin": 0 } },
+        { "label": "Gemütliches Ausklingen vor dem Schlafen gegen 23 Uhr", "scores": { "lion": 1, "bear": 3, "wolf": 0, "dolphin": 1 } },
+        { "label": "Hochphase für Gespräche, Ideen, Lesen oder Schreiben", "scores": { "lion": 0, "bear": 0, "wolf": 3, "dolphin": 1 } },
+        { "label": "Körper müde, aber der Kopf bleibt oft wachsam", "scores": { "lion": 0, "bear": 0, "wolf": 1, "dolphin": 3 } }
+      ]
+    },
+    {
+      "id": "q7_appetite",
+      "question": "Wann meldet sich morgens dein erster echter Appetit?",
+      "options": [
+        { "label": "Direkt nach dem Aufstehen (Frühstücksmensch)", "scores": { "lion": 3, "bear": 2, "wolf": 0, "dolphin": 0 } },
+        { "label": "Ca. 45–60 Minuten nach dem Aufwachen", "scores": { "lion": 1, "bear": 3, "wolf": 0, "dolphin": 1 } },
+        { "label": "Erst ab Mittag – morgens reicht mir Kaffee/Tee", "scores": { "lion": 0, "bear": 0, "wolf": 3, "dolphin": 1 } },
+        { "label": "Wechselhaft, abhängig von Anspannung & Ruhe", "scores": { "lion": 0, "bear": 0, "wolf": 1, "dolphin": 3 } }
+      ]
+    },
+    {
+      "id": "q8_exercise",
+      "question": "Wann fühlt sich körperliche Bewegung für dich am stimmigsten an?",
+      "options": [
+        { "label": "Frühmorgens vor der Arbeit", "scores": { "lion": 3, "bear": 1, "wolf": 0, "dolphin": 1 } },
+        { "label": "Mittags oder am späten Nachmittag (17–18 Uhr)", "scores": { "lion": 1, "bear": 3, "wolf": 1, "dolphin": 1 } },
+        { "label": "Abends (18–20 Uhr) zum Auspowern", "scores": { "lion": 0, "bear": 1, "wolf": 3, "dolphin": 0 } },
+        { "label": "Sanftes Gehen/Yoga am Morgen zum Nerven-Reset", "scores": { "lion": 1, "bear": 1, "wolf": 0, "dolphin": 3 } }
+      ]
+    },
+    {
+      "id": "q9_sensitivity",
+      "question": "Wie stark reagieren dein Schlaf und dein Nervenkostüm auf Vollmond, Stress oder Reize?",
+      "options": [
+        { "label": "Kaum – meine Schlafroutine ist sehr stabil", "scores": { "lion": 3, "bear": 2, "wolf": 1, "dolphin": 0 } },
+        { "label": "Moderat bei außergewöhnlichen Ereignissen", "scores": { "lion": 1, "bear": 3, "wolf": 1, "dolphin": 0 } },
+        { "label": "Ich fühle mich nachts oft lebendiger als tagsüber", "scores": { "lion": 0, "bear": 0, "wolf": 3, "dolphin": 1 } },
+        { "label": "Stark – kleinste Unruhe oder Licht/Geräusche stören mich", "scores": { "lion": 0, "bear": 0, "wolf": 0, "dolphin": 3 } }
+      ]
+    },
+    {
+      "id": "q10_ideal_session",
+      "question": "Wann würdest du intuitiv ein wichtiges 60-Minuten-Beratungsgespräch buchen?",
+      "options": [
+        { "label": "08:30 – 10:30 Uhr", "scores": { "lion": 3, "bear": 1, "wolf": 0, "dolphin": 0 } },
+        { "label": "10:30 – 14:00 Uhr", "scores": { "lion": 1, "bear": 3, "wolf": 0, "dolphin": 2 } },
+        { "label": "16:00 – 19:30 Uhr", "scores": { "lion": 0, "bear": 1, "wolf": 3, "dolphin": 1 } },
+        { "label": "Vormittags in ruhiger Atmosphäre ohne Zeitdruck", "scores": { "lion": 0, "bear": 1, "wolf": 0, "dolphin": 3 } }
+      ]
+    }
+  ],
+  "maria_thun_constellations": [
+    {
+      "key": "aries",
+      "name": "Widder",
+      "start_deg": 4.7,
+      "end_deg": 29.4,
+      "element": "Wärme (Feuer)",
+      "impulse_key": "fruit",
+      "impulse_label": "Fruchttag",
+      "plant_parts": "Früchte & Samen",
+      "color": "#c76852",
+      "garden_tips": "Fruchtgemüse (Tomaten, Bohnen, Gurken, Erdbeeren), Obstbäume pflegen, Früchte ernten & Saatgut gewinnen.",
+      "household_tips": "Einkochen, Dörren, Brot backen mit langem Trieb, Wärmepflege im Haus, aktive Aufräum-Sprints.",
+      "wellness_tips": "Wärmende Anwendungen, aktivierende Bewegung, eiweißreiche warme Speisen (Wellness-Orientierung).",
+      "consulting_tips": "Pionier- & Initiativ-Qualität: Gut für Startimpulse, Mut-Entscheidungen und klare nächste Schritte."
+    },
+    {
+      "key": "taurus",
+      "name": "Stier",
+      "start_deg": 29.4,
+      "end_deg": 66.2,
+      "element": "Erde",
+      "impulse_key": "root",
+      "impulse_label": "Wurzeltag",
+      "plant_parts": "Wurzeln & Knollen",
+      "color": "#8f7149",
+      "garden_tips": "Wurzelgemüse (Karotten, Kartoffeln, Zwiebeln, Rote Bete) säen, setzen, hacken und kompostieren.",
+      "household_tips": "Keller & Vorräte sortieren, Tiefenreinigung am Boden, Finanzen & langlebige Anschaffungen ordnen.",
+      "wellness_tips": "Erdende Fußbäder, ruhige Kräftigung, Wurzelgemüse & mineralreiche Kost.",
+      "consulting_tips": "Substanz- & Erdungsqualität: Ideal für langfristige Planung, Werteklärung und berufliche Stabilisierung."
+    },
+    {
+      "key": "gemini",
+      "name": "Zwillinge",
+      "start_deg": 66.2,
+      "end_deg": 94.1,
+      "element": "Licht (Luft)",
+      "impulse_key": "flower",
+      "impulse_label": "Blütentag",
+      "plant_parts": "Blüten & Ölpflanzen",
+      "color": "#c9a86a",
+      "garden_tips": "Blumen, Heilkräuter (Blüten), Brokkoli & Ölsaaten pflegen; ideale Zeit für Duft- und Lichtpflanzen.",
+      "household_tips": "Räume intensiv lüften, Fenster putzen, Blumen schneiden, Schreibtisch & Korrespondenz entlasten.",
+      "wellness_tips": "Atemübungen an der frischen Luft, leichte Kost, ätherische Öle und mentale Entspannung.",
+      "consulting_tips": "Kommunikations- & Klarheitsqualität: Hervorragend für offene Gespräche, Brainstorming und Perspektivwechsel."
+    },
+    {
+      "key": "cancer",
+      "name": "Krebs",
+      "start_deg": 94.1,
+      "end_deg": 114.0,
+      "element": "Wasser",
+      "impulse_key": "leaf",
+      "impulse_label": "Blatttag",
+      "plant_parts": "Blätter & Stängel",
+      "color": "#6e9678",
+      "garden_tips": "Blattgemüse (Salat, Spinat, Kohl, Küchenkräuter) säen, gießen und Rasen schneiden bzw. pflegen.",
+      "household_tips": "Wäsche waschen (Wirkung benötigt oft weniger Waschmittel), Zimmerpflanzen gießen, Textilien pflegen.",
+      "wellness_tips": "Hydration, Wasser-Anwendungen, basische Blattkost, emotionale Fürsorge.",
+      "consulting_tips": "Feinfühlige Familien- & Seelenqualität: Sehr geeignet für Beziehungs-, Kindheits- und Bindungsthemen."
+    },
+    {
+      "key": "leo",
+      "name": "Löwe",
+      "start_deg": 114.0,
+      "end_deg": 149.9,
+      "element": "Wärme (Feuer)",
+      "impulse_key": "fruit",
+      "impulse_label": "Fruchttag",
+      "plant_parts": "Früchte & Samen",
+      "color": "#c76852",
+      "garden_tips": "Wärmeliebende Fruchtpflanzen, Beeren und Getreide pflegen; bei Steigmond ideale Erntezeit für Konservierung.",
+      "household_tips": "Marmeladen/Chutneys einkochen, Küche organisieren, kreative Wohnakzente setzen.",
+      "wellness_tips": "Sonnenlicht, herzstärkende Bewegung, wärmende Gewürze und bewusste Lebensfreude.",
+      "consulting_tips": "Ausdrucks- & Berufungsqualität: Stark für Sichtbarkeit, Kreativprojekte und Selbstwert-Reflexion."
+    },
+    {
+      "key": "virgo",
+      "name": "Jungfrau",
+      "start_deg": 149.9,
+      "end_deg": 193.9,
+      "element": "Erde",
+      "impulse_key": "root",
+      "impulse_label": "Wurzeltag",
+      "plant_parts": "Wurzeln & Knollen",
+      "color": "#8f7149",
+      "garden_tips": "Längster siderischer Mondabschnitt (~3,5 Tage): Boden lockern, Wurzelgemüse einlagern, Stauden teilen.",
+      "household_tips": "Akten, Archive, Gewürze & Hausapotheke präzise ordnen; gründliches Putzen ohne Hektik.",
+      "wellness_tips": "Verdauungsfreundliche Schonkost, Heilkräuter-Wurzeln (Ingwer, Kurkuma), strukturierte Routinen.",
+      "consulting_tips": "Analyse- & Integrationsqualität: Optimal für gründliche Auswertungen, Gesundheitschecks und Arbeitsalltag."
+    },
+    {
+      "key": "libra",
+      "name": "Waage",
+      "start_deg": 193.9,
+      "end_deg": 217.1,
+      "element": "Licht (Luft)",
+      "impulse_key": "flower",
+      "impulse_label": "Blütentag",
+      "plant_parts": "Blüten & Ölpflanzen",
+      "color": "#c9a86a",
+      "garden_tips": "Zierblüten und Stauden pflanzen, Balkon/Beete ästhetisch gestalten, Blüten für Tees trocknen.",
+      "household_tips": "Lüften, Vorhänge/Polster auffrischen, Räume harmonisieren und Kunst/Dekoration ordnen.",
+      "wellness_tips": "Ausgewogene Bewegung, Schönheitspflege, sanfte Atem- und Balance-Übungen.",
+      "consulting_tips": "Partnerschafts- & Ausgleichsqualität: Ideal für Synastrie-Gespräche, Mediation und Entscheidungsabwägung."
+    },
+    {
+      "key": "scorpio",
+      "name": "Skorpion",
+      "start_deg": 217.1,
+      "end_deg": 242.2,
+      "element": "Wasser",
+      "impulse_key": "leaf",
+      "impulse_label": "Blatttag",
+      "plant_parts": "Blätter & Stängel",
+      "color": "#6e9678",
+      "garden_tips": "Wasserpflanzen, Heilkräuter (Blatt) und Gründüngung wässern und pflegen; bei Abnehmen ideal gegen Schnecken/Schädlinge.",
+      "household_tips": "Feuchträume/Bad intensiv reinigen, Entkalken, Altes aussortieren & loslassen.",
+      "wellness_tips": "Lymphfluss fördern, Wasser/Kräutertees trinken, emotionale Tiefenreinigung.",
+      "consulting_tips": "Tiefenpsychologische Transformationsqualität: Sehr stark für Schattenarbeit, Krisenbewältigung und innere Klärung."
+    },
+    {
+      "key": "sagittarius",
+      "name": "Schütze",
+      "start_deg": 242.2,
+      "end_deg": 275.7,
+      "element": "Wärme (Feuer)",
+      "impulse_key": "fruit",
+      "impulse_label": "Fruchttag",
+      "plant_parts": "Früchte & Samen",
+      "color": "#c76852",
+      "garden_tips": "Obstgehölze und Kletterfrüchte pflegen, Samen trocknen und für das nächste Jahr katalogisieren.",
+      "household_tips": "Backen, Gewürz- und Vorratsschubladen sichten, Reise- oder Lernunterlagen vorbereiten.",
+      "wellness_tips": "Ausdauerbewegung draußen, wärmende Ernährung, Weitblick-Meditation.",
+      "consulting_tips": "Sinn- & Zukunftsqualität: Perfekt für Jahresvorschauen, Weiterbildungs- und Orientierungsgespräche."
+    },
+    {
+      "key": "capricorn",
+      "name": "Steinbock",
+      "start_deg": 275.7,
+      "end_deg": 303.7,
+      "element": "Erde",
+      "impulse_key": "root",
+      "impulse_label": "Wurzeltag",
+      "plant_parts": "Wurzeln & Knollen",
+      "color": "#8f7149",
+      "garden_tips": "Bodenaufbau, Mulchen, Wurzel- und Rindenpflege, Wintergemüse setzen oder ernten.",
+      "household_tips": "Verträge, Steuern, Werkzeuge und feste Strukturen im Haus sauber abarbeiten.",
+      "wellness_tips": "Haltungs- und Rückentraining, mineralische Pflege, digitale Ruhezeiten.",
+      "consulting_tips": "Verantwortungs- & Meisterungsqualität: Stark für Karriereweichen, Langzeitziele und realistische Meilensteine."
+    },
+    {
+      "key": "aquarius",
+      "name": "Wassermann",
+      "start_deg": 303.7,
+      "end_deg": 327.6,
+      "element": "Licht (Luft)",
+      "impulse_key": "flower",
+      "impulse_label": "Blütentag",
+      "plant_parts": "Blüten & Ölpflanzen",
+      "color": "#c9a86a",
+      "garden_tips": "Licht- und Luftzirkulation im Gewächshaus/Beet prüfen, unkonventionelle Kräuter- und Blütenkulturen pflegen.",
+      "household_tips": "Technik/Kabel entwirren, Stoßlüften, digitale Ordner & Kontakte aufräumen.",
+      "wellness_tips": "Nervensystem entlasten, Frischluft, lockere Bewegung und kreative Pausen.",
+      "consulting_tips": "Innovations- & Freiheitsqualität: Ideal für Neuorientierung, unkonventionelle Lösungen und Zukunftsprojekte."
+    },
+    {
+      "key": "pisces",
+      "name": "Fische",
+      "start_deg": 327.6,
+      "end_deg": 364.7,
+      "element": "Wasser",
+      "impulse_key": "leaf",
+      "impulse_label": "Blatttag",
+      "plant_parts": "Blätter & Stängel",
+      "color": "#6e9678",
+      "garden_tips": "Gießen, Blattdünger (Brennnesseljauche/Komposttee) ausbringen, zarte Blattpflanzen behutsam pflegen.",
+      "household_tips": "Sanfte Reinigung, Holz-/Bodenpflege mit Wasser, Musik und Rückzugsatmosphäre schaffen.",
+      "wellness_tips": "Meditation, warmes Vollbad, Fußpflege, achtsame Entschleunigung und Schlafhygiene.",
+      "consulting_tips": "Intuitive & spirituelle Qualitätsphase: Ideal für Traumdeutung, Sinnfragen und sanfte Übergänge."
+    }
+  ]
+}

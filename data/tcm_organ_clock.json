@@ -1,0 +1,27 @@
+{
+  "meta": {
+    "system": "TCM-Organuhr & 5 Wandlungsphasen (Meridian-Rhythmus im 24h-Kreislauf)",
+    "disclaimer": "Traditionelle Chinesische Meridian- und Wandlungsphasenlehre — ersetzt keine ärztliche Diagnostik oder Behandlung."
+  },
+  "elements": {
+    "Holz":   {"color": "#6ea884", "season": "Frühling", "emotion": "Entscheidungskraft / bei Stau: Ungeduld, Zorn", "sense": "Augen & Sehnen", "sheng_next": "Feuer", "ke_controls": "Erde"},
+    "Feuer":  {"color": "#d96b5c", "season": "Sommer", "emotion": "Freude & Herzenswärme / bei Übermaß: Unruhe", "sense": "Zunge & Blutgefäße", "sheng_next": "Erde", "ke_controls": "Metall"},
+    "Erde":   {"color": "#c9a86a", "season": "Spätsommer / Übergänge", "emotion": "Fürsorge & Zentrierung / bei Sorge: Grübeln", "sense": "Mund & Muskulatur", "sheng_next": "Metall", "ke_controls": "Wasser"},
+    "Metall": {"color": "#cfc7b8", "season": "Herbst", "emotion": "Klarheit & Loslassen / bei Blockade: Trauer", "sense": "Nase, Haut & Atmung", "sheng_next": "Wasser", "ke_controls": "Holz"},
+    "Wasser": {"color": "#5d84a6", "season": "Winter", "emotion": "Weisheit & Urvertrauen / bei Erschöpfung: Angst", "sense": "Ohren & Knochen", "sheng_next": "Holz", "ke_controls": "Feuer"}
+  },
+  "meridians": [
+    {"index": 0,  "start_hour": 3,  "end_hour": 5,  "window": "03:00 – 05:00", "organ": "Lunge",          "element": "Metall", "yin_yang": "Yin",  "partner": "Dickdarm",      "focus": "Tiefe Atmung, Sauerstoffaufnahme, innere Sammlung & Loslassen im Schlaf.", "tip": "Aufwachen um diese Zeit verweist im TCM-Bild oft auf unaufgelöste Trauer oder fehlende Ruhe im Atem."},
+    {"index": 1,  "start_hour": 5,  "end_hour": 7,  "window": "05:00 – 07:00", "organ": "Dickdarm",       "element": "Metall", "yin_yang": "Yang", "partner": "Lunge",         "focus": "Reinigung, Ausscheidung und frischer Start in den Tag.", "tip": "Ein großes Glas warmes Wasser unterstützt die natürliche Reinigungskraft."},
+    {"index": 2,  "start_hour": 7,  "end_hour": 9,  "window": "07:00 – 09:00", "organ": "Magen",          "element": "Erde",   "yin_yang": "Yang", "partner": "Milz",          "focus": "Beste Zeit für ein warmes, nährendes Frühstück — stärkt das tägliche Qi.", "tip": "Warme Speisen (Porridge, Suppe, Tee) liefern nachhaltige Erde-Kraft."},
+    {"index": 3,  "start_hour": 9,  "end_hour": 11, "window": "09:00 – 11:00", "organ": "Milz / Pankreas", "element": "Erde",   "yin_yang": "Yin",  "partner": "Magen",         "focus": "Höchste geistige Aufnahmefähigkeit, Ordnung, Lernen & Nähren.", "tip": "Ideal für anspruchsvolle Denkarbeit und klare Strukturierung."},
+    {"index": 4,  "start_hour": 11, "end_hour": 13, "window": "11:00 – 13:00", "organ": "Herz",           "element": "Feuer",  "yin_yang": "Yin",  "partner": "Dünndarm",      "focus": "Freude, sozialer Austausch, Lebendigkeit und Mittagsmahlzeit in Ruhe.", "tip": "Kurzes Innehalten schützt das Herz-Qi vor Hektik und Stress."},
+    {"index": 5,  "start_hour": 13, "end_hour": 15, "window": "13:00 – 15:00", "organ": "Dünndarm",       "element": "Feuer",  "yin_yang": "Yang", "partner": "Herz",          "focus": "Unterscheidung von Reinem und Unreinem — geistig wie körperlich.", "tip": "Perfekt zum Sortieren, Priorisieren und Verdauen ohne Überfrachtung."},
+    {"index": 6,  "start_hour": 15, "end_hour": 17, "window": "15:00 – 17:00", "organ": "Blase",          "element": "Wasser", "yin_yang": "Yang", "partner": "Niere",         "focus": "Zweites Tageshoch für Konzentration, Ausdauer & Durchspülung.", "tip": "Reichlich Wasser oder milden Kräutertee trinken, um den Fluss zu halten."},
+    {"index": 7,  "start_hour": 17, "end_hour": 19, "window": "17:00 – 19:00", "organ": "Niere",          "element": "Wasser", "yin_yang": "Yin",  "partner": "Blase",         "focus": "Speicher der Lebensessenz (*Jing*), Regeneration und Rückzug.", "tip": "Tag ruhig ausklingen lassen, wenig schweres Essen, Wärme bewahren."},
+    {"index": 8,  "start_hour": 19, "end_hour": 21, "window": "19:00 – 21:00", "organ": "Perikard (Kreislauf)", "element": "Feuer", "yin_yang": "Yin", "partner": "Dreifacher Erwärmer", "focus": "Schutz des Herzens, Nähe, Partnerschaft, Musik & Gemütlichkeit.", "tip": "Zeit für herzliche Gespräche, Harmonie und sanftes Abschalten."},
+    {"index": 9,  "start_hour": 21, "end_hour": 23, "window": "21:00 – 23:00", "organ": "Dreifacher Erwärmer", "element": "Feuer", "yin_yang": "Yang", "partner": "Perikard", "focus": "Koordination aller Organe, Temperaturausgleich & Vorbereitung auf Tiefschlaf.", "tip": "Ideal zum Schlafengehen — Bildschirme dimmen und Wärme sammeln."},
+    {"index": 10, "start_hour": 23, "end_hour": 1,  "window": "23:00 – 01:00", "organ": "Gallenblase",    "element": "Holz",   "yin_yang": "Yang", "partner": "Leber",         "focus": "Entscheidungskraft, Erholung des Nervensystems & Beginn des Tiefschlafs.", "tip": "Schlaf vor Mitternacht schont die Gallenblasen-Entschlusskraft am nächsten Tag."},
+    {"index": 11, "start_hour": 1,  "end_hour": 3,  "window": "01:00 – 03:00", "organ": "Leber",          "element": "Holz",   "yin_yang": "Yin",  "partner": "Gallenblase",   "focus": "Entgiftung, Blutreinigung, Träume & innere Planung.", "tip": "Tiefer Schlaf ermöglicht ruhige Regeneration; spätes Essen belastet das Leber-Qi."}
+  ]
+}

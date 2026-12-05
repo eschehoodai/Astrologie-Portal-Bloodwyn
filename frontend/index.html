@@ -1,16 +1,177 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Himmelsarchiv · 59 Module · Weltkulturen, Profi-Werkstatt, Symbole &amp; Orakel</title>
+  <title>Himmelsarchiv · 70 Module · 6 Arbeitsbereiche · Berater-Dashboard</title>
+  <script>
+    (function () {
+      try {
+        document.documentElement.dataset.theme = localStorage.getItem("ha_theme") === "dark" ? "dark" : "light";
+      } catch (e) {}
+    })();
+  </script>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%2308080a' stroke='%23c9a86a' stroke-width='2'/%3E%3Ccircle cx='32' cy='32' r='16' fill='none' stroke='%23c9a86a' stroke-width='1.5'/%3E%3Ccircle cx='32' cy='32' r='4' fill='%23e4c98e'/%3E%3Cpath d='M32 6v10M32 48v10M6 32h10M48 32h10' stroke='%23c9a86a' stroke-width='1.5'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="/static/assets/fonts/fonts.css" />
-  <link rel="stylesheet" href="/static/style.css?v=9" />
+  <link rel="stylesheet" href="/static/style.css?v=17" />
+  <link rel="stylesheet" href="/static/dashboard.css?v=17" />
 </head>
 <body>
   <div class="celestial-atmosphere" aria-hidden="true"></div>
-  <header class="app-header">
+
+  <div class="dash-app">
+    <aside id="dash-sidebar" class="dash-sidebar" aria-label="Hauptnavigation">
+      <button type="button" id="dash-brand-home" class="dash-sidebar-brand">
+        <span class="dash-brand-badge" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linecap="round">
+            <line x1="24" y1="3" x2="24" y2="11" stroke-width="2"/><line x1="24" y1="37" x2="24" y2="45" stroke-width="2"/>
+            <line x1="3" y1="24" x2="11" y2="24" stroke-width="2"/><line x1="37" y1="24" x2="45" y2="24" stroke-width="2"/>
+            <line x1="9" y1="9" x2="15" y2="15" stroke-width="1.8"/><line x1="33" y1="33" x2="39" y2="39" stroke-width="1.8"/>
+            <line x1="39" y1="9" x2="33" y2="15" stroke-width="1.8"/><line x1="15" y1="33" x2="9" y2="39" stroke-width="1.8"/>
+            <circle cx="24" cy="24" r="9.5" stroke-width="2"/>
+            <circle cx="24" cy="24" r="3" fill="currentColor" stroke="none"/>
+          </svg>
+        </span>
+        <span class="dash-brand-title">Himmelsarchiv</span>
+      </button>
+
+      <div class="dash-sidebar-scroll">
+        <div>
+          <div class="dash-nav-group-label">Arbeitsbereich</div>
+          <div class="dash-nav-list">
+            <button type="button" class="dash-nav-item active" data-route="overview">
+              <span class="dash-nav-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg></span>
+              <span class="dash-nav-label">Übersicht</span>
+            </button>
+            <button type="button" class="dash-nav-item" data-route="clients">
+              <span class="dash-nav-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+              <span class="dash-nav-label">Klienten-Akten</span>
+              <span id="dash-nav-clients-count" class="dash-nav-badge">0</span>
+            </button>
+            <button type="button" class="dash-nav-item" data-route="catalog">
+              <span class="dash-nav-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/></svg></span>
+              <span class="dash-nav-label">Module &amp; Systeme</span>
+              <span class="dash-nav-badge">70</span>
+            </button>
+            <button type="button" class="dash-nav-item" data-route="dossier">
+              <span class="dash-nav-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></span>
+              <span class="dash-nav-label">Dossier-PDF</span>
+            </button>
+            <button type="button" class="dash-nav-item" data-route="diagnostics">
+              <span class="dash-nav-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></span>
+              <span class="dash-nav-label">Diagnose</span>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <div class="dash-nav-group-label">6 Fach-Säulen</div>
+          <div class="dash-nav-list">
+            <button type="button" class="dash-nav-item" data-route="workspace" data-workspace="cultures">
+              <span class="dash-nav-icon" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8"/></svg></span>
+              <span class="dash-nav-label">Weltkulturen</span>
+              <span class="dash-nav-badge">38</span>
+            </button>
+            <button type="button" class="dash-nav-item" data-route="workspace" data-workspace="profi">
+              <span class="dash-nav-icon" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg></span>
+              <span class="dash-nav-label">Profi-Werkstatt</span>
+              <span class="dash-nav-badge">8</span>
+            </button>
+            <button type="button" class="dash-nav-item" data-route="workspace" data-workspace="symbols">
+              <span class="dash-nav-icon" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12 2 22 12 12 22 2 12"/></svg></span>
+              <span class="dash-nav-label">Zahlen &amp; Symbole</span>
+              <span class="dash-nav-badge">6</span>
+            </button>
+            <button type="button" class="dash-nav-item" data-route="workspace" data-workspace="oracles">
+              <span class="dash-nav-icon" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z"/></svg></span>
+              <span class="dash-nav-label">Orakel &amp; San Shi</span>
+              <span class="dash-nav-badge">7</span>
+            </button>
+            <button type="button" class="dash-nav-item" data-route="workspace" data-workspace="holistic">
+              <span class="dash-nav-icon" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21c4.5-3 7-7 7-11a7 7 0 0 0-14 0c0 4 2.5 8 7 11z"/></svg></span>
+              <span class="dash-nav-label">Körper &amp; Psyche</span>
+              <span class="dash-nav-badge">7</span>
+            </button>
+            <button type="button" class="dash-nav-item" data-route="workspace" data-workspace="cosmos_bio">
+              <span class="dash-nav-icon" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span>
+              <span class="dash-nav-label">Kosmos &amp; Bio</span>
+              <span class="dash-nav-badge">4</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="dash-sidebar-footer">
+        <button type="button" id="dash-collapse-btn" class="dash-collapse-btn" title="Sidebar ein- oder ausklappen">
+          <span class="dash-collapse-chevron" aria-hidden="true">&#8249;</span>
+          <span class="dash-collapse-label">Einklappen</span>
+        </button>
+      </div>
+    </aside>
+
+    <div class="dash-main-col">
+      <header id="dash-topbar" class="dash-topbar">
+        <div class="dash-topbar-left">
+          <button type="button" id="dash-mobile-menu-btn" class="dash-mobile-menu-btn" aria-label="Menü öffnen">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <nav id="dash-breadcrumb" class="dash-breadcrumb" aria-label="Breadcrumb"></nav>
+        </div>
+
+        <div class="dash-topbar-right">
+          <button type="button" id="dash-top-focus" class="dash-pill" title="Blendet Säulen-Menü &amp; Eingabefelder für ruhiges Lesen aus">
+            <span>&#10022; Fokus</span>
+          </button>
+          <button type="button" id="dash-status-pill" class="dash-pill dash-pill-status" title="Live-Status öffnen">
+            <span class="dash-status-dot"></span>
+            <span id="dash-status-text">Ephemeriden prüfen…</span>
+          </button>
+          <button type="button" id="dash-top-zoom" class="dash-pill" title="Ruhige Präsentationsansicht für Klientengespräche">
+            <span>Zoom-Ansicht</span>
+          </button>
+          <button type="button" id="dash-top-refresh" class="dash-icon-btn" title="Aktuelle Ansicht neu berechnen">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          </button>
+          <button type="button" id="dash-theme-toggle" class="dash-icon-btn" title="Theme umschalten (Hell / Dunkel)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </button>
+          <div class="dash-profile-wrap">
+            <button type="button" id="dash-profile-btn" class="dash-profile-btn" title="Praxis &amp; Klienten-Menü">
+              <span id="dash-profile-avatar" class="dash-profile-avatar">HA</span>
+              <span>&#9662;</span>
+            </button>
+            <div id="dash-profile-menu" class="dash-profile-menu hidden">
+              <div class="dash-profile-menu-head">
+                <strong id="dash-menu-client-name">Gast-Sitzung</strong>
+                <span id="dash-menu-client-sub">Keine Geburtsdaten aktiv</span>
+              </div>
+              <button type="button" id="dash-menu-clients" class="dash-menu-item"><span>Klienten-Akten öffnen</span><span>&#8594;</span></button>
+              <button type="button" id="dash-menu-dossier" class="dash-menu-item"><span>Dossier-PDF erstellen</span><span>&#8594;</span></button>
+              <button type="button" id="dash-menu-theme" class="dash-menu-item"><span>Hell / Dunkel wechseln</span><span>&#9790;</span></button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div class="dash-content">
+        <div id="dash-banner" class="dash-banner">
+          <div class="dash-banner-left">
+            <span aria-hidden="true">&#9432;</span>
+            <span><strong>DSGVO-lokal:</strong> Alle Klienten-Akten, Geburtsdaten &amp; Notizen bleiben ausschließlich in diesem Browser gespeichert.</span>
+          </div>
+          <div class="dash-banner-actions">
+            <button type="button" id="dash-banner-backup" class="dash-banner-link">Backup</button>
+            <button type="button" id="dash-banner-dismiss" class="dash-banner-cta">Verstanden</button>
+          </div>
+        </div>
+
+        <section id="dash-view-overview"></section>
+        <section id="dash-view-clients" class="hidden"></section>
+        <section id="dash-view-catalog" class="hidden"></section>
+        <section id="dash-view-diagnostics" class="hidden"></section>
+
+        <section id="dash-view-workspace" class="hidden">
+          <header class="app-header">
     <div class="header-inner">
       <div class="brand-inline">
         <div class="brand-glyph" id="brand-solar-slot" aria-hidden="true">
@@ -31,41 +192,38 @@
         </div>
         <div class="brand-titles">
           <h1>Himmelsarchiv</h1>
-          <p class="subtitle">Dein Persönliches Horoskop · 38 Weltkulturen · Profi-Werkstatt · Zahlen &amp; Symbole</p>
+          <p class="subtitle">Dein Persönliches Horoskop · 70 Module · 6 Arbeitsbereiche · Ephemeriden, Orakel &amp; Live-Kosmos</p>
         </div>
       </div>
-      <div class="source-pill" title="Berechnung auf Basis echter astronomischer Ephemeriden">
-        <span class="dot"></span>
-        <span>Swiss Ephemeris · NASA JPL</span>
+      <div class="header-right-tools">
+        <button type="button" id="cd-active-pill" class="btn-secondary btn-sm cd-pill-btn" title="DSGVO-lokale Klienten-Akte öffnen (IndexedDB)">
+          Klienten-Akte
+        </button>
+        <button type="button" id="dossier-open-btn" class="btn-secondary btn-sm" title="Multi-Modul Klienten-PDF-Dossier erstellen">
+          Dossier-PDF
+        </button>
+        <button type="button" id="presentation-toggle-btn" class="btn-secondary btn-sm presentation-btn" title="Navigation &amp; Eingabefelder für Zoom-/Klientengespräche ausblenden">
+          Zoom-Ansicht
+        </button>
+        <div class="source-pill" title="Berechnung auf Basis echter astronomischer Ephemeriden">
+          <span class="dot"></span>
+          <span>Swiss Ephemeris · NASA JPL</span>
+        </div>
       </div>
     </div>
 
-    <!-- Skalierbare 3-Bereiche-Navigation (Weltkulturen · Profi-Werkstatt · Zahlen & Symbole) -->
-    <nav class="module-nav" aria-label="Arbeitsbereiche &amp; Module">
+    <!-- Isolierte Einzel-Säulen-Navigation -->
+    <nav class="module-nav" aria-label="Aktive Fach-Säule &amp; Module">
       <div class="module-nav-wrapper">
-        <div class="workspace-bar-row">
-          <div id="workspace-switcher" class="workspace-switcher" role="tablist" aria-label="Arbeitsbereich wählen">
-            <button type="button" class="ws-btn active" data-workspace="cultures" role="tab" aria-selected="true">
-              <span class="ws-icon" data-ws-icon="ws_cultures" aria-hidden="true"></span>
-              <span>Weltkulturen</span>
-              <span class="ws-count">38</span>
-            </button>
-            <button type="button" class="ws-btn" data-workspace="profi" role="tab" aria-selected="false">
-              <span class="ws-icon" data-ws-icon="ws_profi" aria-hidden="true"></span>
-              <span>Profi-Werkstatt</span>
-              <span class="ws-count">8</span>
-            </button>
-            <button type="button" class="ws-btn" data-workspace="symbols" role="tab" aria-selected="false">
-              <span class="ws-icon" data-ws-icon="ws_symbols" aria-hidden="true"></span>
-              <span>Zahlen &amp; Symbole</span>
-              <span class="ws-count">6</span>
-            </button>
-            <button type="button" class="ws-btn" data-workspace="oracles" role="tab" aria-selected="false">
-              <span class="ws-icon" data-ws-icon="ws_oracles" aria-hidden="true"></span>
-              <span>Orakel &amp; San Shi</span>
-              <span class="ws-count">7</span>
-            </button>
+        <div id="active-pillar-header" class="pillar-context-bar">
+          <div class="pillar-context-title">
+            <span id="active-pillar-icon" class="pillar-context-icon" aria-hidden="true"></span>
+            <div class="pillar-context-text">
+              <h2 id="active-pillar-name">Weltkulturen</h2>
+              <p id="active-pillar-desc" class="muted">38 Traditionen &amp; astronomische Systeme weltweit</p>
+            </div>
           </div>
+          <span id="active-pillar-count" class="pillar-context-badge">38 Module</span>
         </div>
         <div id="category-nav" class="category-nav" role="tablist" aria-label="Kategorien"></div>
         <div id="submodule-nav" class="submodule-nav" role="tablist" aria-label="Module der Kategorie"></div>
@@ -75,15 +233,39 @@
 
   <main class="layout">
     <!-- Eingabeleiste -->
-    <section class="panel form-panel">
-      <div class="form-top-bar">
-        <div class="form-title-group">
-          <h2 id="form-title-text">Geburtsdaten eingeben</h2>
-          <span id="form-module-hint" class="muted">Trage Datum, Uhrzeit und Ort ein, um dein persönliches Horoskop zu berechnen.</span>
+    <section id="form-panel" class="panel form-panel">
+      <div id="form-collapsed-bar" class="form-collapsed-bar hidden">
+        <div class="form-collapsed-info">
+          <span class="form-collapsed-kicker">Aktive Berechnung</span>
+          <strong id="form-collapsed-summary">Noch keine Daten berechnet</strong>
+        </div>
+        <div class="form-collapsed-actions">
+          <button type="button" id="form-expand-btn" class="btn-secondary btn-sm">Daten ändern</button>
         </div>
       </div>
 
-      <form id="chart-form" novalidate>
+      <div id="form-body-wrap" class="form-body-wrap">
+        <div class="form-top-bar">
+          <div class="form-title-group">
+            <h2 id="form-title-text">Geburtsdaten eingeben</h2>
+            <span id="form-module-hint" class="muted">Trage Datum, Uhrzeit und Ort ein, um dein persönliches Horoskop zu berechnen.</span>
+          </div>
+          <div class="form-top-actions">
+            <div id="practitioner-bar" class="practitioner-bar" title="Globales Standard-Haussystem für Westlich &amp; Profi-Werkstatt (lokal gespeichert)">
+              <label for="practitioner-house-select">Berater-Häuser:</label>
+              <select id="practitioner-house-select" class="compact-input">
+                <option value="P">Placidus (P)</option>
+                <option value="K">Koch (K)</option>
+                <option value="W">Ganzzeichen (W)</option>
+                <option value="B">Alcabitius (B)</option>
+                <option value="R">Regiomontanus (R)</option>
+              </select>
+            </div>
+            <button type="button" id="form-collapse-btn" class="btn-secondary btn-sm hidden">Einklappen</button>
+          </div>
+        </div>
+
+        <form id="chart-form" novalidate>
         <div class="form-main-row">
           <div id="field-name" class="field">
             <label for="name-input">Name (optional)</label>
@@ -108,6 +290,12 @@
           <div id="field-minute" class="field">
             <label id="minute-label" for="minute-input">Minute</label>
             <input id="minute-input" name="minute" type="number" min="0" max="59" placeholder="MM" value="" required />
+          </div>
+          <div id="field-unknown-time" class="field field-unknown-time">
+            <label class="check-chip" title="Berechnet 12:00-Referenzhoroskop + exakte Mond-Tagesspanne (00:00–23:59) und blendet unsichere Häuserspitzen aus">
+              <input id="birth-time-unknown" type="checkbox" />
+              <span>Zeit unbekannt</span>
+            </label>
           </div>
           <div id="field-location" class="field search-field">
             <label for="location-search">
@@ -144,11 +332,23 @@
               <div class="segmented-inline" role="radiogroup" aria-label="Haussystem">
                 <label class="seg-option">
                   <input type="radio" name="house_system" value="P" checked />
-                  <span>Placidus (Standard)</span>
+                  <span>Placidus (P)</span>
                 </label>
                 <label class="seg-option">
                   <input type="radio" name="house_system" value="K" />
-                  <span>Koch (Psychologisch)</span>
+                  <span>Koch (K)</span>
+                </label>
+                <label class="seg-option">
+                  <input type="radio" name="house_system" value="W" />
+                  <span>Ganzzeichen (W)</span>
+                </label>
+                <label class="seg-option">
+                  <input type="radio" name="house_system" value="B" />
+                  <span>Alcabitius (B)</span>
+                </label>
+                <label class="seg-option">
+                  <input type="radio" name="house_system" value="R" />
+                  <span>Regiomontanus (R)</span>
                 </label>
               </div>
             </div>
@@ -845,6 +1045,242 @@
             </div>
           </div>
 
+          <!-- Säule 4 (9A) Optionen: Vastu Shastra -->
+          <div id="opts-vastu" class="module-opts-group oracle-ritual-panel hidden">
+            <div class="oracle-ritual-top">
+              <div class="option-cluster">
+                <label for="va-entrance-deg" class="option-label">Eingangs-Kompass (0°=N, 45°=NO, 90°=O, 180°=S)</label>
+                <input id="va-entrance-deg" type="number" min="0" max="359" value="45" class="compact-input" style="width:96px;" />
+              </div>
+              <div class="option-cluster">
+                <button type="button" id="va-demo-harmony" class="btn-secondary btn-sm">Beispiel: Harmonie</button>
+                <button type="button" id="va-demo-conflict" class="btn-secondary btn-sm">Beispiel: Konflikte</button>
+              </div>
+            </div>
+            <div id="va-input-grid" class="va-input-grid"></div>
+          </div>
+
+          <!-- Säule 4 (9A) Optionen: Ayurveda (Prakriti & Vikriti) -->
+          <div id="opts-ayurveda" class="module-opts-group oracle-ritual-panel hidden">
+            <div class="oracle-ritual-top">
+              <div class="option-cluster">
+                <label for="ay-hour" class="option-label">Tageszeit (Uhrzeit-Stunde)</label>
+                <input id="ay-hour" type="number" min="0" max="23" class="compact-input" style="width:78px;" />
+              </div>
+              <div class="option-cluster">
+                <label for="ay-month" class="option-label">Monat (Jahreszeit)</label>
+                <input id="ay-month" type="number" min="1" max="12" class="compact-input" style="width:78px;" />
+              </div>
+              <div class="option-cluster">
+                <button type="button" id="ay-demo-vp" class="btn-secondary btn-sm">Beispiel: Vata-Pitta-Check</button>
+                <button type="button" id="ay-demo-kapha" class="btn-secondary btn-sm">Beispiel: Kapha-Profil</button>
+              </div>
+            </div>
+            <details class="ayu-details" open>
+              <summary>1. Grundkonstitution (Prakriti · 10 kurze Fragen)</summary>
+              <div id="ay-prakriti-list" class="ayu-q-grid"></div>
+            </details>
+            <details class="ayu-details" open>
+              <summary>2. Momentzustand (Vikriti · 5 kurze Fragen)</summary>
+              <div id="ay-vikriti-list" class="ayu-q-grid"></div>
+            </details>
+          </div>
+
+          <!-- Säule 4 (9A) Optionen: TCM-Organuhr & 5 Elemente -->
+          <div id="opts-tcm-clock" class="module-opts-group hidden">
+            <div class="option-cluster">
+              <label for="tcm-target-time" class="option-label">Uhrzeit für Meridian-Check</label>
+              <input id="tcm-target-time" type="time" class="compact-input" />
+            </div>
+            <div class="option-cluster">
+              <button type="button" id="tcm-now-btn" class="btn-secondary btn-sm">Jetzt</button>
+            </div>
+            <div class="option-cluster">
+              <label class="check-chip"><input id="tcm-use-bazi" type="checkbox" /> Mit meinem BaZi-5-Elemente-Chart abgleichen</label>
+            </div>
+          </div>
+
+          <!-- Säule 4 (9A) Optionen: Chakra-Energiematrix -->
+          <div id="opts-chakras" class="module-opts-group oracle-ritual-panel hidden">
+            <div class="oracle-ritual-top">
+              <div class="option-cluster">
+                <label class="check-chip"><input id="chk-use-radix" type="checkbox" checked /> Geburtsradix (7 klassische Planeten)</label>
+              </div>
+              <div class="option-cluster">
+                <label class="check-chip"><input id="chk-use-checkin" type="checkbox" /> Moment-Check-in (7 Balance-Regler)</label>
+              </div>
+              <div class="option-cluster">
+                <button type="button" id="chk-demo-btn" class="btn-secondary btn-sm">Check-in-Beispiel füllen</button>
+              </div>
+            </div>
+            <div id="chk-sliders-grid" class="chk-sliders-grid hidden"></div>
+          </div>
+
+          <!-- Säule 4 (9B) Optionen: Enneagramm -->
+          <div id="opts-enneagram" class="module-opts-group oracle-ritual-panel hidden">
+            <div class="oracle-ritual-top">
+              <div class="option-cluster">
+                <label class="check-chip"><input type="radio" name="enn_mode" value="questionnaire" checked /> 18-Fragen-Test</label>
+                <label class="check-chip"><input type="radio" name="enn_mode" value="direct" /> Typ direkt wählen</label>
+              </div>
+              <div class="option-cluster" id="enn-direct-wrap">
+                <label for="enn-direct-type">Typ</label>
+                <select id="enn-direct-type" class="compact-input">
+                  <option value="1">1 · Reformer</option>
+                  <option value="2">2 · Helfer</option>
+                  <option value="3">3 · Dynamiker</option>
+                  <option value="4" selected>4 · Individualist</option>
+                  <option value="5">5 · Beobachter</option>
+                  <option value="6">6 · Loyaler</option>
+                  <option value="7">7 · Enthusiast</option>
+                  <option value="8">8 · Herausforderer</option>
+                  <option value="9">9 · Friedensstifter</option>
+                </select>
+                <label for="enn-instinct">Instinkt</label>
+                <select id="enn-instinct" class="compact-input">
+                  <option value="SP" selected>SP · Selbsterhaltung</option>
+                  <option value="SO">SO · Sozial</option>
+                  <option value="SX">SX · Eins-zu-Eins</option>
+                </select>
+              </div>
+              <div class="option-cluster">
+                <button type="button" id="enn-demo-btn" class="btn-secondary btn-sm">Beispiel-Profil laden (Typ 4w5)</button>
+              </div>
+            </div>
+            <details id="enn-questions-details" class="ayu-details" open>
+              <summary>18 Aussagen bewerten (1 = gar nicht · 5 = voll zutreffend)</summary>
+              <div id="enn-questions-wrap" class="ayu-q-grid"></div>
+            </details>
+          </div>
+
+          <!-- Säule 4 (9B) Optionen: Jung-Archetypen & Heldenreise -->
+          <div id="opts-archetypes-journey" class="module-opts-group oracle-ritual-panel hidden">
+            <div class="oracle-ritual-top">
+              <div class="option-cluster">
+                <label class="check-chip"><input id="arc-use-radix" type="checkbox" checked /> Geburtsradix &amp; Saturn-/Jupiter-Zyklus</label>
+              </div>
+              <div class="option-cluster">
+                <label for="arc-target-date">Zyklus-Datum</label>
+                <input id="arc-target-date" type="date" class="compact-input" />
+              </div>
+              <div class="option-cluster">
+                <label class="check-chip"><input id="arc-use-checkin" type="checkbox" /> 12-Stationen-Selbstcheck</label>
+              </div>
+              <div class="option-cluster">
+                <button type="button" id="arc-demo-btn" class="btn-secondary btn-sm">Selbstcheck-Beispiel füllen</button>
+              </div>
+            </div>
+            <div id="arc-sliders-grid" class="chk-sliders-grid hidden"></div>
+          </div>
+
+          <!-- Säule 5 · 1: Weltraumwetter & Geomagnetik -->
+          <div id="opts-space-weather" class="module-opts-group oracle-ritual-panel hidden">
+            <div class="oracle-ritual-top">
+              <div class="option-cluster">
+                <label class="check-chip"><input id="sw-use-radix" type="checkbox" /> Mit Klienten-Radix abgleichen (Sonne/Mond-Resonanz)</label>
+              </div>
+              <div class="option-cluster">
+                <label class="check-chip"><input id="sw-force-refresh" type="checkbox" /> Cache umgehen (Live-NOAA-Abruf erzwingen)</label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Säule 5 · 2: Biodynamischer Mondkalender -->
+          <div id="opts-biodynamic-moon" class="module-opts-group oracle-ritual-panel hidden">
+            <div class="oracle-ritual-top">
+              <div class="option-cluster">
+                <label for="bm-target-date">Zieldatum</label>
+                <input id="bm-target-date" type="date" class="compact-input" />
+              </div>
+              <div class="option-cluster">
+                <span class="option-label">Sternbildsystem</span>
+                <div class="segmented-inline" role="radiogroup" aria-label="Biodynamisches System">
+                  <label class="seg-option"><input type="radio" name="bm_system" value="thun_constellations" checked /><span>Maria Thun (Sternbilder)</span></label>
+                  <label class="seg-option"><input type="radio" name="bm_system" value="sidereal_30" /><span>30° Siderisch (Lahiri)</span></label>
+                </div>
+              </div>
+              <div class="option-cluster">
+                <label class="check-chip"><input id="bm-use-radix-house" type="checkbox" /> Persönliches Mond-Transithaus anzeigen</label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Säule 5 · 3: Biorhythmus & Chronobiologie -->
+          <div id="opts-biorhythm-chrono" class="module-opts-group oracle-ritual-panel hidden">
+            <div class="oracle-ritual-top">
+              <div class="option-cluster">
+                <label for="bc-target-date">Zieldatum</label>
+                <input id="bc-target-date" type="date" class="compact-input" />
+              </div>
+              <div class="option-cluster">
+                <span class="option-label">Chronotyp</span>
+                <div class="segmented-inline" role="radiogroup" aria-label="Chronotyp">
+                  <label class="seg-option"><input type="radio" name="bc_chronotype" value="lion" /><span>Löwe</span></label>
+                  <label class="seg-option"><input type="radio" name="bc_chronotype" value="bear" checked /><span>Bär</span></label>
+                  <label class="seg-option"><input type="radio" name="bc_chronotype" value="wolf" /><span>Wolf</span></label>
+                  <label class="seg-option"><input type="radio" name="bc_chronotype" value="dolphin" /><span>Delfin</span></label>
+                </div>
+              </div>
+              <div class="option-cluster">
+                <label class="check-chip"><input id="bc-include-secondary" type="checkbox" /> 3 Sekundärzyklen (43/48/53 T.)</label>
+                <label class="check-chip"><input id="bc-use-partner" type="checkbox" /> Partner-Resonanz</label>
+                <label class="check-chip"><input id="bc-use-quiz" type="checkbox" /> 10-Fragen-Chronotyp-Test</label>
+              </div>
+            </div>
+            <div id="bc-partner-wrap" class="oracle-ritual-top hidden" style="margin-top:0.45rem;">
+              <div class="option-cluster">
+                <label for="bc-partner-date">Partner-Geburtsdatum</label>
+                <input id="bc-partner-date" type="date" class="compact-input" />
+              </div>
+            </div>
+            <details id="bc-quiz-details" class="ayu-details hidden" open>
+              <summary>10 kurze Chronobiologie-Fragen für Klient:innen</summary>
+              <div id="bc-quiz-wrap" class="ayu-q-grid"></div>
+            </details>
+          </div>
+
+          <!-- Säule 5 · 4: Kosmisch-Biologischer Berater-Kompass -->
+          <div id="opts-cosmic-compass" class="module-opts-group oracle-ritual-panel hidden">
+            <div class="oracle-ritual-top">
+              <div class="option-cluster">
+                <label for="cc-target-date">Beratungstag</label>
+                <input id="cc-target-date" type="date" class="compact-input" />
+              </div>
+              <div class="option-cluster">
+                <label for="cc-client-question">Klienten-Anliegen / Fokusfrage</label>
+                <input id="cc-client-question" type="text" class="compact-input" style="min-width:240px;" placeholder="z. B. Berufliche Neuorientierung, Ruhe & Timing" />
+              </div>
+              <div class="option-cluster">
+                <span class="option-label">Chronotyp</span>
+                <div class="segmented-inline" role="radiogroup" aria-label="Kompass Chronotyp">
+                  <label class="seg-option"><input type="radio" name="cc_chronotype" value="lion" /><span>Löwe</span></label>
+                  <label class="seg-option"><input type="radio" name="cc_chronotype" value="bear" checked /><span>Bär</span></label>
+                  <label class="seg-option"><input type="radio" name="cc_chronotype" value="wolf" /><span>Wolf</span></label>
+                  <label class="seg-option"><input type="radio" name="cc_chronotype" value="dolphin" /><span>Delfin</span></label>
+                </div>
+              </div>
+              <div class="option-cluster">
+                <span class="option-label">Mondkalender</span>
+                <div class="segmented-inline" role="radiogroup" aria-label="Kompass Mondsystem">
+                  <label class="seg-option"><input type="radio" name="cc_moon_system" value="thun_constellations" checked /><span>Maria Thun</span></label>
+                  <label class="seg-option"><input type="radio" name="cc_moon_system" value="sidereal_30" /><span>30° Siderisch</span></label>
+                </div>
+              </div>
+            </div>
+            <div class="oracle-ritual-top" style="margin-top:0.45rem;">
+              <div class="option-cluster">
+                <label class="check-chip"><input id="cc-use-birth" type="checkbox" /> Geburtsdaten einbeziehen (Radix-Resonanz, Mondhaus &amp; Biorhythmus)</label>
+                <label class="check-chip" title="Empfohlen für DAV/SAB/ISAR-Berater, die ein rein physikalisch-astronomisch-chronobiologisches Handout bevorzugen"><input id="cc-exclude-bio" type="checkbox" /> Klassischen Biorhythmus im Handout ausblenden</label>
+              </div>
+              <div class="option-cluster">
+                <label for="cc-practice-name">Praxisname (Druck-Kopf)</label>
+                <input id="cc-practice-name" type="text" class="compact-input" placeholder="z. B. Praxis Sternblick" />
+                <label for="cc-practice-contact">Kontakt / URL</label>
+                <input id="cc-practice-contact" type="text" class="compact-input" placeholder="z. B. beratung@praxis.de" />
+              </div>
+            </div>
+          </div>
+
           <!-- Optionen: Nur-Datum-Modus (Maya, Keltisch, Ägyptisch) -->
           <div id="opts-calendar-note" class="module-opts-group hidden">
             <span class="badge-info">Nur-Datum-Modus: Tag, Monat &amp; Jahr genügen — Uhrzeit &amp; Ort sind optional (für Sonnenaufgang bzw. Aszendenten-Dekan).</span>
@@ -870,7 +1306,8 @@
         </div>
 
         <div id="form-error" class="alert-error hidden" role="alert"></div>
-      </form>
+        </form>
+      </div>
     </section>
 
     <!-- Leerer Startzustand -->
@@ -887,7 +1324,7 @@
         <div id="altar-astrolabe-mount" class="altar-astrolabe-mount"></div>
       </div>
       <div class="altar-copy">
-        <p class="altar-eyebrow">Sternwarten-Atelier · 59 Systeme in 4 Arbeitsbereichen</p>
+        <p class="altar-eyebrow">Sternwarten-Atelier · 70 Systeme in 6 Arbeitsbereichen</p>
         <h2 id="empty-title">Das Himmelsarchiv erwartet deine Koordinaten</h2>
         <p id="empty-desc">Gib oben Geburtsdatum, Uhrzeit und Geburtsort ein und starte über <strong>„Berechnen &amp; auswerten“</strong> deine astronomische Tafel und Almanach-Deutung.</p>
         <div class="altar-divider" aria-hidden="true"><span></span><i></i><span></span></div>
@@ -901,28 +1338,196 @@
     </section>
 
     <!-- =============================================================== -->
-    <!-- MODUL 1: WESTLICHES HOROSKOP                                    -->
+    <!-- MODUL 1: WESTLICHES HOROSKOP (NEUE 3-ZONEN-WORKBENCH)          -->
     <!-- =============================================================== -->
-    <section id="view-western" class="results-column hidden">
-      <div class="panel summary-hero-panel">
-        <div class="panel-header">
+    <section id="view-western" class="results-column western-workbench hidden">
+      <!-- ZONE 1: HOROSKOP-ZUSAMMENFASSUNG -->
+      <div class="panel summary-hero-panel western-summary-panel">
+        <div class="panel-header western-summary-head">
           <div>
             <h2 id="chart-heading">Deine Horoskop-Zusammenfassung</h2>
             <p id="chart-subheading" class="muted"></p>
           </div>
-          <div id="status-pills" class="axes-badges"></div>
-        </div>
-        <div id="big-three-grid" class="big-three-grid"></div>
-        <div class="elements-section">
-          <div class="elements-header">
-            <strong>Deine Elemente-Balance</strong>
-            <span class="muted">Zeigt, welche Grundenergien (Feuer, Erde, Luft, Wasser) besonders stark in dir wirken.</span>
+          <div class="western-head-actions">
+            <div id="status-pills" class="axes-badges"></div>
+            <button type="button" id="western-guide-jump-btn" class="btn-secondary btn-sm" title="Springt direkt zur Lesehilfe &amp; den technischen Daten">? Lesehilfe</button>
           </div>
-          <div id="elements-bars" class="elements-bars"></div>
+        </div>
+
+        <div id="axes-badges" class="axes-badges western-axes-strip"></div>
+
+        <div class="western-summary-grid">
+          <div class="western-summary-main">
+            <div id="big-three-grid" class="big-three-grid"></div>
+          </div>
+          <aside class="western-summary-aside">
+            <div class="elements-section western-elements-box">
+              <div class="elements-header">
+                <strong>Elemente-Balance</strong>
+                <span class="muted">Feuer · Erde · Luft · Wasser</span>
+              </div>
+              <div id="elements-bars" class="elements-bars"></div>
+            </div>
+            <div id="special-highlights" class="special-highlights hidden"></div>
+          </aside>
         </div>
       </div>
 
-      <article class="panel ai-panel" aria-labelledby="ai-title">
+      <!-- ZONE 2: INTERAKTIVES RADIX-COCKPIT (RADIX LINKS | 4-REITER-INSPECTOR RECHTS) -->
+      <div class="western-cockpit">
+        <div class="panel radix-panel western-radix-card">
+          <div class="panel-header">
+            <div>
+              <h2>Dein Horoskop-Rad (Radix)</h2>
+              <p class="muted">Hover für Details · Klick auf einen Planeten isoliert seine Aspekte.</p>
+            </div>
+          </div>
+
+          <div id="western-unknown-banner" class="bm-warn-item warn-info hidden" style="margin-bottom:0.65rem;"></div>
+          <div id="western-yod-banner" class="yod-highlight-banner hidden"></div>
+
+          <div class="radix-controls radix-toolbar">
+            <div class="radix-toolbar-toggles">
+              <label class="check-item pill-toggle"><input id="toggle-aspects" type="checkbox" checked /><span>Aspekte</span></label>
+              <label class="check-item pill-toggle"><input id="toggle-minor-aspects" type="checkbox" /><span>Nebenaspekte</span></label>
+              <label class="check-item pill-toggle"><input id="toggle-huber-colors" type="checkbox" /><span>Huber-Farben</span></label>
+            </div>
+            <span id="radix-isolation-chip" class="isolation-chip hidden"></span>
+          </div>
+
+          <div class="radix-stage">
+            <svg id="radix-svg" class="radix-svg-shared" viewBox="0 0 720 720" role="img" aria-label="Interaktives Horoskop-Radix"></svg>
+            <div id="radix-tooltip" class="radix-tooltip hidden"></div>
+          </div>
+
+          <div class="radix-legend">
+            <span><strong>AC</strong> Auftreten</span>
+            <span><strong>MC</strong> Berufung</span>
+            <span><strong>DC</strong> Beziehungen</span>
+            <span><strong>IC</strong> Wurzeln</span>
+            <span class="legend-gold"><strong>Goldener Ring:</strong> 1/6-Hausregel</span>
+          </div>
+        </div>
+
+        <aside id="western-inspector" class="panel western-inspector" aria-label="Radix-Details und Lesehilfe">
+          <div class="inspector-tabs" role="tablist" aria-label="Horoskop-Details">
+            <button type="button" class="inspector-tab active" data-inspector-tab="aspects" role="tab" aria-selected="true">
+              <span>Aspekte</span>
+              <span id="western-aspect-count" class="inspector-badge">0</span>
+            </button>
+            <button type="button" class="inspector-tab" data-inspector-tab="planets" role="tab" aria-selected="false">
+              <span>Gestirne</span>
+              <span id="western-planet-count" class="inspector-badge">0</span>
+            </button>
+            <button type="button" class="inspector-tab" data-inspector-tab="houses" role="tab" aria-selected="false">
+              <span>12 Häuser</span>
+            </button>
+            <button type="button" class="inspector-tab" data-inspector-tab="guide" role="tab" aria-selected="false">
+              <span>Lesehilfe</span>
+            </button>
+          </div>
+
+          <div class="inspector-panes">
+            <!-- TAB 1: ASPEKTE & FIGUREN -->
+            <div class="inspector-pane active" data-inspector-pane="aspects" role="tabpanel">
+              <div class="inspector-section-head">
+                <h3>Erkannte Aspektfiguren</h3>
+                <span class="muted">Klick hebt Figur im Rad hervor</span>
+              </div>
+              <div id="western-patterns-list" class="guide-cards inspector-patterns-grid"></div>
+
+              <div class="inspector-section-head" style="margin-top:0.85rem;">
+                <h3>Berechnete Aspekte &amp; Orben</h3>
+                <span class="muted">App. = zulaufend · Sep. = ablaufend</span>
+              </div>
+              <div id="western-aspect-filters" class="aspect-filter-bar" role="group" aria-label="Aspekte filtern">
+                <button type="button" class="filter-chip active" data-asp-filter="all">Alle</button>
+                <button type="button" class="filter-chip" data-asp-filter="major">Hauptaspekte</button>
+                <button type="button" class="filter-chip" data-asp-filter="harmonic">Harmonisch</button>
+                <button type="button" class="filter-chip" data-asp-filter="tense">Spannung</button>
+                <button type="button" class="filter-chip" data-asp-filter="exact">Exakt (&le; 1°)</button>
+              </div>
+              <div class="table-scroll inspector-table-scroll">
+                <table id="western-aspects-table">
+                  <thead><tr><th>Aspekt</th><th>Winkel / Orbis</th><th>Bewegung</th><th>Charakter</th></tr></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- TAB 2: GESTIRNE -->
+            <div class="inspector-pane hidden" data-inspector-pane="planets" role="tabpanel">
+              <div class="inspector-section-head">
+                <h3>Alle Gestirne im Detail</h3>
+                <span class="muted">Klick auf eine Zeile isoliert den Planeten im Rad</span>
+              </div>
+              <div class="table-scroll inspector-table-scroll">
+                <table id="planets-table">
+                  <thead><tr><th>Gestirn</th><th>Zeichen &amp; Position</th><th>R</th><th>Lebensbereich</th><th>Psychologische Bedeutung</th></tr></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- TAB 3: 12 HÄUSER -->
+            <div class="inspector-pane hidden" data-inspector-pane="houses" role="tabpanel">
+              <div class="inspector-section-head">
+                <h3>Die 12 Lebensbereiche (Häuser)</h3>
+                <span id="house-sys-badge" class="badge-info">Placidus</span>
+              </div>
+              <div class="table-scroll inspector-table-scroll">
+                <table id="houses-table">
+                  <thead><tr><th>Haus</th><th>Zeichen &amp; Spitze</th><th>Thema / Lebensbereich</th></tr></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- TAB 4: LESEHILFE & TECHNIK -->
+            <div class="inspector-pane hidden" data-inspector-pane="guide" role="tabpanel">
+              <div class="inspector-section-head">
+                <h3>Lesehilfe für das Horoskop-Rad</h3>
+                <span class="muted">Kompakte Orientierung</span>
+              </div>
+              <div class="guide-accordions">
+                <details class="guide-accordion" open>
+                  <summary>Die 4 Hauptachsen (AC · MC · DC · IC)</summary>
+                  <p><strong>AC (links):</strong> Dein Auftreten und erster Eindruck. <strong>MC (oben):</strong> Berufung &amp; Lebensziel. <strong>DC (rechts):</strong> Beziehungen &amp; Du. <strong>IC (unten):</strong> Herkunft &amp; innere Wurzeln.</p>
+                </details>
+                <details class="guide-accordion" open>
+                  <summary>Die 12 Häuser (Lebensbereiche I–XII)</summary>
+                  <p>Die Zahlen <code>1–12</code> im inneren Ring markieren deine zwölf Lebensbereiche – von Identität (Haus 1), Werten (2), Kommunikation (3) und Zuhause (4) bis zu Partnerschaft (7), Berufung (10) und Rückzug (12).</p>
+                </details>
+                <details class="guide-accordion" open>
+                  <summary>Was ist die 1/6-Hausregel (Goldener Ring)?</summary>
+                  <p>Steht ein Planet im letzten Sechstel eines Hauses (ab 83,3&nbsp;%), strahlt er bereits deutlich in den nächsten Lebensbereich hinein und wird dort mitgedeutet.</p>
+                </details>
+                <details class="guide-accordion" open>
+                  <summary>Aspektfarben &amp; Rückläufigkeit (R)</summary>
+                  <p>Im Huber-Farbmodus stehen <strong>Rot</strong> für Antrieb/Reibung, <strong>Blau</strong> für Fluss/Substanz und <strong>Grün</strong> für Such- und Lernaspekte. Ein <code>R</code> zeigt rückläufige, nach innen gerichtete Planetenkraft an.</p>
+                </details>
+              </div>
+
+              <details class="tech-drawer" style="margin-top:0.75rem;" open>
+                <summary>Technische Rechendaten &amp; NASA-Gegenprüfung</summary>
+                <div class="tech-drawer-body">
+                  <dl id="protocol-list" class="protocol-list"></dl>
+                  <div class="nasa-box">
+                    <p class="nasa-desc">Überprüfe diesen exakten UTC-Zeitstempel direkt bei der NASA JPL Horizons API:</p>
+                    <a id="nasa-verify-btn" class="btn-nasa" href="#" target="_blank" rel="noopener noreferrer">
+                      Bei NASA JPL Horizons gegenprüfen ↗
+                    </a>
+                    <div id="nasa-quick-links" class="nasa-quick-links"></div>
+                  </div>
+                </div>
+              </details>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- ZONE 3: AUSFÜHRLICHE PSYCHOLOGISCHE AUSWERTUNG -->
+      <article class="panel ai-panel western-editorial-panel" aria-labelledby="ai-title">
         <div class="panel-header">
           <div>
             <h2 id="ai-title">Ausführliche Psychologische Auswertung</h2>
@@ -936,118 +1541,7 @@
         </div>
         <div id="ai-notice" class="ai-notice hidden"></div>
         <div id="ai-content" class="ai-content"></div>
-        <div id="special-highlights" class="special-highlights hidden"></div>
       </article>
-
-      <div class="top-grid">
-        <div class="panel radix-panel">
-          <div class="panel-header">
-            <div>
-              <h2>Dein Horoskop-Rad (Radix)</h2>
-              <p class="muted">Momentaufnahme des Himmels · Fahre mit der Maus über Symbole oder Aspektlinien.</p>
-            </div>
-            <div class="axes-badges" id="axes-badges"></div>
-          </div>
-
-          <div class="radix-controls">
-            <label class="check-item"><input id="toggle-aspects" type="checkbox" checked /><span>Aspekte im Radix anzeigen</span></label>
-            <label class="check-item"><input id="toggle-huber-colors" type="checkbox" /><span>Huber-Farbmodus (Rot/Blau/Grün)</span></label>
-            <label class="check-item"><input id="toggle-minor-aspects" type="checkbox" /><span>Nebenaspekte (30°/45°/135°/150°)</span></label>
-          </div>
-
-          <div class="radix-legend">
-            <span><strong>AC (links):</strong> Auftreten</span>
-            <span><strong>MC (oben):</strong> Berufung</span>
-            <span><strong>DC (rechts):</strong> Beziehungen</span>
-            <span><strong>IC (unten):</strong> Wurzeln</span>
-            <span class="legend-gold"><strong>Goldener Ring:</strong> 1/6-Hausregel</span>
-          </div>
-
-          <div class="radix-stage">
-            <svg id="radix-svg" class="radix-svg-shared" viewBox="0 0 720 720" role="img" aria-label="Interaktives Horoskop-Radix"></svg>
-            <div id="radix-tooltip" class="radix-tooltip hidden"></div>
-          </div>
-        </div>
-
-        <aside class="panel guide-panel">
-          <h2>Aspektfiguren &amp; Lesehilfe</h2>
-          <div id="western-patterns-list" class="guide-cards"></div>
-          <div class="guide-cards">
-            <div class="guide-card">
-              <strong>Was bedeuten die 12 Häuser?</strong>
-              <p>Die Zahlen <code>1–12</code> im inneren Ring sind deine 12 Lebensbereiche (1 = Ich, 4 = Wurzeln, 7 = Du, 10 = Berufung).</p>
-            </div>
-            <div class="guide-card">
-              <strong>Was ist die 1/6-Hausregel?</strong>
-              <p>Steht ein Planet am Ende eines Hauses (ab 83,3 %), wirkt er bereits spürbar in das folgende Haus hinein.</p>
-            </div>
-          </div>
-
-          <details class="tech-drawer">
-            <summary>Technische Rechendaten &amp; NASA-Gegenprüfung</summary>
-            <div class="tech-drawer-body">
-              <dl id="protocol-list" class="protocol-list"></dl>
-              <div class="nasa-box">
-                <p class="nasa-desc">Überprüfe diesen exakten UTC-Zeitstempel direkt bei der NASA JPL Horizons API:</p>
-                <a id="nasa-verify-btn" class="btn-nasa" href="#" target="_blank" rel="noopener noreferrer">
-                  Bei NASA JPL Horizons gegenprüfen ↗
-                </a>
-                <div id="nasa-quick-links" class="nasa-quick-links"></div>
-              </div>
-            </div>
-          </details>
-        </aside>
-      </div>
-
-      <div id="western-aspects-panel" class="panel table-panel">
-        <div class="panel-header">
-          <div>
-            <h2>Berechnete Aspekte &amp; Orben</h2>
-            <p class="muted">Zulaufend (Applikation) vs. ablaufend (Separation) auf Basis von FLG_SPEED</p>
-          </div>
-          <span id="western-aspect-count" class="badge-info"></span>
-        </div>
-        <div class="table-scroll">
-          <table id="western-aspects-table">
-            <thead><tr><th>Aspekt</th><th>Winkel / Orbis</th><th>Bewegung</th><th>Charakter</th></tr></thead>
-            <tbody></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="tables-grid">
-        <div class="panel table-panel">
-          <div class="panel-header">
-            <div>
-              <h2>Alle Gestirne im Detail</h2>
-              <p class="muted">Was jeder Planet in seinem Zeichen und Lebensbereich für dich bedeutet</p>
-            </div>
-            <span class="badge-info">inkl. 1/6-Hausregel</span>
-          </div>
-          <div class="table-scroll">
-            <table id="planets-table">
-              <thead><tr><th>Gestirn</th><th>Zeichen &amp; Position</th><th>R</th><th>Lebensbereich</th><th>Psychologische Bedeutung</th></tr></thead>
-              <tbody></tbody>
-            </table>
-          </div>
-        </div>
-
-        <div class="panel table-panel">
-          <div class="panel-header">
-            <div>
-              <h2>Die 12 Lebensbereiche (Häuser)</h2>
-              <p class="muted">Beginn jedes Lebensbereichs im Tierkreis</p>
-            </div>
-            <span id="house-sys-badge" class="badge-info">Placidus</span>
-          </div>
-          <div class="table-scroll">
-            <table id="houses-table">
-              <thead><tr><th>Haus</th><th>Zeichen &amp; Spitze</th><th>Thema / Lebensbereich</th></tr></thead>
-              <tbody></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
     </section>
 
     <!-- =============================================================== -->
@@ -1065,21 +1559,8 @@
         <div id="trad-hero-grid" class="big-three-grid"></div>
       </div>
 
-      <article class="panel ai-panel">
-        <div class="panel-header">
-          <div>
-            <h2>Klassische Auswertung (Sect, Würden &amp; Profektion)</h2>
-            <p id="trad-ai-meta" class="muted">Synthese nach traditioneller 7-Planeten-Lehre</p>
-          </div>
-          <button id="trad-reinterpret-btn" type="button" class="btn-secondary">Neu auswerten</button>
-        </div>
-        <div id="trad-ai-loading" class="ai-loading hidden"><span class="spinner-inline"></span><span>Klassische Himmelsauswertung ist in Bearbeitung…</span></div>
-        <div id="trad-ai-notice" class="ai-notice hidden"></div>
-        <div id="trad-ai-content" class="ai-content"></div>
-      </article>
-
-      <div class="top-grid">
-        <div class="panel radix-panel">
+      <div class="workbench-cockpit">
+        <div class="panel radix-panel workbench-visual-card">
           <div class="panel-header">
             <div>
               <h2>Traditionelles Radix (7 Planeten &amp; Glückspunkt ⊗)</h2>
@@ -1093,29 +1574,55 @@
           </div>
         </div>
 
-        <div class="panel table-panel">
-          <div class="panel-header">
-            <div>
-              <h2>Essentielle Würden &amp; Rezeptionen</h2>
-              <p class="muted">Domizil (+5), Erhöhung (+4), Triplizität (+3), Grenze (+2), Dekan (+1)</p>
+        <aside class="panel workbench-inspector" aria-label="Klassische Würden und Aspekte">
+          <div class="inspector-tabs cols-2" role="tablist">
+            <button type="button" class="inspector-tab active" data-wb-tab="dignities" role="tab" aria-selected="true">Essentielle Würden</button>
+            <button type="button" class="inspector-tab" data-wb-tab="aspects" role="tab" aria-selected="false">Rezeptionen &amp; Aspekte</button>
+          </div>
+          <div class="inspector-panes">
+            <div class="inspector-pane active" data-wb-pane="dignities" role="tabpanel">
+              <div class="inspector-section-head">
+                <h3>Essentielle Würden</h3>
+                <span class="muted">Domizil (+5) · Erhöhung (+4) · Triplizität (+3) · Grenze (+2) · Dekan (+1)</span>
+              </div>
+              <div class="table-scroll inspector-table-scroll">
+                <table id="trad-dignities-table">
+                  <thead><tr><th>Planet</th><th>Position &amp; Haus</th><th>Würde / Schwäche</th><th>Score</th><th>Dispositor</th></tr></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="inspector-pane hidden is-scrollable" data-wb-pane="aspects" role="tabpanel">
+              <div class="inspector-section-head">
+                <h3>Gegenseitige Rezeptionen</h3>
+              </div>
+              <div id="trad-receptions-box" class="guide-cards"></div>
+              <div class="inspector-section-head" style="margin-top:0.65rem;">
+                <h3>Ptolemäische Aspekte</h3>
+              </div>
+              <div class="table-scroll inspector-table-scroll">
+                <table id="trad-aspects-table">
+                  <thead><tr><th>Aspekt</th><th>Winkel / Orbis</th><th>Bewegung</th></tr></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
             </div>
           </div>
-          <div class="table-scroll">
-            <table id="trad-dignities-table">
-              <thead><tr><th>Planet</th><th>Position &amp; Haus</th><th>Würde / Schwäche</th><th>Score</th><th>Dispositor</th></tr></thead>
-              <tbody></tbody>
-            </table>
-          </div>
-          <h3 class="sub-heading">Gegenseitige Rezeptionen &amp; Ptolemäische Aspekte</h3>
-          <div id="trad-receptions-box" class="guide-cards"></div>
-          <div class="table-scroll">
-            <table id="trad-aspects-table">
-              <thead><tr><th>Aspekt</th><th>Winkel / Orbis</th><th>Bewegung</th></tr></thead>
-              <tbody></tbody>
-            </table>
-          </div>
-        </div>
+        </aside>
       </div>
+
+      <article class="panel ai-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Klassische Auswertung (Sect, Würden &amp; Profektion)</h2>
+            <p id="trad-ai-meta" class="muted">Synthese nach traditioneller 7-Planeten-Lehre</p>
+          </div>
+          <button id="trad-reinterpret-btn" type="button" class="btn-secondary">Neu auswerten</button>
+        </div>
+        <div id="trad-ai-loading" class="ai-loading hidden"><span class="spinner-inline"></span><span>Klassische Himmelsauswertung ist in Bearbeitung…</span></div>
+        <div id="trad-ai-notice" class="ai-notice hidden"></div>
+        <div id="trad-ai-content" class="ai-content"></div>
+      </article>
     </section>
 
     <!-- =============================================================== -->
@@ -1133,21 +1640,8 @@
         <div id="psych-balance-grid" class="big-three-grid"></div>
       </div>
 
-      <article class="panel ai-panel">
-        <div class="panel-header">
-          <div>
-            <h2>Tiefenpsychologische Archetypen-Deutung</h2>
-            <p id="psych-ai-meta" class="muted">Persona, Schatten, Anima/Animus, unterentwickeltes Element &amp; Individuation</p>
-          </div>
-          <button id="psych-reinterpret-btn" type="button" class="btn-secondary">Neu auswerten</button>
-        </div>
-        <div id="psych-ai-loading" class="ai-loading hidden"><span class="spinner-inline"></span><span>Tiefenpsychologische Deutung ist in Bearbeitung…</span></div>
-        <div id="psych-ai-notice" class="ai-notice hidden"></div>
-        <div id="psych-ai-content" class="ai-content"></div>
-      </article>
-
-      <div class="top-grid">
-        <div class="panel radix-panel">
+      <div class="workbench-cockpit">
+        <div class="panel radix-panel workbench-visual-card">
           <div class="panel-header">
             <div>
               <h2>Psychologisches Radix &amp; Aspektbild</h2>
@@ -1161,18 +1655,42 @@
           </div>
         </div>
 
-        <div class="panel">
-          <div class="panel-header">
-            <div>
-              <h2>Archetypen &amp; Aspektfiguren</h2>
-              <p class="muted">Seelische Grundfunktionen im Überblick</p>
+        <aside class="panel workbench-inspector" aria-label="Archetypen und Aspektfiguren">
+          <div class="inspector-tabs cols-2" role="tablist">
+            <button type="button" class="inspector-tab active" data-wb-tab="archetypes" role="tab" aria-selected="true">Archetypen</button>
+            <button type="button" class="inspector-tab" data-wb-tab="patterns" role="tab" aria-selected="false">Aspektfiguren</button>
+          </div>
+          <div class="inspector-panes">
+            <div class="inspector-pane active is-scrollable" data-wb-pane="archetypes" role="tabpanel">
+              <div class="inspector-section-head">
+                <h3>Seelische Grundfunktionen</h3>
+                <span class="muted">Persona · Schatten · Anima/Animus</span>
+              </div>
+              <div id="psych-archetypes-list" class="guide-cards"></div>
+            </div>
+            <div class="inspector-pane hidden is-scrollable" data-wb-pane="patterns" role="tabpanel">
+              <div class="inspector-section-head">
+                <h3>Erkannte Aspektfiguren</h3>
+                <span class="muted">Geschlossene Dynamiken im Radix</span>
+              </div>
+              <div id="psych-patterns-list" class="guide-cards"></div>
             </div>
           </div>
-          <div id="psych-archetypes-list" class="guide-cards"></div>
-          <h3 class="sub-heading">Erkannte Aspektfiguren</h3>
-          <div id="psych-patterns-list" class="guide-cards"></div>
-        </div>
+        </aside>
       </div>
+
+      <article class="panel ai-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Tiefenpsychologische Archetypen-Deutung</h2>
+            <p id="psych-ai-meta" class="muted">Persona, Schatten, Anima/Animus, unterentwickeltes Element &amp; Individuation</p>
+          </div>
+          <button id="psych-reinterpret-btn" type="button" class="btn-secondary">Neu auswerten</button>
+        </div>
+        <div id="psych-ai-loading" class="ai-loading hidden"><span class="spinner-inline"></span><span>Tiefenpsychologische Deutung ist in Bearbeitung…</span></div>
+        <div id="psych-ai-notice" class="ai-notice hidden"></div>
+        <div id="psych-ai-content" class="ai-content"></div>
+      </article>
     </section>
 
     <!-- =============================================================== -->
@@ -1190,21 +1708,8 @@
         <div id="karmic-hero-grid" class="big-three-grid"></div>
       </div>
 
-      <article class="panel ai-panel">
-        <div class="panel-header">
-          <div>
-            <h2>Evolutionäre Seelen- &amp; Lernweg-Deutung</h2>
-            <p id="karmic-ai-meta" class="muted">Mondknotenachse, Pluto-Polaritätspunkt, Saturn, Chiron, Lilith &amp; Vertex</p>
-          </div>
-          <button id="karmic-reinterpret-btn" type="button" class="btn-secondary">Neu auswerten</button>
-        </div>
-        <div id="karmic-ai-loading" class="ai-loading hidden"><span class="spinner-inline"></span><span>Karmisch-evolutionäre Deutung ist in Bearbeitung…</span></div>
-        <div id="karmic-ai-notice" class="ai-notice hidden"></div>
-        <div id="karmic-ai-content" class="ai-content"></div>
-      </article>
-
-      <div class="top-grid">
-        <div class="panel radix-panel">
+      <div class="workbench-cockpit">
+        <div class="panel radix-panel workbench-visual-card">
           <div class="panel-header">
             <div>
               <h2>Karmisches Radix (☊ / ☋ &amp; Vertex Vx)</h2>
@@ -1218,22 +1723,45 @@
           </div>
         </div>
 
-        <div class="panel table-panel">
-          <div class="panel-header">
-            <div>
-              <h2>Rückläufigkeiten &amp; Karmische Aspekte</h2>
-              <p class="muted">Verinnerlichte Planetenenergien &amp; Knoten-/Pluto-/Chiron-Verbindungen</p>
+        <aside class="panel workbench-inspector" aria-label="Karmische Aspekte und Rückläufigkeiten">
+          <div class="inspector-tabs cols-2" role="tablist">
+            <button type="button" class="inspector-tab active" data-wb-tab="aspects" role="tab" aria-selected="true">Karmische Aspekte</button>
+            <button type="button" class="inspector-tab" data-wb-tab="retro" role="tab" aria-selected="false">Rückläufigkeiten</button>
+          </div>
+          <div class="inspector-panes">
+            <div class="inspector-pane active" data-wb-pane="aspects" role="tabpanel">
+              <div class="inspector-section-head">
+                <h3>Knoten-, Pluto- &amp; Chiron-Aspekte</h3>
+              </div>
+              <div class="table-scroll inspector-table-scroll">
+                <table id="karmic-aspects-table">
+                  <thead><tr><th>Aspekt</th><th>Winkel / Orbis</th><th>Bewegung</th></tr></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="inspector-pane hidden is-scrollable" data-wb-pane="retro" role="tabpanel">
+              <div class="inspector-section-head">
+                <h3>Verinnerlichte Planetenenergien</h3>
+              </div>
+              <div id="karmic-retro-list" class="guide-cards"></div>
             </div>
           </div>
-          <div id="karmic-retro-list" class="guide-cards"></div>
-          <div class="table-scroll">
-            <table id="karmic-aspects-table">
-              <thead><tr><th>Aspekt</th><th>Winkel / Orbis</th><th>Bewegung</th></tr></thead>
-              <tbody></tbody>
-            </table>
-          </div>
-        </div>
+        </aside>
       </div>
+
+      <article class="panel ai-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Evolutionäre Seelen- &amp; Lernweg-Deutung</h2>
+            <p id="karmic-ai-meta" class="muted">Mondknotenachse, Pluto-Polaritätspunkt, Saturn, Chiron, Lilith &amp; Vertex</p>
+          </div>
+          <button id="karmic-reinterpret-btn" type="button" class="btn-secondary">Neu auswerten</button>
+        </div>
+        <div id="karmic-ai-loading" class="ai-loading hidden"><span class="spinner-inline"></span><span>Karmisch-evolutionäre Deutung ist in Bearbeitung…</span></div>
+        <div id="karmic-ai-notice" class="ai-notice hidden"></div>
+        <div id="karmic-ai-content" class="ai-content"></div>
+      </article>
     </section>
 
     <!-- =============================================================== -->
@@ -1251,21 +1779,8 @@
         <div id="huber-hero-grid" class="big-three-grid"></div>
       </div>
 
-      <article class="panel ai-panel">
-        <div class="panel-header">
-          <div>
-            <h2>Huber-Synthese (Alterspunkt, Talpunkte &amp; Farbbilanz)</h2>
-            <p id="huber-ai-meta" class="muted">Koch-Häuser, Rot/Blau/Grün-Aspektbild, Häuser- &amp; Mondknotenhoroskop</p>
-          </div>
-          <button id="huber-reinterpret-btn" type="button" class="btn-secondary">Neu auswerten</button>
-        </div>
-        <div id="huber-ai-loading" class="ai-loading hidden"><span class="spinner-inline"></span><span>Huber-API-Auswertung ist in Bearbeitung…</span></div>
-        <div id="huber-ai-notice" class="ai-notice hidden"></div>
-        <div id="huber-ai-content" class="ai-content"></div>
-      </article>
-
-      <div class="top-grid">
-        <div class="panel radix-panel">
+      <div class="workbench-cockpit">
+        <div class="panel radix-panel workbench-visual-card">
           <div class="panel-header">
             <div>
               <h2>Huber-Radix (Koch-Häuser · Rot/Blau/Grün + AP)</h2>
@@ -1279,48 +1794,66 @@
           </div>
         </div>
 
-        <div class="panel table-panel">
-          <div class="panel-header">
-            <div>
-              <h2>Intensitätskurve (Tal- &amp; Invertpunkte)</h2>
-              <p class="muted">Planeten-Zonen im Koch-Haus &amp; aktuelle AP-Aspekte</p>
+        <aside class="panel workbench-inspector" aria-label="Huber-Analyse und Ebenen">
+          <div class="inspector-tabs cols-3" role="tablist">
+            <button type="button" class="inspector-tab active" data-wb-tab="zones" role="tab" aria-selected="true">Intensitätskurve</button>
+            <button type="button" class="inspector-tab" data-wb-tab="hh" role="tab" aria-selected="false">Häuserhoroskop</button>
+            <button type="button" class="inspector-tab" data-wb-tab="mkh" role="tab" aria-selected="false">Mondknoten (MKH)</button>
+          </div>
+          <div class="inspector-panes">
+            <div class="inspector-pane active is-scrollable" data-wb-pane="zones" role="tabpanel">
+              <div class="inspector-section-head">
+                <h3>Aktuelle AP-Aspekte &amp; Zonen</h3>
+                <span class="muted">Tal- &amp; Invertpunkte im Koch-Haus</span>
+              </div>
+              <div id="huber-ap-aspects" class="guide-cards"></div>
+              <div class="table-scroll inspector-table-scroll">
+                <table id="huber-zones-table">
+                  <thead><tr><th>Planet</th><th>Koch-Haus</th><th>Position</th><th>Intensitätszone</th></tr></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="inspector-pane hidden" data-wb-pane="hh" role="tabpanel">
+              <div class="inspector-section-head">
+                <h3>Häuserhoroskop (Äquale Umweltprägung)</h3>
+                <span id="huber-hh-badge" class="badge-info"></span>
+              </div>
+              <div class="table-scroll inspector-table-scroll">
+                <table id="huber-hh-table">
+                  <thead><tr><th>Planet</th><th>Haus</th><th>Äquale Position</th></tr></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="inspector-pane hidden" data-wb-pane="mkh" role="tabpanel">
+              <div class="inspector-section-head">
+                <h3>Mondknotenhoroskop (Unbewusste Basis)</h3>
+                <span class="muted">Spiegelung am Wahren Mondknoten</span>
+              </div>
+              <div class="table-scroll inspector-table-scroll">
+                <table id="huber-mkh-table">
+                  <thead><tr><th>Planet</th><th>MKH-Haus</th><th>Position</th></tr></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
             </div>
           </div>
-          <div id="huber-ap-aspects" class="guide-cards"></div>
-          <div class="table-scroll">
-            <table id="huber-zones-table">
-              <thead><tr><th>Planet</th><th>Koch-Haus</th><th>Position</th><th>Intensitätszone</th></tr></thead>
-              <tbody></tbody>
-            </table>
-          </div>
-        </div>
+        </aside>
       </div>
 
-      <div class="tables-grid">
-        <div class="panel table-panel">
-          <div class="panel-header">
-            <div><h2>Häuserhoroskop (Äquale Umweltprägung)</h2><p class="muted">Lineare 30°-Transformation der Koch-Häuser</p></div>
-            <span id="huber-hh-badge" class="badge-info"></span>
+      <article class="panel ai-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Huber-Synthese (Alterspunkt, Talpunkte &amp; Farbbilanz)</h2>
+            <p id="huber-ai-meta" class="muted">Koch-Häuser, Rot/Blau/Grün-Aspektbild, Häuser- &amp; Mondknotenhoroskop</p>
           </div>
-          <div class="table-scroll">
-            <table id="huber-hh-table">
-              <thead><tr><th>Planet</th><th>Haus</th><th>Äquale Position</th></tr></thead>
-              <tbody></tbody>
-            </table>
-          </div>
+          <button id="huber-reinterpret-btn" type="button" class="btn-secondary">Neu auswerten</button>
         </div>
-        <div class="panel table-panel">
-          <div class="panel-header">
-            <div><h2>Mondknotenhoroskop (Unbewusste Basis)</h2><p class="muted">Spiegelung am Wahren Mondknoten</p></div>
-          </div>
-          <div class="table-scroll">
-            <table id="huber-mkh-table">
-              <thead><tr><th>Planet</th><th>MKH-Haus</th><th>Position</th></tr></thead>
-              <tbody></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
+        <div id="huber-ai-loading" class="ai-loading hidden"><span class="spinner-inline"></span><span>Huber-API-Auswertung ist in Bearbeitung…</span></div>
+        <div id="huber-ai-notice" class="ai-notice hidden"></div>
+        <div id="huber-ai-content" class="ai-content"></div>
+      </article>
     </section>
 
     <!-- =============================================================== -->
@@ -1339,21 +1872,8 @@
         <div id="horary-hero-grid" class="big-three-grid"></div>
       </div>
 
-      <article class="panel ai-panel">
-        <div class="panel-header">
-          <div>
-            <h2>Stundenastrologische Deutung &amp; Urteil</h2>
-            <p id="horary-ai-meta" class="muted">Signifikatoren, Rezeptionen, Applikationen &amp; Mond-Leerlauf</p>
-          </div>
-          <button id="horary-reinterpret-btn" type="button" class="btn-secondary">Neu auswerten</button>
-        </div>
-        <div id="horary-ai-loading" class="ai-loading hidden"><span class="spinner-inline"></span><span>Das Stundenhoroskop wird ausgewertet…</span></div>
-        <div id="horary-ai-notice" class="ai-notice hidden"></div>
-        <div id="horary-ai-content" class="ai-content"></div>
-      </article>
-
-      <div class="top-grid">
-        <div class="panel radix-panel">
+      <div class="workbench-cockpit">
+        <div class="panel radix-panel workbench-visual-card">
           <div class="panel-header">
             <div>
               <h2>Frage-Radix (Regiomontanus · 7 Planeten)</h2>
@@ -1367,22 +1887,46 @@
           </div>
         </div>
 
-        <div class="panel table-panel">
-          <div class="panel-header">
-            <div>
-              <h2>Mondverlauf (Void of Course) &amp; Aspekte</h2>
-              <p class="muted">Exakte kommende Mondaspekte bis zum nächsten Zeichenwechsel</p>
+        <aside class="panel workbench-inspector" aria-label="Mondverlauf und Stundenaspekte">
+          <div class="inspector-tabs cols-2" role="tablist">
+            <button type="button" class="inspector-tab active" data-wb-tab="voc" role="tab" aria-selected="true">Mondverlauf (VoC)</button>
+            <button type="button" class="inspector-tab" data-wb-tab="aspects" role="tab" aria-selected="false">Aspekte</button>
+          </div>
+          <div class="inspector-panes">
+            <div class="inspector-pane active is-scrollable" data-wb-pane="voc" role="tabpanel">
+              <div class="inspector-section-head">
+                <h3>Mond-Leerlauf &amp; nächste Kontakte</h3>
+                <span class="muted">Bis zum nächsten Zeichenwechsel</span>
+              </div>
+              <div id="horary-voc-list" class="guide-cards"></div>
+            </div>
+            <div class="inspector-pane hidden" data-wb-pane="aspects" role="tabpanel">
+              <div class="inspector-section-head">
+                <h3>Stundenhoroskop-Aspekte</h3>
+              </div>
+              <div class="table-scroll inspector-table-scroll">
+                <table id="horary-aspects-table">
+                  <thead><tr><th>Aspekt</th><th>Winkel / Orbis</th><th>Bewegung</th></tr></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
             </div>
           </div>
-          <div id="horary-voc-list" class="guide-cards"></div>
-          <div class="table-scroll">
-            <table id="horary-aspects-table">
-              <thead><tr><th>Aspekt</th><th>Winkel / Orbis</th><th>Bewegung</th></tr></thead>
-              <tbody></tbody>
-            </table>
-          </div>
-        </div>
+        </aside>
       </div>
+
+      <article class="panel ai-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Stundenastrologische Deutung &amp; Urteil</h2>
+            <p id="horary-ai-meta" class="muted">Signifikatoren, Rezeptionen, Applikationen &amp; Mond-Leerlauf</p>
+          </div>
+          <button id="horary-reinterpret-btn" type="button" class="btn-secondary">Neu auswerten</button>
+        </div>
+        <div id="horary-ai-loading" class="ai-loading hidden"><span class="spinner-inline"></span><span>Das Stundenhoroskop wird ausgewertet…</span></div>
+        <div id="horary-ai-notice" class="ai-notice hidden"></div>
+        <div id="horary-ai-content" class="ai-content"></div>
+      </article>
     </section>
 
     <!-- =============================================================== -->
@@ -1400,24 +1944,8 @@
         <div id="hd-summary-grid" class="big-three-grid"></div>
       </div>
 
-      <article class="panel ai-panel">
-        <div class="panel-header">
-          <div>
-            <h2>Persönliche Human-Design-Auswertung</h2>
-            <p id="hd-ai-meta" class="muted">Dein Energietyp, deine Entscheidungsstrategie, Autorität &amp; Potenziale</p>
-          </div>
-          <button id="hd-reinterpret-btn" type="button" class="btn-secondary">Neu auswerten</button>
-        </div>
-        <div id="hd-ai-loading" class="ai-loading hidden">
-          <span class="spinner-inline"></span>
-          <span>Dein Human Design Chart wird ausgewertet…</span>
-        </div>
-        <div id="hd-ai-notice" class="ai-notice hidden"></div>
-        <div id="hd-ai-content" class="ai-content"></div>
-      </article>
-
-      <div class="top-grid">
-        <div class="panel">
+      <div class="workbench-cockpit">
+        <div class="panel workbench-visual-card">
           <div class="panel-header">
             <div>
               <h2>Dein BodyGraph (9 Zentren &amp; 36 Kanäle)</h2>
@@ -1434,45 +1962,67 @@
           </div>
         </div>
 
-        <div class="panel">
-          <div class="panel-header">
-            <div>
-              <h2>Aktive Kanäle &amp; Zentren</h2>
-              <p class="muted">Verbindungen, die deine definierten Zentren prägen</p>
+        <aside class="panel workbench-inspector" aria-label="Kanäle, Zentren und Tor-Tabellen">
+          <div class="inspector-tabs cols-3" role="tablist">
+            <button type="button" class="inspector-tab active" data-wb-tab="channels" role="tab" aria-selected="true">Kanäle &amp; Zentren</button>
+            <button type="button" class="inspector-tab" data-wb-tab="design" role="tab" aria-selected="false">Design (88°)</button>
+            <button type="button" class="inspector-tab" data-wb-tab="personality" role="tab" aria-selected="false">Persönlichkeit</button>
+          </div>
+          <div class="inspector-panes">
+            <div class="inspector-pane active is-scrollable" data-wb-pane="channels" role="tabpanel">
+              <div class="inspector-section-head">
+                <h3>Aktive Kanäle</h3>
+                <span class="muted">Verbindungen definierter Zentren</span>
+              </div>
+              <div id="hd-channels-list" class="guide-cards"></div>
+              <div class="inspector-section-head" style="margin-top:0.65rem;">
+                <h3>Zentren-Status</h3>
+              </div>
+              <div id="hd-centers-list" class="centers-chips"></div>
+            </div>
+            <div class="inspector-pane hidden" data-wb-pane="design" role="tabpanel">
+              <div class="inspector-section-head">
+                <h3>Design (Unbewusst · 88° vor Geburt)</h3>
+                <span id="hd-design-utc" class="badge-info"></span>
+              </div>
+              <div class="table-scroll inspector-table-scroll">
+                <table id="hd-design-table">
+                  <thead><tr><th>Planet</th><th>Tor.Linie</th><th>Farbe / Ton</th><th>Länge</th></tr></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="inspector-pane hidden" data-wb-pane="personality" role="tabpanel">
+              <div class="inspector-section-head">
+                <h3>Persönlichkeit (Bewusst · Geburt)</h3>
+                <span class="badge-info">Rave Mandala</span>
+              </div>
+              <div class="table-scroll inspector-table-scroll">
+                <table id="hd-personality-table">
+                  <thead><tr><th>Planet</th><th>Tor.Linie</th><th>Farbe / Ton</th><th>Länge</th></tr></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
             </div>
           </div>
-          <div id="hd-channels-list" class="guide-cards"></div>
-          <h3 class="sub-heading">Zentren-Status</h3>
-          <div id="hd-centers-list" class="centers-chips"></div>
-        </div>
+        </aside>
       </div>
 
-      <div class="tables-grid">
-        <div class="panel table-panel">
-          <div class="panel-header">
-            <h2>Design (Unbewusst · 88° vor Geburt)</h2>
-            <span id="hd-design-utc" class="badge-info"></span>
+      <article class="panel ai-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Persönliche Human-Design-Auswertung</h2>
+            <p id="hd-ai-meta" class="muted">Dein Energietyp, deine Entscheidungsstrategie, Autorität &amp; Potenziale</p>
           </div>
-          <div class="table-scroll">
-            <table id="hd-design-table">
-              <thead><tr><th>Planet</th><th>Tor.Linie</th><th>Farbe / Ton</th><th>Länge</th></tr></thead>
-              <tbody></tbody>
-            </table>
-          </div>
+          <button id="hd-reinterpret-btn" type="button" class="btn-secondary">Neu auswerten</button>
         </div>
-        <div class="panel table-panel">
-          <div class="panel-header">
-            <h2>Persönlichkeit (Bewusst · Geburt)</h2>
-            <span class="badge-info">Rave Mandala</span>
-          </div>
-          <div class="table-scroll">
-            <table id="hd-personality-table">
-              <thead><tr><th>Planet</th><th>Tor.Linie</th><th>Farbe / Ton</th><th>Länge</th></tr></thead>
-              <tbody></tbody>
-            </table>
-          </div>
+        <div id="hd-ai-loading" class="ai-loading hidden">
+          <span class="spinner-inline"></span>
+          <span>Dein Human Design Chart wird ausgewertet…</span>
         </div>
-      </div>
+        <div id="hd-ai-notice" class="ai-notice hidden"></div>
+        <div id="hd-ai-content" class="ai-content"></div>
+      </article>
     </section>
 
     <!-- =============================================================== -->
@@ -1497,6 +2047,17 @@
         </div>
       </div>
 
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>10-Jahres-Glückszyklen (Da Yun)</h2>
+            <p class="muted">Zeitliche Energie-Epochen im Verlauf deines Lebens</p>
+          </div>
+          <span id="bazi-tst-badge" class="badge-info"></span>
+        </div>
+        <div id="bazi-luck-grid" class="luck-grid"></div>
+      </div>
+
       <article class="panel ai-panel">
         <div class="panel-header">
           <div>
@@ -1512,17 +2073,6 @@
         <div id="bazi-ai-notice" class="ai-notice hidden"></div>
         <div id="bazi-ai-content" class="ai-content"></div>
       </article>
-
-      <div class="panel">
-        <div class="panel-header">
-          <div>
-            <h2>10-Jahres-Glückszyklen (Da Yun)</h2>
-            <p class="muted">Zeitliche Energie-Epochen im Verlauf deines Lebens</p>
-          </div>
-          <span id="bazi-tst-badge" class="badge-info"></span>
-        </div>
-        <div id="bazi-luck-grid" class="luck-grid"></div>
-      </div>
     </section>
 
     <!-- =============================================================== -->
@@ -1540,24 +2090,8 @@
         <div id="fs-kua-hero" class="big-three-grid"></div>
       </div>
 
-      <article class="panel ai-panel">
-        <div class="panel-header">
-          <div>
-            <h2>Persönliche Feng-Shui-Raumauswertung</h2>
-            <p id="fs-ai-meta" class="muted">Synthese aus deiner Kua-Zahl (Ba Zhai) und den Fliegenden Sternen (Xuan Kong)</p>
-          </div>
-          <button id="fs-reinterpret-btn" type="button" class="btn-secondary">Neu auswerten</button>
-        </div>
-        <div id="fs-ai-loading" class="ai-loading hidden">
-          <span class="spinner-inline"></span>
-          <span>Deine Feng-Shui-Raumempfehlungen werden erstellt…</span>
-        </div>
-        <div id="fs-ai-notice" class="ai-notice hidden"></div>
-        <div id="fs-ai-content" class="ai-content"></div>
-      </article>
-
-      <div class="top-grid">
-        <div class="panel">
+      <div class="workbench-cockpit">
+        <div class="panel workbench-visual-card">
           <div class="panel-header">
             <div>
               <h2>Fliegende Sterne · 9-Paläste-Matrix (Xuan Kong)</h2>
@@ -1574,7 +2108,7 @@
           <div id="loshu-grid" class="loshu-grid"></div>
         </div>
 
-        <div class="panel">
+        <div class="panel workbench-inspector" style="padding:1rem 1.1rem;overflow-y:auto;">
           <div class="panel-header">
             <div>
               <h2>Ba Zhai · Deine 8 Kompassrichtungen</h2>
@@ -1584,6 +2118,22 @@
           <div id="bazhai-dirs-grid" class="bazhai-grid"></div>
         </div>
       </div>
+
+      <article class="panel ai-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Persönliche Feng-Shui-Raumauswertung</h2>
+            <p id="fs-ai-meta" class="muted">Synthese aus deiner Kua-Zahl (Ba Zhai) und den Fliegenden Sternen (Xuan Kong)</p>
+          </div>
+          <button id="fs-reinterpret-btn" type="button" class="btn-secondary">Neu auswerten</button>
+        </div>
+        <div id="fs-ai-loading" class="ai-loading hidden">
+          <span class="spinner-inline"></span>
+          <span>Deine Feng-Shui-Raumempfehlungen werden erstellt…</span>
+        </div>
+        <div id="fs-ai-notice" class="ai-notice hidden"></div>
+        <div id="fs-ai-content" class="ai-content"></div>
+      </article>
     </section>
 
     <!-- =============================================================== -->
@@ -1601,21 +2151,8 @@
         <div id="uranian-hero-grid" class="big-three-grid"></div>
       </div>
 
-      <article class="panel ai-panel">
-        <div class="panel-header">
-          <div>
-            <h2>Uranische Synthese (Halbsummen &amp; Transneptuner)</h2>
-            <p id="uranian-ai-meta" class="muted">Synthese nach Witte/Lefeldt auf Basis der Drehscheibe &amp; 8 TNPs</p>
-          </div>
-          <button id="uranian-reinterpret-btn" type="button" class="btn-secondary">Neu auswerten</button>
-        </div>
-        <div id="uranian-ai-loading" class="ai-loading hidden"><span class="spinner-inline"></span><span>Planetenbilder &amp; Halbsummen werden ausgewertet…</span></div>
-        <div id="uranian-ai-notice" class="ai-notice hidden"></div>
-        <div id="uranian-ai-content" class="ai-content"></div>
-      </article>
-
-      <div class="top-grid">
-        <div class="panel radix-panel">
+      <div class="workbench-cockpit">
+        <div class="panel radix-panel workbench-visual-card">
           <div class="panel-header">
             <div>
               <h2>Interaktive Drehscheibe (<span id="uranian-dial-title">90°</span>)</h2>
@@ -1629,43 +2166,63 @@
           </div>
         </div>
 
-        <div class="panel table-panel">
-          <div class="panel-header">
-            <div>
-              <h2>Engste Halbsummen-Achsen (C = A / B)</h2>
-              <p class="muted">Direkte Treffer auf der Scheibe innerhalb des gewählten Orbis</p>
+        <aside class="panel workbench-inspector" aria-label="Halbsummen, Transneptuner und Häusersysteme">
+          <div class="inspector-tabs cols-3" role="tablist">
+            <button type="button" class="inspector-tab active" data-wb-tab="midpoints" role="tab" aria-selected="true">Halbsummen</button>
+            <button type="button" class="inspector-tab" data-wb-tab="tnp" role="tab" aria-selected="false">8 Transneptuner</button>
+            <button type="button" class="inspector-tab" data-wb-tab="houses" role="tab" aria-selected="false">6 Häusersysteme</button>
+          </div>
+          <div class="inspector-panes">
+            <div class="inspector-pane active is-scrollable" data-wb-pane="midpoints" role="tabpanel">
+              <div class="inspector-section-head">
+                <h3>Engste Halbsummen-Achsen (C = A / B)</h3>
+              </div>
+              <div class="table-scroll inspector-table-scroll">
+                <table id="uranian-midpoints-table">
+                  <thead><tr><th>Gleichung</th><th>Bedeutung</th><th>Orbis</th></tr></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+              <div class="inspector-section-head" style="margin-top:0.65rem;">
+                <h3>Symmetrische Planetenbilder (A + B = C + D)</h3>
+              </div>
+              <div id="uranian-pictures-list" class="guide-cards"></div>
+            </div>
+            <div class="inspector-pane hidden" data-wb-pane="tnp" role="tabpanel">
+              <div class="inspector-section-head">
+                <h3>8 Transneptuner (Cupido bis Poseidon)</h3>
+                <span class="muted">Berechnet via seorbel.txt</span>
+              </div>
+              <div class="table-scroll inspector-table-scroll">
+                <table id="uranian-tnp-table">
+                  <thead><tr><th>TNP</th><th>Tierkreis</th><th>Scheibe</th><th>Thema</th></tr></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="inspector-pane hidden is-scrollable" data-wb-pane="houses" role="tabpanel">
+              <div class="inspector-section-head">
+                <h3>Die 6 Häusersysteme der Hamburger Schule</h3>
+                <span class="muted">Erd-, Meridian-, Sonnen-, Mond-, Knoten- &amp; AC-Häuser</span>
+              </div>
+              <div id="uranian-houses-grid" class="guide-cards"></div>
             </div>
           </div>
-          <div class="table-scroll">
-            <table id="uranian-midpoints-table">
-              <thead><tr><th>Gleichung</th><th>Bedeutung</th><th>Orbis</th></tr></thead>
-              <tbody></tbody>
-            </table>
-          </div>
-          <h3 class="sub-heading">Symmetrische Planetenbilder (A + B = C + D)</h3>
-          <div id="uranian-pictures-list" class="guide-cards"></div>
-        </div>
+        </aside>
       </div>
 
-      <div class="tables-grid">
-        <div class="panel table-panel">
-          <div class="panel-header">
-            <div><h2>8 Transneptuner (Cupido bis Poseidon)</h2><p class="muted">Berechnet via seorbel.txt</p></div>
+      <article class="panel ai-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Uranische Synthese (Halbsummen &amp; Transneptuner)</h2>
+            <p id="uranian-ai-meta" class="muted">Synthese nach Witte/Lefeldt auf Basis der Drehscheibe &amp; 8 TNPs</p>
           </div>
-          <div class="table-scroll">
-            <table id="uranian-tnp-table">
-              <thead><tr><th>TNP</th><th>Tierkreis</th><th>Scheibe</th><th>Thema</th></tr></thead>
-              <tbody></tbody>
-            </table>
-          </div>
+          <button id="uranian-reinterpret-btn" type="button" class="btn-secondary">Neu auswerten</button>
         </div>
-        <div class="panel">
-          <div class="panel-header">
-            <div><h2>Die 6 Häusersysteme der Hamburger Schule</h2><p class="muted">Erd-, Meridian-, Sonnen-, Mond-, Knoten- &amp; AC-Häuser</p></div>
-          </div>
-          <div id="uranian-houses-grid" class="guide-cards"></div>
-        </div>
-      </div>
+        <div id="uranian-ai-loading" class="ai-loading hidden"><span class="spinner-inline"></span><span>Planetenbilder &amp; Halbsummen werden ausgewertet…</span></div>
+        <div id="uranian-ai-notice" class="ai-notice hidden"></div>
+        <div id="uranian-ai-content" class="ai-content"></div>
+      </article>
     </section>
 
     <!-- =============================================================== -->
@@ -1683,21 +2240,8 @@
         <div id="mundane-hero-grid" class="big-three-grid"></div>
       </div>
 
-      <article class="panel ai-panel">
-        <div class="panel-header">
-          <div>
-            <h2>Mundanastrologische Zeitqualitäts-Analyse</h2>
-            <p id="mundane-ai-meta" class="muted">Staatshoroskope, Widder-Ingress, Finsternisse &amp; Große Zyklen</p>
-          </div>
-          <button id="mundane-reinterpret-btn" type="button" class="btn-secondary">Neu auswerten</button>
-        </div>
-        <div id="mundane-ai-loading" class="ai-loading hidden"><span class="spinner-inline"></span><span>Mundanastrologische Zyklen werden ausgewertet…</span></div>
-        <div id="mundane-ai-notice" class="ai-notice hidden"></div>
-        <div id="mundane-ai-content" class="ai-content"></div>
-      </article>
-
-      <div class="top-grid">
-        <div class="panel radix-panel">
+      <div class="workbench-cockpit">
+        <div class="panel radix-panel workbench-visual-card">
           <div class="panel-header">
             <div>
               <h2>Mundan-Radix</h2>
@@ -1711,27 +2255,51 @@
           </div>
         </div>
 
-        <div class="panel">
-          <div class="panel-header">
-            <div>
-              <h2>Finsternisse &amp; Große Planetenzyklen</h2>
-              <p class="muted">Alle Sonnen-/Mondfinsternisse &amp; Langläufer-Zyklen des Zieljahres</p>
+        <aside class="panel workbench-inspector" aria-label="Finsternisse, Zyklen und Staatstransite">
+          <div class="inspector-tabs cols-2" role="tablist">
+            <button type="button" class="inspector-tab active" data-wb-tab="cycles" role="tab" aria-selected="true">Finsternisse &amp; Zyklen</button>
+            <button type="button" class="inspector-tab" data-wb-tab="transits" role="tab" aria-selected="false">Staatstransite</button>
+          </div>
+          <div class="inspector-panes">
+            <div class="inspector-pane active is-scrollable" data-wb-pane="cycles" role="tabpanel">
+              <div class="inspector-section-head">
+                <h3>Sonnen- &amp; Mondfinsternisse</h3>
+              </div>
+              <div id="mundane-eclipses-list" class="guide-cards"></div>
+              <div class="inspector-section-head" style="margin-top:0.65rem;">
+                <h3>Große Planetenzyklen</h3>
+              </div>
+              <div id="mundane-cycles-list" class="guide-cards"></div>
+            </div>
+            <div class="inspector-pane hidden" data-wb-pane="transits" role="tabpanel">
+              <div id="mundane-transits-wrap" class="hidden">
+                <div class="inspector-section-head">
+                  <h3>Aktuelle Staatstransite</h3>
+                </div>
+                <div class="table-scroll inspector-table-scroll">
+                  <table id="mundane-transits-table">
+                    <thead><tr><th>Transit</th><th>Aspekt</th><th>Staatspunkt</th><th>Orbis</th></tr></thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+              </div>
             </div>
           </div>
-          <div id="mundane-eclipses-list" class="guide-cards"></div>
-          <h3 class="sub-heading">Große Planetenzyklen</h3>
-          <div id="mundane-cycles-list" class="guide-cards"></div>
-          <div id="mundane-transits-wrap" class="hidden">
-            <h3 class="sub-heading">Aktuelle Staatstransite</h3>
-            <div class="table-scroll">
-              <table id="mundane-transits-table">
-                <thead><tr><th>Transit</th><th>Aspekt</th><th>Staatspunkt</th><th>Orbis</th></tr></thead>
-                <tbody></tbody>
-              </table>
-            </div>
-          </div>
-        </div>
+        </aside>
       </div>
+
+      <article class="panel ai-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Mundanastrologische Zeitqualitäts-Analyse</h2>
+            <p id="mundane-ai-meta" class="muted">Staatshoroskope, Widder-Ingress, Finsternisse &amp; Große Zyklen</p>
+          </div>
+          <button id="mundane-reinterpret-btn" type="button" class="btn-secondary">Neu auswerten</button>
+        </div>
+        <div id="mundane-ai-loading" class="ai-loading hidden"><span class="spinner-inline"></span><span>Mundanastrologische Zyklen werden ausgewertet…</span></div>
+        <div id="mundane-ai-notice" class="ai-notice hidden"></div>
+        <div id="mundane-ai-content" class="ai-content"></div>
+      </article>
     </section>
 
     <!-- =============================================================== -->
@@ -1749,6 +2317,8 @@
         <div id="cn-animals-grid" class="bazi-pillars-grid"></div>
       </div>
 
+      <div id="cn-compat-grid" class="big-three-grid"></div>
+
       <article class="panel ai-panel">
         <div class="panel-header">
           <div>
@@ -1761,8 +2331,6 @@
         <div id="cn-ai-notice" class="ai-notice hidden"></div>
         <div id="cn-ai-content" class="ai-content"></div>
       </article>
-
-      <div id="cn-compat-grid" class="big-three-grid"></div>
     </section>
 
     <!-- =============================================================== -->
@@ -1780,6 +2348,8 @@
         <div id="maya-hero-grid" class="big-three-grid"></div>
       </div>
 
+      <div id="maya-details-grid" class="big-three-grid"></div>
+
       <article class="panel ai-panel">
         <div class="panel-header">
           <div>
@@ -1792,8 +2362,6 @@
         <div id="maya-ai-notice" class="ai-notice hidden"></div>
         <div id="maya-ai-content" class="ai-content"></div>
       </article>
-
-      <div id="maya-details-grid" class="big-three-grid"></div>
     </section>
 
     <!-- =============================================================== -->
@@ -3089,10 +3657,30 @@
         </div>
       </section>
 
+      <div id="tr-slow-year-panel" class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>12-Monats-Langsamläufer-Transite (Jupiter bis Pluto)</h2>
+            <p class="muted">Jahresvorschau für die Beratung · Jetzt aktiv vs. kommende Überläufe (inkl. Rückläufigkeits-Phasen)</p>
+          </div>
+          <div id="tr-slow-year-badge" class="axes-badges"></div>
+        </div>
+        <div class="cosmos-report-grid">
+          <div class="cosmos-card">
+            <h4>Jetzt aktiv (Orbis ≤ 2,5°)</h4>
+            <div id="tr-slow-active-list" class="timeline-list"></div>
+          </div>
+          <div class="cosmos-card">
+            <h4>Was noch kommt (nächste 12 Monate)</h4>
+            <div id="tr-slow-upcoming-list" class="timeline-list" style="max-height:360px;overflow-y:auto;"></div>
+          </div>
+        </div>
+      </div>
+
       <article class="panel ai-panel">
         <div class="panel-header">
           <div>
-            <h2>KI-Deutung: Transite &amp; Zeitqualität</h2>
+            <h2>Deutung: Transite &amp; Zeitqualität</h2>
             <p id="tr-ai-meta" class="muted">Synthese der stärksten laufenden Auslöser</p>
           </div>
           <button id="tr-reinterpret-btn" class="btn-secondary" type="button">Neu deuten</button>
@@ -3156,7 +3744,7 @@
       <article class="panel ai-panel">
         <div class="panel-header">
           <div>
-            <h2>KI-Deutung: Lebenszyklus &amp; Jahresprognose</h2>
+            <h2>Deutung: Lebenszyklus &amp; Jahresprognose</h2>
             <p id="pr-ai-meta" class="muted">Verbindung von innerer Reifung (Progression) &amp; Jahresthema (Solar Return)</p>
           </div>
           <button id="pr-reinterpret-btn" class="btn-secondary" type="button">Neu deuten</button>
@@ -3231,7 +3819,7 @@
       <article class="panel ai-panel">
         <div class="panel-header">
           <div>
-            <h2>KI-Deutung: Partnerschafts-Synthese</h2>
+            <h2>Deutung: Partnerschafts-Synthese</h2>
             <p id="syn-ai-meta" class="muted">Synastrie, Komposit &amp; Davison im Zusammenhang</p>
           </div>
           <button id="syn-reinterpret-btn" class="btn-secondary" type="button">Neu deuten</button>
@@ -3301,7 +3889,7 @@
       <article class="panel ai-panel">
         <div class="panel-header">
           <div>
-            <h2>KI-Deutung: Orts- &amp; Linienanalyse</h2>
+            <h2>Deutung: Orts- &amp; Linienanalyse</h2>
             <p id="acg-ai-meta" class="muted">Bedeutung deiner Kraftlinien, Parans &amp; Relokationsachsen</p>
           </div>
           <button id="acg-reinterpret-btn" class="btn-secondary" type="button">Neu deuten</button>
@@ -3340,7 +3928,7 @@
       <article class="panel ai-panel">
         <div class="panel-header">
           <div>
-            <h2>KI-Deutung: Elektionelle Empfehlung</h2>
+            <h2>Deutung: Elektionelle Empfehlung</h2>
             <p id="el-ai-meta" class="muted">Abwägung von Mondlauf, Würden &amp; Vor-/Nachteilen</p>
           </div>
           <button id="el-reinterpret-btn" class="btn-secondary" type="button">Neu deuten</button>
@@ -3402,7 +3990,7 @@
       <article class="panel ai-panel">
         <div class="panel-header">
           <div>
-            <h2>KI-Deutung: Seelenauftrag &amp; Heliozentrik</h2>
+            <h2>Deutung: Seelenauftrag &amp; Heliozentrik</h2>
             <p id="dh-ai-meta" class="muted">Synthese aus Drakonischem Chart &amp; Erdbahn um die Sonne</p>
           </div>
           <button id="dh-reinterpret-btn" class="btn-secondary" type="button">Neu deuten</button>
@@ -3463,7 +4051,7 @@
       <article class="panel ai-panel">
         <div class="panel-header">
           <div>
-            <h2>KI-Deutung: Harmonische Begabung &amp; Sabische Bilder</h2>
+            <h2>Deutung: Harmonische Begabung &amp; Sabische Bilder</h2>
             <p id="hs-ai-meta" class="muted">Verbindung von Oberton-Resonanz &amp; archetypischen Gradsymbolen</p>
           </div>
           <button id="hs-reinterpret-btn" class="btn-secondary" type="button">Neu deuten</button>
@@ -3541,7 +4129,7 @@
       <article class="panel ai-panel">
         <div class="panel-header">
           <div>
-            <h2>KI-Deutung: Deklinationen, Temperamente &amp; Fixsterne</h2>
+            <h2>Deutung: Deklinationen, Temperamente &amp; Fixsterne</h2>
             <p id="md-ai-meta" class="muted">Kulturhistorische &amp; astronomische Tiefensynthese</p>
           </div>
           <button id="md-reinterpret-btn" class="btn-secondary" type="button">Neu deuten</button>
@@ -3594,7 +4182,7 @@
       <article class="panel ai-panel">
         <div class="panel-header">
           <div>
-            <h2>KI-Deutung: Dein Hologenetisches Profil</h2>
+            <h2>Deutung: Dein Hologenetisches Profil</h2>
             <p id="gk-ai-meta" class="muted">Kontemplation von Schatten, Gabe &amp; Siddhi</p>
           </div>
           <button id="gk-reinterpret-btn" class="btn-secondary" type="button">Neu deuten</button>
@@ -3664,7 +4252,7 @@
       <article class="panel ai-panel">
         <div class="panel-header">
           <div>
-            <h2>KI-Deutung: Deine Schicksalsmatrix</h2>
+            <h2>Deutung: Deine Schicksalsmatrix</h2>
             <p id="dm-ai-meta" class="muted">Plus/Minus-Balance, Karmaschwanz &amp; Berufung</p>
           </div>
           <button id="dm-reinterpret-btn" class="btn-secondary" type="button">Neu deuten</button>
@@ -3717,7 +4305,7 @@
       <article class="panel ai-panel">
         <div class="panel-header">
           <div>
-            <h2>KI-Deutung: Dein Numerologie-Profil</h2>
+            <h2>Deutung: Dein Numerologie-Profil</h2>
             <p id="nu-ai-meta" class="muted">Lebenszahl, Namensschwingung &amp; Persönliches Jahr</p>
           </div>
           <button id="nu-reinterpret-btn" class="btn-secondary" type="button">Neu deuten</button>
@@ -3768,7 +4356,7 @@
       <article class="panel ai-panel">
         <div class="panel-header">
           <div>
-            <h2>KI-Deutung: Deine Schicksalskarten</h2>
+            <h2>Deutung: Deine Schicksalskarten</h2>
             <p id="cd-ai-meta" class="muted">Geburtskarte, PRC, Karma-Karten &amp; aktuelle 52-Tage-Periode</p>
           </div>
           <button id="cd-reinterpret-btn" class="btn-secondary" type="button">Neu deuten</button>
@@ -3821,7 +4409,7 @@
       <article class="panel ai-panel">
         <div class="panel-header">
           <div>
-            <h2>KI-Deutung: Deine 3 Engel des Shem HaMephorash</h2>
+            <h2>Deutung: Deine 3 Engel des Shem HaMephorash</h2>
             <p id="sh-ai-meta" class="muted">Zusammenspiel von Schutz-, Herzens- &amp; Geistesengel</p>
           </div>
           <button id="sh-reinterpret-btn" class="btn-secondary" type="button">Neu deuten</button>
@@ -3874,7 +4462,7 @@
       <article class="panel ai-panel">
         <div class="panel-header">
           <div>
-            <h2>KI-Deutung: Deine Galaktische Signatur</h2>
+            <h2>Deutung: Deine Galaktische Signatur</h2>
             <p id="dr-ai-meta" class="muted">Dreamspell-Kin, 5er-Orakel, Welle &amp; Schloss</p>
           </div>
           <button id="dr-reinterpret-btn" class="btn-secondary" type="button">Neu deuten</button>
@@ -3929,7 +4517,7 @@
       <article class="panel ai-panel">
         <div class="panel-header">
           <div>
-            <h2>KI-Deutung: Qi-Men-Strategie</h2>
+            <h2>Deutung: Qi-Men-Strategie</h2>
             <p id="qm-ai-meta" class="muted">Timing, Richtungsqualität &amp; konkrete Handlungsstrategie</p>
           </div>
           <button id="qm-reinterpret-btn" class="btn-secondary" type="button">Neu deuten</button>
@@ -3980,7 +4568,7 @@
       <article class="panel ai-panel">
         <div class="panel-header">
           <div>
-            <h2>KI-Deutung: Da-Liu-Ren-Analyse</h2>
+            <h2>Deutung: Da-Liu-Ren-Analyse</h2>
             <p id="dlr-ai-meta" class="muted">Vier Klassen, Drei Übertragungen &amp; zwölf Generäle</p>
           </div>
           <button id="dlr-reinterpret-btn" class="btn-secondary" type="button">Neu deuten</button>
@@ -4031,7 +4619,7 @@
       <article class="panel ai-panel">
         <div class="panel-header">
           <div>
-            <h2>KI-Deutung: Botschaft des I Ging</h2>
+            <h2>Deutung: Botschaft des I Ging</h2>
             <p id="ic-ai-meta" class="muted">Haupt-Hexagramm, wandelnde Linien, Kern- &amp; Ziel-Hexagramm</p>
           </div>
           <button id="ic-reinterpret-btn" class="btn-secondary" type="button">Neu deuten</button>
@@ -4078,7 +4666,7 @@
       <article class="panel ai-panel">
         <div class="panel-header">
           <div>
-            <h2>KI-Deutung: Karten-Synthese</h2>
+            <h2>Deutung: Karten-Synthese</h2>
             <p id="tl-ai-meta" class="muted">Auslage, Dynamik &amp; nächster Schritt</p>
           </div>
           <button id="tl-reinterpret-btn" class="btn-secondary" type="button">Neu deuten</button>
@@ -4129,7 +4717,7 @@
       <article class="panel ai-panel">
         <div class="panel-header">
           <div>
-            <h2>KI-Deutung: Geomantisches Urteil</h2>
+            <h2>Deutung: Geomantisches Urteil</h2>
             <p id="gm-ai-meta" class="muted">Zeugen, Richter, 12 Häuser &amp; Via Puncti</p>
           </div>
           <button id="gm-reinterpret-btn" class="btn-secondary" type="button">Neu deuten</button>
@@ -4157,7 +4745,7 @@
       <article class="panel ai-panel">
         <div class="panel-header">
           <div>
-            <h2>KI-Deutung: Stimme der Zeichen</h2>
+            <h2>Deutung: Stimme der Zeichen</h2>
             <p id="og-ai-meta" class="muted">Runen bzw. Ogham-Feda im Kontext deiner Frage</p>
           </div>
           <button id="og-reinterpret-btn" class="btn-secondary" type="button">Neu deuten</button>
@@ -4208,7 +4796,7 @@
       <article class="panel ai-panel">
         <div class="panel-header">
           <div>
-            <h2>KI-Deutung: Geheimnis der Buchstaben</h2>
+            <h2>Deutung: Geheimnis der Buchstaben</h2>
             <p id="ih-ai-meta" class="muted">Abjad, Temperament, Mondstation &amp; Resonanz</p>
           </div>
           <button id="ih-reinterpret-btn" class="btn-secondary" type="button">Neu deuten</button>
@@ -4218,7 +4806,802 @@
         <div id="ih-ai-content" class="ai-content"></div>
       </article>
     </section>
+
+    <!-- =============================================================== -->
+    <!-- SÄULE 4 (9A) · 1: VASTU SHASTRA                                 -->
+    <!-- =============================================================== -->
+    <section id="view-vastu" class="results-column hidden">
+      <div class="panel summary-hero-panel">
+        <div class="panel-header">
+          <div>
+            <h2 id="va-heading">Vastu Shastra · Raum-Audit</h2>
+            <p id="va-subheading" class="muted"></p>
+          </div>
+          <div id="va-pills" class="axes-badges"></div>
+        </div>
+        <div id="va-hero-grid" class="big-three-grid"></div>
+      </div>
+
+      <section class="profi-biwheel-layout">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Vastu Purusha Mandala (3×3 Zonen)</h2>
+              <p class="muted">Grün = Optimal · Rot = Konflikt (Remedy unten) · Gold = Eingangs-Kompass</p>
+            </div>
+          </div>
+          <div class="radix-stage">
+            <svg id="va-mandala-svg" class="radix-svg" viewBox="0 0 500 500" role="img" aria-label="Vastu Purusha Mandala"></svg>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Zonen-Audit &amp; Ausgleichs-Remedies</h2>
+              <p class="muted">Konfliktlösungen ohne baulichen Eingriff &amp; Bewertung aller 9 Zonen</p>
+            </div>
+          </div>
+          <div id="va-audit-list" class="profi-compact-list" style="max-height:500px;"></div>
+        </div>
+      </section>
+
+      <article class="panel ai-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Deutung: Dein Vastu-Raumprofil</h2>
+            <p id="va-ai-meta" class="muted">Panchabhuta-Balance &amp; praktische Harmonisierung</p>
+          </div>
+          <button id="va-reinterpret-btn" class="btn-secondary" type="button">Neu deuten</button>
+        </div>
+        <div id="va-ai-loading" class="ai-loading hidden"><div class="spinner"></div><span>Erstelle Vastu-Deutung…</span></div>
+        <div id="va-ai-notice" class="ai-notice hidden"></div>
+        <div id="va-ai-content" class="ai-content"></div>
+      </article>
+    </section>
+
+    <!-- =============================================================== -->
+    <!-- SÄULE 4 (9A) · 2: AYURVEDA (PRAKRITI, VIKRITI & DOSHA-UHR)      -->
+    <!-- =============================================================== -->
+    <section id="view-ayurveda" class="results-column hidden">
+      <div class="panel summary-hero-panel">
+        <div class="panel-header">
+          <div>
+            <h2 id="ay-heading">Ayurveda · Konstitution &amp; Dosha-Uhr</h2>
+            <p id="ay-subheading" class="muted"></p>
+          </div>
+          <div id="ay-pills" class="axes-badges"></div>
+        </div>
+        <div id="ay-disclaimer" class="medical-disclaimer"></div>
+        <div id="ay-hero-grid" class="big-three-grid"></div>
+      </div>
+
+      <section class="profi-biwheel-layout">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Dosha-Dreieck (Prakriti ↔ Vikriti)</h2>
+              <p class="muted">Abstand zwischen Ur-Konstitution (Gold) und Momentzustand (Rot)</p>
+            </div>
+          </div>
+          <div class="radix-stage">
+            <svg id="ay-triangle-svg" class="radix-svg" viewBox="0 0 460 400" role="img" aria-label="Ayurveda Dosha-Dreieck"></svg>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Dosha-Balance &amp; 24h-Tagesuhr</h2>
+              <p class="muted">Ausgleichstipps &amp; aktives Tageszeiten-Dosha</p>
+            </div>
+          </div>
+          <div id="ay-details-list" class="profi-compact-list" style="max-height:460px;"></div>
+        </div>
+      </section>
+
+      <article class="panel ai-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Deutung: Prakriti, Vikriti &amp; Dinacharya</h2>
+            <p id="ay-ai-meta" class="muted">Traditionelle ayurvedische Konstitutionslehre</p>
+          </div>
+          <button id="ay-reinterpret-btn" class="btn-secondary" type="button">Neu deuten</button>
+        </div>
+        <div id="ay-ai-loading" class="ai-loading hidden"><div class="spinner"></div><span>Erstelle Ayurveda-Deutung…</span></div>
+        <div id="ay-ai-notice" class="ai-notice hidden"></div>
+        <div id="ay-ai-content" class="ai-content"></div>
+      </article>
+    </section>
+
+    <!-- =============================================================== -->
+    <!-- SÄULE 4 (9A) · 3: TCM-ORGANUHR & 5 WANDLUNGSPHASEN              -->
+    <!-- =============================================================== -->
+    <section id="view-tcm_clock" class="results-column hidden">
+      <div class="panel summary-hero-panel">
+        <div class="panel-header">
+          <div>
+            <h2 id="tcm-heading">TCM-Organuhr &amp; 5 Elemente</h2>
+            <p id="tcm-subheading" class="muted"></p>
+          </div>
+          <div id="tcm-pills" class="axes-badges"></div>
+        </div>
+        <div id="tcm-disclaimer" class="medical-disclaimer"></div>
+        <div id="tcm-hero-grid" class="big-three-grid"></div>
+      </div>
+
+      <section class="profi-biwheel-layout">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>24h-Meridian-Zifferblatt (12 × 2h)</h2>
+              <p class="muted">Gold = aktuelle Maximalzeit · Blau = 12h-Minimalphase (Ruhepol)</p>
+            </div>
+          </div>
+          <div class="radix-stage">
+            <svg id="tcm-clock-svg" class="radix-svg" viewBox="0 0 540 540" role="img" aria-label="TCM Organuhr 24h"></svg>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Alle 12 Meridiane im Tagesverlauf</h2>
+              <p class="muted">Aktive Phase hervorgehoben inkl. Wandlungsphase &amp; Yin/Yang</p>
+            </div>
+          </div>
+          <div id="tcm-meridians-list" class="profi-compact-list" style="max-height:540px;"></div>
+        </div>
+      </section>
+
+      <article class="panel ai-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Deutung: Meridian-Stunde &amp; 5 Elemente</h2>
+            <p id="tcm-ai-meta" class="muted">Tagesrhythmus, Emotion &amp; BaZi-Brücke</p>
+          </div>
+          <button id="tcm-reinterpret-btn" class="btn-secondary" type="button">Neu deuten</button>
+        </div>
+        <div id="tcm-ai-loading" class="ai-loading hidden"><div class="spinner"></div><span>Erstelle TCM-Deutung…</span></div>
+        <div id="tcm-ai-notice" class="ai-notice hidden"></div>
+        <div id="tcm-ai-content" class="ai-content"></div>
+      </article>
+    </section>
+
+    <!-- =============================================================== -->
+    <!-- SÄULE 4 (9A) · 4: CHAKRA-ENERGIEMATRIX                          -->
+    <!-- =============================================================== -->
+    <section id="view-chakras" class="results-column hidden">
+      <div class="panel summary-hero-panel">
+        <div class="panel-header">
+          <div>
+            <h2 id="chk-heading">Chakra-Energiematrix (7 Hauptzentren)</h2>
+            <p id="chk-subheading" class="muted"></p>
+          </div>
+          <div id="chk-pills" class="axes-badges"></div>
+        </div>
+        <div id="chk-disclaimer" class="medical-disclaimer"></div>
+        <div id="chk-hero-grid" class="big-three-grid"></div>
+      </div>
+
+      <section class="profi-biwheel-layout">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>7-Chakren-Körpersäule</h2>
+              <p class="muted">Muladhara (Wurzel) bis Sahasrara (Krone) · Zahl = Energie-Wert</p>
+            </div>
+          </div>
+          <div class="radix-stage">
+            <svg id="chk-pillar-svg" class="radix-svg" viewBox="0 0 440 520" role="img" aria-label="7 Chakren Körpersäule"></svg>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Detailprofil aller 7 Hauptchakren</h2>
+              <p class="muted">Element, Bija-Mantra, Planeten-Brücke &amp; Ausgleichsübung</p>
+            </div>
+          </div>
+          <div id="chk-list" class="profi-compact-list" style="max-height:520px;"></div>
+        </div>
+      </section>
+
+      <article class="panel ai-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Deutung: Deine Chakra-Energiematrix</h2>
+            <p id="chk-ai-meta" class="muted">Synthese der 7 Hauptzentren &amp; Schwerpunkt-Praxis</p>
+          </div>
+          <button id="chk-reinterpret-btn" class="btn-secondary" type="button">Neu deuten</button>
+        </div>
+        <div id="chk-ai-loading" class="ai-loading hidden"><div class="spinner"></div><span>Erstelle Chakra-Deutung…</span></div>
+        <div id="chk-ai-notice" class="ai-notice hidden"></div>
+        <div id="chk-ai-content" class="ai-content"></div>
+      </article>
+    </section>
+
+    <!-- =============================================================== -->
+    <!-- SÄULE 4 (9B) · 5: ENNEAGRAMM                                    -->
+    <!-- =============================================================== -->
+    <section id="view-enneagram" class="results-column hidden">
+      <div class="panel summary-hero-panel">
+        <div class="panel-header">
+          <div>
+            <h2 id="enn-heading">Enneagramm · 9 Charaktertypen</h2>
+            <p id="enn-subheading" class="muted"></p>
+          </div>
+          <div id="enn-pills" class="axes-badges"></div>
+        </div>
+        <div id="enn-hero-grid" class="big-three-grid"></div>
+      </div>
+
+      <section class="profi-biwheel-layout">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>9-Punkte-Enneagramm &amp; Linien</h2>
+              <p class="muted">Gold = Wachstum (Integration) · Rot = Stressrichtung · Flügel hervorgehoben</p>
+            </div>
+          </div>
+          <div class="radix-stage">
+            <svg id="enn-wheel-svg" class="radix-svg" viewBox="0 0 460 460" role="img" aria-label="Enneagramm Symbol"></svg>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Alle 9 Typen &amp; Triaden-Verteilung</h2>
+              <p class="muted">Bauch (8·9·1) · Herz (2·3·4) · Kopf (5·6·7)</p>
+            </div>
+          </div>
+          <div id="enn-list" class="profi-compact-list" style="max-height:460px;"></div>
+        </div>
+      </section>
+
+      <article class="panel ai-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Deutung: Dein Enneagramm-Profil</h2>
+            <p id="enn-ai-meta" class="muted">Kerntyp, Flügel, Instinktvariante &amp; Entwicklungslinien</p>
+          </div>
+          <button id="enn-reinterpret-btn" class="btn-secondary" type="button">Neu deuten</button>
+        </div>
+        <div id="enn-ai-loading" class="ai-loading hidden"><div class="spinner"></div><span>Erstelle Enneagramm-Deutung…</span></div>
+        <div id="enn-ai-notice" class="ai-notice hidden"></div>
+        <div id="enn-ai-content" class="ai-content"></div>
+      </article>
+    </section>
+
+    <!-- =============================================================== -->
+    <!-- SÄULE 4 (9B) · 6: HERMETISCHE ALCHEMIE                          -->
+    <!-- =============================================================== -->
+    <section id="view-alchemy" class="results-column hidden">
+      <div class="panel summary-hero-panel">
+        <div class="panel-header">
+          <div>
+            <h2 id="alc-heading">Hermetische Alchemie · 7 Metalle &amp; Opus Magnum</h2>
+            <p id="alc-subheading" class="muted"></p>
+          </div>
+          <div id="alc-pills" class="axes-badges"></div>
+        </div>
+        <div id="alc-hero-grid" class="big-three-grid"></div>
+      </div>
+
+      <section class="profi-biwheel-layout">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Alchemie-Siegel &amp; Tria Prima</h2>
+              <p class="muted">Sulfur (Seele) · Mercurius (Geist) · Sal (Körper) &amp; 4 Stufen des Opus Magnum</p>
+            </div>
+          </div>
+          <div class="radix-stage">
+            <svg id="alc-seal-svg" class="radix-svg" viewBox="0 0 460 460" role="img" aria-label="Alchemie Tria Prima Siegel"></svg>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Die 7 klassischen Planetenmetalle</h2>
+              <p class="muted">Würden, Aspekte &amp; spagyrische Operationen (Gold bis Blei)</p>
+            </div>
+          </div>
+          <div id="alc-metals-list" class="profi-compact-list" style="max-height:460px;"></div>
+        </div>
+      </section>
+
+      <article class="panel ai-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Deutung: Dein alchemistisches Opus Magnum</h2>
+            <p id="alc-ai-meta" class="muted">Tria Prima, Metalle &amp; innere Veredelung</p>
+          </div>
+          <button id="alc-reinterpret-btn" class="btn-secondary" type="button">Neu deuten</button>
+        </div>
+        <div id="alc-ai-loading" class="ai-loading hidden"><div class="spinner"></div><span>Erstelle Alchemie-Deutung…</span></div>
+        <div id="alc-ai-notice" class="ai-notice hidden"></div>
+        <div id="alc-ai-content" class="ai-content"></div>
+      </article>
+    </section>
+
+    <!-- =============================================================== -->
+    <!-- SÄULE 4 (9B) · 7: JUNG-ARCHETYPEN & HELDENREISE                 -->
+    <!-- =============================================================== -->
+    <section id="view-archetypes_journey" class="results-column hidden">
+      <div class="panel summary-hero-panel">
+        <div class="panel-header">
+          <div>
+            <h2 id="arc-heading">Jung-Archetypen &amp; Heldenreise (12 Stationen)</h2>
+            <p id="arc-subheading" class="muted"></p>
+          </div>
+          <div id="arc-pills" class="axes-badges"></div>
+        </div>
+        <div id="arc-hero-grid" class="big-three-grid"></div>
+      </div>
+
+      <section class="profi-biwheel-layout">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>12-Stationen-Heldenreise-Rad</h2>
+              <p class="muted">Nach Joseph Campbell · Aufbruch → Prüfung → Wandlung → Rückkehr</p>
+            </div>
+          </div>
+          <div class="radix-stage">
+            <svg id="arc-wheel-svg" class="radix-svg" viewBox="0 0 480 480" role="img" aria-label="12 Stationen Heldenreise Rad"></svg>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Alle 12 Jung-Archetypen (Gabe &amp; Schatten)</h2>
+              <p class="muted">Top-3 hervorgehoben inkl. aktueller Zyklus-Resonanz</p>
+            </div>
+          </div>
+          <div id="arc-list" class="profi-compact-list" style="max-height:480px;"></div>
+        </div>
+      </section>
+
+      <article class="panel ai-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Deutung: Archetypen &amp; aktuelle Station</h2>
+            <p id="arc-ai-meta" class="muted">Top-3 Archetypen (Licht &amp; Schatten) und nächster Schritt</p>
+          </div>
+          <button id="arc-reinterpret-btn" class="btn-secondary" type="button">Neu deuten</button>
+        </div>
+        <div id="arc-ai-loading" class="ai-loading hidden"><div class="spinner"></div><span>Erstelle Archetypen-Deutung…</span></div>
+        <div id="arc-ai-notice" class="ai-notice hidden"></div>
+        <div id="arc-ai-content" class="ai-content"></div>
+      </article>
+    </section>
+
+    <!-- =============================================================== -->
+    <!-- SÄULE 5 · 1: WELTRAUMWETTER & GEOMAGNETIK (NOAA LIVE)           -->
+    <!-- =============================================================== -->
+    <section id="view-space_weather" class="results-column hidden">
+      <div class="panel summary-hero-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Weltraumwetter &amp; Geomagnetik</h2>
+            <p id="sw-subheading" class="muted"></p>
+          </div>
+          <div style="display:flex;align-items:center;gap:0.6rem;flex-wrap:wrap;">
+            <div id="sw-pills" class="axes-badges"></div>
+            <button id="sw-refresh-btn" class="btn-secondary btn-sm" type="button">Live aktualisieren</button>
+          </div>
+        </div>
+        <div id="sw-hero-grid" class="big-three-grid"></div>
+      </div>
+
+      <section class="profi-biwheel-layout">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Kp-Index · 48h Verlauf &amp; 72h Prognose</h2>
+              <p class="muted">Geomagnetische Aktivität (0–9) · G1-Sturmgrenze ab Kp 5</p>
+            </div>
+          </div>
+          <svg id="sw-kp-svg" class="cosmos-chart-svg" viewBox="0 0 520 220" role="img" aria-label="Kp-Index Balkendiagramm"></svg>
+        </div>
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>GOES Röntgenfluss (24h · 0.1–0.8 nm)</h2>
+              <p class="muted">Solar-Flare-Klassen A · B · C · M · X</p>
+            </div>
+          </div>
+          <svg id="sw-xray-svg" class="cosmos-chart-svg" viewBox="0 0 520 220" role="img" aria-label="GOES Röntgenfluss Verlauf"></svg>
+        </div>
+      </section>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>Kosmischer Wetterbericht &amp; Radix-Resonanz</h2>
+            <p class="muted">Ruhige, reflektierte Einordnung der Sonnen- &amp; Magnetosphären-Lage</p>
+          </div>
+        </div>
+        <div id="sw-report-box"></div>
+      </div>
+
+      <article class="panel ai-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Deutung: Kosmischer Wetterbericht</h2>
+            <p id="sw-ai-meta" class="muted">Geerdete Einordnung für sensible Menschen &amp; Beratungspraxis</p>
+          </div>
+          <button id="sw-reinterpret-btn" class="btn-secondary" type="button">Neu deuten</button>
+        </div>
+        <div id="sw-ai-loading" class="ai-loading hidden"><div class="spinner"></div><span>Erstelle kosmischen Wetterbericht…</span></div>
+        <div id="sw-ai-notice" class="ai-notice hidden"></div>
+        <div id="sw-ai-content" class="ai-content"></div>
+      </article>
+    </section>
+
+    <!-- =============================================================== -->
+    <!-- SÄULE 5 · 2: BIODYNAMISCHER MOND- & ALLTAGSKALENDER (MARIA THUN)-->
+    <!-- =============================================================== -->
+    <section id="view-biodynamic_moon" class="results-column hidden">
+      <div class="panel summary-hero-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Biodynamischer Mond- &amp; Alltagskalender</h2>
+            <p id="bm-subheading" class="muted"></p>
+          </div>
+          <div id="bm-pills" class="axes-badges"></div>
+        </div>
+        <div id="bm-hero-grid" class="big-three-grid"></div>
+      </div>
+
+      <section class="profi-biwheel-layout">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Siderisches Mond- &amp; Impulsrad</h2>
+              <p class="muted">Wurzel · Blüte · Blatt · Frucht auf Basis echter Ephemeriden</p>
+            </div>
+          </div>
+          <div class="radix-stage">
+            <svg id="bm-wheel-svg" class="radix-svg" viewBox="0 0 440 440" role="img" aria-label="Biodynamisches Mondrad"></svg>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Tages-Praxis &amp; Schwellen-Hinweise</h2>
+              <p class="muted">Garten, Haushalt, Wellness, Beratung &amp; Störfenster</p>
+            </div>
+          </div>
+          <div id="bm-practice-box"></div>
+        </div>
+      </section>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>Monatsübersicht &amp; Beste-Tage-Finder</h2>
+            <p class="muted">Klicke auf einen Tag für Detailzeiten · ↑ Steigmond · ↓ Sinkmond · ⇄ Impulswechsel · ⚠ Knoten/Perigäum</p>
+          </div>
+          <div id="bm-month-filters" class="filter-chip-row">
+            <button type="button" class="filter-chip active" data-filter="all">Alle</button>
+            <button type="button" class="filter-chip" data-filter="root">Wurzel</button>
+            <button type="button" class="filter-chip" data-filter="leaf">Blatt</button>
+            <button type="button" class="filter-chip" data-filter="flower">Blüte</button>
+            <button type="button" class="filter-chip" data-filter="fruit">Frucht</button>
+            <button type="button" class="filter-chip" data-filter="planting">Beste Pflanztage</button>
+          </div>
+        </div>
+        <div id="bm-month-grid" class="bm-month-grid"></div>
+      </div>
+
+      <article class="panel ai-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Deutung: Biodynamischer Tag</h2>
+            <p id="bm-ai-meta" class="muted">Synthese aus Sternbildimpuls, Lichtphase, Bahn &amp; Alltagspraxis</p>
+          </div>
+          <button id="bm-reinterpret-btn" class="btn-secondary" type="button">Neu deuten</button>
+        </div>
+        <div id="bm-ai-loading" class="ai-loading hidden"><div class="spinner"></div><span>Erstelle Mondkalender-Deutung…</span></div>
+        <div id="bm-ai-notice" class="ai-notice hidden"></div>
+        <div id="bm-ai-content" class="ai-content"></div>
+      </article>
+    </section>
+
+    <!-- =============================================================== -->
+    <!-- SÄULE 5 · 3: BIORHYTHMUS & CHRONOBIOLOGIE                       -->
+    <!-- =============================================================== -->
+    <section id="view-biorhythm_chrono" class="results-column hidden">
+      <div class="panel summary-hero-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Biorhythmus &amp; Chronobiologie</h2>
+            <p id="bc-subheading" class="muted"></p>
+          </div>
+          <div id="bc-pills" class="axes-badges"></div>
+        </div>
+        <div id="bc-hero-grid" class="big-three-grid"></div>
+      </div>
+
+      <section class="profi-biwheel-layout">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>31-Tage-Biorhythmus-Wellen (-7 bis +23 Tage)</h2>
+              <p class="muted">Markierte Kreise zeigen kritische Nulldurchgänge</p>
+            </div>
+          </div>
+          <div id="bc-legend" class="bio-legend-pills"></div>
+          <svg id="bc-waves-svg" class="cosmos-chart-svg" viewBox="0 0 640 250" role="img" aria-label="Biorhythmus Sinuskurven"></svg>
+        </div>
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>24h-Chronobiologie-Uhr</h2>
+              <p class="muted">Zirkadianes Leistungs- &amp; Energieprofil nach Chronotyp</p>
+            </div>
+          </div>
+          <div class="radix-stage">
+            <svg id="bc-chrono-svg" class="radix-svg" viewBox="0 0 360 360" role="img" aria-label="Chronotyp 24-Stunden-Uhr"></svg>
+          </div>
+        </div>
+      </section>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>Tagesarchitektur, Power-Tage &amp; Partner-Resonanz</h2>
+            <p class="muted">Evidenz-Chronobiologie trifft klassisches Biorhythmus-Reflexionsmodell</p>
+          </div>
+        </div>
+        <div id="bc-details-box"></div>
+      </div>
+
+      <article class="panel ai-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Deutung: Rhythmus &amp; Chronotyp</h2>
+            <p id="bc-ai-meta" class="muted">Alltagstaugliche Empfehlungen für Energie, Fokus &amp; Gesprächszeiten</p>
+          </div>
+          <button id="bc-reinterpret-btn" class="btn-secondary" type="button">Neu deuten</button>
+        </div>
+        <div id="bc-ai-loading" class="ai-loading hidden"><div class="spinner"></div><span>Erstelle Rhythmus-Auswertung…</span></div>
+        <div id="bc-ai-notice" class="ai-notice hidden"></div>
+        <div id="bc-ai-content" class="ai-content"></div>
+      </article>
+    </section>
+
+    <!-- =============================================================== -->
+    <!-- SÄULE 5 · 4: KOSMISCH-BIOLOGISCHER BERATER-KOMPASS              -->
+    <!-- =============================================================== -->
+    <section id="view-cosmic_compass" class="results-column hidden">
+      <div id="cc-print-header" class="print-only-header"></div>
+
+      <div class="panel summary-hero-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Kosmisch-Biologischer Berater-Kompass</h2>
+            <p id="cc-subheading" class="muted"></p>
+          </div>
+          <div id="cc-pills" class="axes-badges"></div>
+        </div>
+        <div id="cc-hero-grid" class="big-three-grid"></div>
+        <div class="cc-actions-bar no-print">
+          <button type="button" id="cc-copy-handout-btn" class="btn-primary btn-sm">Klienten-Handout kopieren (MD)</button>
+          <button type="button" id="cc-copy-content-btn" class="btn-secondary btn-sm">7-Tage-Content-Briefing kopieren</button>
+          <button type="button" id="cc-print-handout-btn" class="btn-secondary btn-sm">Klienten-Handout drucken / PDF</button>
+        </div>
+        <div id="cc-context-jumps" class="cc-context-jumps no-print">
+          <span class="muted">Mit diesen Klientendaten weiterarbeiten in:</span>
+          <button type="button" class="filter-chip" data-jump-module="western">Westliches Horoskop</button>
+          <button type="button" class="filter-chip" data-jump-module="transits">Transite</button>
+          <button type="button" class="filter-chip" data-jump-module="progressions">Progressionen &amp; Solar</button>
+          <button type="button" class="filter-chip" data-jump-module="synastry">Synastrie</button>
+          <button type="button" class="filter-chip" data-jump-module="electional">Elektionell</button>
+        </div>
+      </div>
+
+      <section class="profi-biwheel-layout">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>3-Schichten-Resonanz-Kompass</h2>
+              <p class="muted">Kosmos (30%) · Mond (35%) · Bio/Chrono (35%)</p>
+            </div>
+          </div>
+          <div class="radix-stage">
+            <svg id="cc-triad-svg" class="radix-svg" viewBox="0 0 380 360" role="img" aria-label="3-Schichten Resonanz Kompass"></svg>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Sitzungs-Briefing &amp; Reflexionsfragen</h2>
+              <p class="muted">Direkt einsetzbar für Erst- &amp; Folgegespräche</p>
+            </div>
+          </div>
+          <div id="cc-briefing-box"></div>
+        </div>
+      </section>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>7-Tage-Berater-Timing-Matrix</h2>
+            <p class="muted">Kombinierte Vorausschau aus Maria Thun, NOAA Kp-Prognose &amp; Biorhythmus</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table id="cc-matrix-table">
+            <thead>
+              <tr>
+                <th>Datum</th>
+                <th>Biodynamischer Mond</th>
+                <th>Kp-Prognose</th>
+                <th>Biorhythmus Ø</th>
+                <th>Timing-Empfehlung</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <article class="panel ai-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Beratungs-Briefing</h2>
+            <p id="cc-ai-meta" class="muted">Synthetische Gesprächs-Empfehlung inkl. Fokusfrage</p>
+          </div>
+          <button id="cc-reinterpret-btn" class="btn-secondary" type="button">Neu deuten</button>
+        </div>
+        <div id="cc-ai-loading" class="ai-loading hidden"><div class="spinner"></div><span>Erstelle Berater-Briefing…</span></div>
+        <div id="cc-ai-notice" class="ai-notice hidden"></div>
+        <div id="cc-ai-content" class="ai-content"></div>
+      </article>
+    </section>
   </main>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <button type="button" id="presentation-exit-btn" class="presentation-exit-btn hidden">Zoom-Ansicht beenden (Esc)</button>
+
+  <!-- BAUSTEIN 1: DSGVO-LOKALE KLIENTEN-AKTE MODAL -->
+  <div id="client-desk-modal" class="ha-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="cd-modal-title">
+    <div class="ha-modal-card">
+      <div class="ha-modal-header">
+        <div>
+          <h2 id="cd-modal-title">DSGVO-lokale Klienten-Akte</h2>
+          <p class="muted">Alle Profile, Rodden-Ratings &amp; Notizen bleiben ausschließlich lokal in deinem Browser (IndexedDB).</p>
+        </div>
+        <button type="button" id="cd-close-btn" class="btn-secondary btn-sm">Schließen</button>
+      </div>
+      <div class="cd-toolbar">
+        <input id="cd-search" type="search" class="compact-input" placeholder="Klient:in, Ort oder Tag suchen..." style="flex:1;min-width:200px;" />
+        <button type="button" id="cd-save-current-btn" class="btn-primary btn-sm">Aktuelles Formular neu speichern</button>
+        <button type="button" id="cd-update-current-btn" class="btn-secondary btn-sm">Aktive Akte aktualisieren</button>
+        <button type="button" id="cd-export-json-btn" class="btn-secondary btn-sm">JSON-Backup</button>
+        <button type="button" id="cd-import-btn" class="btn-secondary btn-sm">Import</button>
+        <input id="cd-import-file" type="file" accept=".json" class="hidden" />
+      </div>
+      <div class="cd-split">
+        <div id="cd-list" class="cd-list"></div>
+        <div id="cd-detail" class="cd-detail"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BAUSTEIN 3: MULTI-MODUL-DOSSIER-STUDIO MODAL -->
+  <div id="dossier-studio-modal" class="ha-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="ds-modal-title">
+    <div class="ha-modal-card ds-modal-card">
+      <div class="ha-modal-header ds-modal-header">
+        <div>
+          <div class="ds-header-title-row">
+            <h2 id="ds-modal-title">Dossier-Studio (Klienten-PDF)</h2>
+            <span id="ds-chapter-badge" class="ds-chapter-badge">Deckblatt</span>
+          </div>
+          <p class="muted">Stelle berechnete Module als gebrandetes A4-Dossier zusammen — 100 % lokal druck- &amp; speicherbar.</p>
+        </div>
+        <button type="button" id="ds-close-btn" class="ds-btn-ghost">Schließen</button>
+      </div>
+
+      <div class="ds-grid">
+        <div class="ds-controls">
+          <section class="ds-section-card">
+            <div class="ds-section-head">
+              <span class="ds-step-num">1</span>
+              <h4>Deckblatt &amp; Praxis-Branding</h4>
+            </div>
+            <div class="ds-field-grid">
+              <label class="ds-field">
+                <span>Dossier-Titel</span>
+                <input id="ds-title-input" type="text" class="ds-input" value="Persönliches Astrologie-Dossier" />
+              </label>
+              <label class="ds-field">
+                <span>Ausgabe-Typ</span>
+                <select id="ds-edition-select" class="ds-input">
+                  <option value="Erstberatung">Erstberatung</option>
+                  <option value="Jahresvorschau (12 Monate)">Jahresvorschau (12 Monate)</option>
+                  <option value="Partner-Dossier">Partner-Dossier</option>
+                  <option value="Geschenk-Ausgabe">Geschenk-Ausgabe</option>
+                </select>
+              </label>
+              <label class="ds-field">
+                <span>Praxisname</span>
+                <input id="ds-practice-name" type="text" class="ds-input" placeholder="z. B. Praxis Sternblick" />
+              </label>
+              <label class="ds-field">
+                <span>Kontakt / Website</span>
+                <input id="ds-practice-contact" type="text" class="ds-input" placeholder="z. B. beratung@praxis.de" />
+              </label>
+            </div>
+
+            <div class="ds-theme-row">
+              <span class="ds-field-label">PDF-Design-Stil</span>
+              <div id="ds-theme-switcher" class="ds-theme-switcher" role="radiogroup" aria-label="PDF-Design-Stil">
+                <button type="button" class="ds-theme-pill active" data-ds-theme="parchment" aria-pressed="true">Pergament</button>
+                <button type="button" class="ds-theme-pill" data-ds-theme="modern" aria-pressed="false">Modernes Weiß</button>
+                <button type="button" class="ds-theme-pill" data-ds-theme="editorial" aria-pressed="false">Editorial</button>
+              </div>
+            </div>
+
+            <label class="ds-checkbox-row">
+              <input id="ds-solidar-badge" type="checkbox" />
+              <span>Solidar-Praxis-Badge („Zugang für alle · kostenfrei bereitgestellt“)</span>
+            </label>
+          </section>
+
+          <section class="ds-section-card">
+            <div class="ds-section-head">
+              <span class="ds-step-num">2</span>
+              <h4>Module für die Klienten-Mappe</h4>
+            </div>
+            <div id="ds-sections-list" class="ds-sections-list"></div>
+            <div class="ds-section-actions">
+              <button type="button" id="ds-autocalc-btn" class="ds-btn-soft">Basis-Module (Radix, Transite, Solar) nachberechnen</button>
+            </div>
+          </section>
+
+          <section class="ds-section-card">
+            <div class="ds-section-head">
+              <span class="ds-step-num">3</span>
+              <h4>Persönliche Berater-Einleitung</h4>
+            </div>
+            <textarea id="ds-intro-note" rows="4" class="ds-input ds-textarea" placeholder="Persönliche Zusammenfassung oder Schwerpunktthemen für deine Klient:innen..."></textarea>
+            <div class="ds-section-actions">
+              <button type="button" id="ds-copy-ai-btn" class="ds-btn-soft">Aus aktiver Auswertung übernehmen</button>
+            </div>
+          </section>
+        </div>
+
+        <div class="ds-preview-col">
+          <div class="ds-preview-bar">
+            <span>Echtzeit-A4-Vorschau</span>
+            <span id="ds-preview-theme-label" class="ds-preview-meta">Stil: Pergament</span>
+          </div>
+          <div id="ds-preview-box" class="ds-preview-box" data-ds-theme="parchment"></div>
+        </div>
+      </div>
+
+      <div class="ds-modal-footer">
+        <div id="ds-inline-notice" class="ds-inline-notice" aria-live="polite">Änderungen erscheinen automatisch in der Vorschau.</div>
+        <div class="ds-footer-actions">
+          <button type="button" id="ds-refresh-preview-btn" class="ds-btn-ghost">Vorschau neu laden</button>
+          <button type="button" id="ds-print-btn" class="ds-btn-primary">A4-Dossier drucken / als PDF speichern</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="dossier-print-mount" class="dossier-print-mount"></div>
 
   <footer class="atelier-footer">
     <div class="atelier-footer-inner">
@@ -4228,9 +5611,14 @@
     </div>
   </footer>
 
-  <script src="/static/icons.js?v=9"></script>
-  <script src="/static/modules.js?v=9"></script>
-  <script src="/static/oracles.js?v=9"></script>
-  <script src="/static/app.js?v=9"></script>
+  <script src="/static/icons.js?v=13"></script>
+  <script src="/static/modules.js?v=13"></script>
+  <script src="/static/oracles.js?v=13"></script>
+  <script src="/static/holistic.js?v=13"></script>
+  <script src="/static/cosmos_bio.js?v=13"></script>
+  <script src="/static/client_desk.js?v=13"></script>
+  <script src="/static/dossier_studio.js?v=17"></script>
+  <script src="/static/app.js?v=16"></script>
+  <script src="/static/dashboard_shell.js?v=16"></script>
 </body>
 </html>

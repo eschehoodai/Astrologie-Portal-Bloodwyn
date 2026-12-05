@@ -1,0 +1,109 @@
+{
+  "meta": {
+    "system": "Ayurveda · Prakriti (Grundkonstitution), Vikriti (Momentzustand) & 24h-Dosha-Uhr",
+    "disclaimer": "Traditionelle ayurvedische Konstitutions- und Tageszeitenlehre — ersetzt keine ärztliche Diagnostik oder Behandlung."
+  },
+  "doshas": {
+    "Vata": {
+      "elements": "Äther & Luft",
+      "qualities": "Trocken, leicht, kühl, beweglich, fein",
+      "color": "#7eb4d9",
+      "strengths": "Kreativität, schnelle Auffassung, Begeisterung, Leichtigkeit, Anpassungsfähigkeit.",
+      "imbalance_signs": "Innere Unruhe, trockene Haut, unregelmäßiger Schlaf, Kältegefühl, Gedankenkreisen.",
+      "balance_tips": "Warme, gekochte & leicht ölige Speisen, feste Tagesroutinen, Ruheinseln und wärmende Gewürze (Ingwer, Zimt, Kreuzkümmel)."
+    },
+    "Pitta": {
+      "elements": "Feuer & wenig Wasser",
+      "qualities": "Heiß, scharf, intensiv, klar, leicht ölig",
+      "color": "#d96b5c",
+      "strengths": "Klare Intelligenz, Tatkraft, Mut, starke Verdauung, Zielstrebigkeit und Führung.",
+      "imbalance_signs": "Reizbarkeit, Perfektionismus, Überhitzung, Sodbrennen, Druckgefühl.",
+      "balance_tips": "Kühlende, frische & milde Speisen (Koriander, Fenchel, Minze), Pausen ohne Leistungsdruck und Spaziergänge im Grünen/am Wasser."
+    },
+    "Kapha": {
+      "elements": "Erde & Wasser",
+      "qualities": "Schwer, kühl, weich, stabil, beständig",
+      "color": "#6ea884",
+      "strengths": "Ruhe, Loyalität, Ausdauer, starke Resilienz, Herzenswärme und Bodenständigkeit.",
+      "imbalance_signs": "Schweregefühl, Antriebslosigkeit, zähes Aufwachen, Festhalten an Gewohnheiten.",
+      "balance_tips": "Leichte, warme & anregende Kost mit herben/scharfen Noten (Kurkuma, Pfeffer), morgendliche Bewegung und frische Impulse."
+    }
+  },
+  "prakriti_questions": [
+    {
+      "id": "p1", "label": "Körperbau & Statur",
+      "options": {"Vata": "Schmal, zierlich, leichte Knochen, nimmt schwer zu", "Pitta": "Mittelgroß, athletisch-definiert, ausgewogen", "Kapha": "Kräftig, breiter Knochenbau, weichere Formen"}
+    },
+    {
+      "id": "p2", "label": "Haut & Haare",
+      "options": {"Vata": "Eher trocken, kühl, fein; krause/trockene Haare", "Pitta": "Warm, empfindlich, Sommersprossen; feines/früh graues Haar", "Kapha": "Glatt, geschmeidig, kühl-feucht; volles kräftiges Haar"}
+    },
+    {
+      "id": "p3", "label": "Appetit & Verdauung",
+      "options": {"Vata": "Wechselhaft — mal riesig, mal vergessen; neigt zu Luft im Bauch", "Pitta": "Stark, präzise — wird ungeduldig, wenn Mahlzeit ausfällt", "Kapha": "Gemächlich & stabil — kommt lange ohne Essen aus"}
+    },
+    {
+      "id": "p4", "label": "Temperatur-Empfinden",
+      "options": {"Vata": "Friert schnell an Händen/Füßen, liebt Wärme", "Pitta": "Oft warm, schwitzt rasch, liebt frische kühle Luft", "Kapha": "Gut gepolstert, mag trockene Wärme statt nasskalter Tage"}
+    },
+    {
+      "id": "p5", "label": "Schlaf & Träume",
+      "options": {"Vata": "Leicht, wachsam, manchmal unterbrochen; lebhafte Flug-Träume", "Pitta": "Mittel, wach im Geist, intensive/zielgerichtete Träume", "Kapha": "Tief, lang und fest; ruhige Natur-/Wasserträume"}
+    },
+    {
+      "id": "p6", "label": "Lernen & Gedächtnis",
+      "options": {"Vata": "Begreift blitzschnell, vergisst Einzelheiten aber auch rasch", "Pitta": "Scharf, strukturiert, merkt sich Fakten & Zusammenhänge", "Kapha": "Braucht etwas länger zum Einstieg, behält Gelerntes dann für immer"}
+    },
+    {
+      "id": "p7", "label": "Geist & Sprechweise",
+      "options": {"Vata": "Lebhaft, assoziativ, sprunghaft, redet schnell", "Pitta": "Präzise, direkt, überzeugend, auf den Punkt", "Kapha": "Ruhig, bedacht, melodisch, erst zuhörend"}
+    },
+    {
+      "id": "p8", "label": "Arbeitsstil & Tempo",
+      "options": {"Vata": "Startet viele Ideen gleichzeitig, liebt Abwechslung", "Pitta": "Fokussiert, planvoll, ehrgeizig bis zur Fertigstellung", "Kapha": "Stetig, verlässlich, ausdauernd im eigenen Tempo"}
+    },
+    {
+      "id": "p9", "label": "Umgang mit Stress",
+      "options": {"Vata": "Wird nervös, besorgt oder flatterhaft", "Pitta": "Wird ungeduldig, kritisch oder gereizt", "Kapha": "Zieht sich zurück, wird still oder stur"}
+    },
+    {
+      "id": "p10", "label": "Beziehungen & Geld",
+      "options": {"Vata": "Spontan, braucht Freiheit, gibt Geld leicht für Eindrücke aus", "Pitta": "Leidenschaftlich, qualitätsbewusst, investiert gezielt", "Kapha": "Treu, familiär, sorgt gern vor und bewahrt Werte"}
+    }
+  ],
+  "vikriti_questions": [
+    {
+      "id": "v1", "label": "Mein aktueller Energie-Pegel (letzte 2 Wochen)",
+      "options": {"Vata": "Schwankend, abends erschöpft, innerlich unter Strom", "Pitta": "Hoch und getrieben, schwer abzuschalten", "Kapha": "Schwerfällig, träge, brauche lange zum Anlaufen"}
+    },
+    {
+      "id": "v2", "label": "Mein aktueller Geisteszustand",
+      "options": {"Vata": "Viele lose Fäden, Sorgen, zerstreut", "Pitta": "Ungeduldig, scharfer innerer Kritiker, angespannt", "Kapha": "Stumpf, wenig Lust auf Veränderung, gemütlich-passiv"}
+    },
+    {
+      "id": "v3", "label": "Körperliches Tagesgefühl gerade",
+      "options": {"Vata": "Trockenheit, Verspannung, kalte Glieder", "Pitta": "Hitze, rotes Gesicht, säuerliches Gefühl oder Druck", "Kapha": "Schwere nach dem Essen, verschleimt oder träge"}
+    },
+    {
+      "id": "v4", "label": "Schlafqualität aktuell",
+      "options": {"Vata": "Unruhiges Einschlafen oder nächtliches Grübeln", "Pitta": "Wache zwischen 01–03 Uhr hellwach mit Plänen auf", "Kapha": "Schlafe lang, komme morgens trotzdem schwer aus dem Bett"}
+    },
+    {
+      "id": "v5", "label": "Emotionale Hauptfärbung heute",
+      "options": {"Vata": "Ungewissheit / Unsicherheit", "Pitta": "Ärger / Leistungsdruck", "Kapha": "Anhaftung / Rückzug"}
+    }
+  ],
+  "daily_clock": [
+    {"start": 6,  "end": 10, "dosha": "Kapha", "label": "Morgen-Kapha (06–10 Uhr)", "tip": "Beste Zeit für Bewegung und leichtes Frühstück; langes Ausschlafen nach 7 Uhr macht eher träge."},
+    {"start": 10, "end": 14, "dosha": "Pitta", "label": "Mittags-Pitta (10–14 Uhr)", "tip": "Höchste Verdauungs- und Geisteskraft (*Agni*): Zeit für die Hauptmahlzeit und Fokusarbeit."},
+    {"start": 14, "end": 18, "dosha": "Vata",  "label": "Nachmittags-Vata (14–18 Uhr)", "tip": "Kreative Leichtigkeit, Kommunikation & Inspiration; warmes Getränk gegen Nachmittagstief."},
+    {"start": 18, "end": 22, "dosha": "Kapha", "label": "Abend-Kapha (18–22 Uhr)", "tip": "Natürliche Entschleunigung: leicht zu Abend essen und vor 22 Uhr sanft zur Ruhe kommen."},
+    {"start": 22, "end": 2,  "dosha": "Pitta", "label": "Nacht-Pitta (22–02 Uhr)", "tip": "Tiefe Zell- & Leberregeneration im Schlaf — wer wach bleibt, bekommt oft einen späten Arbeits-Schub."},
+    {"start": 2,  "end": 6,  "dosha": "Vata",  "label": "Frühmorgen-Vata (02–06 Uhr)", "tip": "Feinstoffliche Klarheit & Traumphase (*Brahma Muhurta* vor 6 Uhr ideal für Meditation)."}
+  ],
+  "seasons": {
+    "Vata": "Herbst & Frühwinter (kühl-windig): erhöht Vata — Wärme, Ölmassage (*Abhyanga*) und Suppen stärken.",
+    "Kapha": "Spätwinter & Frühling (kühl-feucht): erhöht Kapha — Bewegung, bittere/wärmende Gewürze und Entlastung.",
+    "Pitta": "Sommer & Spätsommer (heiß): erhöht Pitta — kühlende Frische, Schatten und Maßhalten."
+  }
+}

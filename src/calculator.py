@@ -310,3 +310,30 @@ def calculate_chart(
         }
 
     return result
+
+
+def calculate_moon_day_span(
+    jd_start: float,
+    jd_end: float,
+    ephe_path: str | Path = DEFAULT_EPHE_DIR,
+) -> dict[str, Any]:
+    """Berechnet die Mond-Tagesspanne (00:00–23:59 Uhr) für Beratungen ohne bekannte Geburtszeit."""
+    resolved_files = ensure_ephemeris_files(Path(ephe_path).resolve())
+    actual_ephe_dir = next(iter(resolved_files.values())).parent
+    swe.set_ephe_path(str(actual_ephe_dir))
+    flags = swe.FLG_SWIEPH | swe.FLG_SPEED
+
+    v_start, _ = swe.calc_ut(float(jd_start), swe.MOON, flags)
+    v_end, _ = swe.calc_ut(float(jd_end), swe.MOON, flags)
+    m_start = format_zodiac_position(float(v_start[0]) % 360.0)
+    m_end = format_zodiac_position(float(v_end[0]) % 360.0)
+    changes_sign = m_start["sign"] != m_end["sign"]
+    return {
+        "moon_start": m_start,
+        "moon_end": m_end,
+        "moon_sign_changes_during_day": changes_sign,
+        "span_text": (
+            f"Mond {m_start['degree']:02d}° {m_start['sign']} (00:00) → {m_end['degree']:02d}° {m_end['sign']} (23:59)"
+            + (" · Zeichenwechsel am Geburtstag!" if changes_sign else f" · Ganztägig in {m_start['sign']}")
+        ),
+    }

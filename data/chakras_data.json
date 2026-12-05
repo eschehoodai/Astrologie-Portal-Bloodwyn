@@ -1,0 +1,71 @@
+{
+  "meta": {
+    "system": "Chakra-Energiematrix · Die 7 Hauptzentren (Kundalini / Planetarische Brücke)",
+    "disclaimer": "Traditionelle indische Chakra- und Energielehre — ersetzt keine ärztliche Diagnostik oder Behandlung."
+  },
+  "chakras": [
+    {
+      "index": 1, "key": "muladhara", "name": "Muladhara (Wurzelchakra)", "sanskrit": "मूलाधार",
+      "element": "Erde", "color": "#c9584f", "mantra": "LAM", "planet_key": "saturn", "planet_name": "Saturn",
+      "themes": "Urvertrauen, Erdung, Stabilität, körperliche Sicherheit & Materie.",
+      "underactive": "Unsicherheit, fehlende Bodenhaftung, Zukunftsangst oder Erschöpfung.",
+      "balanced": "Ruhige Präsenz, gesundes Urvertrauen, Ausdauer und geordnete Basis.",
+      "overactive": "Überkontrolle, Starrheit, Anhaften an Besitz oder Geiz.",
+      "practice": "Barfußgehen, erdende Wurzelgemüse, tiefe Bauchatmung & klare Tagesstruktur."
+    },
+    {
+      "index": 2, "key": "svadhisthana", "name": "Svadhisthana (Sakralchakra)", "sanskrit": "स्वाधिष्ठान",
+      "element": "Wasser", "color": "#d98948", "mantra": "VAM", "planet_key": "moon", "planet_name": "Mond",
+      "themes": "Lebensfreude, Sinnlichkeit, Kreativität, Gefühlsfluss & Genuss.",
+      "underactive": "Emotionale Taubheit, Kreativitätsblockade oder strenge Selbstdisziplin.",
+      "balanced": "Leichtigkeit, fließende Schöpferkraft, gesunde Grenzen & Genussfähigkeit.",
+      "overactive": "Gefühlsüberflutung, Abhängigkeit von Reizen oder starke Dramatik.",
+      "practice": "Fließende Bewegung (Tanz/Schwimmen), warmes Wasser & kreativer Ausdruck ohne Urteil."
+    },
+    {
+      "index": 3, "key": "manipura", "name": "Manipura (Solarplexus)", "sanskrit": "मणिपूर",
+      "element": "Feuer", "color": "#d7b45b", "mantra": "RAM", "planet_key": "mars", "planet_name": "Mars",
+      "themes": "Willenskraft, Selbstwert, Umsetzung, innere Sonne & gesunde Abgrenzung.",
+      "underactive": "Schüchternheit, Zögerlichkeit, Abgeben der eigenen Verantwortung.",
+      "balanced": "Klares Selbstvertrauen, ruhige Entschlossenheit und kraftvolles Handeln.",
+      "overactive": "Ungeduld, Machtkämpfe, Workaholism oder Reizbarkeit.",
+      "practice": "Core-Bewegung, tiefes Ausatmen beim Lösen von Druck, Nein-Sagen üben."
+    },
+    {
+      "index": 4, "key": "anahata", "name": "Anahata (Herzchakra)", "sanskrit": "अनाहत",
+      "element": "Luft", "color": "#6ea884", "mantra": "YAM", "planet_key": "venus", "planet_name": "Venus",
+      "themes": "Bedingungslose Liebe, Mitgefühl, Versöhnung, Dankbarkeit & Herzenswärme.",
+      "underactive": "Verschlossenheit aus Schutz vor Enttäuschung, Einsamkeitsgefühl.",
+      "balanced": "Warmherzigkeit, liebevolle Annahme seiner selbst und anderer in Balance.",
+      "overactive": "Aufopferung ohne Grenzen, Retter-Rolle oder Erwartungsdruck in Beziehungen.",
+      "practice": "Herzöffnende Atmung, Dankbarkeitstagebuch, achtsame Naturzeit unter Bäumen."
+    },
+    {
+      "index": 5, "key": "vishuddha", "name": "Vishuddha (Halschakra)", "sanskrit": "विशुद्ध",
+      "element": "Äther (Raum)", "color": "#6fa8dc", "mantra": "HAM", "planet_key": "mercury", "planet_name": "Merkur",
+      "themes": "Wahrhaftiger Ausdruck, Stimme, Kreatives Wort, Zuhören & Authentizität.",
+      "underactive": "Zurückhalten der eigenen Meinung, Kloß-Gefühl, Angst vor Bewertung.",
+      "balanced": "Klare, ehrliche Kommunikation verbunden mit aufmerksamem Zuhören.",
+      "overactive": "Dauerreden, Besserwisserei, Unterbrechen oder scharfer Ton.",
+      "practice": "Summen/Singen, Tagebuchschreiben oder bewusste Stille-Phasen."
+    },
+    {
+      "index": 6, "key": "ajna", "name": "Ajna (Stirnchakra · Drittes Auge)", "sanskrit": "आज्ञा",
+      "element": "Licht / Geist", "color": "#7a6bd9", "mantra": "OM", "planet_key": "jupiter", "planet_name": "Jupiter",
+      "themes": "Intuition, Weitsicht, Mustererkennung, innere Führung & geistige Klarheit.",
+      "underactive": "Zweifel am eigenen Bauchgefühl, reine Detailfixierung ohne Übersicht.",
+      "balanced": "Verbindung von nüchternem Verstand und tiefer intuitiver Erkenntnis.",
+      "overactive": "Abgehobenheit, Tagträumerei, Überanalyse oder Realitätsflucht.",
+      "practice": "Bildschirm-Pausen, stille Augenmeditation und Traumbilder notieren."
+    },
+    {
+      "index": 7, "key": "sahasrara", "name": "Sahasrara (Kronenchakra)", "sanskrit": "सहस्रार",
+      "element": "Kosmisches Bewusstsein", "color": "#b78ae8", "mantra": "Stille (OM)", "planet_key": "sun", "planet_name": "Sonne",
+      "themes": "Sinnstiftung, Vertrauen ins Große Ganze, innere Stille & Integration.",
+      "underactive": "Zynismus, Sinnleere oder Gefühl der Abgetrenntheit vom Leben.",
+      "balanced": "Ruhige Demut, Verbundenheit, geistige Präsenz und Vertrauen in den Lebenssinn.",
+      "overactive": "Spirituelle Weltflucht oder Vernachlässigung des geerdeten Alltags.",
+      "practice": "Stille Kontemplation am Morgen — stets verbunden mit Erdung im Wurzelchakra."
+    }
+  ]
+}

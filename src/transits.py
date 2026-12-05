@@ -34,6 +34,14 @@ TIMELINE_TRANSIT_BODIES: tuple[tuple[str, str, str, int], ...] = (
     ("pluto", "Pluto", "♇", swe.PLUTO),
 )
 
+SLOW_TRANSIT_BODIES: tuple[tuple[str, str, str, int], ...] = (
+    ("jupiter", "Jupiter", "♃", swe.JUPITER),
+    ("saturn", "Saturn", "♄", swe.SATURN),
+    ("uranus", "Uranus", "♅", swe.URANUS),
+    ("neptune", "Neptun", "♆", swe.NEPTUNE),
+    ("pluto", "Pluto", "♇", swe.PLUTO),
+)
+
 TIMELINE_MAJOR_ASPECTS: tuple[tuple[str, str, str, float, str], ...] = (
     ("conjunction", "Konjunktion", "☌", 0.0, "neutral"),
     ("sextile", "Sextil", "⚹", 60.0, "harmonisch"),
@@ -74,21 +82,22 @@ def _scan_exact_transits(
     start_jd: float,
     days: int,
     natal_targets: list[dict[str, Any]],
+    bodies: list[tuple[str, str, str, int]] | None = None,
+    step_days: float = 0.5,
 ) -> list[dict[str, Any]]:
     """Scannt das Zeitfenster [start_jd, start_jd + days] nach exakten Transit-zu-Natal-Aspekten."""
-    step_days = 0.5
+    scan_bodies = bodies or TIMELINE_TRANSIT_BODIES
     n_steps = max(2, int(days / step_days))
     jds = [start_jd + i * step_days for i in range(n_steps + 1)]
 
-    # Vorberechnung der Transit-Längen (9 Planeten x ~61 Schritte = ~550 schnelle C-Aufrufe)
     series: dict[str, list[float]] = {}
-    for key, _, _, swe_id in TIMELINE_TRANSIT_BODIES:
+    for key, _, _, swe_id in scan_bodies:
         series[key] = [body_longitude(t, swe_id, DEFAULT_SWE_FLAGS) for t in jds]
 
     events: list[dict[str, Any]] = []
     seen: set[tuple[str, str, str, int]] = set()
 
-    for t_key, t_name, t_sym, swe_id in TIMELINE_TRANSIT_BODIES:
+    for t_key, t_name, t_sym, swe_id in scan_bodies:
         lons = series[t_key]
         for nt in natal_targets:
             n_key = nt["key"]
@@ -153,6 +162,56 @@ def _scan_exact_transits(
     return events
 
 
+def scan_slow_planet_year(
+    start_jd: float,
+    natal_targets: list[dict[str, Any]],
+    cross_aspects: list[dict[str, Any]],
+    days: int = 365,
+) -> dict[str, Any]:
+    """Scannt Langsamläufer (Jupiter–Pluto) über 12 Monate inkl. Retrograd-Mehrfachüberläufen."""
+    slow_keys = {b[0] for b in SLOW_TRANSIT_BODIES}
+    active_now = [
+        a for a in cross_aspects
+        if a.get("outer_key") in slow_keys and float(a.get("orb", 99.0)) <= 2.5
+    ]
+
+    upcoming = _scan_exact_transits(
+        start_jd=start_jd,
+        days=days,
+        natal_targets=natal_targets,
+        bodies=SLOW_TRANSIT_BODIES,
+        step_days=5.0,
+    )
+
+    # Mehrfachüberläufe (1/3, 2/3 R, 3/3) pro (transit_key, natal_key, aspect_type) markieren
+    groups: dict[tuple[str, str, str], list[dict[str, Any]]] = {}
+    for ev in upcoming:
+        gk = (ev["transit_key"], ev["natal_key"], ev["aspect_type"])
+        groups.setdefault(gk, []).append(ev)
+
+    for gk, items in groups.items():
+        total = len(items)
+        for idx, item in enumerate(items, start=1):
+            item["pass_index"] = idx
+            item["total_passes"] = total
+            if total > 1:
+                swe_id = next(b[3] for b in SLOW_TRANSIT_BODIES if b[0] == item["transit_key"])
+                vals, _ = swe.calc_ut(item["jd_ut"], swe_id, DEFAULT_SWE_FLAGS)
+                is_ret = float(vals[3]) < 0.0
+                item["is_retrograde_pass"] = is_ret
+                item["pass_label"] = f"Überlauf {idx}/{total}" + (" (Rückläufig)" if is_ret else "")
+            else:
+                item["is_retrograde_pass"] = False
+                item["pass_label"] = "Einmaliger Überlauf"
+
+    return {
+        "active_now": active_now,
+        "upcoming_12m": upcoming[:80],
+        "upcoming_total": len(upcoming),
+        "window_days": days,
+    }
+
+
 def calculate_transits(
     natal_jd_ut: float,
     natal_lat: float,
@@ -160,6 +219,7 @@ def calculate_transits(
     transit_jd_ut: float,
     house_system: str | bytes = b"P",
     timeline_days: int = 30,
+    include_yearly_slow: bool = True,
     ephe_path: str | Path = DEFAULT_EPHE_DIR,
 ) -> dict[str, Any]:
     """Berechnet Live-/Ziel-Transite gegen das Geburtshoroskop inkl. Bi-Wheel-Daten & 30-Tage-Vorschau."""
@@ -282,4 +342,9 @@ def calculate_transits(
         "timeline_days": timeline_clamped,
         "timeline": timeline[:60],
         "timeline_total": len(timeline),
+        "slow_year": (
+            scan_slow_planet_year(transit_jd_ut, core_natal, cross["aspects"], days=365)
+            if include_yearly_slow
+            else None
+        ),
     }

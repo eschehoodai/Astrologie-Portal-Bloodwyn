@@ -1,0 +1,154 @@
+{
+  "meta": {
+    "system": "Jung-Archetypen & Heldenreise nach Joseph Campbell",
+    "tradition": "C. G. Jung · Carol S. Pearson · Joseph Campbell"
+  },
+  "archetypes": [
+    {
+      "key": "innocent",
+      "index": 1,
+      "name": "Der Unschuldige / Träumer",
+      "motto": "Vertrauen ist der Beginn jeder echten Reise.",
+      "gift": "Urvertrauen, Reinheit des Blicks, Optimismus und Versöhnlichkeit",
+      "shadow": "Naivität, Wegschauen vor Schmerz oder Verleugnung realer Grenzen",
+      "planet_keys": ["moon", "neptune"],
+      "sign_indices": [3, 11],
+      "color": "#a8c7d9"
+    },
+    {
+      "key": "orphan",
+      "index": 2,
+      "name": "Der Realist / Alltagsmensch",
+      "motto": "Wir gehören zusammen — gerade in unserer Verletzlichkeit.",
+      "gift": "Bodenständigkeit, Empathie, Solidarität und realistischer Lebenssinn",
+      "shadow": "Opferhaltung, Anpassung aus Angst oder Zynismus gegen Ideale",
+      "planet_keys": ["saturn", "moon"],
+      "sign_indices": [5, 9],
+      "color": "#8cb8a8"
+    },
+    {
+      "key": "hero",
+      "index": 3,
+      "name": "Der Krieger / Held",
+      "motto": "Wo ein Wille zur Wahrheit ist, wächst auch der Mut.",
+      "gift": "Disziplin, Tatkraft, Schutz für Schwächere und Überwindung von Trägheit",
+      "shadow": "Dauerkampf, Härte gegen sich selbst, Freund-Feind-Denken",
+      "planet_keys": ["mars", "sun"],
+      "sign_indices": [0, 4],
+      "color": "#c76852"
+    },
+    {
+      "key": "caregiver",
+      "index": 4,
+      "name": "Der Fürsorgende / Hüter",
+      "motto": "Liebe deinen Nächsten, ohne dich selbst dabei zu verlieren.",
+      "gift": "Mitgefühl, Verlässlichkeit, Heilung und nährende Präsenz",
+      "shadow": "Aufopferung als Kontrolle, Märtyrerrolle oder verdeckte Erschöpfung",
+      "planet_keys": ["moon", "venus", "jupiter"],
+      "sign_indices": [1, 3],
+      "color": "#d97b93"
+    },
+    {
+      "key": "explorer",
+      "index": 5,
+      "name": "Der Entdecker / Suchende",
+      "motto": "Hinter jedem Horizont wartet ein tieferer Ruf nach Freiheit.",
+      "gift": "Neugier, Unabhängigkeit, Authentizität und Pioniergeist",
+      "shadow": "Rastloses Weglaufen vor Bindung oder ständige Unzufriedenheit",
+      "planet_keys": ["jupiter", "uranus"],
+      "sign_indices": [8, 10],
+      "color": "#7bb695"
+    },
+    {
+      "key": "rebel",
+      "index": 6,
+      "name": "Der Rebell / Befreier",
+      "motto": "Erstarrte Regeln dürfen brechen, wenn neues Leben atmen will.",
+      "gift": "Zivilcourage, radikale Ehrlichkeit und Befreiung von alten Dogmen",
+      "shadow": "Zerstörungslust ohne Aufbau, chronische Auflehnung aus Trotz",
+      "planet_keys": ["uranus", "pluto"],
+      "sign_indices": [7, 10],
+      "color": "#b07bd9"
+    },
+    {
+      "key": "lover",
+      "index": 7,
+      "name": "Der Liebende / Verbinder",
+      "motto": "Im Berührtsein erkennt die Seele ihr eigenes Feuer.",
+      "gift": "Hingabe, Leidenschaft, Sinnlichkeit und tiefe Beziehungsfähigkeit",
+      "shadow": "Abhängigkeit vom Begehrtwerden, Eifersucht oder Selbstverlust",
+      "planet_keys": ["venus", "pluto"],
+      "sign_indices": [1, 6, 7],
+      "color": "#d96b7c"
+    },
+    {
+      "key": "creator",
+      "index": 8,
+      "name": "Der Schöpfer / Künstler",
+      "motto": "Was du wahrhaftig imaginiert hast, will durch deine Hände Form werden.",
+      "gift": "Originalität, Gestaltungskraft, Vision und ästhetische Meisterschaft",
+      "shadow": "Lähmender Perfektionismus, Drama oder unfertige Luftschlösser",
+      "planet_keys": ["sun", "venus", "neptune"],
+      "sign_indices": [4, 6, 11],
+      "color": "#e4c98e"
+    },
+    {
+      "key": "ruler",
+      "index": 9,
+      "name": "Der Herrscher / Baumeister",
+      "motto": "Ordnung schützt das Lebendige, wenn sie im Dienst der Verantwortung steht.",
+      "gift": "Führungskraft, Klarheit, Verlässlichkeit und Schutz des Gemeinwohls",
+      "shadow": "Kontrollsucht, Starre oder Statusangst vor Machtverlust",
+      "planet_keys": ["sun", "saturn"],
+      "sign_indices": [4, 9],
+      "color": "#c9a86a"
+    },
+    {
+      "key": "magician",
+      "index": 10,
+      "name": "Der Magier / Alchemist",
+      "motto": "Innere Bewusstseinswandlung verändert die Gestalt der Wirklichkeit.",
+      "gift": "Heilung, Intuition, Transformation von Krisen in Gold",
+      "shadow": "Manipulation, Abgehobenheit oder Verlieren in geheimen Spielen",
+      "planet_keys": ["pluto", "mercury", "neptune"],
+      "sign_indices": [2, 7, 11],
+      "color": "#6fd3c4"
+    },
+    {
+      "key": "sage",
+      "index": 11,
+      "name": "Der Weise / Erkennende",
+      "motto": "Die Wahrheit macht still und frei — jenseits der Eile.",
+      "gift": "Unterscheidungskraft, Gelassenheit, Überblick und geistige Klarheit",
+      "shadow": "Elfenbeinturm, kalte Besserwisserei oder Zögern vor dem Leben",
+      "planet_keys": ["mercury", "jupiter", "saturn"],
+      "sign_indices": [2, 5, 8],
+      "color": "#5d84a6"
+    },
+    {
+      "key": "jester",
+      "index": 12,
+      "name": "Der Narr / Freigeist",
+      "motto": "Wer über sich selbst lächeln kann, entmachtet jede falsche Schwere.",
+      "gift": "Humor, Spontaneität, Präsenz im Augenblick und heilsame Leichtigkeit",
+      "shadow": "Flucht vor Ernsthaftigkeit, Zynismus oder verantwortungslose Ablenkung",
+      "planet_keys": ["mercury", "uranus"],
+      "sign_indices": [2, 8, 10],
+      "color": "#d9a252"
+    }
+  ],
+  "stations": [
+    {"step": 1,  "key": "s1",  "name": "Die gewohnte Welt",             "phase": "Aufbruch",      "question": "Mein Alltag wirkt vertraut — gleichzeitig meldet sich leise das Gefühl, dass ein Kapitel ausgereizt ist.", "impulse": "Würdige, was dich bisher getragen hat, ohne Angst vor dem ersten Riss im Gewohnten."},
+    {"step": 2,  "key": "s2",  "name": "Der Ruf des Abenteuers",        "phase": "Aufbruch",      "question": "Ein Thema, eine Begegnung oder eine Idee lässt mich nicht mehr los und fordert meine Antwort.", "impulse": "Höre genau hin: Was genau pocht gerade wiederholt an deine Tür?"},
+    {"step": 3,  "key": "s3",  "name": "Weigerung vor dem Ruf",         "phase": "Aufbruch",      "question": "Ich spüre Zweifel, Zögern oder Schutzargumente, warum jetzt noch nicht der richtige Moment sei.", "impulse": "Respektiere dein Sicherheitsbedürfnis — und trenne kluge Vorsicht von alter Angst."},
+    {"step": 4,  "key": "s4",  "name": "Begegnung mit dem Mentor",      "phase": "Aufbruch",      "question": "Ein Rat, ein Vorbild, ein Buch oder die eigene innere Weisheit schenkt mir gerade frisches Vertrauen.", "impulse": "Nimm Unterstützung an, aber vergiss nicht: Gehen musst du die Schritte selbst."},
+    {"step": 5,  "key": "s5",  "name": "Überschreiten der ersten Schwelle", "phase": "Prüfung",   "question": "Ich stehe an einer klaren Entscheidungslinie — danach gibt es kein einfaches Zurück mehr.", "impulse": "Setze einen konkreten, unumkehrbaren ersten Schritt statt endlos abzuwägen."},
+    {"step": 6,  "key": "s6",  "name": "Prüfungen, Verbündete & Feinde", "phase": "Prüfung",    "question": "Neue Spielregeln fordern mich heraus — gleichzeitig zeigen sich echte Verbündete auf dem Weg.", "impulse": "Prüfe, welche Bündnisse deine Entwicklung stärken und wo alte Gewohnheiten blockieren."},
+    {"step": 7,  "key": "s7",  "name": "Vordringen zur tiefsten Höhle", "phase": "Prüfung",     "question": "Es geht spürbar ans Eingemachte: Ich nähere mich dem Kern einer zentralen Angst oder Wahrheit.", "impulse": "Halte den Raum ruhig und vorbereitet — genau hier liegt das eigentliche Wachstum."},
+    {"step": 8,  "key": "s8",  "name": "Die entscheidende Prüfung",     "phase": "Wandlung",      "question": "Alte Sicherheiten bröckeln in einer intensiven Phase — etwas Altes stirbt, etwas Echtes bricht durch.", "impulse": "Vertraue deiner Tiefe: Was dich nicht verbrennt, schält dein wahres Selbst frei."},
+    {"step": 9,  "key": "s9",  "name": "Belohnung / Das Schwert erlangen", "phase": "Wandlung",   "question": "Nach einer schwierigen Zeit halte ich eine klare Erkenntnis, Gabe oder neue Kraft in den Händen.", "impulse": "Feiere deine neue Klarheit bewusst, bevor der Alltag dich wieder einholt."},
+    {"step": 10, "key": "s10", "name": "Der Rückweg",                   "phase": "Rückkehr",      "question": "Die große Frage jetzt lautet: Wie übersetze ich meine Erkenntnisse in mein reales Umfeld?", "impulse": "Bringe deine Einsicht geduldig und geerdet in Beziehungen und Arbeit ein."},
+    {"step": 11, "key": "s11", "name": "Auferstehung / Reifeprüfung",  "phase": "Rückkehr",      "question": "Ein letzter Praxistest prüft, ob meine Veränderung im Alltag wirklich Bestand hat.", "impulse": "Handle nach deiner neuen Wahrheit gerade dort, wo früher alte Reflexe griffen."},
+    {"step": 12, "key": "s12", "name": "Rückkehr mit dem Elixier",      "phase": "Rückkehr",      "question": "Ich fühle mich reicher an Erfahrung und bereit, das Gelernte mit anderen zu teilen.", "impulse": "Gib weiter, was dich geheilt und geklärt hat — so schließt sich der Ring der Reise."}
+  ]
+}

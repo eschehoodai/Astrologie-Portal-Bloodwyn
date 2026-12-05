@@ -1,0 +1,154 @@
+{
+  "meta": {
+    "system": "Hermetische Alchemie · 7 Planetenmetalle, Tria Prima & Opus Magnum",
+    "tradition": "Hermetik · Paracelsus · Spagyrik · Große Kunst"
+  },
+  "metals": [
+    {
+      "planet_key": "sun",
+      "planet_name": "Sonne",
+      "symbol": "☉",
+      "metal": "Gold (Aurum)",
+      "tria_prima": "Sulfur",
+      "element": "Feuer",
+      "color": "#e4c98e",
+      "process": "Calcination / Solarisation",
+      "quality": "Unvergängliches Herzlicht, Souveränität, geistige Klarheit & schöpferischer Kern",
+      "practice": "Stille im Sonnenlicht, bewusste Aufrichtung, ein Werk aus reinem Herzen erschaffen"
+    },
+    {
+      "planet_key": "moon",
+      "planet_name": "Mond",
+      "symbol": "☽",
+      "metal": "Silber (Argentum)",
+      "tria_prima": "Merkur",
+      "element": "Wasser",
+      "color": "#a8c7d9",
+      "process": "Ablution / Spiegelung",
+      "quality": "Seelische Empfänglichkeit, Erinnerung, Traumsprache & rhythmische Reinigung",
+      "practice": "Abendliche Reflexion am Wasser, Traumtagebuch, Rhythmus zwischen Tun und Ruhen ehren"
+    },
+    {
+      "planet_key": "mercury",
+      "planet_name": "Merkur",
+      "symbol": "☿",
+      "metal": "Quecksilber (Hydrargyrum)",
+      "tria_prima": "Merkur",
+      "element": "Luft",
+      "color": "#6fd3c4",
+      "process": "Sublimation / Destillation",
+      "quality": "Wandlungsfähiger Geist, Verbindung von Oben und Unten, Sprache & Erkenntnisbrücke",
+      "practice": "Gedanken ordnen durch freies Schreiben, Perspektiven verknüpfen, Atem vertiefen"
+    },
+    {
+      "planet_key": "venus",
+      "planet_name": "Venus",
+      "symbol": "♀",
+      "metal": "Kupfer (Cuprum)",
+      "tria_prima": "Sal",
+      "element": "Erde / Wasser",
+      "color": "#d97b93",
+      "process": "Coniunctio (Vereinigung)",
+      "quality": "Anziehung, harmonische Formgebung, Sinnlichkeit, Versöhnung von Gegensätzen",
+      "practice": "Schönheit im Alltag kultivieren, Berührung mit Naturmaterialien, dankbare Wertschätzung"
+    },
+    {
+      "planet_key": "mars",
+      "planet_name": "Mars",
+      "symbol": "♂",
+      "metal": "Eisen (Ferrum)",
+      "tria_prima": "Sulfur",
+      "element": "Feuer",
+      "color": "#c76852",
+      "process": "Separatio (Scheidung)",
+      "quality": "Trennende Klarheit, Wille, Mut zum Schnitt und Läuterung im Tiegel",
+      "practice": "Klares Nein zu Überflüssigem sprechen, körperliche Dynamik, Fokus auf das Wesentliche"
+    },
+    {
+      "planet_key": "jupiter",
+      "planet_name": "Jupiter",
+      "symbol": "♃",
+      "metal": "Zinn (Stannum)",
+      "tria_prima": "Sal",
+      "element": "Luft / Feuer",
+      "color": "#7bb695",
+      "process": "Multiplicatio (Fruchtbarkeit)",
+      "quality": "Sinnstiftung, Großzügigkeit, Vertrauen in Ordnung, Wachstum und Segen",
+      "practice": "Wissen teilen, größere Zusammenhänge würdigen, großmütiges Handeln üben"
+    },
+    {
+      "planet_key": "saturn",
+      "planet_name": "Saturn",
+      "symbol": "♄",
+      "metal": "Blei (Plumbum)",
+      "tria_prima": "Sal",
+      "element": "Erde",
+      "color": "#6f8db8",
+      "process": "Putrefactio / Coagulatio",
+      "quality": "Rohstoff der Verwandlung, Geduld, Formtreue, Destillation durch Zeit und Grenze",
+      "practice": "Langsamkeit als Schutzraum annehmen, alte Strukturen klären, Ausdauer würdigen"
+    }
+  ],
+  "tria_prima": {
+    "Sulfur": {
+      "name": "Sulfur (Seele · Feuer)",
+      "principle": "Das aktive Prinzip — Leidenschaft, Strahlkraft, Wille, Wesenskern",
+      "planets": ["Sonne (Gold)", "Mars (Eisen)"],
+      "color": "#e4c98e"
+    },
+    "Merkur": {
+      "name": "Mercurius (Geist · Luft/Wasser)",
+      "principle": "Das vermittelnde Prinzip — Bewegung, Bewusstsein, Wandlung, Brücke",
+      "planets": ["Merkur (Quecksilber)", "Mond (Silber)"],
+      "color": "#6fd3c4"
+    },
+    "Sal": {
+      "name": "Sal (Körper · Erde)",
+      "principle": "Das formgebende Prinzip — Kristallisation, Erdung, Substanz, Gefäß",
+      "planets": ["Saturn (Blei)", "Jupiter (Zinn)", "Venus (Kupfer)"],
+      "color": "#8cb8a8"
+    }
+  },
+  "opus_magnum": [
+    {
+      "key": "nigredo",
+      "order": 1,
+      "name": "Nigredo (Die Schwärzung)",
+      "symbol": "Rabe / Saturn-Tiegel",
+      "color": "#6f8db8",
+      "motto": "Loslassen alter Schalen — im Dunkel keimt der echte Rohstoff.",
+      "theme": "Wenn Blei/Sal dominiert oder spannungsvolle Aspekte Transformation fordern: Zeit der tiefen Ehrlichkeit, Häutung und Konzentration auf die Essenz.",
+      "impulse": "Nichts vorschnell übermalen — kläre, was verabschiedet werden will, damit neuer Raum entsteht."
+    },
+    {
+      "key": "albedo",
+      "order": 2,
+      "name": "Albedo (Die Weißung)",
+      "symbol": "Weißer Schwan / Silbermond",
+      "color": "#a8c7d9",
+      "motto": "Klärung des Geistes — waschen, sichten, fein abstimmen.",
+      "theme": "Wenn Merkur/Silber und ruhige Reflexion vorherrschen: Nebel lichtet sich, Erinnerungen und Erkenntnisse ordnen sich in silberner Klarheit.",
+      "impulse": "Verfeinere deine Sprache, pflege Stille und sortiere Impulse vor dem nächsten Schritt."
+    },
+    {
+      "key": "citrinitas",
+      "order": 3,
+      "name": "Citrinitas (Die Gelbung)",
+      "symbol": "Morgenröte / Sonnenaufgang",
+      "color": "#e4c98e",
+      "motto": "Erwachen des inneren Lichts — vom Verstehen zur geistigen Reife.",
+      "theme": "Wenn Sulfur und lichtvolle Würden stark strahlen: Bewusstsein wird schöpferisch, Erkenntnis verwandelt sich in eigene Wärme und Vision.",
+      "impulse": "Zeige deine Erkenntnis sichtbar und teile dein inneres Licht mit Mut und Klarheit."
+    },
+    {
+      "key": "rubedo",
+      "order": 4,
+      "name": "Rubedo (Die Rötung)",
+      "symbol": "Phönix / Stein der Weisen",
+      "color": "#c76852",
+      "motto": "Vereinigung der Gegensätze — Seele, Geist und Körper wirken in einem Werk.",
+      "theme": "Wenn alle drei Prinzipien (Sulfur, Merkur, Sal) ausgewogen zusammenspielen: Verkörperte Reife, in der innere Wahrheit und äußere Form eins sind.",
+      "impulse": "Lebe deine Ganzheit im Alltag — große Meisterschaft zeigt sich in einfacher, präsenter Tat."
+    }
+  ]
+}

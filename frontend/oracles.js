@@ -652,7 +652,7 @@ window.PortalOracles = (() => {
         <strong>Urteil (Gua Ci) &amp; Bild (Xiang)</strong>
         <p style="margin:6px 0 4px;font-size:0.9rem;"><b>Urteil:</b> ${esc(prim.judgment)}</p>
         <p style="margin:0 0 4px;font-size:0.88rem;color:var(--text-secondary);"><b>Bild:</b> ${esc(prim.image)}</p>
-        <p style="margin:0;font-size:0.88rem;color:#e4c98e;"><b>Rat:</b> ${esc(prim.advice)}</p>
+        <p style="margin:0;font-size:0.88rem;color:var(--accent-bright);"><b>Rat:</b> ${esc(prim.advice)}</p>
       </div>`,
     ];
 

@@ -1,0 +1,38 @@
+{
+  "meta": {
+    "system": "Vastu Shastra · Vastu Purusha Mandala (9 Zonen & 5 Panchabhuta-Elemente)",
+    "disclaimer": "Traditionelle indische Raum- und Wohnlehre (Vastu Shastra) — zur harmonischen Gestaltung von Wohn- und Arbeitsräumen."
+  },
+  "directions_3x3": [
+    {"zone": "NW", "label": "Nordwesten (Vayavya)", "element": "Luft", "planet": "Mond", "deity": "Vayu", "color": "#a8c7d9", "ideal_rooms": ["bad", "kinderzimmer", "wohnen", "eingang"], "avoid_rooms": ["altar"], "quality": "Bewegung, Austausch, Reisen, Gäste & Wandel"},
+    {"zone": "N",  "label": "Norden (Uttara)", "element": "Wasser", "planet": "Merkur", "deity": "Kubera", "color": "#5d84a6", "ideal_rooms": ["eingang", "arbeiten", "wohnen", "altar"], "avoid_rooms": ["kueche", "bad"], "quality": "Wohlstand, Karrierefluss, Lernen & geistige Frische"},
+    {"zone": "NO", "label": "Nordosten (Ishanya)", "element": "Wasser / Äther", "planet": "Jupiter", "deity": "Ishana", "color": "#6fd3c4", "ideal_rooms": ["altar", "eingang", "wohnen", "arbeiten"], "avoid_rooms": ["kueche", "bad", "schlafen"], "quality": "Klarheit, Stille, Meditation, Lichteinfall & Segen"},
+    {"zone": "W",  "label": "Westen (Paschima)", "element": "Raum / Wasser", "planet": "Saturn", "deity": "Varuna", "color": "#6f8db8", "ideal_rooms": ["schlafen", "wohnen", "kinderzimmer"], "avoid_rooms": [], "quality": "Ernte, Stabilität, Abendruhe & geistige Sammlung"},
+    {"zone": "C",  "label": "Zentrum (Brahmasthan)", "element": "Äther (Raum)", "planet": "Sonne / Zentrum", "deity": "Brahma", "color": "#e4c98e", "ideal_rooms": ["leer", "wohnen"], "avoid_rooms": ["bad", "kueche", "arbeiten"], "quality": "Herz des Hauses: soll offen, hell und möglichst unbelastet atmen"},
+    {"zone": "O",  "label": "Osten (Purva)", "element": "Feuer / Licht", "planet": "Sonne", "deity": "Indra", "color": "#d9a252", "ideal_rooms": ["eingang", "wohnen", "arbeiten", "altar"], "avoid_rooms": ["bad"], "quality": "Morgenlicht, Vitalität, Gesundheit & Neubeginn"},
+    {"zone": "SW", "label": "Südwesten (Nairutya)", "element": "Erde", "planet": "Rahu / Erde", "deity": "Nirrti", "color": "#9a7c56", "ideal_rooms": ["schlafen", "arbeiten"], "avoid_rooms": ["eingang", "bad", "altar"], "quality": "Erdung, Schutz, Verlässlichkeit & tiefe Regeneration"},
+    {"zone": "S",  "label": "Süden (Dakshina)", "element": "Erde / Feuer", "planet": "Mars", "deity": "Yama", "color": "#c76852", "ideal_rooms": ["schlafen", "kueche", "arbeiten"], "avoid_rooms": ["eingang", "altar"], "quality": "Durchsetzung, Ausdauer, Schutz & ruhige Schwere"},
+    {"zone": "SO", "label": "Südosten (Agneya)", "element": "Feuer (Agni)", "planet": "Venus", "deity": "Agni", "color": "#d96b5c", "ideal_rooms": ["kueche", "arbeiten"], "avoid_rooms": ["schlafen", "altar"], "quality": "Verdauungs- & Schaffensfeuer, Kreativität, Wärme & Transformation"}
+  ],
+  "room_types": {
+    "leer": {"label": "Frei / Flur / Offen", "element": "Äther"},
+    "eingang": {"label": "Haupteingang", "element": "Licht / Fluss"},
+    "wohnen": {"label": "Wohnzimmer", "element": "Luft / Licht"},
+    "kueche": {"label": "Küche / Herd", "element": "Feuer"},
+    "schlafen": {"label": "Haupt-Schlafzimmer", "element": "Erde"},
+    "bad": {"label": "Bad / WC", "element": "Abfluss / Wasser"},
+    "arbeiten": {"label": "Arbeitszimmer / Praxis", "element": "Geist / Struktur"},
+    "kinderzimmer": {"label": "Kinder- / Gästezimmer", "element": "Wachstum / Luft"},
+    "altar": {"label": "Meditation / Altar / Wasserquelle", "element": "Wasser / Äther"}
+  },
+  "remedies": {
+    "kueche_NO": "Wasser-Feuer-Gegensatz im Nordosten: Kühle Farben (Blaugrün/Weiß), kupfer- oder steinfarbene Schale mit frischem Wasser, Herd möglichst nach Südosten drehen.",
+    "bad_NO": "Schwere/Abfluss in der sensibelsten Lichtzone (NO): Helle Beleuchtung, Meersalz-Schale (wöchentlich wechseln), Grünpflanzen und stets geschlossener WC-Deckel + Tür.",
+    "bad_C": "Abfluss im Brahmasthan: Möglichst leicht, weiß-golden halten, Kristall oder Spiegel an der Außentür und viel Ordnung bewahren.",
+    "bad_SW": "Schwächung der Erdungszone (SW): Erdige Farben (Ocker/Sand), schwere Keramik oder Bergkristalle aufstellen, Feuchtigkeit gering halten.",
+    "schlafen_NO": "Sehr wache spirituelle Energie im Schlafbereich: Warme, sanfte Textilien und ruhige Positionierung des Bettes mit Blick Richtung Norden/Osten.",
+    "schlafen_SO": "Feuerzone Agni kann Unruhe im Schlaf erzeugen: Beruhigende Cremetöne, Verzicht auf rote Deko und Elektronik direkt am Bett.",
+    "eingang_S_SW": "Süd-/Südwest-Eingang bündeln: Klare Schwelle, warmes Licht am Eingang und schützendes Symbol/Pflanze links und rechts der Tür.",
+    "heavy_C": "Belastetes Zentrum (Brahmasthan): Schwere Möbel möglichst in den Südwesten schieben, damit Licht und Bewegung frei durch die Mitte fließen."
+  }
+}

@@ -133,7 +133,7 @@ def test_api_stage9b_all_endpoints_and_interpret(monkeypatch):
 
     idx = client.get("/")
     assert idx.status_code == 200
-    assert "59 Module" in idx.text
+    assert "70 Module" in idx.text
     assert 'id="view-tarot_lenormand"' in idx.text
     assert 'id="view-geomancy"' in idx.text
     assert 'id="view-ogham_runes"' in idx.text
