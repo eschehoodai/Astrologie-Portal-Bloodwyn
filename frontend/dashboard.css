@@ -284,6 +284,7 @@ html[data-theme="light"] .celestial-atmosphere {
   background: var(--dash-canvas);
 }
 
+/* Bereich 2 · Sticky Topbar (Translucent White Gallery + Mobile-Safe Layout) */
 .dash-topbar {
   height: var(--dash-topbar-h);
   position: sticky;
@@ -294,11 +295,18 @@ html[data-theme="light"] .celestial-atmosphere {
   justify-content: space-between;
   gap: 0.75rem;
   padding: 0 1.5rem;
-  background: var(--dash-surface);
+  background: rgba(255, 255, 255, 0.90);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--dash-border);
 }
 
+html[data-theme="dark"] .dash-topbar {
+  background: rgba(28, 26, 23, 0.90);
+}
+
 .dash-topbar-left {
+  flex: 1;
   display: flex;
   align-items: center;
   gap: 0.65rem;
@@ -309,6 +317,7 @@ html[data-theme="light"] .celestial-atmosphere {
   display: none;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
   width: 32px;
   height: 32px;
   border-radius: 8px;
@@ -323,6 +332,7 @@ html[data-theme="light"] .celestial-atmosphere {
   align-items: center;
   gap: 0.45rem;
   font-size: 0.84rem;
+  min-width: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -348,13 +358,16 @@ html[data-theme="light"] .celestial-atmosphere {
 .dash-bc-current {
   color: var(--dash-text);
   font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .dash-topbar-right {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.48rem;
   flex-wrap: nowrap;
+  flex-shrink: 0;
 }
 
 .dash-pill {
@@ -436,8 +449,8 @@ html[data-theme="light"] .celestial-atmosphere {
   height: 30px;
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  padding: 0 0.65rem 0 0.35rem;
+  gap: 0.4rem;
+  padding: 0 0.62rem 0 0.3rem;
   border-radius: 999px;
   border: 1px solid var(--dash-border);
   background: var(--dash-surface);
@@ -446,19 +459,32 @@ html[data-theme="light"] .celestial-atmosphere {
   font-size: 0.78rem;
   font-weight: 600;
   cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.dash-profile-btn:hover {
+  background: var(--surface-warm, var(--dash-surface-hover));
+  border-color: var(--border-warm, var(--dash-border-strong));
 }
 
 .dash-profile-avatar {
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  background: var(--dash-dark-pill);
-  color: var(--dash-dark-pill-text);
+  background: var(--surface-warm-subtle, #ebe3d5);
+  color: var(--accent-text, #745418);
+  border: 1px solid var(--border-accent, #c9a45c);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   font-size: 0.66rem;
   font-weight: 700;
+}
+
+html[data-theme="dark"] .dash-profile-avatar {
+  background: rgba(212, 178, 114, 0.18);
+  color: var(--gold-400, #e8cc92);
+  border-color: rgba(212, 178, 114, 0.36);
 }
 
 .dash-profile-menu {
@@ -522,25 +548,42 @@ html[data-theme="light"] .celestial-atmosphere {
   padding: 1.25rem 1.75rem 2.5rem;
 }
 
+/* Bereich 2 · Warm-Beige DSGVO-Banner mit gebürstetem Gold-CTA */
 .dash-banner {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.9rem;
-  padding: 0.65rem 1rem;
+  padding: 0.72rem 1.05rem;
   border-radius: 12px;
-  background: var(--dash-banner-bg);
-  border: 1px solid var(--dash-banner-border);
+  background: var(--surface-warm, #f5efe6);
+  border: 1px solid var(--border-warm, #dfd5c5);
   margin-bottom: 1.35rem;
   font-size: 0.82rem;
+  line-height: 1.45;
   color: var(--dash-text-secondary);
+}
+
+html[data-theme="dark"] .dash-banner {
+  background: var(--dash-banner-bg);
+  border-color: var(--dash-banner-border);
 }
 
 .dash-banner-left {
   display: flex;
   align-items: center;
-  gap: 0.55rem;
+  gap: 0.6rem;
   min-width: 0;
+}
+
+.dash-banner-left > span:first-child {
+  color: var(--accent-text, #745418);
+  font-size: 0.95rem;
+  flex-shrink: 0;
+}
+
+html[data-theme="dark"] .dash-banner-left > span:first-child {
+  color: var(--accent-primary, #d4b272);
 }
 
 .dash-banner-actions {
@@ -553,24 +596,39 @@ html[data-theme="light"] .celestial-atmosphere {
 .dash-banner-link {
   background: none;
   border: none;
+  border-radius: 8px;
   color: var(--dash-text);
   font-family: inherit;
   font-size: 0.8rem;
   font-weight: 600;
   cursor: pointer;
-  padding: 0.25rem 0.4rem;
+  padding: 0.35rem 0.6rem;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.dash-banner-link:hover {
+  background: var(--surface-warm-subtle, #ebe3d5);
+}
+
+html[data-theme="dark"] .dash-banner-link:hover {
+  background: var(--dash-surface-hover);
 }
 
 .dash-banner-cta {
   border: none;
-  border-radius: 8px;
+  border-radius: 9px;
   background: var(--dash-accent);
   color: var(--text-on-accent);
   font-family: inherit;
   font-size: 0.78rem;
   font-weight: 600;
-  padding: 0.38rem 0.8rem;
+  padding: 0.42rem 0.9rem;
   cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.dash-banner-cta:hover {
+  background: var(--dash-accent-hover);
 }
 
 html[data-theme="dark"] .dash-banner-cta {
@@ -1795,7 +1853,16 @@ html[data-theme="light"] #dash-view-workspace .house-axis-row {
     padding: 1rem;
   }
   .dash-topbar {
-    padding: 0 0.9rem;
+    padding: 0 0.85rem;
+    gap: 0.5rem;
+  }
+  .dash-banner {
+    flex-wrap: wrap;
+    padding: 0.75rem 0.9rem;
+  }
+  .dash-banner-actions {
+    width: 100%;
+    justify-content: flex-end;
   }
   .dash-kpi-grid,
   .dash-pillars-grid,
@@ -1803,5 +1870,30 @@ html[data-theme="light"] #dash-view-workspace .house-axis-row {
   .dash-diag-grid,
   .dash-quick-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 760px) {
+  #dash-top-focus,
+  #dash-top-zoom {
+    display: none;
+  }
+  #dash-status-text {
+    display: none;
+  }
+  #dash-status-pill {
+    padding: 0;
+    width: 30px;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .dash-bc-root,
+  .dash-bc-sep {
+    display: none;
+  }
+  .dash-topbar-right {
+    gap: 0.35rem;
   }
 }
