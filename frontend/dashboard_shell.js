@@ -282,17 +282,32 @@ window.HimmelsarchivShell = (() => {
 
       <div class="dash-kpi-grid">
         <div class="dash-kpi-card">
-          <div class="dash-kpi-label">Aktiver Klient</div>
+          <div class="dash-kpi-head">
+            <div class="dash-kpi-label">Aktiver Klient</div>
+            <span class="dash-kpi-icon" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            </span>
+          </div>
           <div class="dash-kpi-value">${esc(birth.name)}</div>
           <div class="dash-kpi-sub">${esc(birth.dateStr)}${birth.timeStr ? " · " + esc(birth.timeStr) : ""} · ${esc(birth.loc)}</div>
         </div>
         <div class="dash-kpi-card">
-          <div class="dash-kpi-label">Berechnete Module</div>
+          <div class="dash-kpi-head">
+            <div class="dash-kpi-label">Berechnete Module</div>
+            <span class="dash-kpi-icon" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/></svg>
+            </span>
+          </div>
           <div class="dash-kpi-value">${calcCount} / ${mods.length || 70}</div>
           <div class="dash-kpi-sub">${clients.length} gespeicherte Klienten-Akte(n) lokal</div>
         </div>
         <div class="dash-kpi-card">
-          <div class="dash-kpi-label">Ephemeriden &amp; Praxis</div>
+          <div class="dash-kpi-head">
+            <div class="dash-kpi-label">Ephemeriden &amp; Praxis</div>
+            <span class="dash-kpi-icon" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            </span>
+          </div>
           <div class="dash-kpi-value">${epheReady ? "Swiss Ephemeris aktiv" : "Ephemeriden prüfen"}</div>
           <div class="dash-kpi-sub">Standard-Häuser: ${esc(houseLabels[houseSys] || houseSys)}</div>
         </div>
