@@ -26,11 +26,13 @@ html[data-theme="light"] .celestial-atmosphere {
   z-index: 1;
 }
 
+/* Bereich 1 · Dunkle Kontrast-Sidebar (Stitch Variante 2 · Obsidian & Champagner-Gold) */
 .dash-sidebar {
   width: var(--dash-sidebar-w);
   flex-shrink: 0;
-  background: var(--dash-sidebar-bg);
-  border-right: 1px solid var(--dash-border);
+  background: var(--sidebar-bg, var(--dash-sidebar-bg));
+  border-right: 1px solid var(--sidebar-border, var(--dash-border));
+  color: var(--sidebar-text, #f4f0e8);
   display: flex;
   flex-direction: column;
   position: sticky;
@@ -48,29 +50,31 @@ html[data-theme="light"] .celestial-atmosphere {
 .dash-sidebar-brand {
   display: flex;
   align-items: center;
-  gap: 0.7rem;
+  gap: 0.75rem;
   width: 100%;
-  padding: 0.95rem 1rem 0.75rem;
+  padding: 1rem 1.05rem 0.9rem;
   background: transparent;
   border: none;
+  border-bottom: 1px solid var(--sidebar-divider, rgba(212, 178, 114, 0.15));
   text-align: left;
   cursor: pointer;
   user-select: none;
   text-decoration: none;
-  color: var(--dash-text);
+  color: var(--sidebar-text, #f4f0e8);
 }
 
 .dash-brand-badge {
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
   border-radius: 9px;
-  background: var(--stone-850);
-  color: var(--gold-400);
-  border: 1px solid rgba(212, 178, 114, 0.36);
+  background: #22201d;
+  color: var(--sidebar-gold, #d4b272);
+  border: 1px solid rgba(212, 178, 114, 0.42);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  box-shadow: inset 0 1px 0 rgba(232, 204, 146, 0.14);
 }
 
 .dash-brand-badge svg {
@@ -79,48 +83,66 @@ html[data-theme="light"] .celestial-atmosphere {
 }
 
 .dash-brand-title {
-  font-size: 0.96rem;
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  font-family: var(--display);
+  font-size: 0.92rem;
+  font-weight: 600;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
   white-space: nowrap;
-  color: var(--dash-text);
+  color: var(--sidebar-text, #f4f0e8);
 }
 
 .dash-sidebar-scroll {
   flex: 1;
   overflow-y: auto;
   overflow-x: hidden;
-  padding: 0.25rem 0.75rem 0.75rem;
+  padding: 0.85rem 0.75rem 0.9rem;
   display: flex;
   flex-direction: column;
-  gap: 0.85rem;
+  gap: 0.95rem;
+}
+
+.dash-sidebar-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+
+.dash-sidebar-scroll::-webkit-scrollbar-thumb {
+  background: rgba(212, 178, 114, 0.22);
+  border-radius: 999px;
+}
+
+.dash-nav-group + .dash-nav-group {
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--sidebar-divider, rgba(212, 178, 114, 0.15));
 }
 
 .dash-nav-group-label {
-  font-size: 0.69rem;
+  font-size: 0.66rem;
   font-weight: 600;
-  letter-spacing: 0.04em;
-  color: var(--dash-text-faint);
-  padding: 0.35rem 0.6rem 0.25rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--sidebar-text-muted, #9c9486);
+  padding: 0.2rem 0.65rem 0.4rem;
   white-space: nowrap;
 }
 
 .dash-nav-list {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 3px;
 }
 
 .dash-nav-item {
+  position: relative;
   width: 100%;
   display: flex;
   align-items: center;
-  gap: 0.65rem;
-  padding: 0.48rem 0.65rem;
+  gap: 0.68rem;
+  padding: 0.52rem 0.72rem;
   border-radius: 10px;
   border: 1px solid transparent;
   background: transparent;
-  color: var(--dash-text-secondary);
+  color: var(--sidebar-text-secondary, #cfc8bc);
   font-family: inherit;
   font-size: 0.84rem;
   font-weight: 500;
@@ -131,16 +153,27 @@ html[data-theme="light"] .celestial-atmosphere {
 }
 
 .dash-nav-item:hover {
-  background: var(--dash-surface-hover);
-  color: var(--dash-text);
+  background: var(--sidebar-hover-bg, rgba(244, 240, 232, 0.06));
+  color: var(--sidebar-text, #f4f0e8);
 }
 
 .dash-nav-item.active {
-  background: var(--dash-surface);
-  color: var(--dash-text);
-  border-color: var(--dash-border);
+  background: var(--sidebar-active-bg, rgba(212, 178, 114, 0.16));
+  color: var(--sidebar-text, #f4f0e8);
+  border-color: var(--sidebar-active-border, rgba(212, 178, 114, 0.28));
   font-weight: 600;
-  box-shadow: var(--dash-shadow-card);
+  box-shadow: none;
+}
+
+.dash-nav-item.active::before {
+  content: "";
+  position: absolute;
+  left: -1px;
+  top: 7px;
+  bottom: 7px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--sidebar-gold, #d4b272);
 }
 
 .dash-nav-icon {
@@ -150,11 +183,15 @@ html[data-theme="light"] .celestial-atmosphere {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  color: var(--dash-text-muted);
+  color: var(--sidebar-gold, #d4b272);
+  opacity: 0.78;
+  transition: opacity 0.15s ease, color 0.15s ease;
 }
 
+.dash-nav-item:hover .dash-nav-icon,
 .dash-nav-item.active .dash-nav-icon {
-  color: var(--dash-text);
+  color: var(--sidebar-gold-bright, #e8cc92);
+  opacity: 1;
 }
 
 .dash-nav-label {
@@ -163,26 +200,35 @@ html[data-theme="light"] .celestial-atmosphere {
   text-overflow: ellipsis;
 }
 
+/* Basis-Badge (auch für Tabellen/Katalog-Badges außerhalb der Sidebar) */
 .dash-nav-badge {
   font-size: 0.68rem;
   font-weight: 700;
-  padding: 0.08rem 0.44rem;
+  padding: 0.08rem 0.46rem;
   border-radius: 999px;
   background: var(--dash-surface-subtle);
   color: var(--dash-text-muted);
   border: 1px solid var(--dash-border);
   font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
 }
 
-.dash-nav-item.active .dash-nav-badge {
-  background: var(--dash-accent-soft);
-  color: var(--dash-accent);
-  border-color: transparent;
+/* Dunkle Bronze-Zähler ausschließlich innerhalb der Obsidian-Sidebar */
+.dash-sidebar .dash-nav-badge {
+  background: var(--sidebar-badge-bg, #25221d);
+  color: var(--sidebar-badge-text, #cfc8bc);
+  border-color: var(--sidebar-badge-border, rgba(212, 178, 114, 0.18));
+}
+
+.dash-sidebar .dash-nav-item.active .dash-nav-badge {
+  background: rgba(212, 178, 114, 0.22);
+  color: var(--sidebar-gold-bright, #e8cc92);
+  border-color: rgba(212, 178, 114, 0.36);
 }
 
 .dash-sidebar-footer {
-  border-top: 1px solid var(--dash-border);
-  padding: 0.5rem 0.75rem;
+  border-top: 1px solid var(--sidebar-divider, rgba(212, 178, 114, 0.15));
+  padding: 0.55rem 0.75rem;
 }
 
 .dash-collapse-btn {
@@ -191,20 +237,21 @@ html[data-theme="light"] .celestial-atmosphere {
   align-items: center;
   justify-content: center;
   gap: 0.35rem;
-  padding: 0.38rem 0.5rem;
+  padding: 0.42rem 0.5rem;
   border: none;
   background: transparent;
-  color: var(--dash-text-muted);
+  color: var(--sidebar-text-muted, #9c9486);
   font-family: inherit;
   font-size: 0.76rem;
   font-weight: 500;
   border-radius: 8px;
   cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
 }
 
 .dash-collapse-btn:hover {
-  background: var(--dash-surface-hover);
-  color: var(--dash-text);
+  background: var(--sidebar-hover-bg, rgba(244, 240, 232, 0.06));
+  color: var(--sidebar-text, #f4f0e8);
 }
 
 /* Collapsed Sidebar State */

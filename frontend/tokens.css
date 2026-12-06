@@ -79,7 +79,7 @@
   --fire-dark:     #d97a62;
 
   /* Layout-Konstanten */
-  --dash-sidebar-w: 252px;
+  --dash-sidebar-w: 256px;
   --dash-sidebar-collapsed-w: 68px;
   --dash-topbar-h: 56px;
 
@@ -153,50 +153,73 @@
 }
 
 /* ============================================================================
- * TIER 2 & TIER 3 · WARM LIGHT MODE ("Pergament & Bronze-Gold" — Standard)
- * 60% Alabaster/Pergament · 30% Warme Tinte & Stein · 10% Brüniertes Bronze-Gold
+ * TIER 2 & TIER 3 · GALLERY LIGHT MODE ("Weiß-Grau, Warm-Beige, Gold & Obsidian")
+ * 60% Weiß-Grau · 20% Warmes Beige/Sand · 10% Dunkle Anker · 10% Gebürstetes Gold
  * ============================================================================ */
 :root,
 html[data-theme="light"] {
   color-scheme: light;
 
-  /* --- Tier 2: Semantische Flächen (60%) --- */
-  --surface-canvas:   var(--stone-100);
-  --surface-sidebar:  var(--stone-150);
-  --surface-card:     var(--stone-50);
-  --surface-elevated: var(--stone-50);
-  --surface-subtle:   var(--stone-200);
-  --surface-hover:    var(--stone-250);
-  --surface-inset:    var(--stone-150);
-  --surface-banner:   var(--gold-100);
+  /* --- Tier 2: Semantische Flächen (60% Weiß-Grau + 20% Warm-Beige) --- */
+  --surface-canvas:        #f4f4f5;
+  --surface-sidebar:       #181716;
+  --surface-card:          #ffffff;
+  --surface-elevated:      #ffffff;
+  --surface-warm:          #f5efe6;
+  --surface-warm-subtle:   #ebe3d5;
+  --surface-subtle:        #f5efe6;
+  --surface-hover:         #ebe3d5;
+  --surface-inset:         #f4f4f5;
+  --surface-banner:        #f7efe0;
+  --surface-anchor:        #181716;
+  --surface-anchor-elev:   #23211e;
 
   /* --- Tier 2: Semantische Rahmen --- */
-  --border-subtle:  #ece5d8;
-  --border-default: var(--stone-300);
-  --border-strong:  var(--stone-400);
-  --border-banner:  var(--gold-300);
-  --border-accent:  var(--gold-300);
+  --border-subtle:  #ececee;
+  --border-default: #e4e4e7;
+  --border-warm:    #dfd5c5;
+  --border-strong:  #d4d4d8;
+  --border-banner:  #dfc99b;
+  --border-accent:  #c9a45c;
 
-  /* --- Tier 2: Semantische Typografie (30%, alle ≥ 4.9:1 AA) --- */
-  --text-primary:   var(--ink-950);      /* 16.72:1 auf Card */
-  --text-secondary: var(--stone-700);    /* 10.30:1 auf Card */
-  --text-muted:     var(--stone-600);    /*  5.92:1 auf Card */
-  --text-faint:     var(--stone-550);    /*  4.94:1 auf Card */
-  --text-on-accent: var(--stone-50);     /*  5.46:1 auf Bronze-Gold */
+  /* --- Tier 2: Semantische Typografie (alle ≥ 4.8:1 AA auf #FFFFFF) --- */
+  --text-primary:   #181716;   /* 17.6:1 auf Card */
+  --text-secondary: #44423e;   /*  9.8:1 auf Card */
+  --text-muted:     #66625b;   /*  6.0:1 auf Card */
+  --text-faint:     #6f6a62;   /*  5.2:1 auf Card */
+  --text-on-accent: #ffffff;   /*  4.8:1 auf #8F6B24 */
+  --text-on-dark:   #f6f4ef;   /* 16.2:1 auf #181716 */
 
-  /* --- Tier 2: Reiner Bronze-Gold-Akzent (10%, AA-geprüft) --- */
-  --accent-primary:   var(--gold-700);   /* #855F1F · 5.46:1 auf Card, 4.82:1 auf Soft */
-  --accent-hover:     var(--gold-800);   /* #6D4D16 · 7.54:1 auf Card */
-  --accent-text:      var(--gold-800);   /* #6D4D16 · maximal lesbarer Akzent-Text */
-  --accent-soft:      var(--gold-100);   /* #F5ECD9 */
-  --accent-soft-hover:var(--gold-200);   /* #EBDAB6 */
-  --accent-ring:      rgba(133, 95, 31, 0.22);
-  --accent-hairline:  rgba(133, 95, 31, 0.26);
+  /* --- Tier 2: Gebürstetes Champagner- & Antik-Gold (10%, AA-geprüft) --- */
+  --accent-primary:   #8f6b24;   /* 4.84:1 auf Weiß */
+  --accent-hover:     #745418;   /* 6.95:1 auf Weiß */
+  --accent-text:      #745418;   /* maximal lesbarer Akzent-Text */
+  --accent-gold:      #c9a45c;   /* Hairlines, Icons & Highlights auf Dunkel */
+  --accent-soft:      #f7efe0;
+  --accent-soft-hover:#efe2c8;
+  --accent-ring:      rgba(201, 164, 92, 0.28);
+  --accent-hairline:  rgba(201, 164, 92, 0.30);
 
-  /* --- Tier 2: Kontrast-CTA-Pill (Warm Espresso) --- */
-  --pill-dark-bg:   #231e18;
-  --pill-dark-hover:#342c23;
-  --pill-dark-text: var(--stone-50);
+  /* --- Tier 2: Dunkle Kontrast-Sidebar (Stitch Variante 2 · Obsidian & Gold) --- */
+  --sidebar-bg:             #181716;
+  --sidebar-border:         rgba(212, 178, 114, 0.18);
+  --sidebar-divider:        rgba(212, 178, 114, 0.15);
+  --sidebar-text:           #f4f0e8;
+  --sidebar-text-secondary: #cfc8bc;
+  --sidebar-text-muted:     #9c9486;
+  --sidebar-hover-bg:       rgba(244, 240, 232, 0.06);
+  --sidebar-active-bg:      rgba(212, 178, 114, 0.16);
+  --sidebar-active-border:  rgba(212, 178, 114, 0.28);
+  --sidebar-gold:           #d4b272;
+  --sidebar-gold-bright:    #e8cc92;
+  --sidebar-badge-bg:       #25221d;
+  --sidebar-badge-border:   rgba(212, 178, 114, 0.18);
+  --sidebar-badge-text:     #cfc8bc;
+
+  /* --- Tier 2: Kontrast-CTA-Pill (Deep Charcoal) --- */
+  --pill-dark-bg:   #181716;
+  --pill-dark-hover:#292623;
+  --pill-dark-text: #f6f4ef;
 
   /* --- Tier 2: Semantischer Status & Elemente --- */
   --status-success:      var(--sage-light);
@@ -213,18 +236,18 @@ html[data-theme="light"] {
 
   --el-fire:   var(--fire-light);
   --el-earth:  var(--sage-light);
-  --el-air:    var(--gold-700);
+  --el-air:    var(--accent-primary);
   --el-water:  var(--water-light);
   --el-aether: var(--aether-light);
 
-  /* --- Tier 2: Warme Umbra-Schatten --- */
-  --shadow-card: 0 1px 2px rgba(36, 28, 18, 0.05), 0 1px 3px rgba(36, 28, 18, 0.03);
-  --shadow-elev: 0 6px 18px rgba(36, 28, 18, 0.08);
-  --shadow-pop:  0 14px 36px rgba(36, 28, 18, 0.14);
+  /* --- Tier 2: Dezente Galerie-Schatten --- */
+  --shadow-card: 0 1px 2px rgba(24, 23, 22, 0.04), 0 4px 12px rgba(24, 23, 22, 0.03);
+  --shadow-elev: 0 6px 18px rgba(24, 23, 22, 0.07);
+  --shadow-pop:  0 14px 36px rgba(24, 23, 22, 0.13);
 
   /* --- Tier 3: Dashboard-Shell Aliases (--dash-*) --- */
   --dash-canvas:         var(--surface-canvas);
-  --dash-sidebar-bg:     var(--surface-sidebar);
+  --dash-sidebar-bg:     var(--sidebar-bg);
   --dash-surface:        var(--surface-card);
   --dash-surface-subtle: var(--surface-subtle);
   --dash-surface-hover:  var(--surface-hover);
@@ -258,7 +281,7 @@ html[data-theme="light"] {
   --bg-card:       var(--surface-card);
   --bg-inset:      var(--surface-inset);
   --border:        var(--border-default);
-  --border-strong: var(--stone-400);
+  --border-strong: #d4d4d8;
   --border-soft:   var(--border-subtle);
   --line-soft:     var(--border-subtle);
   --text:          var(--text-primary);
@@ -283,7 +306,21 @@ html[data-theme="dark"] {
 
   /* --- Tier 2: Semantische Flächen (60%) --- */
   --surface-canvas:   var(--stone-950);  /* #0E0C0A */
-  --surface-sidebar:  var(--stone-925);  /* #14110E */
+  --surface-sidebar:  #161412;
+  --sidebar-bg:       #161412;
+  --sidebar-border:   rgba(212, 178, 114, 0.16);
+  --sidebar-divider:  rgba(212, 178, 114, 0.14);
+  --sidebar-text:     #f4f0e8;
+  --sidebar-text-secondary: #cfc8bc;
+  --sidebar-text-muted:     #9c9486;
+  --sidebar-hover-bg:       rgba(244, 240, 232, 0.06);
+  --sidebar-active-bg:      rgba(212, 178, 114, 0.16);
+  --sidebar-active-border:  rgba(212, 178, 114, 0.28);
+  --sidebar-gold:           #d4b272;
+  --sidebar-gold-bright:    #e8cc92;
+  --sidebar-badge-bg:       #24201b;
+  --sidebar-badge-border:   rgba(212, 178, 114, 0.18);
+  --sidebar-badge-text:     #cfc8bc;
   --surface-card:     var(--stone-900);  /* #1A1713 */
   --surface-elevated: var(--stone-900);  /* #1A1713 */
   --surface-subtle:   var(--stone-850);  /* #221E18 */
