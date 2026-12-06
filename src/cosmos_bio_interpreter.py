@@ -120,7 +120,7 @@ def generate_biorhythm_chrono_interpretation(data: dict[str, Any]) -> dict[str, 
         "Gliedere in 3 ### Abschnitte: 1. Chronobiologische Tagesarchitektur, 2. Aktuelle Biorhythmus-Impulse, 3. Konkrete Empfehlung für Alltag & Gespräch."
     )
     return _call_near_ai(
-        system_prompt="Du bist Chronobiologie- und Rhythmus-Berater. Klare Unterscheidung von Evidenz und symbolischer Reflexion, Du-Form, Deutsch.",
+        system_prompt="Du bist Chronobiologie- und Rhythmus-Fachassistent für Berater:innen. Klare Unterscheidung von Evidenz und symbolischer Reflexion auf sachlicher Meta-Ebene, Deutsch.",
         user_prompt=prompt,
         fallback_text=fallback,
     )

@@ -3,18 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f7f3ec" id="meta-theme-color" />
   <title>Himmelsarchiv · 70 Module · 6 Arbeitsbereiche · Berater-Dashboard</title>
   <script>
     (function () {
       try {
-        document.documentElement.dataset.theme = localStorage.getItem("ha_theme") === "dark" ? "dark" : "light";
+        var t = localStorage.getItem("ha_theme") === "dark" ? "dark" : "light";
+        document.documentElement.dataset.theme = t;
+        var m = document.getElementById("meta-theme-color");
+        if (m) m.setAttribute("content", t === "dark" ? "#0e0c0a" : "#f7f3ec");
       } catch (e) {}
     })();
   </script>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%2308080a' stroke='%23c9a86a' stroke-width='2'/%3E%3Ccircle cx='32' cy='32' r='16' fill='none' stroke='%23c9a86a' stroke-width='1.5'/%3E%3Ccircle cx='32' cy='32' r='4' fill='%23e4c98e'/%3E%3Cpath d='M32 6v10M32 48v10M6 32h10M48 32h10' stroke='%23c9a86a' stroke-width='1.5'/%3E%3C/svg%3E" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%230e0c0a' stroke='%23d4b272' stroke-width='2'/%3E%3Ccircle cx='32' cy='32' r='16' fill='none' stroke='%23d4b272' stroke-width='1.5'/%3E%3Ccircle cx='32' cy='32' r='4' fill='%23e8cc92'/%3E%3Cpath d='M32 6v10M32 48v10M6 32h10M48 32h10' stroke='%23d4b272' stroke-width='1.5'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="/static/assets/fonts/fonts.css" />
-  <link rel="stylesheet" href="/static/style.css?v=17" />
-  <link rel="stylesheet" href="/static/dashboard.css?v=17" />
+  <link rel="stylesheet" href="/static/tokens.css?v=19" />
+  <link rel="stylesheet" href="/static/style.css?v=19" />
+  <link rel="stylesheet" href="/static/dashboard.css?v=19" />
 </head>
 <body>
   <div class="celestial-atmosphere" aria-hidden="true"></div>
@@ -251,7 +256,7 @@
             <span id="form-module-hint" class="muted">Trage Datum, Uhrzeit und Ort ein, um dein persönliches Horoskop zu berechnen.</span>
           </div>
           <div class="form-top-actions">
-            <div id="practitioner-bar" class="practitioner-bar" title="Globales Standard-Haussystem für Westlich &amp; Profi-Werkstatt (lokal gespeichert)">
+            <div id="practitioner-bar" class="practitioner-bar" title="Globale Berater-Einstellungen (Haussystem, Text-Perspektive &amp; optionaler Sitzungs-Fokus)">
               <label for="practitioner-house-select">Berater-Häuser:</label>
               <select id="practitioner-house-select" class="compact-input">
                 <option value="P">Placidus (P)</option>
@@ -260,6 +265,19 @@
                 <option value="B">Alcabitius (B)</option>
                 <option value="R">Regiomontanus (R)</option>
               </select>
+              <label for="practitioner-perspective-select">Text-Modus:</label>
+              <select id="practitioner-perspective-select" class="compact-input" title="Standard: Berater-Briefing (Meta-Ebene, System &amp; Gesprächsfragen). Optional: Klienten-Handout.">
+                <option value="counselor" selected>Berater-Briefing</option>
+                <option value="client_handout">Klienten-Handout</option>
+              </select>
+              <input
+                id="practitioner-session-focus"
+                type="text"
+                class="compact-input session-focus-input"
+                maxlength="240"
+                placeholder="Sitzungs-Fokus (optional, z. B. Erstgespräch, Beruf)"
+                title="Optionales Anliegen / Fokusfrage zur gezielten Ausrichtung von Hypothesen &amp; Gesprächsfragen"
+              />
             </div>
             <button type="button" id="form-collapse-btn" class="btn-secondary btn-sm hidden">Einklappen</button>
           </div>
@@ -1345,7 +1363,7 @@
       <div class="panel summary-hero-panel western-summary-panel">
         <div class="panel-header western-summary-head">
           <div>
-            <h2 id="chart-heading">Deine Horoskop-Zusammenfassung</h2>
+            <h2 id="chart-heading">Radix-Übersicht &amp; Systemfaktoren</h2>
             <p id="chart-subheading" class="muted"></p>
           </div>
           <div class="western-head-actions">
@@ -1378,7 +1396,7 @@
         <div class="panel radix-panel western-radix-card">
           <div class="panel-header">
             <div>
-              <h2>Dein Horoskop-Rad (Radix)</h2>
+              <h2>Radix-Grafik (Horoskop-Rad)</h2>
               <p class="muted">Hover für Details · Klick auf einen Planeten isoliert seine Aspekte.</p>
             </div>
           </div>
@@ -1526,18 +1544,33 @@
         </aside>
       </div>
 
-      <!-- ZONE 3: AUSFÜHRLICHE PSYCHOLOGISCHE AUSWERTUNG -->
+      <!-- ZONE 3: BERATER-BRIEFING & SYSTEM-SYNTHESE -->
       <article class="panel ai-panel western-editorial-panel" aria-labelledby="ai-title">
-        <div class="panel-header">
+        <div class="panel-header ai-panel-header-wrap">
           <div>
-            <h2 id="ai-title">Ausführliche Psychologische Auswertung</h2>
-            <p id="ai-meta" class="muted">Individuelle Gesamtsynthese aller Planeten, Häuser, Aspekte und Übergänge</p>
+            <h2 id="ai-title">Berater-Briefing &amp; System-Synthese</h2>
+            <p id="ai-meta" class="muted">System-Einordnung, Polaritäten, Deutungshypothesen &amp; gebündelte Gesprächsfragen auf Basis exakter Ephemeriden</p>
           </div>
-          <button id="reinterpret-btn" type="button" class="btn-secondary">Neu auswerten</button>
+          <div class="ai-header-controls">
+            <select id="western-perspective-select" class="compact-input" aria-label="Text-Perspektive wählen" title="Zwischen Berater-Briefing und Klienten-Handout wechseln">
+              <option value="counselor" selected>Berater-Briefing</option>
+              <option value="client_handout">Klienten-Handout</option>
+            </select>
+            <input
+              id="western-session-focus"
+              type="text"
+              class="compact-input session-focus-input"
+              maxlength="240"
+              aria-label="Sitzungs-Fokus optional"
+              placeholder="Sitzungs-Fokus (optional)"
+              title="Optionales Anliegen / Fokusfrage für gezielte Gesprächsfragen"
+            />
+            <button id="reinterpret-btn" type="button" class="btn-secondary">Neu auswerten</button>
+          </div>
         </div>
         <div id="ai-loading" class="ai-loading hidden">
           <span class="spinner-inline"></span>
-          <span>Deine persönliche Himmelsauswertung ist in Bearbeitung…</span>
+          <span>Erstelle Berater-Briefing &amp; Gesprächsfragen…</span>
         </div>
         <div id="ai-notice" class="ai-notice hidden"></div>
         <div id="ai-content" class="ai-content"></div>
@@ -5542,6 +5575,17 @@
                 <span>Kontakt / Website</span>
                 <input id="ds-practice-contact" type="text" class="ds-input" placeholder="z. B. beratung@praxis.de" />
               </label>
+              <label class="ds-field">
+                <span>Text-Perspektive im PDF</span>
+                <select id="ds-perspective-select" class="ds-input">
+                  <option value="client_handout" selected>Klienten-Handout (ohne Vorhersagen)</option>
+                  <option value="counselor">Internes Berater-Briefing</option>
+                </select>
+              </label>
+              <div class="ds-field" style="justify-content:flex-end;">
+                <span>Texte abgleichen</span>
+                <button type="button" id="ds-refresh-perspective-btn" class="ds-btn-ghost">Kapitel-Texte in Perspektive laden</button>
+              </div>
             </div>
 
             <div class="ds-theme-row">
@@ -5611,14 +5655,14 @@
     </div>
   </footer>
 
-  <script src="/static/icons.js?v=13"></script>
-  <script src="/static/modules.js?v=13"></script>
-  <script src="/static/oracles.js?v=13"></script>
-  <script src="/static/holistic.js?v=13"></script>
-  <script src="/static/cosmos_bio.js?v=13"></script>
-  <script src="/static/client_desk.js?v=13"></script>
-  <script src="/static/dossier_studio.js?v=17"></script>
-  <script src="/static/app.js?v=16"></script>
-  <script src="/static/dashboard_shell.js?v=16"></script>
+  <script src="/static/icons.js?v=18"></script>
+  <script src="/static/modules.js?v=18"></script>
+  <script src="/static/oracles.js?v=18"></script>
+  <script src="/static/holistic.js?v=18"></script>
+  <script src="/static/cosmos_bio.js?v=18"></script>
+  <script src="/static/client_desk.js?v=18"></script>
+  <script src="/static/dossier_studio.js?v=18"></script>
+  <script src="/static/app.js?v=18"></script>
+  <script src="/static/dashboard_shell.js?v=18"></script>
 </body>
 </html>

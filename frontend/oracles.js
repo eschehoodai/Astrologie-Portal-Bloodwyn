@@ -14,16 +14,16 @@ window.PortalOracles = (() => {
   }
 
   function ratingColor(rating) {
-    if (rating === "Hervorragend" || rating === "sehr günstig") return "#6e9678";
-    if (rating === "Günstig" || rating === "günstig") return "#c9a86a";
-    if (rating === "Vorsicht" || rating === "ungünstig" || rating === "herausfordernd") return "#c76852";
-    return "#9e9890";
+    if (rating === "Hervorragend" || rating === "sehr günstig") return "#79a885";
+    if (rating === "Günstig" || rating === "günstig") return "#d4b272";
+    if (rating === "Vorsicht" || rating === "ungünstig" || rating === "herausfordernd") return "#d97a62";
+    return "#8e8374";
   }
 
   function doorColor(ausp) {
-    if (ausp === "sehr günstig" || ausp === "günstig") return "#6e9678";
-    if (ausp === "ungünstig" || ausp === "herausfordernd") return "#c76852";
-    return "#c9a86a";
+    if (ausp === "sehr günstig" || ausp === "günstig") return "#79a885";
+    if (ausp === "ungünstig" || ausp === "herausfordernd") return "#d97a62";
+    return "#d4b272";
   }
 
   /* --------------------------------------------------------------------------
@@ -58,7 +58,7 @@ window.PortalOracles = (() => {
     document.getElementById("qm-hero-grid").innerHTML = `
       <div class="big-three-card">
         <span class="big-label">Stärkste Ausrichtung (${esc(qm.topic_label)})</span>
-        <strong class="big-value" style="color:#6e9678;">${esc(top.direction_de)} (${esc(top.direction)})</strong>
+        <strong class="big-value" style="color:var(--status-success);">${esc(top.direction_de)} (${esc(top.direction)})</strong>
         <span class="big-sub">Palast ${top.palace} · ${esc(top.door)} · ${esc(top.deity)}</span>
       </div>
       <div class="big-three-card">
@@ -89,9 +89,9 @@ window.PortalOracles = (() => {
       const padY = 36;
 
       let out = `
-        <rect x="0" y="0" width="660" height="590" rx="14" fill="#0d0c10"/>
-        <text x="330" y="22" text-anchor="middle" fill="#c9a86a" font-size="11.5" letter-spacing="2.2" font-family="Cinzel, serif">SÜDEN (OBEN) · LO SHU 9 PALÄSTE</text>
-        <text x="330" y="576" text-anchor="middle" fill="#9e9890" font-size="10.5" letter-spacing="1.8" font-family="Cinzel, serif">NORDEN (UNTEN) · OSTEN LINKS · WESTEN RECHTS</text>
+        <rect x="0" y="0" width="660" height="590" rx="14" fill="#14110e"/>
+        <text x="330" y="22" text-anchor="middle" fill="#d4b272" font-size="11.5" letter-spacing="2.2" font-family="Cinzel, serif">SÜDEN (OBEN) · LO SHU 9 PALÄSTE</text>
+        <text x="330" y="576" text-anchor="middle" fill="#8e8374" font-size="10.5" letter-spacing="1.8" font-family="Cinzel, serif">NORDEN (UNTEN) · OSTEN LINKS · WESTEN RECHTS</text>
       `;
 
       for (let r = 0; r < 3; r++) {
@@ -102,21 +102,21 @@ window.PortalOracles = (() => {
           const y = padY + r * cellH;
           const isCenter = pNum === 5;
           const isTop = pNum === topPalace;
-          const borderCol = isTop ? "#6e9678" : p.is_zhi_fu_palace ? "#e4c98e" : "rgba(201,168,106,0.34)";
+          const borderCol = isTop ? "#79a885" : p.is_zhi_fu_palace ? "#e8cc92" : "rgba(212, 178, 114,0.34)";
           const bgFill = isCenter
-            ? "#17151c"
+            ? "#221e18"
             : isTop
-            ? "rgba(110,150,120,0.12)"
-            : "#131217";
+            ? "rgba(121, 168, 133,0.12)"
+            : "#1a1713";
 
           out += `<rect x="${x + 4}" y="${y + 4}" width="${cellW - 8}" height="${cellH - 8}" rx="9" fill="${bgFill}" stroke="${borderCol}" stroke-width="${isTop ? 2 : 1.1}"/>`;
 
           if (isCenter) {
             out += `
-              <text x="${x + cellW / 2}" y="${y + 38}" text-anchor="middle" fill="#c9a86a" font-size="11" font-family="Cinzel, serif">ZENTRUM · PALAST 5</text>
-              <text x="${x + cellW / 2}" y="${y + 74}" text-anchor="middle" fill="#f2ece1" font-size="24" font-family="Cormorant Garamond, serif">中 · ${esc(p.di_pan.chinese)}</text>
+              <text x="${x + cellW / 2}" y="${y + 38}" text-anchor="middle" fill="#d4b272" font-size="11" font-family="Cinzel, serif">ZENTRUM · PALAST 5</text>
+              <text x="${x + cellW / 2}" y="${y + 74}" text-anchor="middle" fill="#f4efe6" font-size="24" font-family="Cormorant Garamond, serif">中 · ${esc(p.di_pan.chinese)}</text>
               <text x="${x + cellW / 2}" y="${y + 100}" text-anchor="middle" fill="#b4ada2" font-size="11.5">${esc(qm.dun_type)}</text>
-              <text x="${x + cellW / 2}" y="${y + 122}" text-anchor="middle" fill="#e4c98e" font-size="13" font-weight="600">Ju ${qm.ju_number} · ${esc(qm.solar_term.chinese)}</text>
+              <text x="${x + cellW / 2}" y="${y + 122}" text-anchor="middle" fill="#e8cc92" font-size="13" font-weight="600">Ju ${qm.ju_number} · ${esc(qm.solar_term.chinese)}</text>
               <text x="${x + cellW / 2}" y="${y + 148}" text-anchor="middle" fill="#8b847a" font-size="9.5">Tian Qin fliegt mit Palast 2</text>
             `;
             continue;
@@ -131,23 +131,23 @@ window.PortalOracles = (() => {
           if (p.is_day_stem_palace) tags.push("日");
           if (p.is_hour_stem_palace) tags.push("時");
 
-          const dCol = p.door ? doorColor(p.door.auspiciousness) : "#c9a86a";
+          const dCol = p.door ? doorColor(p.door.auspiciousness) : "#d4b272";
           const stemTian = p.tian_pan.chinese + (p.tian_qin_stem ? `/${p.tian_qin_stem.chinese}` : "");
 
           out += `
-            <text x="${x + 12}" y="${y + 23}" fill="#e4c98e" font-size="10.5" font-weight="600">${esc(p.deity ? p.deity.chinese : "")} ${esc(p.deity ? p.deity.name_de : "")}</text>
-            <text x="${x + cellW - 12}" y="${y + 23}" text-anchor="end" fill="#9e9890" font-size="10" font-family="JetBrains Mono, monospace">${esc(p.direction)}·${pNum}</text>
+            <text x="${x + 12}" y="${y + 23}" fill="#e8cc92" font-size="10.5" font-weight="600">${esc(p.deity ? p.deity.chinese : "")} ${esc(p.deity ? p.deity.name_de : "")}</text>
+            <text x="${x + cellW - 12}" y="${y + 23}" text-anchor="end" fill="#8e8374" font-size="10" font-family="JetBrains Mono, monospace">${esc(p.direction)}·${pNum}</text>
 
             <text x="${x + 12}" y="${y + 42}" fill="#8f887d" font-size="9.5">${esc(p.trigram)} (${esc(p.element)})</text>
-            ${tags.length ? `<text x="${x + cellW - 12}" y="${y + 42}" text-anchor="end" fill="#e4c98e" font-size="10.5" font-weight="700">${esc(tags.join(" "))}</text>` : ""}
+            ${tags.length ? `<text x="${x + cellW - 12}" y="${y + 42}" text-anchor="end" fill="#e8cc92" font-size="10.5" font-weight="700">${esc(tags.join(" "))}</text>` : ""}
 
-            <line x1="${x + 12}" y1="${y + 50}" x2="${x + cellW - 12}" y2="${y + 50}" stroke="rgba(201,168,106,0.16)"/>
+            <line x1="${x + 12}" y1="${y + 50}" x2="${x + cellW - 12}" y2="${y + 50}" stroke="rgba(212, 178, 114,0.16)"/>
 
-            <text x="${x + 12}" y="${y + 72}" fill="#d8d1c5" font-size="11.5" font-weight="600">${esc(p.star.chinese)}</text>
+            <text x="${x + 12}" y="${y + 72}" fill="#ddd5c7" font-size="11.5" font-weight="600">${esc(p.star.chinese)}</text>
             <text x="${x + 12}" y="${y + 89}" fill="#b4ada2" font-size="10">${esc(p.star.name_de)}</text>
 
-            <text x="${x + cellW - 12}" y="${y + 74}" text-anchor="end" fill="#e4c98e" font-size="16" font-weight="700">${esc(stemTian)}</text>
-            <text x="${x + cellW - 12}" y="${y + 96}" text-anchor="end" fill="#a8a196" font-size="13.5">${esc(p.di_pan.chinese)}</text>
+            <text x="${x + cellW - 12}" y="${y + 74}" text-anchor="end" fill="#e8cc92" font-size="16" font-weight="700">${esc(stemTian)}</text>
+            <text x="${x + cellW - 12}" y="${y + 96}" text-anchor="end" fill="#b5aa9a" font-size="13.5">${esc(p.di_pan.chinese)}</text>
 
             <rect x="${x + 12}" y="${y + 110}" width="${cellW - 24}" height="46" rx="7" fill="rgba(255,255,255,0.03)" stroke="${dCol}" stroke-opacity="0.55" stroke-width="1"/>
             <text x="${x + cellW / 2}" y="${y + 130}" text-anchor="middle" fill="${dCol}" font-size="11.5" font-weight="700">${esc(p.door ? p.door.chinese : "")} · ${esc(p.door ? p.door.name_de : "")}</text>
@@ -169,7 +169,7 @@ window.PortalOracles = (() => {
     detailHtml.push(`<div class="compact-item"><strong>Top-3 Richtungen (${esc(qm.topic_label)})</strong>`);
     qm.best_directions.forEach((d, idx) => {
       detailHtml.push(`
-        <div style="margin-top:8px;padding-top:6px;border-top:1px solid rgba(201,168,106,0.14);">
+        <div style="margin-top:8px;padding-top:6px;border-top:1px solid rgba(212, 178, 114,0.14);">
           <span style="color:${ratingColor(d.rating)};font-weight:700;">#${idx + 1} ${esc(d.direction_de)} (${esc(d.direction)} · Palast ${d.palace})</span>
           <span class="muted" style="float:right;">Score ${d.score}</span>
           <div class="muted" style="font-size:0.84rem;margin-top:2px;">${esc(d.reason)}</div>
@@ -182,7 +182,7 @@ window.PortalOracles = (() => {
       <div class="compact-item">
         <strong>Eher meiden</strong>
         ${qm.avoid_directions
-          .map((d) => `<div style="margin-top:5px;font-size:0.86rem;"><span style="color:#c76852;font-weight:600;">${esc(d.direction_de)} (${esc(d.direction)})</span> · ${esc(d.door)} (${esc(d.rating)})</div>`)
+          .map((d) => `<div style="margin-top:5px;font-size:0.86rem;"><span style="color:var(--el-fire);font-weight:600;">${esc(d.direction_de)} (${esc(d.direction)})</span> · ${esc(d.door)} (${esc(d.rating)})</div>`)
           .join("")}
       </div>
     `);
@@ -272,8 +272,8 @@ window.PortalOracles = (() => {
       const oy = 32;
 
       let out = `
-        <rect x="0" y="0" width="660" height="600" rx="14" fill="#0d0c10"/>
-        <text x="330" y="21" text-anchor="middle" fill="#c9a86a" font-size="11" letter-spacing="2" font-family="Cinzel, serif">DA LIU REN · HIMMEL- &amp; ERDSCHEIBE (SÜDEN OBEN)</text>
+        <rect x="0" y="0" width="660" height="600" rx="14" fill="#14110e"/>
+        <text x="330" y="21" text-anchor="middle" fill="#d4b272" font-size="11" letter-spacing="2" font-family="Cinzel, serif">DA LIU REN · HIMMEL- &amp; ERDSCHEIBE (SÜDEN OBEN)</text>
       `;
 
       for (const [br, [col, row]] of Object.entries(coords)) {
@@ -281,17 +281,17 @@ window.PortalOracles = (() => {
         const x = ox + col * cw;
         const y = oy + row * ch;
         const gCol = ratingColor(cell.general.nature);
-        const hi = cell.is_hour_palace ? "#e4c98e" : "rgba(201,168,106,0.32)";
+        const hi = cell.is_hour_palace ? "#e8cc92" : "rgba(212, 178, 114,0.32)";
         const flags = (cell.is_xun_kong ? "空" : "") + (cell.is_hour_palace ? " 時" : "");
 
         out += `
-          <rect x="${x + 4}" y="${y + 4}" width="${cw - 8}" height="${ch - 8}" rx="8" fill="#131217" stroke="${hi}" stroke-width="${cell.is_hour_palace ? 1.8 : 1}"/>
+          <rect x="${x + 4}" y="${y + 4}" width="${cw - 8}" height="${ch - 8}" rx="8" fill="#1a1713" stroke="${hi}" stroke-width="${cell.is_hour_palace ? 1.8 : 1}"/>
           <text x="${x + 11}" y="${y + 21}" fill="${gCol}" font-size="10.5" font-weight="700">${esc(cell.general.chinese)}</text>
-          <text x="${x + cw - 11}" y="${y + 21}" text-anchor="end" fill="#e4c98e" font-size="10" font-weight="600">${esc(flags.trim())}</text>
+          <text x="${x + cw - 11}" y="${y + 21}" text-anchor="end" fill="#e8cc92" font-size="10" font-weight="600">${esc(flags.trim())}</text>
           <text x="${x + cw / 2}" y="${y + 36}" text-anchor="middle" fill="${gCol}" font-size="9.5">${esc(cell.general.name_de)}</text>
-          <text x="${x + cw / 2}" y="${y + 72}" text-anchor="middle" fill="#f2ece1" font-size="24" font-weight="700">${esc(cell.heaven)}</text>
-          <text x="${x + cw / 2}" y="${y + 90}" text-anchor="middle" fill="#c9a86a" font-size="10">${esc(cell.heaven_animal)} (${esc(cell.heaven_element)})</text>
-          <line x1="${x + 20}" y1="${y + 100}" x2="${x + cw - 20}" y2="${y + 100}" stroke="rgba(201,168,106,0.2)"/>
+          <text x="${x + cw / 2}" y="${y + 72}" text-anchor="middle" fill="#f4efe6" font-size="24" font-weight="700">${esc(cell.heaven)}</text>
+          <text x="${x + cw / 2}" y="${y + 90}" text-anchor="middle" fill="#d4b272" font-size="10">${esc(cell.heaven_animal)} (${esc(cell.heaven_element)})</text>
+          <line x1="${x + 20}" y1="${y + 100}" x2="${x + cw - 20}" y2="${y + 100}" stroke="rgba(212, 178, 114,0.2)"/>
           <text x="${x + cw / 2}" y="${y + 118}" text-anchor="middle" fill="#8d867b" font-size="10">Erde: ${esc(cell.earth)} · ${esc(cell.earth_animal)}</text>
         `;
       }
@@ -302,35 +302,35 @@ window.PortalOracles = (() => {
       const iw = cw * 2 - 12;
       const ih = ch * 2 - 12;
       out += `
-        <rect x="${cx}" y="${cy}" width="${iw}" height="${ih}" rx="10" fill="#17151d" stroke="rgba(201,168,106,0.45)" stroke-width="1.2"/>
-        <text x="${cx + iw / 2}" y="${cy + 22}" text-anchor="middle" fill="#c9a86a" font-size="10.5" letter-spacing="1.4" font-family="Cinzel, serif">VIER KLASSEN (SI KE · K4 → K1)</text>
+        <rect x="${cx}" y="${cy}" width="${iw}" height="${ih}" rx="10" fill="#17151d" stroke="rgba(212, 178, 114,0.45)" stroke-width="1.2"/>
+        <text x="${cx + iw / 2}" y="${cy + 22}" text-anchor="middle" fill="#d4b272" font-size="10.5" letter-spacing="1.4" font-family="Cinzel, serif">VIER KLASSEN (SI KE · K4 → K1)</text>
       `;
 
       const revLessons = [...dlr.lessons].reverse();
       revLessons.forEach((l, idx) => {
         const lx = cx + 14 + idx * 70;
         out += `
-          <rect x="${lx}" y="${cy + 30}" width="62" height="76" rx="6" fill="#0f0e13" stroke="rgba(201,168,106,0.28)"/>
-          <text x="${lx + 31}" y="${cy + 45}" text-anchor="middle" fill="#9e9890" font-size="9">K${l.index}</text>
-          <text x="${lx + 31}" y="${cy + 65}" text-anchor="middle" fill="#e4c98e" font-size="16" font-weight="700">${esc(l.top)}</text>
-          <text x="${lx + 31}" y="${cy + 85}" text-anchor="middle" fill="#d8d1c5" font-size="13.5">${esc(l.bottom)}</text>
+          <rect x="${lx}" y="${cy + 30}" width="62" height="76" rx="6" fill="#14110e" stroke="rgba(212, 178, 114,0.28)"/>
+          <text x="${lx + 31}" y="${cy + 45}" text-anchor="middle" fill="#8e8374" font-size="9">K${l.index}</text>
+          <text x="${lx + 31}" y="${cy + 65}" text-anchor="middle" fill="#e8cc92" font-size="16" font-weight="700">${esc(l.top)}</text>
+          <text x="${lx + 31}" y="${cy + 85}" text-anchor="middle" fill="#ddd5c7" font-size="13.5">${esc(l.bottom)}</text>
           <text x="${lx + 31}" y="${cy + 100}" text-anchor="middle" fill="${ratingColor(l.general.nature)}" font-size="9">${esc(l.general.chinese)}</text>
         `;
       });
 
       out += `
-        <line x1="${cx + 16}" y1="${cy + 118}" x2="${cx + iw - 16}" y2="${cy + 118}" stroke="rgba(201,168,106,0.25)"/>
-        <text x="${cx + iw / 2}" y="${cy + 136}" text-anchor="middle" fill="#c9a86a" font-size="10.5" letter-spacing="1.4" font-family="Cinzel, serif">DREI ÜBERTRAGUNGEN (SAN CHUAN)</text>
+        <line x1="${cx + 16}" y1="${cy + 118}" x2="${cx + iw - 16}" y2="${cy + 118}" stroke="rgba(212, 178, 114,0.25)"/>
+        <text x="${cx + iw / 2}" y="${cy + 136}" text-anchor="middle" fill="#d4b272" font-size="10.5" letter-spacing="1.4" font-family="Cinzel, serif">DREI ÜBERTRAGUNGEN (SAN CHUAN)</text>
       `;
 
       tr.forEach((t, idx) => {
         const ty = cy + 146 + idx * 34;
         const lqShort = t.liu_qin.split(" (")[0];
         out += `
-          <rect x="${cx + 12}" y="${ty}" width="${iw - 24}" height="28" rx="5" fill="#0f0e13" stroke="${ratingColor(t.general.nature)}" stroke-opacity="0.45"/>
-          <text x="${cx + 20}" y="${ty + 18}" fill="#c9a86a" font-size="10" font-weight="600">${idx + 1}. ${esc(t.branch)} ${esc(t.animal)}</text>
+          <rect x="${cx + 12}" y="${ty}" width="${iw - 24}" height="28" rx="5" fill="#14110e" stroke="${ratingColor(t.general.nature)}" stroke-opacity="0.45"/>
+          <text x="${cx + 20}" y="${ty + 18}" fill="#d4b272" font-size="10" font-weight="600">${idx + 1}. ${esc(t.branch)} ${esc(t.animal)}</text>
           <text x="${cx + iw / 2 + 4}" y="${ty + 18}" text-anchor="middle" fill="${ratingColor(t.general.nature)}" font-size="9.5">${esc(t.general.name_de)}</text>
-          <text x="${cx + iw - 20}" y="${ty + 18}" text-anchor="end" fill="#d8d1c5" font-size="9">${esc(lqShort)}${t.is_xun_kong ? "·空" : ""}</text>
+          <text x="${cx + iw - 20}" y="${ty + 18}" text-anchor="end" fill="#ddd5c7" font-size="9">${esc(lqShort)}${t.is_xun_kong ? "·空" : ""}</text>
         `;
       });
 
@@ -343,7 +343,7 @@ window.PortalOracles = (() => {
         tr
           .map(
             (t) => `
-          <div style="margin-top:8px;padding-top:6px;border-top:1px solid rgba(201,168,106,0.14);">
+          <div style="margin-top:8px;padding-top:6px;border-top:1px solid rgba(212, 178, 114,0.14);">
             <span style="color:${ratingColor(t.general.nature)};font-weight:700;">${esc(t.phase)}: ${esc(t.branch)} (${esc(t.animal)} · ${esc(t.element)})</span>
             <div style="font-size:0.85rem;margin-top:2px;"><b>${esc(t.general.name_de)}</b> (${esc(t.general.chinese)}) · <i>${esc(t.liu_qin)}</i></div>
             <div class="muted" style="font-size:0.82rem;">${esc(t.general.meaning)} — ${esc(t.liu_qin_meaning)}</div>
@@ -521,8 +521,8 @@ window.PortalOracles = (() => {
     const w = 152;
     const h = 18;
     const gap = 14;
-    let out = `<text x="${cx}" y="${topY - 26}" text-anchor="middle" fill="#e4c98e" font-size="14" font-weight="700" font-family="Cinzel, serif">${esc(title)}</text>`;
-    out += `<text x="${cx}" y="${topY - 9}" text-anchor="middle" fill="#a8a196" font-size="10.5">${esc(subtitle)}</text>`;
+    let out = `<text x="${cx}" y="${topY - 26}" text-anchor="middle" fill="#e8cc92" font-size="14" font-weight="700" font-family="Cinzel, serif">${esc(title)}</text>`;
+    out += `<text x="${cx}" y="${topY - 9}" text-anchor="middle" fill="#b5aa9a" font-size="10.5">${esc(subtitle)}</text>`;
 
     for (let i = 0; i < 6; i++) {
       // i=0 oben (Linie 6), i=5 unten (Linie 1)
@@ -531,7 +531,7 @@ window.PortalOracles = (() => {
       const lm = linesMeta ? linesMeta[lineIdx] : null;
       const changing = lm && lm.changing;
       const y = topY + 12 + i * (h + gap);
-      const fill = changing ? (lm.value === 9 ? "#e4c98e" : "#c76852") : "#c9a86a";
+      const fill = changing ? (lm.value === 9 ? "#e8cc92" : "#d97a62") : "#d4b272";
       const x0 = cx - w / 2;
 
       if (bit === "1") {
@@ -582,7 +582,7 @@ window.PortalOracles = (() => {
       </div>
       <div class="big-three-card">
         <span class="big-label">Ziel-Hexagramm (Zhi Gua)</span>
-        <strong class="big-value" style="color:${rel ? "#6e9678" : "#c9a86a"};">${rel ? `${esc(rel.unicode)} #${rel.number} ${esc(rel.name_de)}` : "Ruhend in sich"}</strong>
+        <strong class="big-value" style="color:${rel ? "#79a885" : "#d4b272"};">${rel ? `${esc(rel.unicode)} #${rel.number} ${esc(rel.name_de)}` : "Ruhend in sich"}</strong>
         <span class="big-sub">${rel ? `${esc(rel.chinese)} (${esc(rel.pinyin)}) · ${esc(rel.keywords.join(" · "))}` : "Keine wandelnden Linien geworfen"}</span>
       </div>
       <div class="big-three-card">
@@ -600,7 +600,7 @@ window.PortalOracles = (() => {
     // Hexagramm-Transformations-SVG
     const svg = document.getElementById("ic-hex-svg");
     if (svg) {
-      let out = `<rect x="0" y="0" width="600" height="390" rx="14" fill="#0d0c10"/>`;
+      let out = `<rect x="0" y="0" width="600" height="390" rx="14" fill="#14110e"/>`;
       if (rel) {
         out += drawHexagramSvgBlock(
           150,
@@ -611,10 +611,10 @@ window.PortalOracles = (() => {
           `${prim.upper_trigram.symbol} ${prim.upper_trigram.name_de} über ${prim.lower_trigram.symbol} ${prim.lower_trigram.name_de}`
         );
         out += `
-          <line x1="258" y1="184" x2="334" y2="184" stroke="#e4c98e" stroke-width="2" stroke-dasharray="4 4"/>
-          <polygon points="342,184 330,177 330,191" fill="#e4c98e"/>
-          <text x="300" y="168" text-anchor="middle" fill="#c9a86a" font-size="10.5" font-family="Cinzel, serif">WANDLUNG</text>
-          <text x="300" y="206" text-anchor="middle" fill="#a8a196" font-size="10">Linien: ${ic.changing_lines.map((c) => c.position).join(", ")}</text>
+          <line x1="258" y1="184" x2="334" y2="184" stroke="#e8cc92" stroke-width="2" stroke-dasharray="4 4"/>
+          <polygon points="342,184 330,177 330,191" fill="#e8cc92"/>
+          <text x="300" y="168" text-anchor="middle" fill="#d4b272" font-size="10.5" font-family="Cinzel, serif">WANDLUNG</text>
+          <text x="300" y="206" text-anchor="middle" fill="#b5aa9a" font-size="10">Linien: ${ic.changing_lines.map((c) => c.position).join(", ")}</text>
         `;
         out += drawHexagramSvgBlock(
           450,
@@ -662,8 +662,8 @@ window.PortalOracles = (() => {
           ic.changing_lines
             .map(
               (c) => `
-            <div style="margin-top:8px;padding-top:6px;border-top:1px solid rgba(201,168,106,0.16);">
-              <span style="color:${c.value === 9 ? "#e4c98e" : "#c76852"};font-weight:700;">Linie ${c.position} · ${esc(c.name)}</span>
+            <div style="margin-top:8px;padding-top:6px;border-top:1px solid rgba(212, 178, 114,0.16);">
+              <span style="color:${c.value === 9 ? "#e8cc92" : "#d97a62"};font-weight:700;">Linie ${c.position} · ${esc(c.name)}</span>
               <div style="font-size:0.87rem;margin-top:2px;">${esc(c.text)}</div>
             </div>`
             )
@@ -674,7 +674,7 @@ window.PortalOracles = (() => {
         <div class="compact-item">
           <strong>Ziel-Hexagramm: #${rel.number} ${esc(rel.name_de)} (${esc(rel.chinese)})</strong>
           <p style="margin:6px 0 4px;font-size:0.88rem;">${esc(rel.judgment)}</p>
-          <p style="margin:0;font-size:0.86rem;color:#6e9678;"><b>Perspektive:</b> ${esc(rel.advice)}</p>
+          <p style="margin:0;font-size:0.86rem;color:var(--status-success);"><b>Perspektive:</b> ${esc(rel.advice)}</p>
         </div>
       `);
     } else {
@@ -725,16 +725,16 @@ window.PortalOracles = (() => {
       house: `<polygon points="16,32 32,17 48,32"/><rect x="20" y="32" width="24" height="18"/><rect x="29" y="39" width="6" height="11"/>`,
       tree: `<circle cx="32" cy="25" r="10"/><circle cx="24" cy="31" r="7"/><circle cx="40" cy="31" r="7"/><path d="M32 34v18M28 52h8"/>`,
       clouds: `<path d="M20 42h25a7 7 0 0 0 1-14 10 10 0 0 0-19-2 8 8 0 0 0-7 16z"/>`,
-      snake: `<path d="M22 48c0-6 18-6 18-13s-16-6-16-13 12-7 16-3"/><circle cx="39" cy="19" r="1.5" fill="#e4c98e"/>`,
+      snake: `<path d="M22 48c0-6 18-6 18-13s-16-6-16-13 12-7 16-3"/><circle cx="39" cy="19" r="1.5" fill="#e8cc92"/>`,
       coffin: `<polygon points="26,16 38,16 43,27 37,51 27,51 21,27"/><line x1="32" y1="22" x2="32" y2="38"/><line x1="27" y1="27" x2="37" y2="27"/>`,
       bouquet: `<circle cx="32" cy="23" r="5"/><circle cx="23" cy="28" r="5"/><circle cx="41" cy="28" r="5"/><path d="M26 34l6 17 6-17M24 41h16"/>`,
       scythe: `<path d="M20 49l18-30c8 2 12 7 12 13-6-4-12-5-17-4"/>`,
       whip: `<path d="M20 48L44 18M24 18l20 30"/>`,
       birds: `<path d="M18 30c4-6 10-6 14 0 4-6 10-6 14 0"/><path d="M22 42c3-5 8-5 11 0 3-5 8-5 11 0"/>`,
       child: `<circle cx="32" cy="22" r="5"/><path d="M22 48c0-9 4-15 10-15s10 6 10 15M26 27l-5 8M38 27l5 8"/>`,
-      fox: `<polygon points="20,21 27,29 37,29 44,21 41,38 32,48 23,38"/><circle cx="28" cy="34" r="1.2" fill="#e4c98e"/><circle cx="36" cy="34" r="1.2" fill="#e4c98e"/>`,
-      bear: `<circle cx="22" cy="22" r="4"/><circle cx="42" cy="22" r="4"/><circle cx="32" cy="34" r="12"/><circle cx="28" cy="32" r="1.3" fill="#e4c98e"/><circle cx="36" cy="32" r="1.3" fill="#e4c98e"/><ellipse cx="32" cy="38" rx="4" ry="3"/>`,
-      stars: `<polygon points="32,14 35,25 46,25 37,31 40,42 32,35 24,42 27,31 18,25 29,25"/><circle cx="19" cy="18" r="1.3" fill="#e4c98e"/><circle cx="46" cy="45" r="1.3" fill="#e4c98e"/>`,
+      fox: `<polygon points="20,21 27,29 37,29 44,21 41,38 32,48 23,38"/><circle cx="28" cy="34" r="1.2" fill="#e8cc92"/><circle cx="36" cy="34" r="1.2" fill="#e8cc92"/>`,
+      bear: `<circle cx="22" cy="22" r="4"/><circle cx="42" cy="22" r="4"/><circle cx="32" cy="34" r="12"/><circle cx="28" cy="32" r="1.3" fill="#e8cc92"/><circle cx="36" cy="32" r="1.3" fill="#e8cc92"/><ellipse cx="32" cy="38" rx="4" ry="3"/>`,
+      stars: `<polygon points="32,14 35,25 46,25 37,31 40,42 32,35 24,42 27,31 18,25 29,25"/><circle cx="19" cy="18" r="1.3" fill="#e8cc92"/><circle cx="46" cy="45" r="1.3" fill="#e8cc92"/>`,
       stork: `<path d="M18 46h28M30 46V32l12-10-4-4-10 8-8-3 8 9"/>`,
       dog: `<path d="M20 46V32l5-10 7 4 7-4 5 10v14M27 36h10"/>`,
       tower: `<rect x="24" y="20" width="16" height="30"/><path d="M22 20h20M24 16h4v4M30 16h4v4M36 16h4v4M30 42h4v8"/>`,
@@ -752,15 +752,15 @@ window.PortalOracles = (() => {
       sun: `<circle cx="32" cy="33" r="8"/><path d="M32 16v5M32 45v5M15 33h5M44 33h5M20 21l3.5 3.5M40.5 41.5L44 45M44 21l-3.5 3.5M23.5 41.5L20 45"/>`,
       moon: `<path d="M38 19a14 14 0 1 0 0 28 11 11 0 0 1 0-28z"/>`,
       key: `<circle cx="25" cy="27" r="7"/><path d="M31 31l14 14M38 40l4-4M42 44l4-4"/>`,
-      fish: `<path d="M17 33c7-9 18-9 25 0-7 9-18 9-25 0zM42 33l7-6v12z"/><circle cx="23" cy="32" r="1.3" fill="#e4c98e"/>`,
+      fish: `<path d="M17 33c7-9 18-9 25 0-7 9-18 9-25 0zM42 33l7-6v12z"/><circle cx="23" cy="32" r="1.3" fill="#e8cc92"/>`,
       anchor: `<circle cx="32" cy="20" r="3.5"/><path d="M32 23.5V48M24 29h16M18 39c2 6 7 9 14 9s12-3 14-9"/>`,
       cross: `<path d="M32 16v34M21 26h22"/>`,
     };
     const path = icons[motif] || icons.stars;
     return `
       <svg viewBox="0 0 64 64" class="leno-motif-svg" aria-hidden="true">
-        <rect x="4" y="4" width="56" height="56" rx="8" fill="#0d0c10" stroke="rgba(201,168,106,0.42)" stroke-width="1.2"/>
-        <g fill="none" stroke="#e4c98e" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${path}</g>
+        <rect x="4" y="4" width="56" height="56" rx="8" fill="#14110e" stroke="rgba(212, 178, 114,0.42)" stroke-width="1.2"/>
+        <g fill="none" stroke="#e8cc92" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${path}</g>
       </svg>`;
   }
 
@@ -932,7 +932,7 @@ window.PortalOracles = (() => {
           </div>
         </article>`;
     }
-    const polCol = c.polarity === "positiv" ? "#6e9678" : c.polarity === "kritisch" ? "#c76852" : "#c9a86a";
+    const polCol = c.polarity === "positiv" ? "#79a885" : c.polarity === "kritisch" ? "#d97a62" : "#d4b272";
     return `
       <article class="oracle-card-tile leno-tile ${extraCls}">
         <div class="oracle-card-pos">${esc(c.role)}</div>
@@ -1027,7 +1027,7 @@ window.PortalOracles = (() => {
       detailHtml.push(`
         <div class="compact-item">
           <strong>Quintessenz-Karte: #${q.number} ${esc(q.name)} (${esc(q.skat)})</strong>
-          <p style="margin:5px 0 0;font-size:0.86rem;color:#e4c98e;">${esc(q.meaning)}</p>
+          <p style="margin:5px 0 0;font-size:0.86rem;color:var(--accent-primary);">${esc(q.meaning)}</p>
         </div>`);
     }
     document.getElementById("tl-details-list").innerHTML = detailHtml.join("");
@@ -1134,7 +1134,7 @@ window.PortalOracles = (() => {
     return { rows: [...gmState.rows], question, question_house: questionHouse };
   }
 
-  function drawGeomancyFigureDots(cx, topY, lines, color = "#e4c98e", spacingY = 10) {
+  function drawGeomancyFigureDots(cx, topY, lines, color = "#e8cc92", spacingY = 10) {
     let out = "";
     lines.forEach((val, idx) => {
       const y = topY + idx * spacingY;
@@ -1186,7 +1186,7 @@ window.PortalOracles = (() => {
       </div>
       <div class="big-three-card">
         <span class="big-label">12-Häuser-Perfektion (H1 ↔ H${gm.question_house})</span>
-        <strong class="big-value" style="color:${gm.perfection.favorable ? "#6e9678" : "#c76852"};">${esc(gm.perfection.type.split(" (")[0])}</strong>
+        <strong class="big-value" style="color:${gm.perfection.favorable ? "#79a885" : "#d97a62"};">${esc(gm.perfection.type.split(" (")[0])}</strong>
         <span class="big-sub">${esc(gm.perfection.summary)}</span>
       </div>
     `;
@@ -1196,8 +1196,8 @@ window.PortalOracles = (() => {
     if (svg) {
       const viaSet = new Set(gm.via_puncti || []);
       let out = `
-        <rect x="0" y="0" width="660" height="470" rx="14" fill="#0d0c10"/>
-        <text x="330" y="22" text-anchor="middle" fill="#c9a86a" font-size="11" letter-spacing="2" font-family="Cinzel, serif">GEOMANTISCHES SCHILDCHART (VON RECHTS NACH LINKS)</text>
+        <rect x="0" y="0" width="660" height="470" rx="14" fill="#14110e"/>
+        <text x="330" y="22" text-anchor="middle" fill="#d4b272" font-size="11" letter-spacing="2" font-family="Cinzel, serif">GEOMANTISCHES SCHILDCHART (VON RECHTS NACH LINKS)</text>
       `;
 
       // Reihe 1: Pos 8..1 (T4..T1 | M4..M1)
@@ -1208,10 +1208,10 @@ window.PortalOracles = (() => {
         const y = 38;
         const inVia = viaSet.has(fig.position);
         out += `
-          <rect x="${x}" y="${y}" width="72" height="96" rx="7" fill="${inVia ? "rgba(201,168,106,0.12)" : "#131217"}" stroke="${inVia ? "#e4c98e" : "rgba(201,168,106,0.3)"}"/>
-          <text x="${x + 36}" y="${y + 15}" text-anchor="middle" fill="#9e9890" font-size="9">${fig.position <= 4 ? `M${fig.position}` : `T${fig.position - 4}`}</text>
-          ${drawGeomancyFigureDots(x + 36, y + 31, fig.lines, inVia ? "#e4c98e" : "#c9a86a", 11)}
-          <text x="${x + 36}" y="${y + 84}" text-anchor="middle" fill="#d8d1c5" font-size="8.5">${esc(fig.latin.slice(0, 11))}</text>
+          <rect x="${x}" y="${y}" width="72" height="96" rx="7" fill="${inVia ? "rgba(212, 178, 114,0.12)" : "#1a1713"}" stroke="${inVia ? "#e8cc92" : "rgba(212, 178, 114,0.3)"}"/>
+          <text x="${x + 36}" y="${y + 15}" text-anchor="middle" fill="#8e8374" font-size="9">${fig.position <= 4 ? `M${fig.position}` : `T${fig.position - 4}`}</text>
+          ${drawGeomancyFigureDots(x + 36, y + 31, fig.lines, inVia ? "#e8cc92" : "#d4b272", 11)}
+          <text x="${x + 36}" y="${y + 84}" text-anchor="middle" fill="#ddd5c7" font-size="8.5">${esc(fig.latin.slice(0, 11))}</text>
         `;
       });
 
@@ -1222,10 +1222,10 @@ window.PortalOracles = (() => {
         const y = 148;
         const inVia = viaSet.has(fig.position);
         out += `
-          <rect x="${x}" y="${y}" width="150" height="86" rx="7" fill="${inVia ? "rgba(201,168,106,0.12)" : "#131217"}" stroke="${inVia ? "#e4c98e" : "rgba(201,168,106,0.3)"}"/>
-          <text x="${x + 12}" y="${y + 18}" fill="#9e9890" font-size="9.5">Nichte ${fig.position - 8}</text>
-          <text x="${x + 75}" y="${y + 74}" text-anchor="middle" fill="#f2ece1" font-size="10">${esc(fig.name_de)}</text>
-          ${drawGeomancyFigureDots(x + 75, y + 23, fig.lines, inVia ? "#e4c98e" : "#c9a86a", 10)}
+          <rect x="${x}" y="${y}" width="150" height="86" rx="7" fill="${inVia ? "rgba(212, 178, 114,0.12)" : "#1a1713"}" stroke="${inVia ? "#e8cc92" : "rgba(212, 178, 114,0.3)"}"/>
+          <text x="${x + 12}" y="${y + 18}" fill="#8e8374" font-size="9.5">Nichte ${fig.position - 8}</text>
+          <text x="${x + 75}" y="${y + 74}" text-anchor="middle" fill="#f4efe6" font-size="10">${esc(fig.name_de)}</text>
+          ${drawGeomancyFigureDots(x + 75, y + 23, fig.lines, inVia ? "#e8cc92" : "#d4b272", 10)}
         `;
       });
 
@@ -1236,24 +1236,24 @@ window.PortalOracles = (() => {
         const y = 248;
         const inVia = viaSet.has(fig.position);
         out += `
-          <rect x="${x}" y="${y}" width="306" height="88" rx="8" fill="${inVia ? "rgba(201,168,106,0.12)" : "#131217"}" stroke="${inVia ? "#e4c98e" : "rgba(201,168,106,0.35)"}"/>
-          <text x="${x + 14}" y="${y + 20}" fill="#c9a86a" font-size="10">${esc(fig.role)}</text>
-          <text x="${x + 153}" y="${y + 76}" text-anchor="middle" fill="#f2ece1" font-size="11">${esc(fig.name_de)} (${esc(fig.latin)})</text>
-          ${drawGeomancyFigureDots(x + 153, y + 24, fig.lines, "#e4c98e", 10)}
+          <rect x="${x}" y="${y}" width="306" height="88" rx="8" fill="${inVia ? "rgba(212, 178, 114,0.12)" : "#1a1713"}" stroke="${inVia ? "#e8cc92" : "rgba(212, 178, 114,0.35)"}"/>
+          <text x="${x + 14}" y="${y + 20}" fill="#d4b272" font-size="10">${esc(fig.role)}</text>
+          <text x="${x + 153}" y="${y + 76}" text-anchor="middle" fill="#f4efe6" font-size="11">${esc(fig.name_de)} (${esc(fig.latin)})</text>
+          ${drawGeomancyFigureDots(x + 153, y + 24, fig.lines, "#e8cc92", 10)}
         `;
       });
 
       // Reihe 4: Richter (Pos 15) & Versöhner (Pos 16)
       [
         { fig: gm.judge, x: 140, w: 260, col: ratingColor(gm.judge.quality) },
-        { fig: gm.reconciler, x: 416, w: 226, col: "#c9a86a" },
+        { fig: gm.reconciler, x: 416, w: 226, col: "#d4b272" },
       ].forEach(({ fig, x, w, col }) => {
         const y = 352;
         out += `
           <rect x="${x}" y="${y}" width="${w}" height="100" rx="9" fill="#17151d" stroke="${col}" stroke-width="1.5"/>
           <text x="${x + w / 2}" y="${y + 18}" text-anchor="middle" fill="${col}" font-size="10.5" font-weight="700">${esc(fig.role)}</text>
           ${drawGeomancyFigureDots(x + w / 2, y + 32, fig.lines, col, 11)}
-          <text x="${x + w / 2}" y="${y + 88}" text-anchor="middle" fill="#f2ece1" font-size="11.5" font-weight="700">${esc(fig.name_de)} · ${esc(fig.latin)}</text>
+          <text x="${x + w / 2}" y="${y + 88}" text-anchor="middle" fill="#f4efe6" font-size="11.5" font-weight="700">${esc(fig.name_de)} · ${esc(fig.latin)}</text>
         `;
       });
       svg.innerHTML = out;
@@ -1262,7 +1262,7 @@ window.PortalOracles = (() => {
     document.getElementById("gm-houses-list").innerHTML = gm.houses
       .map(
         (h) => `
-        <div class="compact-item" style="${h.is_question_house ? "border-color:#e4c98e;background:rgba(201,168,106,0.08);" : ""}">
+        <div class="compact-item" style="${h.is_question_house ? "border-color:#e8cc92;background:rgba(212, 178, 114,0.08);" : ""}">
           <strong>Haus ${h.house} · ${esc(h.house_name)}${h.is_question_house ? " ★ (Fragehaus)" : ""}</strong>
           <div style="margin-top:4px;font-size:0.86rem;"><b>${esc(h.figure.name_de)}</b> (${esc(h.figure.latin)}, ${esc(h.figure.element)})</div>
           <div class="muted" style="font-size:0.81rem;">${esc(h.figure.meaning)}</div>
@@ -1401,22 +1401,22 @@ window.PortalOracles = (() => {
 
   function oghamStaveSvg(item) {
     // Vertikale Druim-Stammlinie + exakte Kerben je nach Aicme-Seite
-    let marks = `<line x1="40" y1="12" x2="40" y2="108" stroke="#c9a86a" stroke-width="2.6" stroke-linecap="round"/>`;
+    let marks = `<line x1="40" y1="12" x2="40" y2="108" stroke="#d4b272" stroke-width="2.6" stroke-linecap="round"/>`;
     const n = item.strokes || 1;
     const step = 15;
     const startY = 60 - ((n - 1) * step) / 2;
     for (let i = 0; i < n; i++) {
       const y = startY + i * step;
       if (item.side === "right") {
-        marks += `<line x1="40" y1="${y}" x2="64" y2="${y}" stroke="#e4c98e" stroke-width="2.2" stroke-linecap="round"/>`;
+        marks += `<line x1="40" y1="${y}" x2="64" y2="${y}" stroke="#e8cc92" stroke-width="2.2" stroke-linecap="round"/>`;
       } else if (item.side === "left") {
-        marks += `<line x1="16" y1="${y}" x2="40" y2="${y}" stroke="#e4c98e" stroke-width="2.2" stroke-linecap="round"/>`;
+        marks += `<line x1="16" y1="${y}" x2="40" y2="${y}" stroke="#e8cc92" stroke-width="2.2" stroke-linecap="round"/>`;
       } else if (item.side === "across") {
-        marks += `<line x1="18" y1="${y + 5}" x2="62" y2="${y - 5}" stroke="#e4c98e" stroke-width="2.2" stroke-linecap="round"/>`;
+        marks += `<line x1="18" y1="${y + 5}" x2="62" y2="${y - 5}" stroke="#e8cc92" stroke-width="2.2" stroke-linecap="round"/>`;
       } else if (item.side === "notch") {
-        marks += `<line x1="33" y1="${y}" x2="47" y2="${y}" stroke="#e4c98e" stroke-width="2.6" stroke-linecap="round"/>`;
+        marks += `<line x1="33" y1="${y}" x2="47" y2="${y}" stroke="#e8cc92" stroke-width="2.6" stroke-linecap="round"/>`;
       } else {
-        marks += `<circle cx="40" cy="${y}" r="4" fill="none" stroke="#e4c98e" stroke-width="2"/>`;
+        marks += `<circle cx="40" cy="${y}" r="4" fill="none" stroke="#e8cc92" stroke-width="2"/>`;
       }
     }
     return `<svg viewBox="0 0 80 120" class="ogham-stave-svg" aria-hidden="true">${marks}</svg>`;
@@ -1443,7 +1443,7 @@ window.PortalOracles = (() => {
             <article class="drawn-sign-card">
               <span class="big-label">${esc(d.role)}</span>
               ${oghamStaveSvg(d)}
-              <strong style="font-size:1.1rem;color:#e4c98e;">${esc(d.glyph)} ${esc(d.name)} · ${esc(d.tree)}</strong>
+              <strong style="font-size:1.1rem;color:var(--accent-primary);">${esc(d.glyph)} ${esc(d.name)} · ${esc(d.tree)}</strong>
               <span class="muted" style="font-size:0.8rem;">${esc(d.aicme)} · ${esc(d.element)}</span>
               <p style="margin:6px 0 0;font-size:0.86rem;">${esc(d.active_meaning)}</p>
             </article>`;
@@ -1452,7 +1452,7 @@ window.PortalOracles = (() => {
           <article class="drawn-sign-card">
             <span class="big-label">${esc(d.role)}</span>
             <div class="rune-stone-glyph${d.reversed ? " reversed" : ""}">${esc(d.glyph)}</div>
-            <strong style="font-size:1.1rem;color:#e4c98e;">${esc(d.name)}${d.reversed ? " (Umgekehrt)" : ""}</strong>
+            <strong style="font-size:1.1rem;color:var(--accent-primary);">${esc(d.name)}${d.reversed ? " (Umgekehrt)" : ""}</strong>
             <span class="muted" style="font-size:0.8rem;">${esc(d.aett)} · ${esc(d.element)} · ${esc(d.deity)}</span>
             <p style="margin:6px 0 0;font-size:0.86rem;">${esc(d.active_meaning)}</p>
           </article>`;
@@ -1467,7 +1467,7 @@ window.PortalOracles = (() => {
         resBox.innerHTML = `
           <strong>${esc(br.type)}: ${esc(br.glyph)} ${esc(br.name)}</strong>
           <span class="muted" style="margin-left:8px;">(${esc(br.element)})</span>
-          ${br.is_drawn ? `<span class="axis-badge" style="margin-left:8px;border-color:#6e9678;color:#6e9678;">Direkt in der Ziehung erschienen!</span>` : ""}
+          ${br.is_drawn ? `<span class="axis-badge" style="margin-left:8px;border-color:var(--status-success);color:var(--status-success);">Direkt in der Ziehung erschienen!</span>` : ""}
           <p style="margin:6px 0 0;font-size:0.86rem;">${esc(br.meaning)}</p>`;
       } else {
         resBox.classList.add("hidden");
@@ -1548,39 +1548,39 @@ window.PortalOracles = (() => {
     if (svg) {
       const elMap = Object.fromEntries(p.elements.map((e) => [e.element, e]));
       const elMeta = [
-        { k: "Feuer",  x: 260, y: 65,  col: "#c76852", ar: "نار (Nar)" },
-        { k: "Luft",   x: 455, y: 230, col: "#e4c98e", ar: "هواء (Hawa)" },
-        { k: "Wasser", x: 260, y: 395, col: "#5d84a6", ar: "ماء (Ma)" },
-        { k: "Erde",   x: 65,  y: 230, col: "#6e9678", ar: "تراب (Turab)" },
+        { k: "Feuer",  x: 260, y: 65,  col: "#d97a62", ar: "نار (Nar)" },
+        { k: "Luft",   x: 455, y: 230, col: "#e8cc92", ar: "هواء (Hawa)" },
+        { k: "Wasser", x: 260, y: 395, col: "#6e9bbf", ar: "ماء (Ma)" },
+        { k: "Erde",   x: 65,  y: 230, col: "#79a885", ar: "تراب (Turab)" },
       ];
       let out = `
-        <rect x="0" y="0" width="520" height="460" rx="14" fill="#0d0c10"/>
-        <text x="260" y="24" text-anchor="middle" fill="#c9a86a" font-size="11" letter-spacing="2" font-family="Cinzel, serif">RUB EL HIZB · VIER ELEMENTE &amp; ABJAD</text>
-        <rect x="150" y="120" width="220" height="220" fill="none" stroke="rgba(201,168,106,0.45)" stroke-width="1.4"/>
-        <rect x="150" y="120" width="220" height="220" fill="none" stroke="rgba(201,168,106,0.45)" stroke-width="1.4" transform="rotate(45 260 230)"/>
-        <circle cx="260" cy="230" r="64" fill="#131217" stroke="#e4c98e" stroke-width="1.2"/>
-        <text x="260" y="220" text-anchor="middle" fill="#f2ece1" font-size="24" dir="rtl">${esc(p.arabic_script)}</text>
-        <text x="260" y="248" text-anchor="middle" fill="#e4c98e" font-size="16" font-weight="700" font-family="JetBrains Mono, monospace">Σ ${p.abjad_kabir} (${p.abjad_saghir})</text>
+        <rect x="0" y="0" width="520" height="460" rx="14" fill="#14110e"/>
+        <text x="260" y="24" text-anchor="middle" fill="#d4b272" font-size="11" letter-spacing="2" font-family="Cinzel, serif">RUB EL HIZB · VIER ELEMENTE &amp; ABJAD</text>
+        <rect x="150" y="120" width="220" height="220" fill="none" stroke="rgba(212, 178, 114,0.45)" stroke-width="1.4"/>
+        <rect x="150" y="120" width="220" height="220" fill="none" stroke="rgba(212, 178, 114,0.45)" stroke-width="1.4" transform="rotate(45 260 230)"/>
+        <circle cx="260" cy="230" r="64" fill="#1a1713" stroke="#e8cc92" stroke-width="1.2"/>
+        <text x="260" y="220" text-anchor="middle" fill="#f4efe6" font-size="24" dir="rtl">${esc(p.arabic_script)}</text>
+        <text x="260" y="248" text-anchor="middle" fill="#e8cc92" font-size="16" font-weight="700" font-family="JetBrains Mono, monospace">Σ ${p.abjad_kabir} (${p.abjad_saghir})</text>
       `;
       elMeta.forEach((em) => {
         const st = elMap[em.k] || { count: 0, percent: 0, abjad_weight: 0 };
         out += `
-          <rect x="${em.x - 56}" y="${em.y - 28}" width="112" height="56" rx="8" fill="#15141a" stroke="${em.col}" stroke-width="1.2"/>
+          <rect x="${em.x - 56}" y="${em.y - 28}" width="112" height="56" rx="8" fill="#1a1713" stroke="${em.col}" stroke-width="1.2"/>
           <text x="${em.x}" y="${em.y - 8}" text-anchor="middle" fill="${em.col}" font-size="11.5" font-weight="700">${esc(em.k)} · ${st.percent}%</text>
-          <text x="${em.x}" y="${em.y + 8}" text-anchor="middle" fill="#a8a196" font-size="9.5">${esc(em.ar)}</text>
-          <text x="${em.x}" y="${em.y + 22}" text-anchor="middle" fill="#d8d1c5" font-size="9">${st.count} Bst. · Wert ${st.abjad_weight}</text>
+          <text x="${em.x}" y="${em.y + 8}" text-anchor="middle" fill="#b5aa9a" font-size="9.5">${esc(em.ar)}</text>
+          <text x="${em.x}" y="${em.y + 22}" text-anchor="middle" fill="#ddd5c7" font-size="9">${st.count} Bst. · Wert ${st.abjad_weight}</text>
         `;
       });
       svg.innerHTML = out;
     }
 
     // Buchstaben-Mosaik + optionaler Vergleich
-    const elColor = { Feuer: "#c76852", Luft: "#e4c98e", Wasser: "#5d84a6", Erde: "#6e9678" };
+    const elColor = { Feuer: "#d97a62", Luft: "#e8cc92", Wasser: "#6e9bbf", Erde: "#79a885" };
     let lettersHtml = `<div class="ih-mosaic" dir="rtl">` +
       p.letters
         .map(
           (l) => `
-          <div class="ih-letter-tile" style="border-color:${elColor[l.element] || "#c9a86a"};">
+          <div class="ih-letter-tile" style="border-color:${elColor[l.element] || "#d4b272"};">
             <span class="ih-ar-char">${esc(l.char)}</span>
             <span class="ih-ar-val">${l.value}</span>
             <span class="ih-ar-name" dir="ltr">${esc(l.name)} (${esc(l.source)})</span>
@@ -1594,12 +1594,12 @@ window.PortalOracles = (() => {
       const cmp = ih.comparison;
       const s = cmp.secondary;
       lettersHtml += `
-        <div class="compact-item" style="margin-top:10px;border-color:#e4c98e;">
+        <div class="compact-item" style="margin-top:10px;border-color:var(--border-accent);">
           <strong>Resonanz-Abgleich mit „${esc(s.input)}“ (<span dir="rtl">${esc(s.arabic_script)}</span>)</strong>
           <div style="margin-top:6px;font-size:0.87rem;">
             Kabir: <b>${s.abjad_kabir}</b> (Saghir ${s.abjad_saghir}, Element <b>${esc(s.dominant_element)}</b>)
           </div>
-          <div style="margin-top:4px;font-size:0.87rem;color:#e4c98e;">
+          <div style="margin-top:4px;font-size:0.87rem;color:var(--accent-primary);">
             Gemeinsame Summe: <b>${cmp.combined_kabir}</b> (Saghir ${cmp.combined_saghir}) · ${esc(cmp.element_harmony)}
           </div>
           <div class="muted" style="font-size:0.82rem;margin-top:3px;">

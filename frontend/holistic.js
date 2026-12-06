@@ -422,7 +422,7 @@ window.PortalHolistic = (() => {
     const pad = 40, size = 140;
 
     // Außenkompass-Beschriftung
-    const lblN = svgEl("text", { x: 250, y: 24, "text-anchor": "middle", "font-size": "12", "font-weight": "700", fill: "#e4c98e" });
+    const lblN = svgEl("text", { x: 250, y: 24, "text-anchor": "middle", "font-size": "12", "font-weight": "700", fill: "#e8cc92" });
     lblN.textContent = "NORDEN (Kubera · Wasser)";
     svg.appendChild(lblN);
     const lblS = svgEl("text", { x: 250, y: 484, "text-anchor": "middle", "font-size": "11", fill: "#a89f91" });
@@ -434,8 +434,8 @@ window.PortalHolistic = (() => {
       if (!z) return;
       const x = pad + col * size;
       const y = pad + row * size;
-      const stroke = z.status === "optimal" ? "#6ea884" : z.status === "konflikt" ? "#d96b5c" : "#c9a86a";
-      const fill = z.status === "optimal" ? "rgba(110,168,132,0.14)" : z.status === "konflikt" ? "rgba(217,107,92,0.16)" : "rgba(201,168,106,0.08)";
+      const stroke = z.status === "optimal" ? "#79a885" : z.status === "konflikt" ? "#e07868" : "#d4b272";
+      const fill = z.status === "optimal" ? "rgba(110,168,132,0.14)" : z.status === "konflikt" ? "rgba(217,107,92,0.16)" : "rgba(212, 178, 114,0.08)";
 
       svg.appendChild(svgEl("rect", { x: x + 3, y: y + 3, width: size - 6, height: size - 6, rx: 10, fill, stroke, "stroke-width": z.is_compass_entrance ? 3 : 1.6 }));
 
@@ -444,12 +444,12 @@ window.PortalHolistic = (() => {
       svg.appendChild(tz);
 
       if (z.is_compass_entrance) {
-        const te = svgEl("text", { x: x + size - 14, y: y + 24, "text-anchor": "end", "font-size": "10", "font-weight": "700", fill: "#e4c98e" });
+        const te = svgEl("text", { x: x + size - 14, y: y + 24, "text-anchor": "end", "font-size": "10", "font-weight": "700", fill: "#e8cc92" });
         te.textContent = "🚪 Eingang";
         svg.appendChild(te);
       }
 
-      const tr = svgEl("text", { x: x + size / 2, y: y + 66, "text-anchor": "middle", "font-size": "12", "font-weight": "600", fill: "#faf6ee" });
+      const tr = svgEl("text", { x: x + size / 2, y: y + 66, "text-anchor": "middle", "font-size": "12", "font-weight": "600", fill: "#f4efe6" });
       tr.textContent = z.room_label.slice(0, 18);
       svg.appendChild(tr);
 
@@ -500,7 +500,7 @@ window.PortalHolistic = (() => {
       ? va.conflicts
           .map(
             (c) => `
-            <div class="profi-row-card" style="border-left:3px solid #d96b5c;">
+            <div class="profi-row-card" style="border-left:3px solid var(--status-danger);">
               <div>
                 <strong>⚠ ${esc(c.zone_label)} · ${esc(c.room)}</strong>
                 <div class="profi-row-sub">${esc(c.issue)}</div>
@@ -510,7 +510,7 @@ window.PortalHolistic = (() => {
             </div>`
           )
           .join("")
-      : `<div class="profi-row-card" style="border-left:3px solid #6ea884;"><div><strong>Keine Element-Konflikte erkannt</strong><div class="profi-row-sub">Dein Grundriss liegt im harmonischen Vastu-Fluss.</div></div></div>`;
+      : `<div class="profi-row-card" style="border-left:3px solid var(--status-success);"><div><strong>Keine Element-Konflikte erkannt</strong><div class="profi-row-sub">Dein Grundriss liegt im harmonischen Vastu-Fluss.</div></div></div>`;
 
     const zoneRows = va.zone_audit
       .map(
@@ -538,13 +538,13 @@ window.PortalHolistic = (() => {
 
     svg.appendChild(svgEl("polygon", {
       points: `${V.x},${V.y} ${P.x},${P.y} ${K.x},${K.y}`,
-      fill: "rgba(201,168,106,0.06)", stroke: "#c9a86a", "stroke-width": 2,
+      fill: "rgba(212, 178, 114,0.06)", stroke: "#d4b272", "stroke-width": 2,
     }));
 
     const lbls = [
       [V.x, V.y - 16, `Vata (${ay.prakriti.percentages.Vata}%)`, "#7eb4d9"],
-      [P.x, P.y + 24, `Pitta (${ay.prakriti.percentages.Pitta}%)`, "#d96b5c"],
-      [K.x, K.y + 24, `Kapha (${ay.prakriti.percentages.Kapha}%)`, "#6ea884"],
+      [P.x, P.y + 24, `Pitta (${ay.prakriti.percentages.Pitta}%)`, "#e07868"],
+      [K.x, K.y + 24, `Kapha (${ay.prakriti.percentages.Kapha}%)`, "#79a885"],
     ];
     lbls.forEach(([x, y, txt, col]) => {
       const t = svgEl("text", { x, y, "text-anchor": "middle", "font-size": "13", "font-weight": "700", fill: col });
@@ -563,9 +563,9 @@ window.PortalHolistic = (() => {
     const pPt = bary(ay.prakriti.percentages);
     const vPt = bary(ay.vikriti.percentages);
 
-    svg.appendChild(svgEl("line", { x1: pPt.x, y1: pPt.y, x2: vPt.x, y2: vPt.y, stroke: "#faf6ee", "stroke-width": 1.6, "stroke-dasharray": "4 3" }));
-    svg.appendChild(svgEl("circle", { cx: pPt.x, cy: pPt.y, r: 9, fill: "#e4c98e", stroke: "#101016", "stroke-width": 2 }));
-    svg.appendChild(svgEl("circle", { cx: vPt.x, cy: vPt.y, r: 8, fill: "#d96b5c", stroke: "#faf6ee", "stroke-width": 2 }));
+    svg.appendChild(svgEl("line", { x1: pPt.x, y1: pPt.y, x2: vPt.x, y2: vPt.y, stroke: "#f4efe6", "stroke-width": 1.6, "stroke-dasharray": "4 3" }));
+    svg.appendChild(svgEl("circle", { cx: pPt.x, cy: pPt.y, r: 9, fill: "#e8cc92", stroke: "#14110e", "stroke-width": 2 }));
+    svg.appendChild(svgEl("circle", { cx: vPt.x, cy: vPt.y, r: 8, fill: "#e07868", stroke: "#f4efe6", "stroke-width": 2 }));
 
     const leg1 = svgEl("text", { x: 230, y: 382, "text-anchor": "middle", "font-size": "11", fill: "#cfc7b8" });
     leg1.textContent = "● Gold = Prakriti (Ur-Konstitution)   ● Rot = Vikriti (Momentzustand)";
@@ -629,7 +629,7 @@ window.PortalHolistic = (() => {
       ay.daily_clock
         .map(
           (sl) => `
-          <div class="profi-row-card" style="${sl.label === ay.current_dosha_clock.label ? "border-color:rgba(215,182,118,0.65);background:rgba(201,168,106,0.08);" : ""}">
+          <div class="profi-row-card" style="${sl.label === ay.current_dosha_clock.label ? "border-color:rgba(215,182,118,0.65);background:rgba(212, 178, 114,0.08);" : ""}">
             <div><strong>${esc(sl.label)}</strong><div class="profi-row-sub">${esc(sl.tip)}</div></div>
             <span class="profi-chip">${esc(sl.dosha)}</span>
           </div>`
@@ -648,7 +648,7 @@ window.PortalHolistic = (() => {
     const actIdx = tcm.active_index;
     const oppIdx = (actIdx + 6) % 12;
 
-    svg.appendChild(svgEl("circle", { cx, cy, r: rOut + 12, fill: "#101016", stroke: "#5c4d32", "stroke-width": 1.4 }));
+    svg.appendChild(svgEl("circle", { cx, cy, r: rOut + 12, fill: "#14110e", stroke: "#5c4d32", "stroke-width": 1.4 }));
 
     (tcm.meridians || []).forEach((m, i) => {
       // 0 = Lunge (03-05 Uhr). 12 Uhr = oben (-90°), 15° pro Stunde -> Meridian i startet bei start_hour * 15 - 90
@@ -661,19 +661,19 @@ window.PortalHolistic = (() => {
       const x3 = cx + rOut * Math.cos(a2), y3 = cy + rOut * Math.sin(a2);
       const x4 = cx + rIn * Math.cos(a2), y4 = cy + rIn * Math.sin(a2);
 
-      const elColor = tcm.elements_meta[m.element]?.color || "#c9a86a";
+      const elColor = tcm.elements_meta[m.element]?.color || "#d4b272";
       const isAct = i === actIdx;
       const isOpp = i === oppIdx;
-      const fill = isAct ? "rgba(228,201,142,0.38)" : isOpp ? "rgba(93,132,166,0.28)" : "rgba(255,255,255,0.025)";
+      const fill = isAct ? "rgba(232, 204, 146,0.38)" : isOpp ? "rgba(93,132,166,0.28)" : "rgba(255,255,255,0.025)";
 
       svg.appendChild(svgEl("path", {
         d: `M${x1.toFixed(1)},${y1.toFixed(1)} L${x2.toFixed(1)},${y2.toFixed(1)} A${rOut},${rOut} 0 0,1 ${x3.toFixed(1)},${y3.toFixed(1)} L${x4.toFixed(1)},${y4.toFixed(1)} A${rIn},${rIn} 0 0,0 ${x1.toFixed(1)},${y1.toFixed(1)} Z`,
-        fill, stroke: isAct ? "#e4c98e" : elColor, "stroke-width": isAct ? 2.4 : 0.9,
+        fill, stroke: isAct ? "#e8cc92" : elColor, "stroke-width": isAct ? 2.4 : 0.9,
       }));
 
       const lx = cx + ((rIn + rOut) / 2) * Math.cos(aMid);
       const ly = cy + ((rIn + rOut) / 2) * Math.sin(aMid);
-      const tOrg = svgEl("text", { x: lx, y: ly + 2, "text-anchor": "middle", "font-size": isAct ? "11.5" : "10", "font-weight": isAct ? "700" : "500", fill: isAct ? "#faf6ee" : elColor });
+      const tOrg = svgEl("text", { x: lx, y: ly + 2, "text-anchor": "middle", "font-size": isAct ? "11.5" : "10", "font-weight": isAct ? "700" : "500", fill: isAct ? "#f4efe6" : elColor });
       tOrg.textContent = m.organ.split(" ")[0];
       svg.appendChild(tOrg);
 
@@ -687,14 +687,14 @@ window.PortalHolistic = (() => {
     const handRad = ((hourFloat * 15 - 90) * Math.PI) / 180;
     svg.appendChild(svgEl("line", {
       x1: cx, y1: cy, x2: cx + (rOut - 18) * Math.cos(handRad), y2: cy + (rOut - 18) * Math.sin(handRad),
-      stroke: "#e4c98e", "stroke-width": 2.2, "stroke-linecap": "round",
+      stroke: "#e8cc92", "stroke-width": 2.2, "stroke-linecap": "round",
     }));
 
-    svg.appendChild(svgEl("circle", { cx, cy, r: rIn - 6, fill: "#121218", stroke: "#c9a86a", "stroke-width": 1.4 }));
-    const tc1 = svgEl("text", { x: cx, y: cy - 10, "text-anchor": "middle", "font-size": "16", "font-weight": "700", fill: "#e4c98e" });
+    svg.appendChild(svgEl("circle", { cx, cy, r: rIn - 6, fill: "#1a1713", stroke: "#d4b272", "stroke-width": 1.4 }));
+    const tc1 = svgEl("text", { x: cx, y: cy - 10, "text-anchor": "middle", "font-size": "16", "font-weight": "700", fill: "#e8cc92" });
     tc1.textContent = tcm.active_meridian.organ;
     svg.appendChild(tc1);
-    const tc2 = svgEl("text", { x: cx, y: cy + 12, "text-anchor": "middle", "font-size": "11.5", fill: "#faf6ee" });
+    const tc2 = svgEl("text", { x: cx, y: cy + 12, "text-anchor": "middle", "font-size": "11.5", fill: "#f4efe6" });
     tc2.textContent = `${tcm.time_formatted} · ${tcm.active_meridian.element}`;
     svg.appendChild(tc2);
     const tc3 = svgEl("text", { x: cx, y: cy + 30, "text-anchor": "middle", "font-size": "9.5", fill: "#8aa8c7" });
@@ -744,7 +744,7 @@ window.PortalHolistic = (() => {
     document.getElementById("tcm-meridians-list").innerHTML = (tcm.meridians || [])
       .map(
         (m, idx) => `
-        <div class="profi-row-card" style="${idx === tcm.active_index ? "border-color:rgba(215,182,118,0.68);background:rgba(201,168,106,0.09);" : ""}">
+        <div class="profi-row-card" style="${idx === tcm.active_index ? "border-color:rgba(215,182,118,0.68);background:rgba(212, 178, 114,0.09);" : ""}">
           <div>
             <strong>${esc(m.window)} · ${esc(m.organ)}</strong> <span class="muted">(${esc(m.element)} · ${esc(m.yin_yang)})</span>
             <div class="profi-row-sub">${esc(m.focus)}</div>
@@ -763,7 +763,7 @@ window.PortalHolistic = (() => {
     if (!svg) return;
     svg.innerHTML = "";
     const cx = 220;
-    svg.appendChild(svgEl("line", { x1: cx, y1: 54, x2: cx, y2: 465, stroke: "rgba(201,168,106,0.42)", "stroke-width": 4 }));
+    svg.appendChild(svgEl("line", { x1: cx, y1: 54, x2: cx, y2: 465, stroke: "rgba(212, 178, 114,0.42)", "stroke-width": 4 }));
 
     // Von Sahasrara (7, oben) nach Muladhara (1, unten)
     const ordered = [...(chk.chakras || [])].reverse();
@@ -771,9 +771,9 @@ window.PortalHolistic = (() => {
       const y = 62 + idx * 66;
       const r = 16 + (c.score / 100) * 14;
       svg.appendChild(svgEl("circle", { cx, cy: y, r: r + 5, fill: c.color, "fill-opacity": 0.14 }));
-      svg.appendChild(svgEl("circle", { cx, cy: y, r, fill: "#121218", stroke: c.color, "stroke-width": 2.4 }));
+      svg.appendChild(svgEl("circle", { cx, cy: y, r, fill: "#1a1713", stroke: c.color, "stroke-width": 2.4 }));
 
-      const tSc = svgEl("text", { x: cx, y: y + 4.5, "text-anchor": "middle", "font-size": "11.5", "font-weight": "700", fill: "#faf6ee" });
+      const tSc = svgEl("text", { x: cx, y: y + 4.5, "text-anchor": "middle", "font-size": "11.5", "font-weight": "700", fill: "#f4efe6" });
       tSc.textContent = String(Math.round(c.score));
       svg.appendChild(tSc);
 
@@ -927,8 +927,8 @@ window.PortalHolistic = (() => {
     const m = enn.main_type.number;
     const it = enn.integration_type.number;
     const st = enn.stress_type.number;
-    drawSeq([m, it], "#e4c98e", 3.2);
-    drawSeq([m, st], "#d96b5c", 2.6, "6 4");
+    drawSeq([m, it], "#e8cc92", 3.2);
+    drawSeq([m, st], "#e07868", 2.6, "6 4");
 
     const w = enn.wing_type.number;
     enn.all_scores.forEach((row) => {
@@ -941,8 +941,8 @@ window.PortalHolistic = (() => {
           cx: p.x,
           cy: p.y,
           r,
-          fill: isMain ? "rgba(228,201,142,0.26)" : isWing ? "rgba(111,211,196,0.22)" : "rgba(28,33,44,0.95)",
-          stroke: isMain ? "#e4c98e" : isWing ? "#6fd3c4" : "rgba(255,255,255,0.22)",
+          fill: isMain ? "rgba(232, 204, 146,0.26)" : isWing ? "rgba(111,211,196,0.22)" : "rgba(28,33,44,0.95)",
+          stroke: isMain ? "#e8cc92" : isWing ? "#6fd3c4" : "rgba(255,255,255,0.22)",
           "stroke-width": isMain ? 2.6 : 1.5,
         })
       );
@@ -951,7 +951,7 @@ window.PortalHolistic = (() => {
       svg.appendChild(t);
     });
 
-    const cT = svgEl("text", { x: cx, y: cy - 4, "text-anchor": "middle", fill: "#e4c98e", "font-size": 20, "font-weight": 700 });
+    const cT = svgEl("text", { x: cx, y: cy - 4, "text-anchor": "middle", fill: "#e8cc92", "font-size": 20, "font-weight": 700 });
     cT.textContent = enn.wing_type.code;
     svg.appendChild(cT);
     const cS = svgEl("text", { x: cx, y: cy + 16, "text-anchor": "middle", fill: "#c6cfde", "font-size": 12 });
@@ -996,7 +996,7 @@ window.PortalHolistic = (() => {
     renderEnneagramSvg(enn);
 
     const triadBar = Object.entries(enn.triad_percentages)
-      .map(([k, v]) => `<div class="profi-row-item"><div style="display:flex;justify-content:space-between;"><strong>Triade ${esc(k)}</strong><span>${v} %</span></div><div class="resonance-track"><div class="resonance-fill" style="width:${v}%;background:#c9a86a;"></div></div></div>`)
+      .map(([k, v]) => `<div class="profi-row-item"><div style="display:flex;justify-content:space-between;"><strong>Triade ${esc(k)}</strong><span>${v} %</span></div><div class="resonance-track"><div class="resonance-fill" style="width:${v}%;background:#d4b272;"></div></div></div>`)
       .join("");
 
     const typesList = enn.all_scores
@@ -1023,19 +1023,19 @@ window.PortalHolistic = (() => {
     const cx = 230;
     const cy = 230;
     const R = 175;
-    svg.appendChild(svgEl("circle", { cx, cy, r: R, fill: "rgba(15,19,26,0.7)", stroke: "rgba(228,201,142,0.45)", "stroke-width": 2 }));
+    svg.appendChild(svgEl("circle", { cx, cy, r: R, fill: "rgba(15,19,26,0.7)", stroke: "rgba(232, 204, 146,0.45)", "stroke-width": 2 }));
     svg.appendChild(svgEl("circle", { cx, cy, r: 96, fill: "none", stroke: "rgba(255,255,255,0.16)", "stroke-dasharray": "4 4" }));
 
     const tPts = [
-      { key: "Sulfur", x: cx, y: cy - 102, col: "#e4c98e" },
+      { key: "Sulfur", x: cx, y: cy - 102, col: "#e8cc92" },
       { key: "Merkur", x: cx - 88, y: cy + 52, col: "#6fd3c4" },
       { key: "Sal", x: cx + 88, y: cy + 52, col: "#8cb8a8" },
     ];
     svg.appendChild(
       svgEl("polygon", {
         points: tPts.map((p) => `${p.x},${p.y}`).join(" "),
-        fill: "rgba(228,201,142,0.08)",
-        stroke: "#e4c98e",
+        fill: "rgba(232, 204, 146,0.08)",
+        stroke: "#e8cc92",
         "stroke-width": 2,
       })
     );
@@ -1132,7 +1132,7 @@ window.PortalHolistic = (() => {
     const cx = 240;
     const cy = 240;
     const R = 178;
-    const phaseCols = { Aufbruch: "#6fd3c4", Prüfung: "#d96b5c", Wandlung: "#e4c98e", Rückkehr: "#8cb8a8" };
+    const phaseCols = { Aufbruch: "#6fd3c4", Prüfung: "#e07868", Wandlung: "#e8cc92", Rückkehr: "#8cb8a8" };
     svg.appendChild(svgEl("circle", { cx, cy, r: R + 24, fill: "rgba(16,20,27,0.7)", stroke: "rgba(215,182,118,0.35)", "stroke-width": 1.8 }));
 
     arc.stations.forEach((st, idx) => {
@@ -1148,7 +1148,7 @@ window.PortalHolistic = (() => {
       const y3 = cy + rOut * Math.sin(a1);
       const x4 = cx + rIn * Math.cos(a1);
       const y4 = cy + rIn * Math.sin(a1);
-      const col = phaseCols[st.phase] || "#c9a86a";
+      const col = phaseCols[st.phase] || "#d4b272";
       svg.appendChild(
         svgEl("path", {
           d: `M${x1},${y1} L${x2},${y2} A${rOut},${rOut} 0 0 1 ${x3},${y3} L${x4},${y4} A${rIn},${rIn} 0 0 0 ${x1},${y1} Z`,
@@ -1167,8 +1167,8 @@ window.PortalHolistic = (() => {
     });
 
     const cur = arc.current_station;
-    svg.appendChild(svgEl("circle", { cx, cy, r: 74, fill: "rgba(14,17,24,0.95)", stroke: "#e4c98e", "stroke-width": 2 }));
-    const c1 = svgEl("text", { x: cx, y: cy - 8, "text-anchor": "middle", fill: "#e4c98e", "font-size": 13, "font-weight": 700 });
+    svg.appendChild(svgEl("circle", { cx, cy, r: 74, fill: "rgba(14,17,24,0.95)", stroke: "#e8cc92", "stroke-width": 2 }));
+    const c1 = svgEl("text", { x: cx, y: cy - 8, "text-anchor": "middle", fill: "#e8cc92", "font-size": 13, "font-weight": 700 });
     c1.textContent = `Station ${cur.step}/12`;
     svg.appendChild(c1);
     const c2 = svgEl("text", { x: cx, y: cy + 12, "text-anchor": "middle", fill: "#f4efe6", "font-size": 11 });

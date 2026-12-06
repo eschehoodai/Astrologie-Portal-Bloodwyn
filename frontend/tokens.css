@@ -1,0 +1,396 @@
+/* ============================================================================
+ * HIMMELSARCHIV · WARMES GOLDSTANDARD-FARBSYSTEM (W3C 3-Tier Design Tokens)
+ * ----------------------------------------------------------------------------
+ * Architektur:
+ *   Tier 1: Primitives (OKLCH-kalibrierte Skalen + exakte Hex-Fallbacks)
+ *           Durchgängiger warmer Hue-Anker (H ≈ 70°–85°, Warm Stone & Bronze-Gold)
+ *   Tier 2: Semantic Tokens (Rollenbasiert für Light "Pergament & Bronze-Gold"
+ *           und Dark "Warm Obsidian & Antikes Gold", 60-30-10-Hierarchie,
+ *           durchgängig WCAG 2.1 AA ≥ 4.5:1 geprüft)
+ *   Tier 3: Component & Legacy Aliases (--dash-*, --bg, --text, --accent, …)
+ * ============================================================================ */
+
+/* ============================================================================
+ * TIER 1 · PRIMITIVES (Roh-Skalen, nicht direkt in Komponenten verwenden)
+ * ============================================================================ */
+:root {
+  /* Warm Stone Neutral Scale (Alabaster → Pergament → Umbra → Warm Obsidian) */
+  --stone-50:  #fcfbf8;
+  --stone-100: #f7f3ec;
+  --stone-150: #efe9df;
+  --stone-200: #eae2d4;
+  --stone-250: #e2d8c7;
+  --stone-300: #dfd5c5;
+  --stone-400: #c9bba4;
+  --stone-500: #8e8374;
+  --stone-550: #786c5f;
+  --stone-600: #6b6054;
+  --stone-700: #453d34;
+  --stone-800: #2b261f;
+  --stone-850: #221e18;
+  --stone-900: #1a1713;
+  --stone-925: #14110e;
+  --stone-950: #0e0c0a;
+  --ink-950:   #1e1a15;
+
+  /* Warm Ivory Text Scale (für Dark Mode) */
+  --ivory-100: #f4efe6;
+  --ivory-200: #ddd5c7;
+  --ivory-300: #b5aa9a;
+
+  /* Antique Bronze-Gold Scale (Einheitlicher Marken-Akzent) */
+  --gold-50:  #faf5ea;
+  --gold-100: #f5ecd9;
+  --gold-200: #ebdab6;
+  --gold-300: #dfc99b;
+  --gold-400: #e8cc92;
+  --gold-500: #d4b272;
+  --gold-600: #b8924c;
+  --gold-700: #855f1f;
+  --gold-800: #6d4d16;
+  --gold-900: #4f370e;
+
+  /* Semantische Status- & Element-Primitives (perzeptuell ausbalanciert) */
+  --sage-light:    #2f6b48;
+  --sage-dot:      #3b8259;
+  --sage-soft:     #e6f2ea;
+  --sage-dark:     #79a885;
+
+  --ochre-light:   #945b13;
+  --ochre-dot:     #b8741e;
+  --ochre-soft:    #faf0db;
+  --ochre-dark:    #e2b96f;
+
+  --crimson-light: #a93a32;
+  --crimson-soft:  #faeae8;
+  --crimson-border:#e5bab6;
+  --crimson-dark:  #e07868;
+
+  --water-light:   #2e5f7e;
+  --water-soft:    #e7f0f5;
+  --water-dark:    #6e9bbf;
+
+  --aether-light:  #6b4e8a;
+  --aether-soft:   #f1ebf6;
+  --aether-dark:   #a68ec2;
+
+  --fire-light:    #a64d38;
+  --fire-soft:     #f9ece8;
+  --fire-dark:     #d97a62;
+
+  /* Layout-Konstanten */
+  --dash-sidebar-w: 252px;
+  --dash-sidebar-collapsed-w: 68px;
+  --dash-topbar-h: 56px;
+
+  /* Typografie */
+  --mono: "JetBrains Mono", "Cascadia Code", "Consolas", monospace;
+  --sans: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --serif: "Cormorant Garamond", "Georgia", serif;
+  --display: "Cinzel", "Cormorant Garamond", "Georgia", serif;
+}
+
+/* Moderne Browser: OKLCH-Präzision (exakte Entsprechung der Hex-Primitives) */
+@supports (color: oklch(50% 0.05 80)) {
+  :root {
+    --stone-50:  oklch(98.80% 0.0041 91.4);
+    --stone-100: oklch(96.53% 0.0102 81.8);
+    --stone-150: oklch(93.60% 0.0149 80.7);
+    --stone-200: oklch(91.53% 0.0207 81.8);
+    --stone-250: oklch(88.56% 0.0254 81.1);
+    --stone-300: oklch(87.67% 0.0243 79.7);
+    --stone-400: oklch(79.76% 0.0353 80.3);
+    --stone-500: oklch(61.55% 0.0257 75.7);
+    --stone-550: oklch(53.86% 0.0248 69.5);
+    --stone-600: oklch(49.59% 0.0233 69.7);
+    --stone-700: oklch(36.54% 0.0187 70.5);
+    --stone-800: oklch(27.17% 0.0146 76.3);
+    --stone-850: oklch(23.75% 0.0127 78.0);
+    --stone-900: oklch(20.66% 0.0091 75.1);
+    --stone-925: oklch(18.01% 0.0078 67.3);
+    --stone-950: oklch(15.60% 0.0054 67.4);
+    --ink-950:   oklch(22.00% 0.0120 70.0);
+
+    --ivory-100: oklch(95.35% 0.0131 82.4);
+    --ivory-200: oklch(87.56% 0.0209 81.8);
+    --ivory-300: oklch(74.28% 0.0258 77.4);
+
+    --gold-50:   oklch(97.10% 0.0155 86.4);
+    --gold-100:  oklch(94.51% 0.0270 85.7);
+    --gold-200:  oklch(89.30% 0.0510 85.7);
+    --gold-300:  oklch(84.30% 0.0654 85.3);
+    --gold-400:  oklch(85.53% 0.0811 85.0);
+    --gold-500:  oklch(77.93% 0.0911 82.5);
+    --gold-600:  oklch(68.10% 0.0995 81.1);
+    --gold-700:  oklch(51.34% 0.0928 76.5);
+    --gold-800:  oklch(44.46% 0.0815 76.8);
+    --gold-900:  oklch(35.60% 0.0647 76.8);
+
+    --sage-light:    oklch(47.76% 0.0849 155.6);
+    --sage-soft:     oklch(94.99% 0.0165 156.9);
+    --sage-dark:     oklch(68.80% 0.0720 152.1);
+
+    --ochre-light:   oklch(52.37% 0.1094 65.7);
+    --ochre-soft:    oklch(95.74% 0.0297 85.6);
+    --ochre-dark:    oklch(80.64% 0.1039 81.2);
+
+    --crimson-light: oklch(50.63% 0.1473 27.7);
+    --crimson-soft:  oklch(94.92% 0.0177 26.1);
+    --crimson-dark:  oklch(68.63% 0.1324 30.0);
+
+    --water-light:   oklch(46.54% 0.0732 238.8);
+    --water-soft:    oklch(94.98% 0.0117 231.7);
+    --water-dark:    oklch(67.07% 0.0725 243.3);
+
+    --aether-light:  oklch(48.05% 0.0987 305.3);
+    --aether-soft:   oklch(94.79% 0.0159 310.1);
+    --aether-dark:   oklch(68.68% 0.0794 305.5);
+
+    --fire-light:    oklch(52.88% 0.1226 34.5);
+    --fire-soft:     oklch(95.22% 0.0151 37.9);
+    --fire-dark:     oklch(67.92% 0.1240 35.1);
+  }
+}
+
+/* ============================================================================
+ * TIER 2 & TIER 3 · WARM LIGHT MODE ("Pergament & Bronze-Gold" — Standard)
+ * 60% Alabaster/Pergament · 30% Warme Tinte & Stein · 10% Brüniertes Bronze-Gold
+ * ============================================================================ */
+:root,
+html[data-theme="light"] {
+  color-scheme: light;
+
+  /* --- Tier 2: Semantische Flächen (60%) --- */
+  --surface-canvas:   var(--stone-100);
+  --surface-sidebar:  var(--stone-150);
+  --surface-card:     var(--stone-50);
+  --surface-elevated: var(--stone-50);
+  --surface-subtle:   var(--stone-200);
+  --surface-hover:    var(--stone-250);
+  --surface-inset:    var(--stone-150);
+  --surface-banner:   var(--gold-100);
+
+  /* --- Tier 2: Semantische Rahmen --- */
+  --border-subtle:  #ece5d8;
+  --border-default: var(--stone-300);
+  --border-strong:  var(--stone-400);
+  --border-banner:  var(--gold-300);
+  --border-accent:  var(--gold-300);
+
+  /* --- Tier 2: Semantische Typografie (30%, alle ≥ 4.9:1 AA) --- */
+  --text-primary:   var(--ink-950);      /* 16.72:1 auf Card */
+  --text-secondary: var(--stone-700);    /* 10.30:1 auf Card */
+  --text-muted:     var(--stone-600);    /*  5.92:1 auf Card */
+  --text-faint:     var(--stone-550);    /*  4.94:1 auf Card */
+  --text-on-accent: var(--stone-50);     /*  5.46:1 auf Bronze-Gold */
+
+  /* --- Tier 2: Reiner Bronze-Gold-Akzent (10%, AA-geprüft) --- */
+  --accent-primary:   var(--gold-700);   /* #855F1F · 5.46:1 auf Card, 4.82:1 auf Soft */
+  --accent-hover:     var(--gold-800);   /* #6D4D16 · 7.54:1 auf Card */
+  --accent-text:      var(--gold-800);   /* #6D4D16 · maximal lesbarer Akzent-Text */
+  --accent-soft:      var(--gold-100);   /* #F5ECD9 */
+  --accent-soft-hover:var(--gold-200);   /* #EBDAB6 */
+  --accent-ring:      rgba(133, 95, 31, 0.22);
+  --accent-hairline:  rgba(133, 95, 31, 0.26);
+
+  /* --- Tier 2: Kontrast-CTA-Pill (Warm Espresso) --- */
+  --pill-dark-bg:   #231e18;
+  --pill-dark-hover:#342c23;
+  --pill-dark-text: var(--stone-50);
+
+  /* --- Tier 2: Semantischer Status & Elemente --- */
+  --status-success:      var(--sage-light);
+  --status-success-dot:  var(--sage-dot);
+  --status-success-soft: var(--sage-soft);
+  --status-warning:      var(--ochre-light);
+  --status-warning-dot:  var(--ochre-dot);
+  --status-warning-soft: var(--ochre-soft);
+  --status-danger:       var(--crimson-light);
+  --status-danger-soft:  var(--crimson-soft);
+  --status-danger-border:var(--crimson-border);
+  --status-info:         var(--water-light);
+  --status-info-soft:    var(--water-soft);
+
+  --el-fire:   var(--fire-light);
+  --el-earth:  var(--sage-light);
+  --el-air:    var(--gold-700);
+  --el-water:  var(--water-light);
+  --el-aether: var(--aether-light);
+
+  /* --- Tier 2: Warme Umbra-Schatten --- */
+  --shadow-card: 0 1px 2px rgba(36, 28, 18, 0.05), 0 1px 3px rgba(36, 28, 18, 0.03);
+  --shadow-elev: 0 6px 18px rgba(36, 28, 18, 0.08);
+  --shadow-pop:  0 14px 36px rgba(36, 28, 18, 0.14);
+
+  /* --- Tier 3: Dashboard-Shell Aliases (--dash-*) --- */
+  --dash-canvas:         var(--surface-canvas);
+  --dash-sidebar-bg:     var(--surface-sidebar);
+  --dash-surface:        var(--surface-card);
+  --dash-surface-subtle: var(--surface-subtle);
+  --dash-surface-hover:  var(--surface-hover);
+  --dash-banner-bg:      var(--surface-banner);
+  --dash-banner-border:  var(--border-banner);
+  --dash-border:         var(--border-default);
+  --dash-border-strong:  var(--border-strong);
+  --dash-text:           var(--text-primary);
+  --dash-text-secondary: var(--text-secondary);
+  --dash-text-muted:     var(--text-muted);
+  --dash-text-faint:     var(--text-faint);
+  --dash-accent:         var(--accent-primary);
+  --dash-accent-hover:   var(--accent-hover);
+  --dash-accent-soft:    var(--accent-soft);
+  --dash-dark-pill:      var(--pill-dark-bg);
+  --dash-dark-pill-text: var(--pill-dark-text);
+  --dash-amber:          var(--status-warning);
+  --dash-amber-dot:      var(--status-warning-dot);
+  --dash-amber-soft:     var(--status-warning-soft);
+  --dash-green:          var(--status-success);
+  --dash-green-dot:      var(--status-success-dot);
+  --dash-green-soft:     var(--status-success-soft);
+  --dash-danger:         var(--status-danger);
+  --dash-danger-soft:    var(--status-danger-soft);
+  --dash-shadow-card:    var(--shadow-card);
+  --dash-shadow-pop:     var(--shadow-pop);
+
+  /* --- Tier 3: Legacy-Kompatibilitäts-Aliases (für alle 70 Module) --- */
+  --bg:            var(--surface-canvas);
+  --bg-elev:       var(--surface-elevated);
+  --bg-card:       var(--surface-card);
+  --bg-inset:      var(--surface-inset);
+  --border:        var(--border-default);
+  --border-strong: var(--stone-400);
+  --border-soft:   var(--border-subtle);
+  --line-soft:     var(--border-subtle);
+  --text:          var(--text-primary);
+  --text-body:     var(--text-secondary);
+  --text-soft:     var(--text-muted);
+  --ivory:         var(--text-primary);
+  --accent:        var(--accent-primary);
+  --accent-bright: var(--accent-hover);
+  --teal:          var(--el-earth);
+  --violet:        var(--el-aether);
+  --rose:          var(--el-fire);
+  --blue:          var(--el-water);
+  --danger:        var(--status-danger);
+}
+
+/* ============================================================================
+ * TIER 2 & TIER 3 · WARM DARK MODE ("Warm Obsidian & Antikes Gold")
+ * 60% Warmes Obsidian/Espresso · 30% Warmes Elfenbein · 10% Antikes Gold
+ * ============================================================================ */
+html[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* --- Tier 2: Semantische Flächen (60%) --- */
+  --surface-canvas:   var(--stone-950);  /* #0E0C0A */
+  --surface-sidebar:  var(--stone-925);  /* #14110E */
+  --surface-card:     var(--stone-900);  /* #1A1713 */
+  --surface-elevated: var(--stone-900);  /* #1A1713 */
+  --surface-subtle:   var(--stone-850);  /* #221E18 */
+  --surface-hover:    var(--stone-800);  /* #2B261F */
+  --surface-inset:    var(--stone-925);  /* #14110E */
+  --surface-banner:   rgba(212, 178, 114, 0.10);
+
+  /* --- Tier 2: Semantische Rahmen --- */
+  --border-subtle:  rgba(244, 239, 230, 0.08);
+  --border-default: rgba(212, 178, 114, 0.19);
+  --border-strong:  rgba(212, 178, 114, 0.38);
+  --border-banner:  rgba(212, 178, 114, 0.30);
+  --border-accent:  rgba(212, 178, 114, 0.42);
+
+  /* --- Tier 2: Semantische Typografie (30%, alle ≥ 4.8:1 AA) --- */
+  --text-primary:   var(--ivory-100);    /* 15.59:1 auf Card */
+  --text-secondary: var(--ivory-200);    /* 12.26:1 auf Card */
+  --text-muted:     var(--ivory-300);    /*  7.81:1 auf Card */
+  --text-faint:     var(--stone-500);    /*  4.80:1 auf Card */
+  --text-on-accent: var(--stone-925);    /*  9.33:1 auf Gold */
+
+  /* --- Tier 2: Antikes Gold-Akzent (10%, AA-geprüft) --- */
+  --accent-primary:    var(--gold-500);  /* #D4B272 · 8.85:1 auf Card */
+  --accent-hover:      var(--gold-400);  /* #E8CC92 · 11.47:1 auf Card */
+  --accent-text:       var(--gold-400);  /* #E8CC92 */
+  --accent-soft:       rgba(212, 178, 114, 0.14);
+  --accent-soft-hover: rgba(212, 178, 114, 0.22);
+  --accent-ring:       rgba(212, 178, 114, 0.28);
+  --accent-hairline:   rgba(212, 178, 114, 0.30);
+
+  /* --- Tier 2: Kontrast-CTA-Pill (Antikes Gold) --- */
+  --pill-dark-bg:    var(--gold-500);
+  --pill-dark-hover: var(--gold-400);
+  --pill-dark-text:  var(--stone-925);
+
+  /* --- Tier 2: Semantischer Status & Elemente (alle ≥ 5.8:1 AA) --- */
+  --status-success:       var(--sage-dark);
+  --status-success-dot:   var(--sage-dark);
+  --status-success-soft:  rgba(121, 168, 133, 0.16);
+  --status-warning:       var(--ochre-dark);
+  --status-warning-dot:   var(--ochre-dark);
+  --status-warning-soft:  rgba(226, 185, 111, 0.15);
+  --status-danger:        var(--crimson-dark);
+  --status-danger-soft:   rgba(224, 120, 104, 0.16);
+  --status-danger-border: rgba(224, 120, 104, 0.36);
+  --status-info:          var(--water-dark);
+  --status-info-soft:     rgba(110, 155, 191, 0.16);
+
+  --el-fire:   var(--fire-dark);
+  --el-earth:  var(--sage-dark);
+  --el-air:    var(--gold-500);
+  --el-water:  var(--water-dark);
+  --el-aether: var(--aether-dark);
+
+  /* --- Tier 2: Warme Tiefen-Schatten --- */
+  --shadow-card: 0 2px 10px rgba(8, 6, 4, 0.36);
+  --shadow-elev: 0 8px 24px rgba(8, 6, 4, 0.48);
+  --shadow-pop:  0 18px 44px rgba(6, 4, 2, 0.62);
+
+  /* --- Tier 3: Dashboard-Shell Aliases (--dash-*) --- */
+  --dash-canvas:         var(--surface-canvas);
+  --dash-sidebar-bg:     var(--surface-sidebar);
+  --dash-surface:        var(--surface-card);
+  --dash-surface-subtle: var(--surface-subtle);
+  --dash-surface-hover:  var(--surface-hover);
+  --dash-banner-bg:      var(--surface-banner);
+  --dash-banner-border:  var(--border-banner);
+  --dash-border:         var(--border-default);
+  --dash-border-strong:  var(--border-strong);
+  --dash-text:           var(--text-primary);
+  --dash-text-secondary: var(--text-secondary);
+  --dash-text-muted:     var(--text-muted);
+  --dash-text-faint:     var(--text-faint);
+  --dash-accent:         var(--accent-primary);
+  --dash-accent-hover:   var(--accent-hover);
+  --dash-accent-soft:    var(--accent-soft);
+  --dash-dark-pill:      var(--pill-dark-bg);
+  --dash-dark-pill-text: var(--pill-dark-text);
+  --dash-amber:          var(--status-warning);
+  --dash-amber-dot:      var(--status-warning-dot);
+  --dash-amber-soft:     var(--status-warning-soft);
+  --dash-green:          var(--status-success);
+  --dash-green-dot:      var(--status-success-dot);
+  --dash-green-soft:     var(--status-success-soft);
+  --dash-danger:         var(--status-danger);
+  --dash-danger-soft:    var(--status-danger-soft);
+  --dash-shadow-card:    var(--shadow-card);
+  --dash-shadow-pop:     var(--shadow-pop);
+
+  /* --- Tier 3: Legacy-Kompatibilitäts-Aliases (für alle 70 Module) --- */
+  --bg:            var(--surface-canvas);
+  --bg-elev:       var(--surface-elevated);
+  --bg-card:       var(--surface-card);
+  --bg-inset:      var(--surface-inset);
+  --border:        var(--border-default);
+  --border-strong: rgba(212, 178, 114, 0.38);
+  --border-soft:   var(--border-subtle);
+  --line-soft:     var(--border-subtle);
+  --text:          var(--text-primary);
+  --text-body:     var(--text-secondary);
+  --text-soft:     var(--text-muted);
+  --ivory:         var(--text-primary);
+  --accent:        var(--accent-primary);
+  --accent-bright: var(--accent-hover);
+  --teal:          var(--el-earth);
+  --violet:        var(--el-aether);
+  --rose:          var(--el-fire);
+  --blue:          var(--el-water);
+  --danger:        var(--status-danger);
+}

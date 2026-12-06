@@ -6,7 +6,7 @@ from contextlib import asynccontextmanager
 from datetime import datetime
 import os
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from fastapi import FastAPI, HTTPException, Query, Request
@@ -22,6 +22,11 @@ from src.calculator import (
     normalize_house_system,
 )
 from src.celtic import CELTIC_PATH, calculate_celtic
+from src.counselor_policy import (
+    interpretation_context,
+    normalize_perspective,
+    normalize_session_focus,
+)
 from src.chinese_astro import calculate_chinese_astro
 from src.egyptian import EGYPTIAN_PATH, calculate_egyptian
 from src.ephemeris_setup import ensure_aux_ephemeris_files, ensure_ephemeris_files
@@ -379,6 +384,8 @@ class SlavicWheelRequest(CalendarDateRequest):
 class InterpretRequest(BaseModel):
     module: str = Field(default="western")
     chart_data: dict[str, Any]
+    perspective: Literal["counselor", "client_handout"] = Field(default="counselor")
+    session_focus: str | None = Field(default=None, max_length=280)
 
 
 class TransitsRequest(BaseBirthRequest):
@@ -1839,72 +1846,97 @@ def dreamspell_endpoint(req: DreamspellRequest) -> dict[str, Any]:
 def interpret_endpoint(req: InterpretRequest) -> dict[str, Any]:
     module = req.module.strip().lower()
     chart_data = req.chart_data
+    perspective = normalize_perspective(req.perspective)
+    session_focus = normalize_session_focus(req.session_focus)
 
-    if module == "western":
-        if "planets" not in chart_data or "houses" not in chart_data or "angles" not in chart_data:
-            raise HTTPException(status_code=422, detail="Unvollständige Horoskopdaten für die Auswertung.")
-        structured = chart_data.get("structured_summary") or build_structured_summary(chart_data)
-        ai_result = generate_ai_interpretation(chart_data, structured=structured)
-        return {"structured_summary": structured, "ai_interpretation": ai_result}
+    with interpretation_context(
+        module=module,
+        perspective=perspective,
+        session_focus=session_focus,
+    ):
+        if module == "western":
+            if "planets" not in chart_data or "houses" not in chart_data or "angles" not in chart_data:
+                raise HTTPException(status_code=422, detail="Unvollständige Horoskopdaten für die Auswertung.")
+            existing_structured = chart_data.get("structured_summary")
+            if isinstance(existing_structured, dict) and existing_structured.get("perspective") == perspective:
+                structured = existing_structured
+            else:
+                structured = build_structured_summary(chart_data, perspective=perspective)
+            ai_result = generate_ai_interpretation(
+                chart_data,
+                structured=structured,
+                perspective=perspective,
+                session_focus=session_focus,
+            )
+            return {
+                "structured_summary": structured,
+                "ai_interpretation": ai_result,
+                "perspective": perspective,
+                "session_focus": session_focus,
+            }
 
-    dispatch = {
-        "traditional": generate_traditional_interpretation,
-        "psychological": generate_psychological_interpretation,
-        "karmic": generate_karmic_interpretation,
-        "huber": generate_huber_interpretation,
-        "horary": generate_horary_interpretation,
-        "uranian": generate_uranian_interpretation,
-        "mundane": generate_mundane_interpretation,
-        "chinese_astro": generate_chinese_astro_interpretation,
-        "maya": generate_maya_interpretation,
-        "celtic": generate_celtic_interpretation,
-        "egyptian": generate_egyptian_interpretation,
-        "vedic": generate_vedic_interpretation,
-        "tibetan": generate_tibetan_interpretation,
-        "human_design": generate_human_design_interpretation,
-        "bazi": generate_bazi_interpretation,
-        "fengshui": generate_fengshui_interpretation,
-        "ziwei": generate_ziwei_interpretation,
-        "nine_star_ki": generate_nine_star_ki_interpretation,
-        "aztec": generate_aztec_interpretation,
-        "mahabote": generate_mahabote_interpretation,
-        "pawukon": generate_pawukon_interpretation,
-        "kabbalah": generate_kabbalah_interpretation,
-        "persian_arabic": generate_persian_arabic_interpretation,
-        "ethiopian": generate_ethiopian_interpretation,
-        "malagasy": generate_malagasy_interpretation,
-        "west_african": generate_west_african_interpretation,
-        "maori": generate_maori_interpretation,
-        "korean_tojeong": generate_korean_tojeong_interpretation,
-        "thai_thaksa": generate_thai_thaksa_interpretation,
-        "javanese_weton": generate_javanese_weton_interpretation,
-        "inca_anden": generate_inca_anden_interpretation,
-        "australian_emu": generate_australian_emu_interpretation,
-        "native_wheel": generate_native_wheel_interpretation,
-        "babylonian": generate_babylonian_interpretation,
-        "zoroastrian": generate_zoroastrian_interpretation,
-        "nordic_runes": generate_nordic_runes_interpretation,
-        "slavic_wheel": generate_slavic_wheel_interpretation,
-        "transits": generate_transits_interpretation,
-        "progressions": generate_progressions_interpretation,
-        "synastry": generate_synastry_interpretation,
-        "astrocartography": generate_astrocartography_interpretation,
-        "electional": generate_electional_interpretation,
-        "draconic_helio": generate_draconic_helio_interpretation,
-        "harmonics_sabian": generate_harmonics_sabian_interpretation,
-        "medical_declinations": generate_medical_declinations_interpretation,
-        "gene_keys": generate_gene_keys_interpretation,
-        "destiny_matrix": generate_destiny_matrix_interpretation,
-        "numerology": generate_numerology_interpretation,
-        "cards_of_destiny": generate_cards_of_destiny_interpretation,
-        "shem_angels": generate_shem_angels_interpretation,
-        "dreamspell": generate_dreamspell_interpretation,
-        **ORACLE_INTERPRET_DISPATCH,
-        **HOLISTIC_INTERPRET_DISPATCH,
-        **COSMOS_BIO_INTERPRET_DISPATCH,
-    }
-    handler = dispatch.get(module)
-    if handler is not None:
-        return {"ai_interpretation": handler(chart_data)}
+        dispatch = {
+            "traditional": generate_traditional_interpretation,
+            "psychological": generate_psychological_interpretation,
+            "karmic": generate_karmic_interpretation,
+            "huber": generate_huber_interpretation,
+            "horary": generate_horary_interpretation,
+            "uranian": generate_uranian_interpretation,
+            "mundane": generate_mundane_interpretation,
+            "chinese_astro": generate_chinese_astro_interpretation,
+            "maya": generate_maya_interpretation,
+            "celtic": generate_celtic_interpretation,
+            "egyptian": generate_egyptian_interpretation,
+            "vedic": generate_vedic_interpretation,
+            "tibetan": generate_tibetan_interpretation,
+            "human_design": generate_human_design_interpretation,
+            "bazi": generate_bazi_interpretation,
+            "fengshui": generate_fengshui_interpretation,
+            "ziwei": generate_ziwei_interpretation,
+            "nine_star_ki": generate_nine_star_ki_interpretation,
+            "aztec": generate_aztec_interpretation,
+            "mahabote": generate_mahabote_interpretation,
+            "pawukon": generate_pawukon_interpretation,
+            "kabbalah": generate_kabbalah_interpretation,
+            "persian_arabic": generate_persian_arabic_interpretation,
+            "ethiopian": generate_ethiopian_interpretation,
+            "malagasy": generate_malagasy_interpretation,
+            "west_african": generate_west_african_interpretation,
+            "maori": generate_maori_interpretation,
+            "korean_tojeong": generate_korean_tojeong_interpretation,
+            "thai_thaksa": generate_thai_thaksa_interpretation,
+            "javanese_weton": generate_javanese_weton_interpretation,
+            "inca_anden": generate_inca_anden_interpretation,
+            "australian_emu": generate_australian_emu_interpretation,
+            "native_wheel": generate_native_wheel_interpretation,
+            "babylonian": generate_babylonian_interpretation,
+            "zoroastrian": generate_zoroastrian_interpretation,
+            "nordic_runes": generate_nordic_runes_interpretation,
+            "slavic_wheel": generate_slavic_wheel_interpretation,
+            "transits": generate_transits_interpretation,
+            "progressions": generate_progressions_interpretation,
+            "synastry": generate_synastry_interpretation,
+            "astrocartography": generate_astrocartography_interpretation,
+            "electional": generate_electional_interpretation,
+            "draconic_helio": generate_draconic_helio_interpretation,
+            "harmonics_sabian": generate_harmonics_sabian_interpretation,
+            "medical_declinations": generate_medical_declinations_interpretation,
+            "gene_keys": generate_gene_keys_interpretation,
+            "destiny_matrix": generate_destiny_matrix_interpretation,
+            "numerology": generate_numerology_interpretation,
+            "cards_of_destiny": generate_cards_of_destiny_interpretation,
+            "shem_angels": generate_shem_angels_interpretation,
+            "dreamspell": generate_dreamspell_interpretation,
+            **ORACLE_INTERPRET_DISPATCH,
+            **HOLISTIC_INTERPRET_DISPATCH,
+            **COSMOS_BIO_INTERPRET_DISPATCH,
+        }
+        handler = dispatch.get(module)
+        if handler is not None:
+            return {
+                "ai_interpretation": handler(chart_data),
+                "perspective": perspective,
+                "session_focus": session_focus,
+            }
 
     raise HTTPException(status_code=422, detail=f"Unbekanntes Modul: '{req.module}'")

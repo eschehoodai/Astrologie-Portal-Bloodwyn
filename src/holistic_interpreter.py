@@ -24,7 +24,7 @@ def generate_vastu_interpretation(v_data: dict[str, Any]) -> dict[str, Any]:
         f"Beginne im **Nordosten** (Klarheit & Licht) und **Brahmasthan** (Zentrum frei halten), da kleine Veränderungen dort den größten Effekt im gesamten Raum entfalten."
     )
     prompt = (
-        f"Deute diese Vastu-Shastra-Raumanalyse auf Deutsch (Du-Form, konkret, wohntauglich).\n\n"
+        f"Erstelle ein system-erklärendes Berater-Briefing zu dieser Vastu-Shastra-Raumanalyse auf Deutsch (sachliche Meta-Ebene, konkret, praxistauglich).\n\n"
         f"Harmonie-Score: {va['harmony_score']}/100 ({va['rating']}) | Eingang: {va['entrance_zone']} ({va['entrance_deg']}°)\n"
         f"Stärken: {str_lines}\n"
         f"Konflikte & Remedies:\n{conf_lines}\n\n"
@@ -57,12 +57,12 @@ def generate_ayurveda_interpretation(ay_data: dict[str, Any]) -> dict[str, Any]:
         f"{clock['tip']} {season['note']}"
     )
     prompt = (
-        f"Deute dieses Ayurveda-Profil (Prakriti & Vikriti) auf Deutsch (Du-Form, strikt als traditionelle Konstitutionslehre ohne medizinische Heilversprechen).\n\n"
+        f"Erstelle ein system-erklärendes Berater-Briefing zu diesem Ayurveda-Profil (Prakriti & Vikriti) auf Deutsch (sachliche Meta-Ebene, strikt als traditionelle Konstitutionslehre ohne medizinische Heilversprechen).\n\n"
         f"Prakriti: {pr['type']} (Vata {pr['percentages']['Vata']}%, Pitta {pr['percentages']['Pitta']}%, Kapha {pr['percentages']['Kapha']}%)\n"
         f"Vikriti: {vk['type']} | Ausgleichs-Fokus: {focus} ({meta['balance_tips']})\n"
         f"Aktuelle Dosha-Uhr: {clock['label']} — {clock['tip']}\n"
         f"Jahreszeit: {season['season']} ({season['note']})\n\n"
-        f"Gliedere in 3 ### Abschnitte: 1. Deine Ur-Konstitution (Prakriti), 2. Was jetzt Ausgleich braucht (Vikriti), 3. Konkreter Tagesimpuls (Dinacharya)."
+        f"Gliedere in 3 ### Abschnitte: 1. System-Einordnung & Grundkonstitution (Prakriti), 2. Momentzustand & Ausgleichs-Hypothesen (Vikriti), 3. Gesprächsfragen & Alltags-Impulse (Dinacharya)."
     )
     return _call_near_ai(
         system_prompt="Du deutest Ayurveda (Prakriti, Vikriti & Tageszeitenlehre) fundiert, lebensnah und ohne medizinische Diagnosen auf Deutsch.",
@@ -79,7 +79,7 @@ def generate_tcm_clock_interpretation(tcm_data: dict[str, Any]) -> dict[str, Any
     bz_str = (
         f"Persönlicher BaZi-Tagesmeister **{bz['day_master']} ({bz['day_master_element']})** — stärkstes Element *{bz['strongest_element']}*, bedürftigstes Element *{bz['weakest_element']}*."
         if bz
-        else "Optional Geburtsdaten ergänzen für den direkten Abgleich mit deiner BaZi-5-Elemente-Konstitution."
+        else "Optional Geburtsdaten ergänzen für den direkten Abgleich mit der BaZi-5-Elemente-Konstitution."
     )
 
     fallback = (
@@ -91,7 +91,7 @@ def generate_tcm_clock_interpretation(tcm_data: dict[str, Any]) -> dict[str, Any
         f"### 3. 5-Elemente-Brücke\n{bz_str}"
     )
     prompt = (
-        f"Deute diese TCM-Organuhr-Analyse für {tcm['time_formatted']} auf Deutsch (Du-Form, traditionell-kulturkundig ohne medizinische Diagnosen).\n\n"
+        f"Erstelle ein system-erklärendes Berater-Briefing zu dieser TCM-Organuhr-Analyse für {tcm['time_formatted']} auf Deutsch (sachliche Meta-Ebene, traditionell-kulturkundig ohne medizinische Diagnosen).\n\n"
         f"Aktiver Meridian: {act['organ']} ({act['window']}, Element {act['element']}, {act['yin_yang']}) — {act['focus']}\n"
         f"12h-Minimalphase: {opp['organ']} ({opp['element']})\n"
         f"Emotion & Sinn: {act['emotion']} | {act['sense']}\n"
@@ -123,7 +123,7 @@ def generate_chakras_interpretation(chk_data: dict[str, Any]) -> dict[str, Any]:
         f"Deute diese 7-Chakren-Energiematrix ({chk['mode']}) einfühlsam und geerdet auf Deutsch (ohne Heilversprechen).\n\n"
         f"{rows}\n\n"
         f"Stärkster Fokus: {foc['name']} ({foc['status']}, {foc['score']:.0f}/100) — {foc['practice']}\n\n"
-        f"Gliedere in 3 ### Abschnitte: 1. Gesamtbild deiner Energiezentren, 2. Schwerpunkt-Chakra in Balance bringen, 3. Geerdete Alltags-Praxis."
+        f"Gliedere in 3 ### Abschnitte: 1. System-Überblick der 7 Zentren, 2. Schwerpunkt-Chakra & Polaritäten, 3. Gesprächsfragen & geerdete Alltags-Impulse."
     )
     return _call_near_ai(
         system_prompt="Du deutest die 7-Chakren-Lehre respektvoll, bodenständig und praxisnah auf Deutsch.",
@@ -201,7 +201,7 @@ def generate_archetypes_journey_interpretation(arc_data: dict[str, Any]) -> dict
         for a in tops
     )
     fallback = (
-        f"### 1. Deine Top-3 Jung-Archetypen ({arc['mode']})\n{top_lines}\n\n"
+        f"### 1. Top-3 Jung-Archetypen ({arc['mode']})\n{top_lines}\n\n"
         f"### 2. Aktuelle Heldenreise-Station: {st['step']}. {st['name']} ({st['phase']})\n"
         f"{st['question']}\n\n"
         f"### 3. Nächster Bewusstseinsschritt\n{st['impulse']}"

@@ -156,6 +156,11 @@ window.PortalDossierStudio = (() => {
 
     const title = document.getElementById("ds-title-input")?.value.trim() || "Persönliches Astrologie-Dossier";
     const edition = document.getElementById("ds-edition-select")?.value || "Erstberatung";
+    const dsPerspective = document.getElementById("ds-perspective-select")?.value || "client_handout";
+    const perspectiveLabel =
+      dsPerspective === "counselor"
+        ? "Internes Berater-Briefing · System-Synthese & Gesprächsleitfaden"
+        : "Klienten-Handout · Nicht-vorhersagende Impulse & Reflexionsfragen";
     const practiceName = document.getElementById("ds-practice-name")?.value.trim() || "Himmelsarchiv · Astrologische Beratung";
     const practiceContact = document.getElementById("ds-practice-contact")?.value.trim() || "";
     const solidarBadge = Boolean(document.getElementById("ds-solidar-badge")?.checked);
@@ -193,7 +198,7 @@ window.PortalDossierStudio = (() => {
     let html = `
       <div class="ds-print-cover">
         <div class="ds-print-brand">${esc(practiceName)}</div>
-        <div class="ds-print-kicker">${esc(edition)}</div>
+        <div class="ds-print-kicker">${esc(edition)} · ${esc(perspectiveLabel)}</div>
         <h1>${esc(title)}</h1>
         <p class="ds-print-client">Erstellt für <strong>${esc(clientName)}</strong></p>
         <p class="ds-print-birth">${esc(birthLine)}</p>
@@ -383,8 +388,34 @@ window.PortalDossierStudio = (() => {
         schedulePreviewRefresh();
       });
     });
-    ["ds-edition-select", "ds-solidar-badge"].forEach((id) => {
+    ["ds-edition-select", "ds-perspective-select", "ds-solidar-badge"].forEach((id) => {
       document.getElementById(id)?.addEventListener("change", () => schedulePreviewRefresh());
+    });
+
+    document.getElementById("ds-refresh-perspective-btn")?.addEventListener("click", async () => {
+      const btn = document.getElementById("ds-refresh-perspective-btn");
+      const dsPerspective = document.getElementById("ds-perspective-select")?.value || "client_handout";
+      const selected = Array.from(document.querySelectorAll(".ds-sec-chk:checked")).map((el) => el.value);
+      if (!selected.length) {
+        setNotice("Bitte mindestens ein berechnetes Kapitel auswählen.", true);
+        return;
+      }
+      if (!ctxHooks.reinterpretModulesWithPerspective) return;
+      if (btn) btn.disabled = true;
+      setNotice("Aktualisiere Kapitel-Texte in gewählter Perspektive…");
+      try {
+        await ctxHooks.reinterpretModulesWithPerspective(selected, dsPerspective);
+        refreshPreviewNow();
+        setNotice(
+          dsPerspective === "counselor"
+            ? "Kapitel-Texte als internes Berater-Briefing aktualisiert."
+            : "Kapitel-Texte als Klienten-Handout aktualisiert."
+        );
+      } catch (err) {
+        setNotice(err.message || "Aktualisierung fehlgeschlagen.", true);
+      } finally {
+        if (btn) btn.disabled = false;
+      }
     });
 
     document.getElementById("ds-copy-ai-btn")?.addEventListener("click", () => {

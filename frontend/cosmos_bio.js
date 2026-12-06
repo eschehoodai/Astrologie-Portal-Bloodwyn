@@ -297,7 +297,7 @@ window.PortalCosmosBio = (() => {
     const fc = (sw.kp_forecast_72h || []).slice(0, 12).map((d) => ({ ...d, isFc: true }));
     const items = [...hist, ...fc];
     if (!items.length) {
-      const t = svgEl("text", { x: 260, y: 110, fill: "#8a8173", "text-anchor": "middle", "font-size": 12 });
+      const t = svgEl("text", { x: 260, y: 110, fill: "#8e8374", "text-anchor": "middle", "font-size": 12 });
       t.textContent = "Keine Kp-Verlaufsdaten (Offline-Modus)";
       svg.appendChild(t);
       return;
@@ -309,24 +309,24 @@ window.PortalCosmosBio = (() => {
     // Hintergrund-Zonen & G1/G2-Schwellen
     for (let k = 0; k <= 9; k += 3) {
       const y = padT + plotH - (k / 9) * plotH;
-      svg.appendChild(svgEl("line", { x1: padL, y1: y, x2: W - padR, y2: y, stroke: "rgba(242,236,225,0.08)", "stroke-dasharray": "2 3" }));
-      const lbl = svgEl("text", { x: padL - 6, y: y + 3, fill: "#8a8173", "text-anchor": "end", "font-size": 9.5 });
+      svg.appendChild(svgEl("line", { x1: padL, y1: y, x2: W - padR, y2: y, stroke: "rgba(244, 239, 230,0.08)", "stroke-dasharray": "2 3" }));
+      const lbl = svgEl("text", { x: padL - 6, y: y + 3, fill: "#8e8374", "text-anchor": "end", "font-size": 9.5 });
       lbl.textContent = `Kp${k}`;
       svg.appendChild(lbl);
     }
     const yG1 = padT + plotH - (5 / 9) * plotH;
     svg.appendChild(svgEl("line", { x1: padL, y1: yG1, x2: W - padR, y2: yG1, stroke: "rgba(199,104,82,0.55)", "stroke-dasharray": "4 3" }));
-    const g1Lbl = svgEl("text", { x: W - padR - 2, y: yG1 - 4, fill: "#c76852", "text-anchor": "end", "font-size": 9 });
+    const g1Lbl = svgEl("text", { x: W - padR - 2, y: yG1 - 4, fill: "#d97a62", "text-anchor": "end", "font-size": 9 });
     g1Lbl.textContent = "G1 Sturm (Kp 5)";
     svg.appendChild(g1Lbl);
 
     // Trennlinie Ist vs. Prognose
     if (hist.length && fc.length) {
       const splitX = padL + (hist.length / items.length) * plotW;
-      svg.appendChild(svgEl("line", { x1: splitX, y1: padT - 4, x2: splitX, y2: padT + plotH, stroke: "#c9a86a", "stroke-width": 1, "stroke-dasharray": "3 3" }));
-      const tHist = svgEl("text", { x: splitX - 6, y: padT + 8, fill: "#b8afa0", "text-anchor": "end", "font-size": 9 });
+      svg.appendChild(svgEl("line", { x1: splitX, y1: padT - 4, x2: splitX, y2: padT + plotH, stroke: "#d4b272", "stroke-width": 1, "stroke-dasharray": "3 3" }));
+      const tHist = svgEl("text", { x: splitX - 6, y: padT + 8, fill: "#b5aa9a", "text-anchor": "end", "font-size": 9 });
       tHist.textContent = "← Gemessen";
-      const tFc = svgEl("text", { x: splitX + 6, y: padT + 8, fill: "#c9a86a", "text-anchor": "start", "font-size": 9 });
+      const tFc = svgEl("text", { x: splitX + 6, y: padT + 8, fill: "#d4b272", "text-anchor": "start", "font-size": 9 });
       tFc.textContent = "Prognose →";
       svg.appendChild(tHist);
       svg.appendChild(tFc);
@@ -339,7 +339,7 @@ window.PortalCosmosBio = (() => {
       const bh = Math.max(2, (kp / 9) * plotH);
       const x = padL + idx * barSlot + (barSlot - barW) / 2;
       const y = padT + plotH - bh;
-      const color = kp >= 6 ? "#c85a4b" : kp >= 5 ? "#c76852" : kp >= 4 ? "#c9a86a" : "#6e9678";
+      const color = kp >= 6 ? "#e07868" : kp >= 5 ? "#d97a62" : kp >= 4 ? "#d4b272" : "#79a885";
       const rect = svgEl("rect", {
         x: x.toFixed(1),
         y: y.toFixed(1),
@@ -355,7 +355,7 @@ window.PortalCosmosBio = (() => {
       svg.appendChild(rect);
 
       if (idx % 4 === 0 || idx === items.length - 1) {
-        const xl = svgEl("text", { x: x + barW / 2, y: H - 10, fill: "#8a8173", "text-anchor": "middle", "font-size": 8.5 });
+        const xl = svgEl("text", { x: x + barW / 2, y: H - 10, fill: "#8e8374", "text-anchor": "middle", "font-size": 8.5 });
         xl.textContent = String(it.time_tag || "").slice(5, 16).replace("T", " ");
         svg.appendChild(xl);
       }
@@ -368,7 +368,7 @@ window.PortalCosmosBio = (() => {
     svg.innerHTML = "";
     const series = sw.xrays?.series || [];
     if (!series.length) {
-      const t = svgEl("text", { x: 260, y: 110, fill: "#8a8173", "text-anchor": "middle", "font-size": 12 });
+      const t = svgEl("text", { x: 260, y: 110, fill: "#8e8374", "text-anchor": "middle", "font-size": 12 });
       t.textContent = "Keine GOES Röntgen-Telemetrie (Offline-Modus)";
       svg.appendChild(t);
       return;
@@ -379,15 +379,15 @@ window.PortalCosmosBio = (() => {
     const minLog = -8, maxLog = -3; // 10^-8 (A) bis 10^-3 (X10)
 
     const bands = [
-      { log: -8, label: "A", color: "#5d84a6" },
-      { log: -7, label: "B", color: "#6e9678" },
-      { log: -6, label: "C", color: "#c9a86a" },
-      { log: -5, label: "M", color: "#c76852" },
-      { log: -4, label: "X", color: "#c85a4b" },
+      { log: -8, label: "A", color: "#6e9bbf" },
+      { log: -7, label: "B", color: "#79a885" },
+      { log: -6, label: "C", color: "#d4b272" },
+      { log: -5, label: "M", color: "#d97a62" },
+      { log: -4, label: "X", color: "#e07868" },
     ];
     bands.forEach((b) => {
       const y = padT + plotH - ((b.log - minLog) / (maxLog - minLog)) * plotH;
-      svg.appendChild(svgEl("line", { x1: padL, y1: y, x2: W - padR, y2: y, stroke: "rgba(242,236,225,0.09)", "stroke-dasharray": "2 3" }));
+      svg.appendChild(svgEl("line", { x1: padL, y1: y, x2: W - padR, y2: y, stroke: "rgba(244, 239, 230,0.09)", "stroke-dasharray": "2 3" }));
       const lbl = svgEl("text", { x: padL - 6, y: y + 3, fill: b.color, "text-anchor": "end", "font-size": 10, "font-weight": 700 });
       lbl.textContent = b.label;
       svg.appendChild(lbl);
@@ -401,12 +401,12 @@ window.PortalCosmosBio = (() => {
     });
 
     const areaPts = `${padL},${padT + plotH} ${pts.join(" ")} ${padL + plotW},${padT + plotH}`;
-    svg.appendChild(svgEl("polygon", { points: areaPts, fill: "rgba(201,168,106,0.12)" }));
-    svg.appendChild(svgEl("polyline", { points: pts.join(" "), fill: "none", stroke: "#e4c98e", "stroke-width": 1.8 }));
+    svg.appendChild(svgEl("polygon", { points: areaPts, fill: "rgba(212, 178, 114,0.12)" }));
+    svg.appendChild(svgEl("polyline", { points: pts.join(" "), fill: "none", stroke: "#e8cc92", "stroke-width": 1.8 }));
 
-    const firstLbl = svgEl("text", { x: padL, y: H - 8, fill: "#8a8173", "font-size": 8.5 });
+    const firstLbl = svgEl("text", { x: padL, y: H - 8, fill: "#8e8374", "font-size": 8.5 });
     firstLbl.textContent = String(series[0].time_tag || "").slice(11, 16) + " UTC";
-    const lastLbl = svgEl("text", { x: W - padR, y: H - 8, fill: "#8a8173", "text-anchor": "end", "font-size": 8.5 });
+    const lastLbl = svgEl("text", { x: W - padR, y: H - 8, fill: "#8e8374", "text-anchor": "end", "font-size": 8.5 });
     lastLbl.textContent = String(series[series.length - 1].time_tag || "").slice(11, 16) + " UTC";
     svg.appendChild(firstLbl);
     svg.appendChild(lastLbl);
@@ -465,7 +465,7 @@ window.PortalCosmosBio = (() => {
     document.getElementById("sw-report-box").innerHTML = `
       <div class="cosmos-report-grid">
         <div class="cosmos-card">
-          <h4>Kosmischer Wetterbericht · <span style="color:${esc(rep.color || "#c9a86a")}">${esc(rep.level)} (${esc(rep.sensitivity_score)}/100)</span></h4>
+          <h4>Kosmischer Wetterbericht · <span style="color:${esc(rep.color || "#d4b272")}">${esc(rep.level)} (${esc(rep.sensitivity_score)}/100)</span></h4>
           <p>${esc(rep.summary)}</p>
           <p><strong>Selbstfürsorge &amp; Erdung:</strong> ${esc(rep.self_care)}</p>
           <p><strong>Berater-Hinweis:</strong> ${esc(rep.counselor_note)}</p>
@@ -493,10 +493,10 @@ window.PortalCosmosBio = (() => {
     const cx = 220, cy = 220, rOut = 185, rIn = 112;
 
     const defs = [
-      { key: "fruit", label: "Wärme · Frucht", color: "#c76852" },
+      { key: "fruit", label: "Wärme · Frucht", color: "#d97a62" },
       { key: "root", label: "Erde · Wurzel", color: "#8f7149" },
-      { key: "flower", label: "Licht · Blüte", color: "#c9a86a" },
-      { key: "leaf", label: "Wasser · Blatt", color: "#6e9678" },
+      { key: "flower", label: "Licht · Blüte", color: "#d4b272" },
+      { key: "leaf", label: "Wasser · Blatt", color: "#79a885" },
     ];
     const signs = ["Wid", "Sti", "Zwi", "Kre", "Löw", "Jun", "Waa", "Sko", "Sch", "Ste", "Was", "Fis"];
 
@@ -514,7 +514,7 @@ window.PortalCosmosBio = (() => {
         d: `M ${x1.toFixed(1)} ${y1.toFixed(1)} A ${rOut} ${rOut} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)} L ${x3.toFixed(1)} ${y3.toFixed(1)} A ${rIn} ${rIn} 0 0 0 ${x4.toFixed(1)} ${y4.toFixed(1)} Z`,
         fill: dDef.color,
         "fill-opacity": isCur ? "0.42" : "0.14",
-        stroke: isCur ? "#e4c98e" : "rgba(201,168,106,0.3)",
+        stroke: isCur ? "#e8cc92" : "rgba(212, 178, 114,0.3)",
         "stroke-width": isCur ? "1.8" : "0.8",
       }));
 
@@ -523,7 +523,7 @@ window.PortalCosmosBio = (() => {
       const txt = svgEl("text", {
         x: (cx + rt * Math.cos(am)).toFixed(1),
         y: (cy + rt * Math.sin(am) + 4).toFixed(1),
-        fill: isCur ? "#f2ece1" : "#b8afa0",
+        fill: isCur ? "#f4efe6" : "#b5aa9a",
         "text-anchor": "middle",
         "font-size": 11,
         "font-weight": isCur ? 700 : 500,
@@ -536,16 +536,16 @@ window.PortalCosmosBio = (() => {
     const mRad = ((Number(td.sidereal_longitude || 0) - 90) * Math.PI) / 180;
     const mx = cx + (rOut - 8) * Math.cos(mRad);
     const my = cy + (rOut - 8) * Math.sin(mRad);
-    svg.appendChild(svgEl("line", { x1: cx, y1: cy, x2: mx.toFixed(1), y2: my.toFixed(1), stroke: "#e4c98e", "stroke-width": 2 }));
-    svg.appendChild(svgEl("circle", { cx: mx.toFixed(1), cy: my.toFixed(1), r: 5.5, fill: "#e4c98e", stroke: "#08080a", "stroke-width": 1.5 }));
+    svg.appendChild(svgEl("line", { x1: cx, y1: cy, x2: mx.toFixed(1), y2: my.toFixed(1), stroke: "#e8cc92", "stroke-width": 2 }));
+    svg.appendChild(svgEl("circle", { cx: mx.toFixed(1), cy: my.toFixed(1), r: 5.5, fill: "#e8cc92", stroke: "#0e0c0a", "stroke-width": 1.5 }));
 
     // Zentrales Mondphasen-Medaillon
-    svg.appendChild(svgEl("circle", { cx, cy, r: rIn - 14, fill: "#0e0e12", stroke: "rgba(201,168,106,0.35)" }));
-    const t1 = svgEl("text", { x: cx, y: cy - 18, fill: td.color || "#e4c98e", "text-anchor": "middle", "font-size": 16, "font-weight": 700 });
+    svg.appendChild(svgEl("circle", { cx, cy, r: rIn - 14, fill: "#0e0e12", stroke: "rgba(212, 178, 114,0.35)" }));
+    const t1 = svgEl("text", { x: cx, y: cy - 18, fill: td.color || "#e8cc92", "text-anchor": "middle", "font-size": 16, "font-weight": 700 });
     t1.textContent = td.impulse_label;
-    const t2 = svgEl("text", { x: cx, y: cy + 4, fill: "#f2ece1", "text-anchor": "middle", "font-size": 12.5 });
+    const t2 = svgEl("text", { x: cx, y: cy + 4, fill: "#f4efe6", "text-anchor": "middle", "font-size": 12.5 });
     t2.textContent = `${td.constellation} (${td.deg_in_constellation}°)`;
-    const t3 = svgEl("text", { x: cx, y: cy + 24, fill: "#b8afa0", "text-anchor": "middle", "font-size": 10.5 });
+    const t3 = svgEl("text", { x: cx, y: cy + 24, fill: "#b5aa9a", "text-anchor": "middle", "font-size": 10.5 });
     t3.textContent = `${td.phase.illumination_pct}% · ${td.hazards.vertical_cycle.is_ascending ? "↑ Steigmond" : "↓ Sinkmond"}`;
     svg.appendChild(t1);
     svg.appendChild(t2);
@@ -667,10 +667,10 @@ window.PortalCosmosBio = (() => {
       const y = zeroY - (v / 100) * (plotH / 2);
       svg.appendChild(svgEl("line", {
         x1: padL, y1: y, x2: W - padR, y2: y,
-        stroke: v === 0 ? "rgba(201,168,106,0.55)" : "rgba(242,236,225,0.08)",
+        stroke: v === 0 ? "rgba(212, 178, 114,0.55)" : "rgba(244, 239, 230,0.08)",
         "stroke-dasharray": v === 0 ? "none" : "2 3",
       }));
-      const lbl = svgEl("text", { x: padL - 6, y: y + 3, fill: "#8a8173", "text-anchor": "end", "font-size": 9 });
+      const lbl = svgEl("text", { x: padL - 6, y: y + 3, fill: "#8e8374", "text-anchor": "end", "font-size": 9 });
       lbl.textContent = `${v}%`;
       svg.appendChild(lbl);
     });
@@ -679,8 +679,8 @@ window.PortalCosmosBio = (() => {
     const todayIdx = series.findIndex((s) => s.offset === 0);
     if (todayIdx >= 0) {
       const tx = padL + (todayIdx / (series.length - 1)) * plotW;
-      svg.appendChild(svgEl("line", { x1: tx, y1: padT, x2: tx, y2: padT + plotH, stroke: "#e4c98e", "stroke-width": 1.4, "stroke-dasharray": "4 3" }));
-      const tl = svgEl("text", { x: tx, y: padT - 4, fill: "#e4c98e", "text-anchor": "middle", "font-size": 9.5, "font-weight": 700 });
+      svg.appendChild(svgEl("line", { x1: tx, y1: padT, x2: tx, y2: padT + plotH, stroke: "#e8cc92", "stroke-width": 1.4, "stroke-dasharray": "4 3" }));
+      const tl = svgEl("text", { x: tx, y: padT - 4, fill: "#e8cc92", "text-anchor": "middle", "font-size": 9.5, "font-weight": 700 });
       tl.textContent = "Zieltag";
       svg.appendChild(tl);
     }
@@ -707,7 +707,7 @@ window.PortalCosmosBio = (() => {
           const x = padL + (idx / (series.length - 1)) * plotW;
           const val = Number(row.values?.[cyc.key] ?? 0);
           const y = zeroY - (val / 100) * (plotH / 2);
-          const d = svgEl("circle", { cx: x.toFixed(1), cy: y.toFixed(1), r: 3.6, fill: "#08080a", stroke: cyc.color, "stroke-width": 2 });
+          const d = svgEl("circle", { cx: x.toFixed(1), cy: y.toFixed(1), r: 3.6, fill: "#0e0c0a", stroke: cyc.color, "stroke-width": 2 });
           const title = svgEl("title");
           title.textContent = `Kritischer Übergang ${cyc.name} am ${row.date}`;
           d.appendChild(title);
@@ -720,7 +720,7 @@ window.PortalCosmosBio = (() => {
     series.forEach((row, idx) => {
       if (idx % 5 === 0 || idx === series.length - 1) {
         const x = padL + (idx / (series.length - 1)) * plotW;
-        const lbl = svgEl("text", { x: x.toFixed(1), y: H - 8, fill: "#8a8173", "text-anchor": "middle", "font-size": 8.5 });
+        const lbl = svgEl("text", { x: x.toFixed(1), y: H - 8, fill: "#8e8374", "text-anchor": "middle", "font-size": 8.5 });
         lbl.textContent = row.day_label;
         svg.appendChild(lbl);
       }
@@ -737,7 +737,7 @@ window.PortalCosmosBio = (() => {
     const cx = 180, cy = 180, rMax = 135, rBase = 48;
     [25, 50, 75, 100].forEach((pct) => {
       const r = rBase + ((rMax - rBase) * pct) / 100;
-      svg.appendChild(svgEl("circle", { cx, cy, r: r.toFixed(1), fill: "none", stroke: "rgba(242,236,225,0.08)", "stroke-dasharray": "2 3" }));
+      svg.appendChild(svgEl("circle", { cx, cy, r: r.toFixed(1), fill: "none", stroke: "rgba(244, 239, 230,0.08)", "stroke-dasharray": "2 3" }));
     });
 
     const pts = prof.energy_curve_24h.map((val, hr) => {
@@ -747,9 +747,9 @@ window.PortalCosmosBio = (() => {
     });
     svg.appendChild(svgEl("polygon", {
       points: pts.join(" "),
-      fill: prof.color || "#c9a86a",
+      fill: prof.color || "#d4b272",
       "fill-opacity": "0.24",
-      stroke: prof.color || "#e4c98e",
+      stroke: prof.color || "#e8cc92",
       "stroke-width": 2,
     }));
 
@@ -757,14 +757,14 @@ window.PortalCosmosBio = (() => {
       const ang = ((hr / 24) * 360 - 90) * (Math.PI / 180);
       const lx = cx + (rMax + 18) * Math.cos(ang);
       const ly = cy + (rMax + 18) * Math.sin(ang) + 4;
-      const lbl = svgEl("text", { x: lx.toFixed(1), y: ly.toFixed(1), fill: "#b8afa0", "text-anchor": "middle", "font-size": 10 });
+      const lbl = svgEl("text", { x: lx.toFixed(1), y: ly.toFixed(1), fill: "#b5aa9a", "text-anchor": "middle", "font-size": 10 });
       lbl.textContent = `${String(hr).padStart(2, "0")}h`;
       svg.appendChild(lbl);
     }
 
-    const t1 = svgEl("text", { x: cx, y: cy - 4, fill: "#f2ece1", "text-anchor": "middle", "font-size": 15, "font-weight": 700 });
+    const t1 = svgEl("text", { x: cx, y: cy - 4, fill: "#f4efe6", "text-anchor": "middle", "font-size": 15, "font-weight": 700 });
     t1.textContent = prof.name;
-    const t2 = svgEl("text", { x: cx, y: cy + 14, fill: "#b8afa0", "text-anchor": "middle", "font-size": 9.5 });
+    const t2 = svgEl("text", { x: cx, y: cy + 14, fill: "#b5aa9a", "text-anchor": "middle", "font-size": 9.5 });
     t2.textContent = "24h-Kurve";
     svg.appendChild(t1);
     svg.appendChild(t2);
@@ -851,14 +851,14 @@ window.PortalCosmosBio = (() => {
     const cx = 190, cy = 180, r = 128;
     const l = cc.layers || {};
     const items = [
-      { label: "Kosmos", score: Number(l.cosmos?.score || 70), angle: -90, color: "#5d84a6" },
-      { label: "Mond", score: Number(l.moon?.score || 75), angle: 30, color: "#6e9678" },
-      { label: "Bio/Chrono", score: Number(l.bio?.score || 72), angle: 150, color: "#c9a86a" },
+      { label: "Kosmos", score: Number(l.cosmos?.score || 70), angle: -90, color: "#6e9bbf" },
+      { label: "Mond", score: Number(l.moon?.score || 75), angle: 30, color: "#79a885" },
+      { label: "Bio/Chrono", score: Number(l.bio?.score || 72), angle: 150, color: "#d4b272" },
     ];
 
     [33, 66, 100].forEach((pct) => {
       const rr = (r * pct) / 100;
-      svg.appendChild(svgEl("circle", { cx, cy, r: rr.toFixed(1), fill: "none", stroke: "rgba(242,236,225,0.09)", "stroke-dasharray": "2 3" }));
+      svg.appendChild(svgEl("circle", { cx, cy, r: rr.toFixed(1), fill: "none", stroke: "rgba(244, 239, 230,0.09)", "stroke-dasharray": "2 3" }));
     });
 
     const polyPts = items.map((it) => {
@@ -871,7 +871,7 @@ window.PortalCosmosBio = (() => {
       const rad = (it.angle * Math.PI) / 180;
       const ax = cx + r * Math.cos(rad);
       const ay = cy + r * Math.sin(rad);
-      svg.appendChild(svgEl("line", { x1: cx, y1: cy, x2: ax.toFixed(1), y2: ay.toFixed(1), stroke: "rgba(201,168,106,0.3)" }));
+      svg.appendChild(svgEl("line", { x1: cx, y1: cy, x2: ax.toFixed(1), y2: ay.toFixed(1), stroke: "rgba(212, 178, 114,0.3)" }));
       const lx = cx + (r + 22) * Math.cos(rad);
       const ly = cy + (r + 22) * Math.sin(rad) + 4;
       const lbl = svgEl("text", { x: lx.toFixed(1), y: ly.toFixed(1), fill: it.color, "text-anchor": "middle", "font-size": 11, "font-weight": 700 });
@@ -879,9 +879,9 @@ window.PortalCosmosBio = (() => {
       svg.appendChild(lbl);
     });
 
-    svg.appendChild(svgEl("polygon", { points: polyPts.join(" "), fill: "rgba(201,168,106,0.22)", stroke: "#e4c98e", "stroke-width": 2 }));
-    const centerBg = svgEl("circle", { cx, cy, r: 34, fill: "#0e0e12", stroke: "rgba(201,168,106,0.5)" });
-    const centerVal = svgEl("text", { x: cx, y: cy + 5, fill: "#e4c98e", "text-anchor": "middle", "font-size": 19, "font-weight": 700 });
+    svg.appendChild(svgEl("polygon", { points: polyPts.join(" "), fill: "rgba(212, 178, 114,0.22)", stroke: "#e8cc92", "stroke-width": 2 }));
+    const centerBg = svgEl("circle", { cx, cy, r: 34, fill: "#0e0e12", stroke: "rgba(212, 178, 114,0.5)" });
+    const centerVal = svgEl("text", { x: cx, y: cy + 5, fill: "#e8cc92", "text-anchor": "middle", "font-size": 19, "font-weight": 700 });
     centerVal.textContent = `${Math.round(cc.overall_score)}`;
     svg.appendChild(centerBg);
     svg.appendChild(centerVal);

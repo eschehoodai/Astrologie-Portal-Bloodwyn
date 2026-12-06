@@ -7,74 +7,119 @@ from typing import Any
 
 import requests
 
+from src.counselor_policy import (
+    compose_prompts,
+    enrich_fallback_markdown,
+    get_active_module,
+    get_active_perspective,
+    get_active_session_focus,
+    get_module_system_info,
+)
+
 DEFAULT_NEAR_AI_BASE_URL = "https://cloud-api.near.ai/v1"
 DEFAULT_NEAR_AI_MODEL = "openai/gpt-4.1-mini"
 
 SIGN_THEMES: dict[str, dict[str, str]] = {
     "Widder": {
         "archetype": "Pioniergeist & Tatkraft",
+        "modality_element": "kardinales Feuer",
         "traits": "direkt, mutig, initiativ und entschlussfreudig",
         "growth": "Geduld und bewusste Rücksicht auf das eigene Tempo",
+        "polarity": "klare Initiative & Mut ↔ Ungeduld oder vorschnelle Zuspitzung",
+        "inquiry": "Wo gelingt mutiges Voranschreiten mühelos, und wann entsteht innerer Druck durch Tempo?",
     },
     "Stier": {
         "archetype": "Beständigkeit & Sinnlichkeit",
+        "modality_element": "fixe Erde",
         "traits": "geerdet, verlässlich, genussfähig und werteorientiert",
         "growth": "Offenheit für Veränderung jenseits der Komfortzone",
+        "polarity": "Verlässlichkeit & Werte-Fundament ↔ Festhalten an Gewohntem trotz Wandel",
+        "inquiry": "Welche Werte geben aktuell tragfähigen Halt, und wo wächst der Wunsch nach behutsamer Veränderung?",
     },
     "Zwillinge": {
         "archetype": "Neugier & Austausch",
+        "modality_element": "bewegliche Luft",
         "traits": "wach, kommunikativ, vielseitig und lernfreudig",
         "growth": "Tiefe und Fokus statt Verzettelung",
+        "polarity": "geistige Beweglichkeit & Vermittlung ↔ Zerstreuung oder reines Verkopfen",
+        "inquiry": "Wie wird gedankliche Vielseitigkeit fokussiert, wenn ein Thema echte Vertiefung verlangt?",
     },
     "Krebs": {
         "archetype": "Fürsorge & Gefühlstiefe",
+        "modality_element": "kardinales Wasser",
         "traits": "einfühlsam, schützend, intuitiv und bindungsstark",
         "growth": "gesunde Abgrenzung ohne emotionalen Rückzug",
+        "polarity": "emotionale Resonanz & Schutzraum ↔ Rückzugsreflex oder Überverantwortung",
+        "inquiry": "Welche Bedingungen braucht emotionale Sicherheit im Alltag, ohne sich selbst zurückzustellen?",
     },
     "Löwe": {
         "archetype": "Herzenswärme & Ausdruckskraft",
+        "modality_element": "fixes Feuer",
         "traits": "kreativ, großzügig, präsent und selbstbewusst",
         "growth": "innere Wertschätzung unabhängig von äußerem Beifall",
+        "polarity": "schöpferische Präsenz & Großzügigkeit ↔ Abhängigkeit von äußerer Bestätigung",
+        "inquiry": "In welchen Bereichen darf eigener Ausdruck sichtbar werden — auch unabhängig von fremdem Urteil?",
     },
     "Jungfrau": {
         "archetype": "Klarheit & Präzision",
+        "modality_element": "bewegliche Erde",
         "traits": "analytisch, hilfsbereit, strukturiert und qualitätsbewusst",
         "growth": "Gelassenheit gegenüber Unvollkommenheit",
+        "polarity": "strukturierte Sorgfalt & Differenzierung ↔ Selbstkritik oder Überanpassung",
+        "inquiry": "Wo unterstützt Strukturiertheit das eigene Wohlbefinden, und wo kippt sie in Perfektionsdruck?",
     },
     "Waage": {
         "archetype": "Harmonie & Begegnung",
+        "modality_element": "kardinale Luft",
         "traits": "diplomatisch, ästhetisch, fair und beziehungsorientiert",
         "growth": "klare eigene Positionen auch bei Konflikten",
+        "polarity": "Ausgleich & Perspektivwechsel ↔ Konfliktvermeidung oder Entscheidungsschwanken",
+        "inquiry": "Wie gelingt die Balance zwischen diplomatischem Ausgleich und klarer eigener Positionierung?",
     },
     "Skorpion": {
         "archetype": "Tiefe & Wandlung",
+        "modality_element": "fixes Wasser",
         "traits": "intensiv, psychologisch scharfsinnig, loyal und wandlungsfähig",
         "growth": "Vertrauen und Loslassen von Kontrollimpulsen",
+        "polarity": "Tiefenschärfe & Wandlungskraft ↔ Kontrollbedürfnis oder Alles-oder-Nichts-Haltung",
+        "inquiry": "Wo trägt emotionale Intensität zu echter Klärung bei, und wo hilft bewusstes Loslassen von Kontrolle?",
     },
     "Schütze": {
         "archetype": "Sinnsuche & Weitblick",
+        "modality_element": "bewegliches Feuer",
         "traits": "optimistisch, freiheitsliebend, philosophisch und begeisterungsfähig",
         "growth": "Bodenhaftung und Verbindlichkeit im Alltag",
+        "polarity": "Weitblick & Sinnorientierung ↔ Überdehnung oder Ungeduld mit Alltagsdetails",
+        "inquiry": "Welche übergeordnete Sinnfrage trägt aktuell, und welcher konkrete Schritt erdet diese Vision?",
     },
     "Steinbock": {
         "archetype": "Verantwortung & Meisterschaft",
+        "modality_element": "kardinale Erde",
         "traits": "ausdauernd, strategisch, reif und zielstrebig",
         "growth": "Leichtigkeit, Wärme und Raum für Gefühle",
+        "polarity": "Tragfähigkeit & strategische Reife ↔ Überlastung durch Pflicht- oder Leistungsstrenge",
+        "inquiry": "Welche Verantwortung wird bewusst gewählt, und wo darf mehr Leichtigkeit oder Entlastung entstehen?",
     },
     "Wassermann": {
         "archetype": "Originalität & Zukunftsgeist",
+        "modality_element": "fixe Luft",
         "traits": "unabhängig, erfinderisch, humanitär und unkonventionell",
         "growth": "Verbindung von Vision mit emotionaler Nähe",
+        "polarity": "eigenständige Perspektive & Innovationsgeist ↔ Distanzierungs- oder Unabhängigkeitsreflex",
+        "inquiry": "Wie lassen sich innere Freiheit und verbindliche Nähe im Alltag miteinander vereinbaren?",
     },
     "Fische": {
         "archetype": "Empathie & Intuition",
+        "modality_element": "bewegliches Wasser",
         "traits": "feinfühlig, fantasievoll, mitfühlend und durchlässig",
         "growth": "klare Erdung und praktische Grenzen",
+        "polarity": "feinfühlige, intuitive Durchlässigkeit ↔ Abgrenzungs- und Erdungsbedarf",
+        "inquiry": "Wie wird die eigene Offenheit für Stimmungen im Alltag geschützt und klar von Fremdthemen getrennt?",
     },
 }
 
 HOUSE_THEMES: dict[int, tuple[str, str]] = {
-    1: ("Ich & Auftreten", "wie du auf die Welt zugehst und spontan wahrgenommen wirst"),
+    1: ("Ich & Auftreten", "Selbstausdruck, erster Weltzugang, Initiative und spontane Außenwirkung"),
     2: ("Werte & Ressourcen", "Sicherheit, Talente, Finanzen und Selbstwert"),
     3: ("Denken & Alltag", "Kommunikation, Lernen, Geschwister und näheres Umfeld"),
     4: ("Wurzeln & Zuhause", "Familie, innere Heimat, Herkunft und seelisches Fundament"),
@@ -89,27 +134,27 @@ HOUSE_THEMES: dict[int, tuple[str, str]] = {
 }
 
 PLANET_ROLES: dict[str, str] = {
-    "sun": "Wesenskern & Lebenskraft",
-    "moon": "Gefühlswelt & Bedürfnisse",
-    "mercury": "Denken & Sprache",
-    "venus": "Liebe, Werte & Genuss",
-    "mars": "Antrieb & Durchsetzung",
-    "jupiter": "Wachstum, Sinn & Vertrauen",
-    "saturn": "Struktur, Reife & Grenzen",
-    "uranus": "Erneuerung & Freiheit",
-    "neptune": "Intuition, Traum & Hingabe",
-    "pluto": "Tiefe Wandlung & innere Macht",
-    "true_node": "Entwicklungsrichtung & Lernaufgabe",
-    "lilith": "Ungezähmte Eigenständigkeit",
-    "chiron": "Wunde & Heilungspotenzial",
-    "pholus": "Auslöser für Wendepunkte",
+    "sun": "Identität & Vitalprinzip",
+    "moon": "Bedürfnis- & Resonanzmuster",
+    "mercury": "Denken, Sprache & Wahrnehmung",
+    "venus": "Werte, Beziehung & Ästhetik",
+    "mars": "Antrieb, Abgrenzung & Durchsetzung",
+    "jupiter": "Wachstum, Sinn & Perspektive",
+    "saturn": "Struktur, Reife & Begrenzung",
+    "uranus": "Eigenständigkeit & Erneuerung",
+    "neptune": "Intuition, Durchlässigkeit & Vision",
+    "pluto": "Wandlung, Tiefe & Machtdynamik",
+    "true_node": "Entwicklungsachse & Lernfeld",
+    "lilith": "Unangepasste Eigenständigkeit",
+    "chiron": "Sensible Stelle & Integrationspotenzial",
+    "pholus": "Katalysator & Schwellenimpuls",
 }
 
 ELEMENT_DESCRIPTIONS: dict[str, str] = {
-    "Feuer": "Spontaneität, Begeisterung, Tatendrang und Selbstvertrauen",
-    "Erde": "Bodenhaftung, Verlässlichkeit, Sinnlichkeit und praktische Umsetzung",
+    "Feuer": "Spontaneität, Impulskraft, Begeisterung und Gestaltungswille",
+    "Erde": "Bodenhaftung, Verlässlichkeit, Pragmatismus und Struktur",
     "Luft": "Geistige Beweglichkeit, Kommunikation, Objektivität und Austausch",
-    "Wasser": "Gefühlstiefe, Empathie, Intuition und seelische Verbundenheit",
+    "Wasser": "Gefühlstiefe, Empathie, Intuition und seelische Resonanz",
 }
 
 
@@ -117,19 +162,30 @@ def _describe_planet_short(planet: dict[str, Any]) -> str:
     role = PLANET_ROLES.get(planet["key"], planet["name"])
     sign_info = SIGN_THEMES.get(planet["sign"], {})
     archetype = sign_info.get("archetype", planet["sign"])
+    mod_el = sign_info.get("modality_element", "")
     house_num = planet["interpretation_house"]
     house_title, _ = HOUSE_THEMES.get(house_num, (f"Haus {house_num}", ""))
-    retro = " · nach innen gerichtet (rückläufig)" if planet["is_retrograde"] else ""
-    sixth = (
-        f" · wirkt bereits stark in Haus {house_num} (1/6-Regel)"
-        if planet["in_last_sixth"]
-        else ""
-    )
-    return f"{role}: {archetype} im Bereich „{house_title}“{retro}{sixth}."
+    sign_part = f"{planet['sign']} ({mod_el} · {archetype})" if mod_el else f"{planet['sign']} ({archetype})"
+    tags: list[str] = []
+    if planet["is_retrograde"]:
+        tags.append("rückläufig (R · verinnerlichter/zeitversetzter Modus)")
+    if planet["in_last_sixth"]:
+        tags.append(f"1/6-Regel → Deutungshaus H{house_num}")
+    suffix = f" · {' · '.join(tags)}" if tags else ""
+    return f"{role} · {sign_part} · H{house_num} („{house_title}“){suffix}."
 
 
-def build_structured_summary(chart_data: dict[str, Any]) -> dict[str, Any]:
-    """Erstellt eine strukturierte, kundenverständliche psychologische Grundauswertung (Westlich)."""
+def build_structured_summary(
+    chart_data: dict[str, Any],
+    perspective: str = "counselor",
+) -> dict[str, Any]:
+    """Erstellt eine strukturierte, system-erklärende Grundübersicht (Westlich).
+
+    Im Standardmodus ``counselor`` bleiben die Big-Three-Karten ultrakompakt
+    (Systemfaktor + Polarität auf sachlicher Meta-Ebene); Gesprächsfragen werden
+    gebündelt im Beratungs-Briefing aufbereitet.
+    """
+    eff_perspective = get_active_perspective(perspective)
     planets = chart_data["planets"]
     angles = chart_data["angles"]
     planets_by_key = {p["key"]: p for p in planets}
@@ -162,6 +218,16 @@ def build_structured_summary(chart_data: dict[str, Any]) -> dict[str, Any]:
     dominant = max(elements, key=lambda item: item["count"])
     weakest = min(elements, key=lambda item: item["count"])
 
+    element_note = (
+        f"Schwerpunkt im Element {dominant['element']} ({dominant['percent']} %); "
+        f"geringste Besetzung in {weakest['element']} ({weakest['percent']} %)."
+    )
+    if weakest["percent"] <= 15:
+        element_note += (
+            f" Methodischer Hinweis: Eine niedrige Besetzung in {weakest['element']} "
+            "ist kein Defizit, sondern ein Prüfpunkt zwischen leisem Ruhepol und bewusster Kompensation."
+        )
+
     sun = planets_by_key.get("sun")
     moon = planets_by_key.get("moon")
     ac = angles["AC"]
@@ -171,49 +237,89 @@ def build_structured_summary(chart_data: dict[str, Any]) -> dict[str, Any]:
     if sun:
         s_theme = SIGN_THEMES.get(sun["sign"], {})
         h_title, h_desc = HOUSE_THEMES[sun["interpretation_house"]]
+        s_factor = (
+            f"Sonne in {sun['sign']} ({s_theme.get('modality_element', '')} · "
+            f"{s_theme.get('archetype', '')}) im {sun['interpretation_house']}. Haus („{h_title}“: {h_desc})."
+        )
+        s_polarity = s_theme.get("polarity", "")
+        if eff_perspective == "client_handout":
+            s_title = "Sonne · Kraftquelle & Ausdruck"
+            s_text = (
+                f"Sonne in {sun['sign']} ({s_theme.get('archetype', '')}) im {sun['interpretation_house']}. Haus "
+                f"(„{h_title}“) verbindet {h_desc} mit dem Spannungsfeld: {s_polarity}."
+            )
+        else:
+            s_title = "Sonne · Identitäts- & Vitalsignatur"
+            s_text = f"Systemfaktor: {s_factor} Polarität: {s_polarity}."
         big_three.append(
             {
-                "title": "Sonne · Dein Wesenskern",
+                "title": s_title,
                 "badge": f"{sun['sign_symbol']} {sun['sign']} · Haus {sun['interpretation_house']}",
                 "position": sun["formatted"],
-                "text": (
-                    f"Deine Sonne im Zeichen {sun['sign']} ({s_theme.get('archetype', '')}) zeigt, "
-                    f"wodurch du lebendig bist: {s_theme.get('traits', '')}. "
-                    f"Im {sun['interpretation_house']}. Haus („{h_title}“) entfaltet sich diese Kraft vor allem dort, wo es um {h_desc} geht."
-                ),
+                "system_factor": s_factor,
+                "polarity": s_polarity,
+                "text": s_text,
             }
         )
     if moon:
         m_theme = SIGN_THEMES.get(moon["sign"], {})
         h_title, h_desc = HOUSE_THEMES[moon["interpretation_house"]]
+        m_factor = (
+            f"Mond in {moon['sign']} ({m_theme.get('modality_element', '')} · "
+            f"{m_theme.get('archetype', '')}) im {moon['interpretation_house']}. Haus („{h_title}“: {h_desc})."
+        )
+        m_polarity = m_theme.get("polarity", "")
+        if eff_perspective == "client_handout":
+            m_title = "Mond · Resonanz & Geborgenheit"
+            m_text = (
+                f"Mond in {moon['sign']} im {moon['interpretation_house']}. Haus („{h_title}“) "
+                f"spiegelt das Bedürfnisfeld rund um {h_desc}. Mögliche Polarität: {m_polarity}."
+            )
+        else:
+            m_title = "Mond · Bedürfnis- & Resonanzmuster"
+            m_text = f"Systemfaktor: {m_factor} Polarität: {m_polarity}."
         big_three.append(
             {
-                "title": "Mond · Deine Gefühlswelt",
+                "title": m_title,
                 "badge": f"{moon['sign_symbol']} {moon['sign']} · Haus {moon['interpretation_house']}",
                 "position": moon["formatted"],
-                "text": (
-                    f"Dein Mond im Zeichen {moon['sign']} beschreibt deine seelischen Bedürfnisse: "
-                    f"{m_theme.get('traits', '')}. Über das {moon['interpretation_house']}. Haus („{h_title}“) suchst du emotionale Geborgenheit über {h_desc}."
-                ),
+                "system_factor": m_factor,
+                "polarity": m_polarity,
+                "text": m_text,
             }
         )
+
     ac_theme = SIGN_THEMES.get(ac["sign"], {})
+    ac_factor = (
+        f"Aszendent (AC) in {ac['sign']} ({ac_theme.get('modality_element', '')} · "
+        f"{ac_theme.get('archetype', '')}) an der Spitze des 1. Hauses."
+    )
+    ac_polarity = ac_theme.get("polarity", "")
+    if eff_perspective == "client_handout":
+        ac_title = "Aszendent (AC) · Weltzugang & Auftreten"
+        ac_text = (
+            f"Der Aszendent in {ac['sign']} ({ac_theme.get('archetype', '')}) markiert den ersten Weltzugang. "
+            f"Entwicklungsfeld: {ac_theme.get('growth', '')}."
+        )
+    else:
+        ac_title = "Aszendent (AC) · Weltzugang & Auftreten"
+        ac_text = f"Systemfaktor: {ac_factor} Polarität: {ac_polarity}."
     big_three.append(
         {
-            "title": "Aszendent (AC) · Dein Auftreten",
+            "title": ac_title,
             "badge": f"{ac['sign_symbol']} {ac['sign']} · 1. Haus",
             "position": ac["formatted"],
-            "text": (
-                f"Mit dem Aszendenten in {ac['sign']} ({ac_theme.get('archetype', '')}) wirkst du auf andere spontan "
-                f"{ac_theme.get('traits', '')}. Eine wichtige Lernaufgabe liegt in: {ac_theme.get('growth', '')}."
-            ),
+            "system_factor": ac_factor,
+            "polarity": ac_polarity,
+            "text": ac_text,
         }
     )
 
     mc_theme = SIGN_THEMES.get(mc["sign"], {})
     mc_summary = (
-        f"Dein Medium Coeli (MC) in {mc['sign']} ({mc_theme.get('archetype', '')}) weist auf eine Berufung hin, "
-        f"in der du {mc_theme.get('traits', '')} in die Welt einbringst."
+        f"Medium Coeli (MC) in {mc['sign']} ({mc_theme.get('modality_element', '')} · "
+        f"{mc_theme.get('archetype', '')}): Hypothese für öffentliche Wirksamkeit und Ausrichtung "
+        f"im Spannungsfeld „{mc_theme.get('polarity', '')}“."
     )
 
     retrogrades = [
@@ -223,8 +329,9 @@ def build_structured_summary(chart_data: dict[str, Any]) -> dict[str, Any]:
             "sign": p["sign"],
             "house": p["interpretation_house"],
             "explanation": (
-                f"{p['name']} ist rückläufig (R) in {p['sign']} (Haus {p['interpretation_house']}): "
-                f"Dieses Thema ({PLANET_ROLES.get(p['key'], p['name'])}) arbeitet stärker nach innen und reift durch Reflexion."
+                f"{p['name']} (R) in {p['sign']} (H{p['interpretation_house']} · "
+                f"{PLANET_ROLES.get(p['key'], p['name'])}): Rückläufigkeit verweist systemisch häufig "
+                "auf verinnerlichte, zeitversetzte oder eigenwillige Verarbeitungswege — im Gespräch abgleichen."
             ),
         }
         for p in planets
@@ -239,9 +346,10 @@ def build_structured_summary(chart_data: dict[str, Any]) -> dict[str, Any]:
             "interpretation_house": p["interpretation_house"],
             "fraction_pct": round(p["house_fraction"] * 100, 1),
             "explanation": (
-                f"{p['name']} steht am Ende von Haus {p['geometric_house']} ({p['house_fraction']*100:.1f}%) "
-                f"und strahlt nach der 1/6-Hausregel bereits stark ins {p['interpretation_house']}. Haus "
-                f"(„{HOUSE_THEMES[p['interpretation_house']][0]}“)."
+                f"{p['name']} steht bei {p['house_fraction']*100:.1f} % in Haus {p['geometric_house']} "
+                f"(letztes Sechstel). Nach der 1/6-Hausregel wird dieser Faktor deutungsseitig bereits "
+                f"Haus {p['interpretation_house']} („{HOUSE_THEMES[p['interpretation_house']][0]}“) "
+                f"zugeordnet — Übergangsdynamik H{p['geometric_house']} → H{p['interpretation_house']} im Gespräch prüfen."
             ),
         }
         for p in planets
@@ -255,9 +363,11 @@ def build_structured_summary(chart_data: dict[str, Any]) -> dict[str, Any]:
     }
 
     return {
+        "perspective": eff_perspective,
         "big_three": big_three,
         "mc_summary": mc_summary,
         "elements": elements,
+        "element_note": element_note,
         "dominant_element": dominant,
         "weakest_element": weakest,
         "retrogrades": retrogrades,
@@ -272,18 +382,48 @@ def _call_near_ai(
     user_prompt: str,
     fallback_text: str,
     timeout: int = 45,
+    *,
+    perspective: str | None = None,
+    module: str | None = None,
+    session_focus: str | None = None,
 ) -> dict[str, Any]:
+    eff_perspective = get_active_perspective(perspective)
+    eff_focus = get_active_session_focus(session_focus)
+    eff_module = get_active_module(module)
+
+    composed_system, composed_user = compose_prompts(
+        system_prompt,
+        user_prompt,
+        perspective=eff_perspective,
+        module=eff_module,
+        session_focus=eff_focus,
+    )
+    enriched_fallback = enrich_fallback_markdown(
+        fallback_text,
+        perspective=eff_perspective,
+        module=eff_module,
+        session_focus=eff_focus,
+    )
+
     api_key = os.getenv("NEAR_AI_API_KEY", "").strip()
     base_url = os.getenv("NEAR_AI_BASE_URL", DEFAULT_NEAR_AI_BASE_URL).rstrip("/")
     model = os.getenv("NEAR_AI_MODEL", DEFAULT_NEAR_AI_MODEL).strip() or DEFAULT_NEAR_AI_MODEL
+
+    fallback_notice = (
+        "Regelbasierte Berater-Grundauswertung aktiv (ohne externe KI-Synthese)."
+        if eff_perspective == "counselor"
+        else "Regelbasierte Handout-Grundauswertung aktiv (ohne externe KI-Synthese)."
+    )
 
     if not api_key or api_key == "dein_near_ai_api_key_hier":
         return {
             "used_ai": False,
             "provider": "Regelbasierte Engine",
             "model": None,
-            "summary_markdown": fallback_text,
-            "notice": "Es wird die kompakte Grundauswertung angezeigt.",
+            "perspective": eff_perspective,
+            "session_focus": eff_focus,
+            "summary_markdown": enriched_fallback,
+            "notice": fallback_notice,
         }
 
     try:
@@ -296,10 +436,10 @@ def _call_near_ai(
             json={
                 "model": model,
                 "messages": [
-                    {"role": "system", "content": system_prompt},
-                    {"role": "user", "content": user_prompt},
+                    {"role": "system", "content": composed_system},
+                    {"role": "user", "content": composed_user},
                 ],
-                "temperature": 0.65,
+                "temperature": 0.45 if eff_perspective == "counselor" else 0.55,
                 "max_tokens": 3500,
             },
             timeout=timeout,
@@ -316,52 +456,161 @@ def _call_near_ai(
             "used_ai": True,
             "provider": "NEAR AI Cloud",
             "model": payload.get("model", model),
+            "perspective": eff_perspective,
+            "session_focus": eff_focus,
             "summary_markdown": content,
             "notice": None,
         }
-    except Exception as exc:
+    except Exception:
         return {
             "used_ai": False,
             "provider": "Regelbasierte Engine (Fallback)",
             "model": model,
-            "summary_markdown": fallback_text,
-            "notice": "Es wird die kompakte Grundauswertung angezeigt.",
+            "perspective": eff_perspective,
+            "session_focus": eff_focus,
+            "summary_markdown": enriched_fallback,
+            "notice": fallback_notice,
         }
 
 
-def _build_fallback_narrative(chart_data: dict[str, Any], structured: dict[str, Any]) -> str:
-    lines = ["### 1. Deine drei Hauptsäulen im Zusammenspiel"]
-    for pillar in structured["big_three"]:
-        lines.append(f"- **{pillar['title']} ({pillar['badge']})**: {pillar['text']}")
-
+def _build_fallback_narrative(
+    chart_data: dict[str, Any],
+    structured: dict[str, Any],
+    perspective: str = "counselor",
+    session_focus: str | None = None,
+) -> str:
+    eff_perspective = get_active_perspective(perspective)
+    eff_focus = get_active_session_focus(session_focus)
+    sys_info = get_module_system_info("western")
+    planets_by_key = {p["key"]: p for p in chart_data.get("planets", [])}
     dom = structured["dominant_element"]
     weak = structured["weakest_element"]
-    lines.append("\n### 2. Dein inneres Gleichgewicht (Elemente-Mix)")
-    lines.append(
-        f"Dein Horoskop wird besonders vom Element **{dom['element']}** ({dom['percent']}%) geprägt – "
-        f"das steht für {dom['description']}. Weniger stark vertreten ist **{weak['element']}** ({weak['percent']}%)."
-    )
+    top_aspects = chart_data.get("aspects", [])[:6]
+    patterns = chart_data.get("aspect_patterns", [])
 
-    lines.append("\n### 3. Berufung, Beziehungen & Alltag")
-    lines.append(f"- **Berufung & Lebensziel**: {structured['mc_summary']}")
+    # Gebündelte Explorationsfragen aus konkreten Chart-Faktoren ableiten
+    questions: list[str] = []
+    if eff_focus:
+        questions.append(
+            f"**Anliegen-Abgleich („{eff_focus}“):** Welche der berechneten Chart-Achsen resonieren "
+            "aus Sicht der Klientin / des Klienten unmittelbar mit diesem aktuellen Thema?"
+        )
+    for key, label in (("sun", "Sonne"), ("moon", "Mond")):
+        p = planets_by_key.get(key)
+        if p:
+            inq = SIGN_THEMES.get(p["sign"], {}).get("inquiry")
+            if inq:
+                questions.append(f"**{label} in {p['sign']} (H{p['interpretation_house']}):** {inq}")
+    ac_sign = chart_data.get("angles", {}).get("AC", {}).get("sign")
+    if ac_sign and SIGN_THEMES.get(ac_sign, {}).get("inquiry"):
+        questions.append(f"**Aszendent in {ac_sign} (H1):** {SIGN_THEMES[ac_sign]['inquiry']}")
+    if weak["percent"] <= 15:
+        questions.append(
+            f"**Element-Unterbetonung ({weak['element']} {weak['percent']} %):** Wie wird das Themenfeld "
+            f"{weak['element']} ({weak['description']}) im Alltag erlebt — eher als bewusster Ruhepol, "
+            "über gezielte Kompensation oder über das Umfeld?"
+        )
+    if structured.get("retrogrades"):
+        r_names = ", ".join(r["name"] for r in structured["retrogrades"][:3])
+        questions.append(
+            f"**Rückläufige Faktoren ({r_names}):** Bei welchen Themen zeigt sich eher ein verinnerlichter, "
+            "zeitversetzter oder eigenwilliger Entwicklungsrhythmus?"
+        )
+    if patterns:
+        p_types = ", ".join(dict.fromkeys(pt["type"] for pt in patterns[:2]))
+        questions.append(
+            f"**Aspektfiguren ({p_types}):** In welchen Lebensphasen wurde das Zusammenspiel dieser "
+            "beteiligten Faktoren als produktive Spannung bzw. als Nachjustierung erlebt?"
+        )
+
+    if eff_perspective == "client_handout":
+        lines = [
+            f"> **System-Hinweis:** {sys_info['system_logic']}",
+            "",
+            "### 1. Grundstruktur & Schwerpunkte im Überblick",
+            f"- **Elemente-Gewichtung:** Schwerpunkt in **{dom['element']}** ({dom['percent']} % · {dom['description']}); "
+            f"ruhiger besetzt ist **{weak['element']}** ({weak['percent']} %).",
+            f"- **Berufung & Ausrichtung (MC):** {structured['mc_summary']}",
+            "",
+            "### 2. Zentrale Themenfelder & Polaritäten",
+        ]
+        for pillar in structured["big_three"]:
+            lines.append(f"- **{pillar['title']} ({pillar['badge']}):** {pillar['text']}")
+        lines.append("\n### 3. Weitere prägende Faktoren")
+        for key in ("mercury", "venus", "mars", "jupiter", "saturn"):
+            desc = structured["planet_descriptions"].get(key)
+            p = planets_by_key.get(key)
+            if p and desc:
+                lines.append(f"- **{p['symbol']} {p['name']} ({p['sign']}, H{p['interpretation_house']}):** {desc}")
+        lines.append("\n### 4. Einladung zur Selbstreflexion")
+        lines.append("*Diese Fragen dienen als offener Impulsraum ohne Vorhersage- oder Bewertungsanspruch.*")
+        for idx, q in enumerate(questions[:6], 1):
+            lines.append(f"{idx}. {q}")
+        return "\n".join(lines)
+
+    # Standard: Berater-Briefing (5-Säulen-Struktur)
+    lines = [
+        f"> **System-Einordnung ({sys_info['label']}):** {sys_info['system_logic']}",
+    ]
+    if eff_focus:
+        lines.append(f"\n> **Sitzungs-Fokus:** „{eff_focus}“")
+
+    lines.extend(
+        [
+            "\n### 1. System-Überblick & Struktur-Signatur",
+            f"- **Elemente-Bilanz:** {structured.get('element_note', '')}",
+            f"- **MC-Achse (Öffentliche Ausrichtung):** {structured['mc_summary']}",
+        ]
+    )
+    if structured["sixth_rule_highlights"]:
+        for item in structured["sixth_rule_highlights"]:
+            lines.append(f"- **1/6-Hausregel ({item['symbol']} {item['name']}):** {item['explanation']}")
+    if structured["retrogrades"]:
+        for item in structured["retrogrades"]:
+            lines.append(f"- **Rückläufigkeit ({item['symbol']} {item['name']}):** {item['explanation']}")
+
+    lines.append("\n### 2. Kerndynamiken & Polaritäten (Sonne · Mond · AC · Persönliche Planeten)")
+    for pillar in structured["big_three"]:
+        lines.append(f"- **{pillar['title']} ({pillar['badge']}):** {pillar['text']}")
     for key in ("mercury", "venus", "mars", "jupiter", "saturn"):
         desc = structured["planet_descriptions"].get(key)
-        p = next((item for item in chart_data["planets"] if item["key"] == key), None)
+        p = planets_by_key.get(key)
         if p and desc:
-            lines.append(f"- **{p['symbol']} {p['name']} ({p['sign']}, Haus {p['interpretation_house']})**: {desc}")
+            lines.append(f"- **{p['symbol']} {p['name']} ({p['sign']}, H{p['interpretation_house']}):** {desc}")
 
-    top_aspects = chart_data.get("aspects", [])[:5]
-    if top_aspects or structured["sixth_rule_highlights"] or structured["retrogrades"]:
-        lines.append("\n### 4. Wichtige Aspekte & psychologische Schwerpunkte")
+    lines.append("\n### 3. Methodische Besonderheiten, Hauptaspekte & Aspektfiguren")
+    if top_aspects:
         for asp in top_aspects:
             lines.append(
-                f"- **{asp['planet_a']} {asp['symbol']} {asp['planet_b']}** ({asp['name']}, Orbis {asp['orb']}°, {asp['motion']})"
+                f"- **{asp['planet_a']} {asp['symbol']} {asp['planet_b']}** "
+                f"({asp['name']}, Orbis {asp['orb']}°, {asp['motion']}) — als Spannungs- oder Resonanzachse im Gespräch abgleichen."
             )
-        for item in structured["sixth_rule_highlights"]:
-            lines.append(f"- **Schwellenimpuls ({item['symbol']} {item['name']})**: {item['explanation']}")
-        for item in structured["retrogrades"]:
-            lines.append(f"- **Innenschau ({item['symbol']} {item['name']})**: {item['explanation']}")
+    if patterns:
+        for pt in patterns:
+            lines.append(
+                f"- **Aspektfigur {pt['type']} ({', '.join(pt['planet_names'])}):** {pt['description']} "
+                "— systemisch als wiederkehrende Integrations- oder Nachjustierungsdynamik ohne Schicksals-Rhetorik rahmen."
+            )
+    if not top_aspects and not patterns:
+        lines.append("- Keine engen Hauptaspekte oder geschlossenen Aspektfiguren im gewählten Orbis.")
 
+    lines.append("\n### 4. Explorations- & Gesprächsfragen für die Sitzung")
+    for idx, q in enumerate(questions[:6], 1):
+        lines.append(f"{idx}. {q}")
+
+    lines.append("\n### 5. Beratungsfokus & Prozess-Leitplanken")
+    lines.append(
+        "- **Einstieg & Priorisierung:** Mit dem konkreten Anliegen der Klientin / des Klienten starten und "
+        "zuerst die stärksten Strukturmarker (Big Three, Häuser-Ballungen, enge Orben < 2°) als Hypothesen prüfen."
+    )
+    lines.append(
+        "- **Achtsames Framing:** Sensible Faktoren (z. B. Chiron, Lilith, Saturn-Spannungen, Haus 8/12, Yod/T-Quadrat) "
+        "entdramatisiert als Lern-, Abgrenzungs- oder Integrationsräume formulieren — niemals deterministisch."
+    )
+    lines.append(
+        f"- **Ressourcen-Anker:** Das stark besetzte Element **{dom['element']}** ({dom['percent']} %) sowie "
+        "harmonische Aspekte als bereits verfügbare Kompetenzen im Gespräch sichtbar machen."
+    )
     return "\n".join(lines)
 
 
@@ -370,17 +619,22 @@ def _format_aspects_block(aspects: list[dict[str, Any]], patterns: list[dict[str
         f"- {a['planet_a']} {a['symbol']} {a['planet_b']} ({a['name']}, Orbis {a['orb']}°, {a['motion']})"
         for a in aspects[:limit]
     ]
-    pat_lines = [
-        f"- {pt['type']}: {', '.join(pt['planet_names'])} ({pt['description']})"
-        for pt in patterns
-    ]
+    pat_lines = []
+    for pt in patterns:
+        ptype = pt["type"].replace("Yod (Finger Gottes)", "Yod-Figur (1 Sextil + 2 Quinkunxe)")
+        pat_lines.append(f"- {ptype}: {', '.join(pt['planet_names'])} ({pt['description']})")
     out = "\n".join(asp_lines) if asp_lines else "- Keine Hauptaspekte im Orbis"
     if pat_lines:
         out += "\nAspektfiguren:\n" + "\n".join(pat_lines)
     return out
 
 
-def _format_chart_prompt(chart_data: dict[str, Any], structured: dict[str, Any]) -> str:
+def _format_chart_prompt(
+    chart_data: dict[str, Any],
+    structured: dict[str, Any],
+    perspective: str = "counselor",
+) -> str:
+    eff_perspective = get_active_perspective(perspective)
     inp = chart_data.get("input", {})
     meta = chart_data.get("metadata", {})
     angles = chart_data["angles"]
@@ -406,33 +660,62 @@ def _format_chart_prompt(chart_data: dict[str, Any], structured: dict[str, Any])
     el_str = ", ".join(f"{e['element']} {e['percent']}%" for e in structured["elements"])
     coord_text = f"{meta.get('latitude')}, {meta.get('longitude')}"
     loc_display = inp.get("location_label") or coord_text
-    chart_title = inp.get("name") or "Persönliches Horoskop"
+    chart_title = inp.get("name") or "Klienten-Radix"
     planets_block = "\n".join(planet_lines)
     houses_block = "\n".join(house_lines)
     aspects_block = _format_aspects_block(chart_data.get("aspects", []), chart_data.get("aspect_patterns", []))
 
-    return (
-        f"Erstelle eine einfühlsame, psychologisch tiefgehende und für Laien leicht verständliche "
-        f"Horoskop-Auswertung auf Deutsch (in der persönlichen „Du“-Form).\n\n"
-        f"Rahmendaten:\n"
-        f"- Bezeichnung: {chart_title}\n"
+    data_block = (
+        f"Rahmendaten (exakt berechnet):\n"
+        f"- Akte / Bezeichnung: {chart_title}\n"
         f"- Geburts-/Ereigniszeit lokal: {meta.get('local_iso', '')} ({meta.get('dst_status', '')})\n"
         f"- Ort: {loc_display}\n"
         f"- Haussystem: {chart_data.get('house_system_name', 'Placidus')}\n"
         f"- Hauptachsen: AC {angles['AC']['formatted']}, MC {angles['MC']['formatted']}, "
         f"DC {angles['DC']['formatted']}, IC {angles['IC']['formatted']}\n"
-        f"- Elemente-Verteilung: {el_str}\n\n"
+        f"- Elemente-Verteilung: {el_str}\n"
+        f"- Elemente-Hinweis: {structured.get('element_note', '')}\n\n"
         f"Planetenpositionen (exakt berechnet):\n{planets_block}\n\n"
         f"Häuserspitzen:\n{houses_block}\n\n"
         f"Wichtigste Aspekte & Figuren:\n{aspects_block}\n\n"
-        f"Gliedere deine Auswertung klar in genau diese 5 Markdown-Abschnitte (mit ### Überschriften):\n"
-        f"### 1. Persönlichkeitskern & Gesamtbild\n"
-        f"### 2. Gefühlswelt, Kommunikation & Beziehungen\n"
-        f"### 3. Berufung, Wachstum & Lebensweg\n"
-        f"### 4. Tiefe Wandlungs- & Schwellenimpulse\n"
-        f"### 5. Drei konkrete Stärken & Alltagsimpulse\n\n"
-        f"Wichtige Regeln: Erfinde KEINE anderen Zeichen- oder Hauspositionen als oben angegeben. "
-        f"Erkläre astrologische Begriffe kurz in Alltagssprache, schreibe warmherzig, psychologisch fundiert und ohne Fatalismus."
+    )
+
+    if eff_perspective == "client_handout":
+        return (
+            "Erstelle ein wertschätzendes, klar strukturiertes Klienten-Handout (Begleitheft zur Nachbereitung) "
+            "auf Deutsch — strikt ohne Vorhersagen, ohne Schicksalsrhetorik und ohne starre Zuschreibungen.\n\n"
+            f"{data_block}"
+            "Gliedere das Handout klar in genau diese 4 Markdown-Abschnitte (mit ### Überschriften):\n"
+            "### 1. Überblick & Grundstruktur des Horoskops\n"
+            "### 2. Zentrale Themenfelder & Polaritäten (Sonne, Mond, AC & Hauptaspekte)\n"
+            "### 3. Entwicklungsräume & Ressourcen-Anker\n"
+            "### 4. Offene Reflexionsfragen für den Alltag\n\n"
+            "Wichtige Regeln: Erfinde KEINE anderen Zeichen- oder Hauspositionen als oben angegeben. "
+            "Erkläre methodische Besonderheiten (z. B. 1/6-Hausregel, Rückläufigkeit) kurz und bodenständig."
+        )
+
+    return (
+        "Erstelle ein professionelles, system-erklärendes Berater-Briefing auf Deutsch (sachlich-kollegiale "
+        "Meta-Ebene, KEINE direkte Endkunden-Ansprache, KEINE Vorhersagen).\n\n"
+        f"{data_block}"
+        "Gliedere das Berater-Briefing klar in genau diese 5 Markdown-Abschnitte (mit ### Überschriften):\n"
+        "### 1. System-Überblick & Struktur-Signatur\n"
+        "   (Rechnerische Dominanzen, Elemente-Balance inkl. Kompensations-Hypothese bei Unterbetonung, "
+        "Häuser-Ballungen, Hauptachsen, 1/6-Hausregel und Rückläufigkeiten methodisch einordnen.)\n"
+        "### 2. Kerndynamiken & Polaritäten (Sonne · Mond · AC · Hauptaspekte)\n"
+        "   (Zusammenspiel als überprüfbare Hypothesen: jeweils Ressourcen-Pol vs. möglicher Reibungs- oder "
+        "Kompensations-Pol statt Charakter-Etiketten.)\n"
+        "### 3. Methodische Besonderheiten & Aspektfiguren\n"
+        "   (Systemische Erklärung von Figuren wie T-Quadrat, Yod, Lern-Dreiecken sowie sensiblen Faktoren "
+        "wie Chiron/Lilith/Pholus — entdramatisiert, ohne ‚Schicksals‘- oder ‚Finger-Gottes‘-Rhetorik.)\n"
+        "### 4. Explorations- & Gesprächsfragen für die Sitzung\n"
+        "   (5–6 konkrete, offene, nicht-suggestive W-Fragen für das Beratungsgespräch, jeweils mit kurzem "
+        "Hinweis auf den zugehörigen Chart-Faktor.)\n"
+        "### 5. Beratungsfokus & Prozess-Leitplanken\n"
+        "   (Priorisierung für die Sitzung, sinnvoller Einstieg, behutsames Framing sensibler Themen und "
+        "mögliche Ressourcen-Anker.)\n\n"
+        "Wichtige Regeln: Erfinde KEINE anderen Zeichen- oder Hauspositionen als oben angegeben. "
+        "Keine Briefanrede an den Klienten, keine Prognosen, kein Fatalismus."
     )
 
 
@@ -440,18 +723,30 @@ def generate_ai_interpretation(
     chart_data: dict[str, Any],
     structured: dict[str, Any] | None = None,
     timeout: int = 45,
+    *,
+    perspective: str | None = None,
+    session_focus: str | None = None,
 ) -> dict[str, Any]:
-    if structured is None:
-        structured = build_structured_summary(chart_data)
+    eff_perspective = get_active_perspective(perspective)
+    eff_focus = get_active_session_focus(session_focus)
+    if structured is None or structured.get("perspective") != eff_perspective:
+        structured = build_structured_summary(chart_data, perspective=eff_perspective)
     return _call_near_ai(
         system_prompt=(
-            "Du bist ein erfahrener, einfühlsamer psychologischer Astrologe. "
-            "Du übersetzt astronomisch exakt berechnete Horoskopdaten in klare, "
-            "wertschätzende und tiefgehende Alltagssprache auf Deutsch."
+            "Du übersetzt astronomisch exakt berechnete westliche Radixdaten (Swiss Ephemeris) "
+            "in ein methodisch klares, hypothesenbasiertes Beratungs-Briefing auf Deutsch."
         ),
-        user_prompt=_format_chart_prompt(chart_data, structured),
-        fallback_text=_build_fallback_narrative(chart_data, structured),
+        user_prompt=_format_chart_prompt(chart_data, structured, perspective=eff_perspective),
+        fallback_text=_build_fallback_narrative(
+            chart_data,
+            structured,
+            perspective=eff_perspective,
+            session_focus=eff_focus,
+        ),
         timeout=timeout,
+        perspective=eff_perspective,
+        module="western",
+        session_focus=eff_focus,
     )
 
 
@@ -479,7 +774,7 @@ def generate_traditional_interpretation(trad_data: dict[str, Any]) -> dict[str, 
     )
 
     prompt = (
-        f"Erstelle eine klassisch-traditionelle Horoskopdeutung (Hellenistische / Mittelalterliche Astrologie) auf Deutsch (Du-Form).\n\n"
+        f"Erstelle eine klassisch-traditionelle Horoskopdeutung (Hellenistische / Mittelalterliche Astrologie) auf Deutsch (sachliche Berater-Meta-Ebene, hypothesenbasiert & ohne Vorhersagen).\n\n"
         f"Exakte Daten:\n"
         f"- Sect: {tr['sect']} (Sect-Licht: {tr['sect_light']})\n"
         f"- Haussystem: {tr['house_system_name']}\n"
@@ -519,7 +814,7 @@ def generate_psychological_interpretation(psych_data: dict[str, Any]) -> dict[st
     )
 
     prompt = (
-        f"Erstelle eine tiefenpsychologische Horoskopanalyse im Geiste C. G. Jungs auf Deutsch (Du-Form).\n\n"
+        f"Erstelle eine tiefenpsychologische Horoskopanalyse im Geiste C. G. Jungs auf Deutsch (sachliche Berater-Meta-Ebene, hypothesenbasiert & ohne Vorhersagen).\n\n"
         f"Fokus-Thema: {ps['focus_topic_label']}\n"
         f"Elemente: {el['counts']} (Dominant: {el['dominant']}, Inferior/Wachstumsfunktion: {el['inferior']})\n"
         f"Modalitäten: {mod['counts']} (Dominant: {mod['dominant']})\n"
@@ -546,7 +841,7 @@ def generate_karmic_interpretation(karmic_data: dict[str, Any]) -> dict[str, Any
     retro_str = ", ".join(f"{r['name']} ({r['sign']}, H{r['house']})" for r in retro["planets"]) or "Keine rückläufigen Planeten"
 
     fallback = (
-        f"### 1. Deine Mondknotenachse ({km['node_type_label']})\n"
+        f"### 1. Mondknotenachse ({km['node_type_label']})\n"
         f"- **Südknoten (☋ Herkunft)**: {na['south_node']['formatted']} in Haus {na['south_node']['interpretation_house']} "
         f"(Herrscher: {na['south_ruler']['name']} in {na['south_ruler']['position']})\n"
         f"- **Nordknoten (☊ Entwicklungsziel)**: {na['north_node']['formatted']} in Haus {na['north_node']['interpretation_house']} "
@@ -563,7 +858,7 @@ def generate_karmic_interpretation(karmic_data: dict[str, Any]) -> dict[str, Any
     )
 
     prompt = (
-        f"Erstelle eine tiefgründige, ermutigende karmisch-evolutionäre Horoskopdeutung auf Deutsch (Du-Form, ohne Fatalismus).\n\n"
+        f"Erstelle eine tiefgründige, ermutigende karmisch-evolutionäre Horoskopdeutung auf Deutsch (sachliche Berater-Meta-Ebene, hypothesenbasiert & ohne Fatalismus).\n\n"
         f"Daten:\n"
         f"- Südknoten: {na['south_node']['formatted']} (H{na['south_node']['interpretation_house']}), Herrscher {na['south_ruler']['name']} ({na['south_ruler']['position']})\n"
         f"- Nordknoten: {na['north_node']['formatted']} (H{na['north_node']['interpretation_house']}), Herrscher {na['north_ruler']['name']} ({na['north_ruler']['position']})\n"
@@ -605,7 +900,7 @@ def generate_huber_interpretation(huber_data: dict[str, Any]) -> dict[str, Any]:
     )
 
     prompt = (
-        f"Erstelle eine Auswertung nach der astrologisch-psychologischen Methode der Huber-Schule (API) auf Deutsch (Du-Form).\n\n"
+        f"Erstelle eine Auswertung nach der astrologisch-psychologischen Methode der Huber-Schule (API) auf Deutsch (sachliche Berater-Meta-Ebene, hypothesenbasiert & ohne Vorhersagen).\n\n"
         f"Daten:\n"
         f"- Alterspunkt ({ap['target_date']}): Alter {ap['age_years']} Jahre, Haus {ap['house']} auf {ap['formatted']} ({ap['zone']})\n"
         f"- Aktive AP-Aspekte: {ap_asps}\n"
@@ -692,14 +987,14 @@ def generate_human_design_interpretation(hd_data: dict[str, Any]) -> dict[str, A
         f"- **Signatur / Nicht-Selbst**: {hd['signature']} vs. {hd['not_self']}\n\n"
         f"### 3. Profil {hd['profile']} & Definition\n"
         f"**{hd['profile_name']}**: {hd['profile_description']} ({hd['definition']})\n\n"
-        f"### 4. Deine aktiven Kanäle & Zentren\n"
+        f"### 4. Aktive Kanäle & definierte Zentren\n"
         f"- **Definierte Zentren**: {defined_str}\n"
         f"- **Offene Zentren**: {open_str}\n"
         f"- **Kanäle**: {channels_str}"
     )
 
     prompt = (
-        f"Erstelle eine einfühlsame, leicht verständliche Human-Design-Auswertung auf Deutsch (Du-Form).\n\n"
+        f"Erstelle eine einfühlsame, leicht verständliche Human-Design-Auswertung auf Deutsch (sachliche Berater-Meta-Ebene, hypothesenbasiert & ohne Vorhersagen).\n\n"
         f"Exakte berechnete Daten:\n"
         f"- Typ: {hd['type']}\n"
         f"- Strategie: {hd['strategy']}\n"
@@ -711,10 +1006,10 @@ def generate_human_design_interpretation(hd_data: dict[str, Any]) -> dict[str, A
         f"- Offene Zentren: {open_str}\n"
         f"- Aktive Kanäle: {channels_str}\n\n"
         f"Gliedere in genau diese 5 Abschnitte mit ### Überschriften:\n"
-        f"### 1. Dein Energietyp & deine Aura\n"
+        f"### 1. Energietyp & Aura-Mechanik\n"
         f"### 2. Richtige Entscheidungen (Strategie & Autorität)\n"
         f"### 3. Dein Lebensprofil & Inkarnationskreuz\n"
-        f"### 4. Deine definierten Stärken & offenen Lernfelder\n"
+        f"### 4. Definierte Ressourcen & offene Resonanzfelder\n"
         f"### 5. Drei konkrete Alltagstipps für dein Human Design\n"
         f"Erfinde keine anderen Daten als oben angegeben."
     )
@@ -740,15 +1035,15 @@ def generate_bazi_interpretation(bazi_data: dict[str, Any]) -> dict[str, Any]:
     dm = bz["day_master"]
     fallback = (
         f"### 1. Dein Tagesmeister: {dm['name_de']} ({dm['char']})\n"
-        f"Dein Tagesmeister prägt deinen Wesenskern im BaZi ({dm['polarity']}-{dm['element']}).\n\n"
-        f"### 2. Deine Vier Säulen\n{pillars_str}\n\n"
-        f"### 3. Deine 5-Elemente-Balance\n{el_str}\n"
+        f"Der Tagesmeister (Day Master) bildet die strukturelle Referenzachse im BaZi ({dm['polarity']}-{dm['element']}).\n\n"
+        f"### 2. Die Vier Säulen (Jahr · Monat · Tag · Stunde)\n{pillars_str}\n\n"
+        f"### 3. 5-Elemente-Balance (Wu Xing)\n{el_str}\n"
         f"Besonders stark ist **{bz['dominant_element']['element']}** ({bz['dominant_element']['percent']}%), "
         f"am schwächsten **{bz['weakest_element']['element']}** ({bz['weakest_element']['percent']}%)."
     )
 
     prompt = (
-        f"Erstelle eine tiefgehende, verständliche BaZi-Auswertung (Vier Säulen des Schicksals) auf Deutsch (Du-Form).\n\n"
+        f"Erstelle eine tiefgehende, verständliche BaZi-Auswertung (Vier Säulen des Schicksals) auf Deutsch (sachliche Berater-Meta-Ebene, hypothesenbasiert & ohne Vorhersagen).\n\n"
         f"Exakte berechnete Daten:\n"
         f"- Geschlecht: {bz['gender']}\n"
         f"- Wahre Sonnenzeit: {bz['true_solar_time']['display']}\n"
@@ -759,8 +1054,8 @@ def generate_bazi_interpretation(bazi_data: dict[str, Any]) -> dict[str, Any]:
         f"Gliedere in genau diese 5 Abschnitte mit ### Überschriften:\n"
         f"### 1. Dein Tagesmeister & Kerncharakter\n"
         f"### 2. Zusammenspiel der Vier Säulen (Wurzeln, Beruf, Partnerschaft, Zukunft)\n"
-        f"### 3. Deine 5-Elemente-Balance & fehlende Energien\n"
-        f"### 4. Deine 10-Jahres-Glückszyklen (Da Yun)\n"
+        f"### 3. 5-Elemente-Balance (Wu Xing) & fehlende Energien\n"
+        f"### 4. 10-Jahres-Zyklen (Da Yun) & Phasenwechsel\n"
         f"### 5. Drei konkrete Empfehlungen zur Elemente-Harmonisierung im Alltag\n"
         f"Erfinde keine anderen Säulen oder Elemente als oben angegeben."
     )
@@ -784,15 +1079,15 @@ def generate_fengshui_interpretation(fs_data: dict[str, Any]) -> dict[str, Any]:
     )
 
     fallback = (
-        f"### 1. Deine persönliche Kua-Zahl {bz['kua']} ({bz['group']})\n"
+        f"### 1. Kua-Zahl {bz['kua']} ({bz['group']})\n"
         f"{bz['trigram']} · Element **{bz['element']}**: {bz['summary']}\n\n"
-        f"### 2. Deine günstigen Ba-Zhai-Richtungen\n{good_dirs}\n\n"
+        f"### 2. Günstige Ba-Zhai-Richtungen\n{good_dirs}\n\n"
         f"### 3. Fliegende Sterne ({fl['period']['label']}, Blickrichtung {fl['facing']['degree']}° {fl['facing']['mountain']})\n"
         f"{palaces_str}"
     )
 
     prompt = (
-        f"Erstelle eine praxisnahe, moderne Feng-Shui-Auswertung aus Ba Zhai (Kua-Zahl) und Xuan Kong Fliegenden Sternen auf Deutsch (Du-Form).\n\n"
+        f"Erstelle eine praxisnahe, moderne Feng-Shui-Auswertung aus Ba Zhai (Kua-Zahl) und Xuan Kong Fliegenden Sternen auf Deutsch (sachliche Berater-Meta-Ebene, hypothesenbasiert & ohne Vorhersagen).\n\n"
         f"Exakte berechnete Daten:\n"
         f"- Persönliche Kua-Zahl: {bz['kua']} ({bz['trigram']}, Element {bz['element']}, {bz['group']})\n"
         f"- 4 günstige Richtungen: {good_dirs}\n"
@@ -802,9 +1097,9 @@ def generate_fengshui_interpretation(fs_data: dict[str, Any]) -> dict[str, Any]:
         f"- Haus-Sitzrichtung (Sitting): {fl['sitting']['degree']}° ({fl['sitting']['mountain']} · {fl['sitting']['label_de']})\n"
         f"- 9-Paläste-Matrix (inkl. Jahresstern {fl['target_year']}):\n{palaces_str}\n\n"
         f"Gliedere in genau diese 5 Abschnitte mit ### Überschriften:\n"
-        f"### 1. Deine persönliche Kua-Energie & Raumwirkung\n"
+        f"### 1. Kua-Systematik & Raumwirkung\n"
         f"### 2. Beste Ausrichtungen für Schreibtisch, Bett & Eingang (Ba Zhai)\n"
-        f"### 3. Die stärksten Wohlstands- & Harmoniesektoren deines Hauses (Fliegende Sterne)\n"
+        f"### 3. Fokus- & Harmoniesektoren (Fliegende Sterne)\n"
         f"### 4. Sektoren zum Beruhigen & Ausgleichen im Jahr {fl['target_year']}\n"
         f"### 5. Drei sofort umsetzbare Feng-Shui-Maßnahmen für dein Zuhause\n"
         f"Erfinde keine anderen Sternzahlen oder Richtungen als oben angegeben."
@@ -841,7 +1136,7 @@ def generate_uranian_interpretation(uranian_data: dict[str, Any]) -> dict[str, A
     )
 
     prompt = (
-        f"Erstelle eine präzise, gut verständliche Auswertung nach der Hamburger Schule (Uranische Astrologie) auf Deutsch (Du-Form).\n\n"
+        f"Erstelle eine präzise, gut verständliche Auswertung nach der Hamburger Schule (Uranische Astrologie) auf Deutsch (sachliche Berater-Meta-Ebene, hypothesenbasiert & ohne Vorhersagen).\n\n"
         f"Daten ({ur['dial_modulus']}°-Scheibe, Orbis {ur['orb']}°):\n"
         f"- MC: {ur['angles']['MC']['formatted']}, AC: {ur['angles']['AC']['formatted']}\n"
         f"- Transneptuner:\n{tnp_lines}\n"
@@ -901,7 +1196,7 @@ def generate_chinese_astro_interpretation(cn_data: dict[str, Any]) -> dict[str, 
     fallback = (
         f"### 1. Dein chinesisches Tierzeichen: {ys['symbol']} {ys['full_title']}\n"
         f"Mondkalender: {cn['lunar_date']['display']} (Mond-Neujahr war am {cn['lunar_date']['chinese_new_year_date']}). {ys['traits']}.\n\n"
-        f"### 2. Deine 4 Tierzeichen\n{animals_str}\n\n"
+        f"### 2. Die 4 Tierzeichen (Jahr · Monat · Tag · Stunde)\n{animals_str}\n\n"
         f"### 3. Harmonie & Beziehungen\n"
         f"- **San He (Große Harmonie)**: {', '.join(comp['san_he'])}\n"
         f"- **Liu He (Geheimer Freund)**: {comp['liu_he']}\n"
@@ -911,7 +1206,7 @@ def generate_chinese_astro_interpretation(cn_data: dict[str, Any]) -> dict[str, 
     )
 
     prompt = (
-        f"Erstelle eine moderne, verständliche Deutung der Chinesischen Mondkalender-Astrologie auf Deutsch (Du-Form).\n\n"
+        f"Erstelle eine moderne, verständliche Deutung der Chinesischen Mondkalender-Astrologie auf Deutsch (sachliche Berater-Meta-Ebene, hypothesenbasiert & ohne Vorhersagen).\n\n"
         f"Daten:\n"
         f"- Jahrestier: {ys['full_title']} ({ys['gan_zhi']})\n"
         f"- Monddatum: {cn['lunar_date']['display']} (Mond-Neujahr: {cn['lunar_date']['chinese_new_year_date']})\n"
@@ -937,7 +1232,7 @@ def generate_maya_interpretation(maya_data: dict[str, Any]) -> dict[str, Any]:
         f"### 1. Dein Maya-Tzolkin: Kin {tz['kin']} · {tz['label']}\n"
         f"- **Tageszeichen (Nahual)**: {tz['sign_yucatec']} / {tz['sign_kiche']} ({tz['sign_de']} · {tz['direction']}, {tz['color']}) — {tz['meaning']}\n"
         f"- **Galaktischer Ton {tz['tone']} ({tz['tone_name']})**: {tz['tone_theme']}\n\n"
-        f"### 2. Deine Trecena-Welle & Haab-Kalender\n"
+        f"### 2. Trecena-Welle & Haab-Kalender\n"
         f"- **13-Tage-Welle (Trecena)**: {tr['label']} (Welle {tr['wave_number']})\n"
         f"- **Haab-Sonnenkalender**: {my['haab']['label']}\n"
         f"- **Kalenderrunde**: {my['calendar_round']}\n"
@@ -945,7 +1240,7 @@ def generate_maya_interpretation(maya_data: dict[str, Any]) -> dict[str, Any]:
     )
 
     prompt = (
-        f"Erstelle eine respektvolle, klare Auswertung nach dem Maya-Kalender (Tzolkin & Haab, GMT 584283) auf Deutsch (Du-Form).\n\n"
+        f"Erstelle eine respektvolle, klare Auswertung nach dem Maya-Kalender (Tzolkin & Haab, GMT 584283) auf Deutsch (sachliche Berater-Meta-Ebene, hypothesenbasiert & ohne Vorhersagen).\n\n"
         f"Daten:\n"
         f"- Kin {tz['kin']}: {tz['label']} ({tz['sign_kiche']})\n"
         f"- Galaktischer Ton {tz['tone']} ({tz['tone_name']}): {tz['tone_theme']}\n"
@@ -953,7 +1248,7 @@ def generate_maya_interpretation(maya_data: dict[str, Any]) -> dict[str, Any]:
         f"- Trecena-Welle: {tr['label']}\n"
         f"- Haab: {my['haab']['label']} | Lange Zählung: {my['long_count']}\n\n"
         f"Gliedere in 4 ### Abschnitte: 1. Dein Tageszeichen (Nahual), 2. Kraft des Galaktischen Tons {tz['tone']}, "
-        f"3. Deine 13-Tage-Lebenswelle (Trecena), 4. Alltagsimpulse."
+        f"3. 13-Tage-Welle (Trecena), 4. Explorationsfragen für die Beratung."
     )
     return _call_near_ai(
         system_prompt="Du bist ein kundiger Experte für den klassischen Maya-Kalender (Tzolkin/Haab) und deutest Tageszeichen und Töne bodenständig und inspirierend auf Deutsch.",
@@ -976,12 +1271,12 @@ def generate_celtic_interpretation(celtic_data: dict[str, Any]) -> dict[str, Any
         f"### 3. Einordnung\n{ct['historical_note']}"
     )
     prompt = (
-        f"Erstelle eine poetische, bodenständige Deutung für das keltische Baumzeichen auf Deutsch (Du-Form) und erwähne transparent die moderne Zuordnung nach Graves/Delsol.\n\n"
+        f"Erstelle eine poetische, bodenständige Deutung für das keltische Baumzeichen auf Deutsch (sachliche Berater-Meta-Ebene, hypothesenbasiert & ohne Vorhersagen) und erwähne transparent die moderne Zuordnung nach Graves/Delsol.\n\n"
         f"Baumzeichen: {tr['name']} ({tr['type']}, {tr['date_ranges_display']})\n"
         f"Qualität: {tr['element_quality']}\n"
         f"Eigenschaften: {', '.join(tr['traits'])}\n"
         f"Stärken: {tr['strengths']} | Lernfeld: {tr['challenges']}\n\n"
-        f"Gliedere in 3 ### Abschnitte: 1. Wesen deines Baumzeichens, 2. Stärken & Balance im Alltag, 3. Naturverbundener Impuls."
+        f"Gliedere in 3 ### Abschnitte: 1. System-Einordnung des Baumzeichens, 2. Ressourcen- & Balance-Polaritäten, 3. Reflexionsfragen für die Sitzung."
     )
     return _call_near_ai(
         system_prompt="Du deutest das keltische Baumhoroskop warmherzig, naturverbunden und historisch transparent auf Deutsch.",
@@ -997,7 +1292,7 @@ def generate_egyptian_interpretation(egyptian_data: dict[str, Any]) -> dict[str,
     sir = eg["sirius"]
 
     fallback = (
-        f"### 1. Deine ägyptische Gottheit: {dt['symbol']} {dt['name']}\n"
+        f"### 1. Ägyptischer Archetyp: {dt['symbol']} {dt['name']}\n"
         f"**{dt['archetype']}** (Element {dt['element']}): {dt['summary']}\n"
         f"- **Eigenschaften**: {', '.join(dt['traits'])}\n"
         f"- **Harmoniert mit**: {', '.join(dt['compatible'])}\n\n"
@@ -1013,14 +1308,14 @@ def generate_egyptian_interpretation(egyptian_data: dict[str, Any]) -> dict[str,
     )
 
     prompt = (
-        f"Erstelle eine bildreiche, fundierte Deutung der Ägyptischen Astrologie auf Deutsch (Du-Form).\n\n"
+        f"Erstelle eine bildreiche, fundierte Deutung der Ägyptischen Astrologie auf Deutsch (sachliche Berater-Meta-Ebene, hypothesenbasiert & ohne Vorhersagen).\n\n"
         f"Daten:\n"
         f"- Gottheit: {dt['name']} ({dt['archetype']}, Element {dt['element']}) — {dt['summary']}\n"
         f"- Sonnen-Dekan #{sd['index']}: {sd['egyptian_name']} ({sd['sign']} {sd['degree_range']}, {sd['deity']}, Thema: {sd['theme']})\n"
         + (f"- AC-Dekan #{eg['ascendant_decan']['index']}: {eg['ascendant_decan']['egyptian_name']} ({eg['ascendant_decan']['theme']})\n" if eg.get("ascendant_decan") else "")
         + f"- Sirius (Sopdet): {sir['position']} ({sir['note']})\n\n"
-        f"Gliedere in 4 ### Abschnitte: 1. Archetyp deiner Gottheit, 2. Botschaft deines historischen Dekans, "
-        f"3. Sirius-Verbindung & Sternenlicht, 4. Konkreter Impuls für deinen Weg."
+        f"Gliedere in 4 ### Abschnitte: 1. System-Archetyp der Gottheit, 2. Historischer Dekan (Einordnung), "
+        f"3. Sirius-Bezug, 4. Explorationsfragen für das Gespräch."
     )
     return _call_near_ai(
         system_prompt="Du bist ein Kenner der altägyptischen Dekan- und Sternenmythologie und übersetzt sie modern und verständlich auf Deutsch.",
@@ -1058,7 +1353,7 @@ def generate_vedic_interpretation(vedic_data: dict[str, Any]) -> dict[str, Any]:
         f"*Ayanamsa: {vd['ayanamsa']['label']} ({vd['ayanamsa']['display']}).*"
     )
     prompt = (
-        f"Erstelle eine fundierte Jyotish-Deutung (vedische Astrologie) auf Deutsch (Du-Form). Nutze Sanskrit-Begriffe mit kurzer deutscher Erklärung.\n\n"
+        f"Erstelle eine fundierte Jyotish-Deutung (vedische Astrologie) auf Deutsch (sachliche Berater-Meta-Ebene, hypothesenbasiert & ohne Vorhersagen). Nutze Sanskrit-Begriffe mit kurzer deutscher Erklärung.\n\n"
         f"Ayanamsa: {vd['ayanamsa']['label']} ({vd['ayanamsa']['display']})\n"
         f"Lagna: {lagna['sign']['sanskrit']} ({lagna['position']}), Lagna-Nakshatra {lagna['nakshatra']['name']}\n"
         f"Janma Rashi: {jr['sanskrit']} | Janma Nakshatra: {jn['name']} Pada {jn['pada']} (Herrscher {jn['lord_name']}, Gottheit {jn['deity']})\n"
@@ -1103,7 +1398,7 @@ def generate_tibetan_interpretation(tibetan_data: dict[str, Any]) -> dict[str, A
         f"Aktuelles Lebensjahres-Parkha: **{parkha['current_year']['name']}** ({parkha['current_year']['meaning']})."
     )
     prompt = (
-        f"Erstelle eine warmherzige, kulturell respektvolle Deutung der tibetischen Astrologie (Nagtsi & Kartsi) auf Deutsch (Du-Form).\n\n"
+        f"Erstelle eine warmherzige, kulturell respektvolle Deutung der tibetischen Astrologie (Nagtsi & Kartsi) auf Deutsch (sachliche Berater-Meta-Ebene, hypothesenbasiert & ohne Vorhersagen).\n\n"
         f"Geburtsjahr: {by['title']}, Polarität {by['polarity']}, Geschlecht {tb['gender']}\n"
         f"Mewa: {mewa['number']} {mewa['color']} ({mewa['element']}) | Geburts-Parkha: {parkha['birth']['name']} ({parkha['birth']['meaning']})\n"
         f"Lebensjahres-Parkha: {parkha['current_year']['name']} (Tibetisches Alter {outlook['tibetan_age']})\n"
@@ -1145,7 +1440,7 @@ def generate_ziwei_interpretation(ziwei_data: dict[str, Any]) -> dict[str, Any]:
         f"Dein Jahrespalast liegt auf **{zw['yearly_palace_name']}**. Die Vier Jahres-Transformationen (Si Hua): {mut_lines or '—'}."
     )
     prompt = (
-        f"Erstelle eine tiefgehende, praxisnahe Zi-Wei-Dou-Shu-Deutung auf Deutsch (Du-Form).\n\n"
+        f"Erstelle eine tiefgehende, praxisnahe Zi-Wei-Dou-Shu-Deutung auf Deutsch (sachliche Berater-Meta-Ebene, hypothesenbasiert & ohne Vorhersagen).\n\n"
         f"Büro: {zw['five_elements_class']} | Geschlecht: {zw['gender']} | Monddatum: {zw['lunar_date']}\n"
         f"Lebensherrscher: {zw['soul_star']} | Körperherrscher: {zw['body_star']} ({zw['body_palace_name']})\n"
         f"Lebenspalast ({soul_p['earthly_branch']}): {_fmt_stars(soul_p)}\n"
@@ -1178,7 +1473,7 @@ def generate_nine_star_ki_interpretation(nsk_data: dict[str, Any]) -> dict[str, 
         f"Du stehst aktuell im **Haus {tc['personal_house']} ({tc['personal_house_info']['name']})** – **{tc['season']}**: {tc['theme']}"
     )
     prompt = (
-        f"Deute dieses japanische Nine-Star-Ki-Profil auf Deutsch (Du-Form).\n\n"
+        f"Deute dieses japanische Nine-Star-Ki-Profil auf Deutsch (sachliche Berater-Meta-Ebene, hypothesenbasiert & ohne Vorhersagen).\n\n"
         f"Code: {nsk['profile_code']} | Solarjahr: {nsk['solar_year']} (vor Li Chun: {nsk['born_before_lichun']})\n"
         f"Hauptzahl: {p['name']} ({p['element']}) | Charakterzahl: {c['name']} ({c['element']}) | Energiezahl: {e['name']} ({e['element']})\n"
         f"Elemente-Dynamik: {nsk['dynamics']['principal_vs_character']} / {nsk['dynamics']['principal_vs_energetic']}\n"
@@ -1211,7 +1506,7 @@ def generate_aztec_interpretation(aztec_data: dict[str, Any]) -> dict[str, Any]:
         f"Sonnendatum: **{xh['label']}** · Jahresträger: **{xh['year_bearer']['label']}** ({xh['year_bearer']['direction']})."
     )
     prompt = (
-        f"Erstelle eine lebendige, kulturell fundierte Deutung des aztekischen Kalenders auf Deutsch (Du-Form).\n\n"
+        f"Erstelle eine lebendige, kulturell fundierte Deutung des aztekischen Kalenders auf Deutsch (sachliche Berater-Meta-Ebene, hypothesenbasiert & ohne Vorhersagen).\n\n"
         f"Tonalpohualli: {tp['label']} (Zahl {tp['nahuatl_number']}: {tp['number_theme']})\n"
         f"Zeichen-Bedeutung: {sign['meaning']} | Gottheit: {sign['deity']} | Richtung: {sign['direction']}\n"
         f"Trecena: {tr['label']} | Herr der Nacht: {comp['night_lord']['name']} | Tagesherr: {comp['day_lord']} | Vogel: {comp['sacred_bird']}\n"
@@ -1233,14 +1528,14 @@ def generate_mahabote_interpretation(mahabote_data: dict[str, Any]) -> dict[str,
     fallback = (
         f"### 1. Dein burmesisches Tierzeichen: {an['symbol']} {an['animal']}\n"
         f"Geboren am **{an['label']}** (Planet **{an['planet']}**, Himmelsrichtung **{an['direction']}**, Element **{an['element']}**). "
-        f"Deine Grundnatur: {an['traits']}.\n\n"
+        f"Zugeordnete Grundqualität im System: {an['traits']}.\n\n"
         f"### 2. Dein Mahabote-Geburtshaus: {bh['key']} ({bh['de']})\n"
         f"Im Myanmar-Era-Jahr **{mb['myanmar_year']}** steht dein Geburtsplanet im Haus **{bh['key']}** (*{bh['quality']}*). {bh['meaning']}\n\n"
         f"### 3. Aktueller 8-Jahres-Zyklus (Thet-Yauk)\n"
         f"Im laufenden Lebensjahr **{ty['running_year']}** (Stichtag {ty['target_date']}) durchläufst du die Phase **{ty['current']['symbol']} {ty['current']['animal']}** ({ty['current']['planet']} · {ty['current']['direction']}): {ty['current']['traits']}"
     )
     prompt = (
-        f"Deute dieses burmesische Mahabote-Horoskop auf Deutsch (Du-Form).\n\n"
+        f"Deute dieses burmesische Mahabote-Horoskop auf Deutsch (sachliche Berater-Meta-Ebene, hypothesenbasiert & ohne Vorhersagen).\n\n"
         f"Myanmar-Era-Jahr: {mb['myanmar_year']} | Wochentag: {an['label']} | Tier: {an['animal']} ({an['planet']}, {an['direction']})\n"
         f"Geburtshaus: {bh['key']} ({bh['de']}, {bh['quality']}) – {bh['meaning']}\n"
         f"Thet-Yauk (Lebensjahr {ty['running_year']}): {ty['current']['animal']} ({ty['current']['planet']})\n\n"
@@ -1261,7 +1556,7 @@ def generate_pawukon_interpretation(pawukon_data: dict[str, Any]) -> dict[str, A
     fallback = (
         f"### 1. Dein Geburts-Wuku: {w['name']} (Tag {b['day_number']}/210)\n"
         f"Unter der Schutzgottheit **{w['deity']}** (Heiliger Baum *{w['tree']}*, Vogel *{w['bird']}*): {w['meaning']}.\n\n"
-        f"### 2. Deine Lebenszahl (Urip {b['urip_sum']}) & Wewaran-Konstellation\n"
+        f"### 2. Lebenszahl (Urip {b['urip_sum']}) & Wewaran-Konstellation\n"
         f"Dein **Saptawara** ({b['saptawara']['name']}, Urip {b['saptawara']['urip']}) und **Pancawara** ({b['pancawara']['name']}, Urip {b['pancawara']['urip']}) ergeben zusammen **Urip {b['urip_sum']}**. "
         f"Dazu schwingen Triwara **{b['triwara']}** und Sadwara **{b['sadwara']}**.\n\n"
         f"### 3. Otonan & Tagesqualität ({t['date_iso']})\n"
@@ -1269,7 +1564,7 @@ def generate_pawukon_interpretation(pawukon_data: dict[str, Any]) -> dict[str, A
         f"Nächstes Galungan in **{t['days_until_next_galungan']} Tagen**; dein nächstes persönliches Otonan (210-Tage-Jubiläum) in **{pw['otonan_cycle']['days_until_next_otonan']} Tagen**."
     )
     prompt = (
-        f"Erstelle eine einfühlsame Deutung des balinesischen Pawukon-Kalenders auf Deutsch (Du-Form).\n\n"
+        f"Erstelle eine einfühlsame Deutung des balinesischen Pawukon-Kalenders auf Deutsch (sachliche Berater-Meta-Ebene, hypothesenbasiert & ohne Vorhersagen).\n\n"
         f"Geburts-Wuku: {w['name']} (Gottheit: {w['deity']}, Baum: {w['tree']}, Vogel: {w['bird']}) – {w['meaning']}\n"
         f"Saptawara: {b['saptawara']['name']} | Pancawara: {b['pancawara']['name']} | Urip-Summe: {b['urip_sum']}\n"
         f"Konjunktionen Geburt: {', '.join(b['conjunctions']) or 'Regulärer Tag'}\n"
@@ -1299,7 +1594,7 @@ def generate_kabbalah_interpretation(kabbalah_data: dict[str, Any]) -> dict[str,
         f"Nordknoten in **{tk['north_node_sign']}** (Südknoten {tk['south_node_sign']}): {tk['lesson']}"
     )
     prompt = (
-        f"Erstelle eine tiefgründige, klare kabbalistische Astrologie-Deutung auf Deutsch (Du-Form).\n\n"
+        f"Erstelle eine tiefgründige, klare kabbalistische Astrologie-Deutung auf Deutsch (sachliche Berater-Meta-Ebene, hypothesenbasiert & ohne Vorhersagen).\n\n"
         f"Hebräisches Datum: {hd['display']} | Parasha: {hd['parasha']} | Nach Sonnenuntergang: {kb['sunset_check']['after_sunset']}\n"
         f"Mazal: {mz['mazal']} | Stamm: {mz['tribe']} | Buchstabe: {mz['letter']} | Qualität: {mz['quality']}\n"
         f"Säulen-Balance:\n{pil}\n"
@@ -1328,14 +1623,14 @@ def generate_persian_arabic_interpretation(pa_data: dict[str, Any]) -> dict[str,
     )
     fallback = (
         f"### 1. Almuten Figuris & Geburtsherrscher\n"
-        f"In deiner **{pa['sect']}** trägt **{alm['symbol']} {alm['name']}** mit **{alm['total']} Punkten** die Krone als **Almuten Figuris** "
+        f"In dieser **{pa['sect']}** erreicht **{alm['symbol']} {alm['name']}** mit **{alm['total']} Punkten** den höchsten Wert als **Almuten Figuris** "
         f"(Tagesherrscher: **{ph['day_ruler_name']}**, Geburts-Planetenstunde: **{ph['hour_ruler_name']}**, {ph['hour_number']}. {ph['period_label']}).\n\n"
         f"### 2. Firdaria-Lebenszeitachse ({fd['sequence_type']})\n"
         f"Am Stichtag **{fd['target_date']}** (Alter {fd['age_years']} Jahre) regiert die Hauptperiode **{am['symbol']} {am['name']}** ({am['start_date']} bis {am['end_date']}){sub_clause}.\n\n"
         f"### 3. Hermetische Lose (Auswahl)\n{lots_lines}"
     )
     prompt = (
-        f"Erstelle eine meisterhafte Deutung der arabisch-persischen Astrologie auf Deutsch (Du-Form).\n\n"
+        f"Erstelle eine meisterhafte Deutung der arabisch-persischen Astrologie auf Deutsch (sachliche Berater-Meta-Ebene, hypothesenbasiert & ohne Vorhersagen).\n\n"
         f"Sect: {pa['sect']} | Almuten Figuris: {alm['name']} ({alm['total']} Punkte)\n"
         f"Tagesherrscher: {ph['day_ruler_name']} | Planetenstunde: {ph['hour_ruler_name']} ({ph['hour_number']}. {ph['period_label']})\n"
         f"Pränatale Syzygie: {pa['prenatal_syzygy']['type']} auf {pa['prenatal_syzygy']['formatted']}\n"
@@ -1358,7 +1653,7 @@ def generate_ethiopian_interpretation(eth_data: dict[str, Any]) -> dict[str, Any
     aw = et["awde_sign"]
     wd = et["weekday"]
     res_sign = et["name_resonance"]["sign"]
-    res_text = f"Über deinen Namen schwingt zusätzlich **{res_sign['name']} ({res_sign['de']})** mit." if res_sign else ""
+    res_text = f"Über die Namenszuordnung ergibt sich zusätzlich **{res_sign['name']} ({res_sign['de']})**." if res_sign else ""
     fallback = (
         f"### 1. Dein äthiopisches Geburtsdatum: {ed['display']}\n"
         f"Geboren im Monat **{ed['month_name']}** ({ed['season']}): {ed['meaning']}. "
@@ -1368,7 +1663,7 @@ def generate_ethiopian_interpretation(eth_data: dict[str, Any]) -> dict[str, Any
         f"Am **{wd['de']} ({wd['amharic']})** gilt: {wd['quality']}. {res_text}"
     )
     prompt = (
-        f"Deute dieses äthiopische Geburtsprofil (13-Monate-Kalender & Awde Negest) auf Deutsch (Du-Form).\n\n"
+        f"Deute dieses äthiopische Geburtsprofil (13-Monate-Kalender & Awde Negest) auf Deutsch (sachliche Berater-Meta-Ebene, hypothesenbasiert & ohne Vorhersagen).\n\n"
         f"Datum: {ed['display']} ({ed['season']}) | Evangelist: {ev['name']} ({ev['theme']})\n"
         f"Awde Negest: {aw['name']} ({aw['de']}, {aw['element']}, {aw['planet']}) – {aw['traits']}\n"
         f"Wochentag: {wd['de']} ({wd['amharic']}) – {wd['quality']}\n\n"
@@ -1396,7 +1691,7 @@ def generate_malagasy_interpretation(mg_data: dict[str, Any]) -> dict[str, Any]:
         f"- **Haja (Ergebnis):** **{haja['name']}** – {haja['meaning']}"
     )
     prompt = (
-        f"Deute dieses madagassische Vintana- & Sikidy-Profil auf Deutsch (Du-Form).\n\n"
+        f"Deute dieses madagassische Vintana- & Sikidy-Profil auf Deutsch (sachliche Berater-Meta-Ebene, hypothesenbasiert & ohne Vorhersagen).\n\n"
         f"Mond-Vintana: {lv['name']} ({lv['type']}, {lv['direction']}, {lv['strength']}) – {lv['meaning']} | Fady: {lv['fady']}\n"
         f"Sonnen-Vintana: {sv['name']} ({sv['direction']})\n"
         f"Sikidy Tale: {tale['name']} ({tale['meaning']}) | Haja: {haja['name']} ({haja['meaning']})\n\n"
@@ -1419,11 +1714,11 @@ def generate_west_african_interpretation(wa_data: dict[str, Any]) -> dict[str, A
         f"### 2. Yoruba Ifá-Odu #{ifa['odu_number']}: {ifa['odu_name']}\n"
         f"- **Rechter Pfad ({ifa['right_leg']['name']}):** {ifa['right_leg']['theme']}\n"
         f"- **Linker Pfad ({ifa['left_leg']['name']}):** {ifa['left_leg']['theme']}\n\n"
-        f"### 3. Impuls für deinen Ori (Lebensweg)\n"
-        f"Verbinde die {ak['element']}-Qualität von **{ak['soul_name']}** mit der Klarheit von **{ifa['odu_name']}**, um deine innere Bestimmung ruhig zu entfalten."
+        f"### 3. Beratungs-Impuls zur Ori-Symbolik\n"
+        f"Die {ak['element']}-Qualität von **{ak['soul_name']}** und die Motivik von **{ifa['odu_name']}** bilden einen symbolischen Reflexionsrahmen für das Gespräch."
     )
     prompt = (
-        f"Erstelle eine respektvolle, tiefgründige Deutung dieses westafrikanischen Profils (Akan Kradin & Yoruba Ifá-Odu) auf Deutsch (Du-Form).\n\n"
+        f"Erstelle eine respektvolle, tiefgründige Deutung dieses westafrikanischen Profils (Akan Kradin & Yoruba Ifá-Odu) auf Deutsch (sachliche Berater-Meta-Ebene, hypothesenbasiert & ohne Vorhersagen).\n\n"
         f"Akan-Tag: {ak['weekday']} ({ak['akan_day']}) | Seelenname: {ak['soul_name']} | Gottheit: {ak['deity']} | Element: {ak['element']} – {ak['traits']}\n"
         f"Ifá-Odu #{ifa['odu_number']}: {ifa['odu_name']} ({ifa['right_leg']['name']}: {ifa['right_leg']['theme']} / {ifa['left_leg']['name']}: {ifa['left_leg']['theme']})\n\n"
         f"Gliedere in 3 ### Abschnitte: 1. Akan-Seelenname & Charakter, 2. Die Botschaft deines Ifá-Odu, 3. Alltagsimpuls."
@@ -1441,7 +1736,7 @@ def generate_maori_interpretation(maori_data: dict[str, Any]) -> dict[str, Any]:
     tn = mr["target_night"]
     sn = mr["season"]
     fallback = (
-        f"### 1. Deine Geburts-Mondnacht (Maramataka): {bn['name']} (Nacht {bn['night_number']}/30)\n"
+        f"### 1. Geburts-Mondnacht (Maramataka): {bn['name']} (Nacht {bn['night_number']}/30)\n"
         f"Energie-Level: **{bn['energy']}** · Fokus: **{bn['focus']}**. {bn['description']}\n\n"
         f"### 2. Aktuelle Mondnacht ({mr['target_date']}): {tn['name']}\n"
         f"Heute trägt der Mond die Qualität **{tn['energy']}** ({tn['focus']}): {tn['description']}\n\n"
@@ -1449,7 +1744,7 @@ def generate_maori_interpretation(maori_data: dict[str, Any]) -> dict[str, Any]:
         f"Aktuelle Phase auf der Südhalbkugel: **{sn['name']}** – {sn['theme']} Nächstes **Matariki** in **{mr['matariki']['days_until']} Tagen**."
     )
     prompt = (
-        f"Deute dieses Māori-Maramataka-Profil auf Deutsch (Du-Form).\n\n"
+        f"Deute dieses Māori-Maramataka-Profil auf Deutsch (sachliche Berater-Meta-Ebene, hypothesenbasiert & ohne Vorhersagen).\n\n"
         f"Geburtsnacht: {bn['name']} (Nacht {bn['night_number']}, Energie {bn['energy']}, Fokus {bn['focus']}) – {bn['description']}\n"
         f"Heutige Nacht ({mr['target_date']}): {tn['name']} (Energie {tn['energy']}) – {tn['description']}\n"
         f"Jahreszeit: {sn['name']} | Nächstes Matariki in {mr['matariki']['days_until']} Tagen\n\n"
@@ -1474,10 +1769,10 @@ def generate_korean_tojeong_interpretation(kr_data: dict[str, Any]) -> dict[str,
         f"- **Mitte (Jung-gwae {jg['digit']}):** {jg['title']} – {jg['theme']}\n"
         f"- **Basis (Ha-gwae {hg['digit']}):** {hg['title']} – {hg['theme']}\n\n"
         f"### 2. Jahresstrategie {kr['target_year']}\n"
-        f"Nutze das Fundament von **{hg['title']}** und richte deine Entscheidungen auf das Jahresmotto **{jg['title']}** aus."
+        f"Das Fundament **{hg['title']}** und das Jahresmotto **{jg['title']}** bieten zwei strukturierende Bezugspunkte für die Standortbestimmung."
     )
     prompt = (
-        f"Deute diese koreanische Tojeong-Bigyeol-Jahresprognose auf Deutsch (Du-Form).\n\n"
+        f"Deute diese koreanische Tojeong-Bigyeol-Jahresprognose auf Deutsch (sachliche Berater-Meta-Ebene, hypothesenbasiert & ohne Vorhersagen).\n\n"
         f"Zieljahr: {kr['target_year']} | Koreanisches Alter: {kr['korean_age']} | Code: {kr['code']}\n"
         f"Sang-gwae: {sg['trigram']} ({sg['theme']})\n"
         f"Jung-gwae: {jg['title']} ({jg['theme']})\n"
@@ -1507,7 +1802,7 @@ def generate_thai_thaksa_interpretation(th_data: dict[str, Any]) -> dict[str, An
         f"Zum Stichtag **{tj['target_date']}** steht **Bariwan** auf **{tj['ruling_bariwan']['planet_name']}**, während **{tj['lucky_si']['planet_name']}** ({tj['lucky_si']['color']}) dein Jahresglück stärkt."
     )
     prompt = (
-        f"Deute dieses thailändische Maha-Thaksa-Horoskop auf Deutsch (Du-Form).\n\n"
+        f"Deute dieses thailändische Maha-Thaksa-Horoskop auf Deutsch (sachliche Berater-Meta-Ebene, hypothesenbasiert & ohne Vorhersagen).\n\n"
         f"Geburtsplanet (Bariwan): {bp['name']} ({bp['direction']}, {bp['element']})\n"
         f"Si (Glück): {si['name']} ({si['color']}) | Kalakini: {kl['name']} ({kl['color']})\n"
         f"Thaksa Jorn (Alter {tj['age_years']}): Jahres-Bariwan {tj['ruling_bariwan']['planet_name']}, Jahres-Si {tj['lucky_si']['planet_name']}\n\n"
@@ -1535,7 +1830,7 @@ def generate_javanese_weton_interpretation(jw_data: dict[str, Any]) -> dict[str,
         f"Der Stichtag ist **{t['label']}** (Neptu {t['neptu']}). Dein nächstes 35-Tage-*Selapan*-Jubiläum ist in **{jw['selapan']['days_until_next_selapan']} Tagen**."
     )
     prompt = (
-        f"Deute dieses javanische Weton- & Primbon-Jawa-Profil auf Deutsch (Du-Form).\n\n"
+        f"Deute dieses javanische Weton- & Primbon-Jawa-Profil auf Deutsch (sachliche Berater-Meta-Ebene, hypothesenbasiert & ohne Vorhersagen).\n\n"
         f"Weton: {b['label']} (Neptu {b['neptu']}) | Pasaran-Richtung: {b['pasaran']['direction']} ({b['pasaran']['element']})\n"
         f"Pancasuda: {b['pancasuda']['name']} – {b['pancasuda']['meaning']}\n"
         f"Rakam: {b['rakam']['name']} – {b['rakam']['meaning']}\n"
@@ -1560,10 +1855,10 @@ def generate_inca_anden_interpretation(inc_data: dict[str, Any]) -> dict[str, An
         f"### 2. Dein Dunkelwolken-Sternbild: {dc['symbol']} {dc['name']}\n"
         f"Verbunden mit der Andenwelt **{dc['world']}**: {dc['traits']}\n\n"
         f"### 3. Impuls des Chakana-Kreuzes\n"
-        f"Pflege die Balance (*Ayni* – heiliges Geben und Nehmen) zwischen deinen Wurzeln und deiner Vision."
+        f"Das Prinzip *Ayni* (Geben und Nehmen) kann im Gespräch als Reflexionsachse zwischen Herkunft und Ausrichtung genutzt werden."
     )
     prompt = (
-        f"Deute diese Inka-/Anden-Kosmologie auf Deutsch (Du-Form).\n\n"
+        f"Deute diese Inka-/Anden-Kosmologie auf Deutsch (sachliche Berater-Meta-Ebene, hypothesenbasiert & ohne Vorhersagen).\n\n"
         f"Sonnenfest: {fest['name']} ({fest['season']}, {fest['world']}) – {fest['theme']}\n"
         f"Anden-Monat: {am['name']} ({am['meaning']})\n"
         f"Dunkelwolken-Sternbild: {dc['name']} ({dc['world']}) – {dc['traits']}\n\n"
@@ -1580,14 +1875,14 @@ def generate_australian_emu_interpretation(au_data: dict[str, Any]) -> dict[str,
     au = au_data.get("australian_emu", au_data)
     ph = au["current_phase"]
     fallback = (
-        f"### 1. Deine Phase am Himmels-Emu: {ph['symbol']} {ph['emu_phase']}\n"
+        f"### 1. Phase am Himmels-Emu: {ph['symbol']} {ph['emu_phase']}\n"
         f"Verbunden mit der Noongar-Jahreszeit **{ph['noongar_season']}** ({ph['element']}): "
         f"{ph['nature_sign']}.\n\n"
         f"### 2. Lebensimpuls & Naturverbindung\n"
         f"{ph['theme']} *({au['cultural_note']})*"
     )
     prompt = (
-        f"Deute dieses australische First-Nations-Profil (Emu in the Sky & Noongar-Jahreszeiten) auf Deutsch (Du-Form).\n\n"
+        f"Deute dieses australische First-Nations-Profil (Emu in the Sky & Noongar-Jahreszeiten) auf Deutsch (sachliche Berater-Meta-Ebene, hypothesenbasiert & ohne Vorhersagen).\n\n"
         f"Phase: {ph['emu_phase']} | Noongar-Jahreszeit: {ph['noongar_season']} ({ph['element']})\n"
         f"Naturzeichen: {ph['nature_sign']} | Thema: {ph['theme']}\n\n"
         f"Gliedere in 3 ### Abschnitte: 1. Der Himmels-Emu & die Jahreszeit, 2. Innere Qualität & Naturbindung, 3. Impuls für den Alltag."
@@ -1611,7 +1906,7 @@ def generate_native_wheel_interpretation(nw_data: dict[str, Any]) -> dict[str, A
         f"Die Richtung **{dr['name']}** schenkt *{dr['gift']}*. Dein ausgleichender Gegenpol im Jahreskreis ist **{op['symbol']} {op['totem']}**."
     )
     prompt = (
-        f"Deute dieses nordamerikanische Medizinrad-Profil auf Deutsch (Du-Form).\n\n"
+        f"Deute dieses nordamerikanische Medizinrad-Profil auf Deutsch (sachliche Berater-Meta-Ebene, hypothesenbasiert & ohne Vorhersagen).\n\n"
         f"Totem: {mt['totem']} ({mt['moon_name']}) | Richtung: {mt['direction']} | Klan: {mt['clan']} | Element: {mt['element']}\n"
         f"Eigenschaften: {mt['traits']} | Gabe der Richtung: {dr['gift']} | Gegenpol: {op['totem']}\n\n"
         f"Gliedere in 3 ### Abschnitte: 1. Dein Totemtier & Mond, 2. Klan, Element & Himmelsrichtung, 3. Balance mit dem Gegenpol {op['totem']}."
@@ -1634,10 +1929,10 @@ def generate_babylonian_interpretation(bb_data: dict[str, Any]) -> dict[str, Any
         f"- **Sonne (Shamash):** im Sternbild **{sc['name']}** (*{sc['sumerian']}*, {sc['modern']}, Gottheit **{sc['deity']}**) – {sc['meaning']}\n"
         f"- **Mond (Sin):** im Sternbild **{mc['name']}** (*{mc['sumerian']}*, {mc['modern']}, Gottheit **{mc['deity']}**) – {mc['meaning']}\n\n"
         f"### 2. Mond-Omen & Tagesgottheit\n"
-        f"Mondphase **{om['phase']}**: {om['omen']} Deine Geburtswochentags-Gottheit ist **{dd['symbol']} {dd['babylonian']}** ({dd['role']})."
+        f"Mondphase **{om['phase']}**: {om['omen']} Zugeordnete Wochentags-Gottheit im System: **{dd['symbol']} {dd['babylonian']}** ({dd['role']})."
     )
     prompt = (
-        f"Deute dieses mesopotamisch-babylonische Horoskop (MUL.APIN & Enuma Anu Enlil) auf Deutsch (Du-Form).\n\n"
+        f"Deute dieses mesopotamisch-babylonische Horoskop (MUL.APIN & Enuma Anu Enlil) auf Deutsch (sachliche Berater-Meta-Ebene, hypothesenbasiert & ohne Vorhersagen).\n\n"
         f"Sonnen-Sternbild: {sc['name']} ({sc['sumerian']}, {sc['deity']}) – {sc['meaning']}\n"
         f"Mond-Sternbild: {mc['name']} ({mc['sumerian']}, {mc['deity']}) – {mc['meaning']}\n"
         f"Mond-Omen: {om['phase']} – {om['omen']}\n"
@@ -1671,7 +1966,7 @@ def generate_zoroastrian_interpretation(zr_data: dict[str, Any]) -> dict[str, An
         )
     fallback = core + f"### 2. Altpersischer Wächterstern (Haftorang)\nDein Quartal steht unter dem Stern **{rs['name']}** ({rs['direction']} · {rs['season']})."
     prompt = (
-        f"Deute dieses altpersisch-zoroastrische Kalenderprofil auf Deutsch (Du-Form).\n\n"
+        f"Deute dieses altpersisch-zoroastrische Kalenderprofil auf Deutsch (sachliche Berater-Meta-Ebene, hypothesenbasiert & ohne Vorhersagen).\n\n"
         f"Datum: {zr['display']} | Nowruz: {zr['nowruz_date']} | Jashan/Festtag: {zr['is_jashan']}\n"
         f"Details: {zr['gatha']['meaning'] if zr['is_gatha'] else zr['roz']['yazata'] + ' / ' + zr['mah']['yazata']}\n"
         f"Wächterstern: {rs['name']} ({rs['direction']})\n\n"
@@ -1691,13 +1986,13 @@ def generate_nordic_runes_interpretation(nr_data: dict[str, Any]) -> dict[str, A
     nf = nr["nearest_festival"]
     hr_txt = f"\n- **Stundenrune:** {hr['glyph']} **{hr['name']}** ({hr['aett']}) — {hr['meaning']}" if hr else ""
     fallback = (
-        f"### 1. Deine Geburtsrune: {br['glyph']} {br['name']} ({br['aett']})\n"
+        f"### 1. Geburtsrune: {br['glyph']} {br['name']} ({br['aett']})\n"
         f"Element **{br['element']}**, Gottheit **{br['deity']}**: {br['meaning']}{hr_txt}\n\n"
         f"### 2. Jahresfest im nordischen Kreis\n"
         f"Dein Geburtspunkt liegt nahe **{nf['name']}**: {nf['meaning']}."
     )
     prompt = (
-        f"Deute dieses nordisch-germanische Runenprofil (24 Älteres Futhark) auf Deutsch (Du-Form).\n\n"
+        f"Deute dieses nordisch-germanische Runenprofil (24 Älteres Futhark) auf Deutsch (sachliche Berater-Meta-Ebene, hypothesenbasiert & ohne Vorhersagen).\n\n"
         f"Geburtsrune: {br['glyph']} {br['name']} ({br['aett']}, {br['element']}, {br['deity']}) – {br['meaning']}\n"
         f"Stundenrune: {hr['name'] if hr else 'keine Uhrzeit'} | Nahes Jahresfest: {nf['name']}\n\n"
         f"Gliedere in 3 ### Abschnitte: 1. Kraft deiner Geburtsrune, 2. Aett & Gottheit, 3. Alltagsimpuls."
@@ -1720,7 +2015,7 @@ def generate_slavic_wheel_interpretation(sl_data: dict[str, Any]) -> dict[str, A
         f"{fe['theme']}"
     )
     prompt = (
-        f"Deute dieses altslawische Jahresrad-Profil auf Deutsch (Du-Form).\n\n"
+        f"Deute dieses altslawische Jahresrad-Profil auf Deutsch (sachliche Berater-Meta-Ebene, hypothesenbasiert & ohne Vorhersagen).\n\n"
         f"Monat: {sm['slavic_name']} ({sm['de']}) | Gottheit: {sm['deity']} ({sm['element']}) – {sm['traits']}\n"
         f"Sonnenfest: {fe['name']} – {fe['theme']}\n\n"
         f"Gliedere in 3 ### Abschnitte: 1. Schutzgottheit & Naturmonat, 2. Energie des Sonnenfestes, 3. Verwurzelt im Alltag."
@@ -1762,7 +2057,7 @@ def generate_transits_interpretation(tr_data: dict[str, Any]) -> dict[str, Any]:
         f"### 3. Nächste exakte Auslöser\n{tl_lines}"
     )
     prompt = (
-        f"Deute diese professionelle Transit-Auswertung auf Deutsch (Du-Form, präzise, alltagsnah).\n\n"
+        f"Deute diese professionelle Transit-Auswertung auf Deutsch (sachliche Berater-Meta-Ebene, system-erklärend & ohne Ereignisprognosen).\n\n"
         f"Stärkste aktuelle Transite:\n{top_lines}\n\n"
         f"Rückläufigkeiten: {retro_str}\nVoid-of-Course-Mond: {voc_str}\n"
         f"Nächste exakte Auslöser (30-Tage-Vorschau):\n{tl_lines}\n\n"
@@ -1803,7 +2098,7 @@ def generate_progressions_interpretation(pr_data: dict[str, Any]) -> dict[str, A
         f"**Aktueller Lunar Return:** {lr['exact_utc_iso'][:16]} UTC, Mond in Haus {lr['lr_moon_house']}."
     )
     prompt = (
-        f"Deute diese professionelle Prognose-Synthese aus Sekundärprogressionen, Sonnenbogen, Solar Return und Lunar Return auf Deutsch (Du-Form).\n\n"
+        f"Deute diese professionelle Prognose-Synthese aus Sekundärprogressionen, Sonnenbogen, Solar Return und Lunar Return auf Deutsch (sachliche Berater-Meta-Ebene, hypothesenbasiert & ohne Vorhersagen).\n\n"
         f"Lebensalter: {pr['age_years']:.1f} Jahre | Progressive Mondphase: {mp['phase_name']} ({mp['theme']})\n"
         f"Sekundärprogressionen:\n{prog_asps}\n\n"
         f"Sonnenbogen ({sa['arc_degrees']:.2f}°):\n{sa_asps}\n\n"
@@ -1881,7 +2176,7 @@ def generate_astrocartography_interpretation(acg_data: dict[str, Any]) -> dict[s
     )
     prompt = (
         f"Deute diese Astrokartographie- & Relokations-Auswertung für den Fokusort '{focus['name']}' "
-        f"({focus['latitude']}°, {focus['longitude']}°) auf Deutsch (Du-Form).\n\n"
+        f"({focus['latitude']}°, {focus['longitude']}°) auf Deutsch (sachliche Berater-Meta-Ebene, hypothesenbasiert & ohne Vorhersagen).\n\n"
         f"Nächste Planetenlinien am Fokusort:\n{near_lines}\n\n"
         f"Achsen-Verschiebung: Natal AC {reloc['natal_ac']} / MC {reloc['natal_mc']} -> Fokus AC {reloc['focus_ac']} / MC {reloc['focus_mc']}.\n"
         f"Wichtigste Breitengrad-Parans:\n{paran_lines}\n\n"
@@ -1939,10 +2234,10 @@ def generate_draconic_helio_interpretation(dh_data: dict[str, Any]) -> dict[str,
         f"Drakonische Sonne: **{dr_sun.get('formatted', '')}**, Drakonischer Mond: **{dr_moon.get('formatted', '')}**, Drakonischer AC: **{dr['angles']['AC']['formatted']}**.\n\n"
         f"### 2. Seelen-Kern trifft Alltags-Ich\n{cross}\n\n"
         f"### 3. Heliozentrische Perspektive\n"
-        f"Von der Sonne aus betrachtet steht deine **Erde** auf **{earth.get('formatted', '')}** — dein konkreter Standpunkt im größeren Sonnensystem."
+        f"In der heliozentrischen Perspektive steht die **Erde** auf **{earth.get('formatted', '')}** als Gegenpol zur geozentrischen Sonnenposition."
     )
     prompt = (
-        f"Deute diese Kombination aus Drakonischer Astrologie und Heliozentrischem Horoskop auf Deutsch (Du-Form).\n\n"
+        f"Deute diese Kombination aus Drakonischer Astrologie und Heliozentrischem Horoskop auf Deutsch (sachliche Berater-Meta-Ebene, hypothesenbasiert & ohne Vorhersagen).\n\n"
         f"Drakonisch: Sonne {dr_sun.get('formatted', '')}, Mond {dr_moon.get('formatted', '')}, AC {dr['angles']['AC']['formatted']}, Elemente {dr['elements']}.\n"
         f"Drakonisch-zu-Tropisch-Brücken:\n{cross}\n\n"
         f"Heliozentrisch: Erde auf {earth.get('formatted', '')}, Elemente {he['elements']}.\n\n"
@@ -1973,7 +2268,7 @@ def generate_harmonics_sabian_interpretation(hs_data: dict[str, Any]) -> dict[st
         f"- **AC ({ac_s.get('label', '')}):** *{ac_s.get('title', '')}* — {ac_s.get('theme', '')}"
     )
     prompt = (
-        f"Deute diese Kombination aus Harmonischer Astrologie (Addey) und Sabischen Symbolen auf Deutsch (Du-Form).\n\n"
+        f"Deute diese Kombination aus Harmonischer Astrologie (Addey) und Sabischen Symbolen auf Deutsch (sachliche Berater-Meta-Ebene, hypothesenbasiert & ohne Vorhersagen).\n\n"
         f"Stärkste Harmonische: {dom_str}\n"
         f"Fokus-Harmonik {hs['selected_code']}: {hs['selected_description']} | Konjunktionen in {hs['selected_code']}: {len(hs.get('harmonic_conjunctions', []))}\n"
         f"Sabisches Sonnenbild ({sun_s.get('label', '')}): {sun_s.get('title', '')} — {sun_s.get('theme', '')}\n"
@@ -2043,7 +2338,7 @@ def generate_gene_keys_interpretation(gk_data: dict[str, Any]) -> dict[str, Any]
         f"Kultur **{s_by['culture']['label']}** ({s_by['culture']['gift']}) → Perle **{s_by['pearl']['label']}** ({s_by['pearl']['gift']})."
     )
     prompt = (
-        f"Deute dieses Hologenetische Profil (Gene Keys) einfühlsam, klar und praxisnah auf Deutsch (Du-Form).\n\n"
+        f"Deute dieses Hologenetische Profil (Gene Keys) einfühlsam, klar und praxisnah auf Deutsch (sachliche Berater-Meta-Ebene, hypothesenbasiert & ohne Vorhersagen).\n\n"
         f"Aktivierungssequenz:\n{lines}\n"
         f"Venus: Anziehung {s_by['attraction']['label']} ({s_by['attraction']['shadow']}→{s_by['attraction']['gift']}), IQ {s_by['iq']['label']}, EQ {s_by['eq']['label']}, SQ {s_by['sq']['label']}, Kern {s_by['core']['label']} ({s_by['core']['gift']}).\n"
         f"Perle: Kultur {s_by['culture']['label']} ({s_by['culture']['gift']}), Perle {s_by['pearl']['label']} ({s_by['pearl']['shadow']}→{s_by['pearl']['gift']}→{s_by['pearl']['siddhi']}).\n\n"
@@ -2063,7 +2358,7 @@ def generate_destiny_matrix_interpretation(dm_data: dict[str, Any]) -> dict[str,
     purp = dm["purposes"]
 
     fallback = (
-        f"### 1. Kern-Arkana deiner Matrix ({dm['date_iso']})\n"
+        f"### 1. Kern-Arkana der Matrix ({dm['date_iso']})\n"
         f"- **Visitenkarte (A):** {cards['A']['number']} · {cards['A']['name']} — {cards['A']['plus']}\n"
         f"- **Komfortzone / Seele (E):** {cards['E']['number']} · {cards['E']['name']} — {cards['E']['plus']}\n\n"
         f"### 2. Karmaschwanz ({tail['code']} · {tail['name']})\n"
@@ -2073,7 +2368,7 @@ def generate_destiny_matrix_interpretation(dm_data: dict[str, Any]) -> dict[str,
         f"**Liebes-Schlüssel ({cards['love_mid']['number']} {cards['love_mid']['name']}):** {cards['love_mid']['love']}"
     )
     prompt = (
-        f"Deute diese Destiny Matrix (22 Große Arkana nach Natalia Ladini) auf Deutsch (Du-Form).\n\n"
+        f"Deute diese Destiny Matrix (22 Große Arkana nach Natalia Ladini) auf Deutsch (sachliche Berater-Meta-Ebene, hypothesenbasiert & ohne Vorhersagen).\n\n"
         f"Porträt A: {cards['A']['number']} {cards['A']['name']} | Spiritualität B: {cards['B']['number']} {cards['B']['name']} | "
         f"Komfortzone E: {cards['E']['number']} {cards['E']['name']} | Materie C: {cards['C']['number']} {cards['C']['name']}\n"
         f"Karmaschwanz: {tail['code']} ({tail['name']}): {tail['theme']}\n"
@@ -2097,7 +2392,7 @@ def generate_numerology_interpretation(nu_data: dict[str, Any]) -> dict[str, Any
         f"**Ausdruck/Schicksal:** {na['expression']['value']} ({na['expression']['title']}) · "
         f"**Chaldäisch:** {na['chaldean']['compound']} → {na['chaldean']['reduced']} ({na['chaldean']['compound_meaning']})"
         if na
-        else "Kein Name angegeben — gib oben deinen vollständigen Geburtsnamen ein, um Ausdrucks-, Seelen-, Chaldäische & Gematria-Zahlen zu aktivieren."
+        else "Kein Name angegeben — optional den vollständigen Geburtsnamen ergänzen, um Ausdrucks-, Seelen-, Chaldäische & Gematria-Zahlen zu berechnen."
     )
     fallback = (
         f"### 1. Lebenszahl {lp['value']}: {lp['title']}\n"
@@ -2110,7 +2405,7 @@ def generate_numerology_interpretation(nu_data: dict[str, Any]) -> dict[str, Any
         for p in nu["pinnacles"]
     )
     prompt = (
-        f"Deute dieses Numerologie-Profil (Pythagoräisch, Chaldäisch & Gematria) auf Deutsch (Du-Form).\n\n"
+        f"Deute dieses Numerologie-Profil (Pythagoräisch, Chaldäisch & Gematria) auf Deutsch (sachliche Berater-Meta-Ebene, hypothesenbasiert & ohne Vorhersagen).\n\n"
         f"Lebenszahl: {lp['value']} ({lp['title']}, {lp['keywords']}, Kette: {lp['chain']})\n"
         f"Persönliches Jahr {py['year']}: {py['number']} ({py['theme']})\n"
         f"Namensanalyse: {name_txt}\n"
@@ -2142,7 +2437,7 @@ def generate_cards_of_destiny_interpretation(cd_data: dict[str, Any]) -> dict[st
         f"Fokus-Periode **{active_p['name']}** ({active_p['start_date']}–{active_p['end_date']}): **{active_p['card']['code']} {active_p['card']['name']}** — {active_p['card']['title']}."
     )
     prompt = (
-        f"Deute dieses Cards-of-Destiny-Profil (52 Schicksalskarten · Magi-System) auf Deutsch (Du-Form).\n\n"
+        f"Deute dieses Cards-of-Destiny-Profil (52 Schicksalskarten · Magi-System) auf Deutsch (sachliche Berater-Meta-Ebene, hypothesenbasiert & ohne Vorhersagen).\n\n"
         f"Geburtskarte: {bc['code']} {bc['name']} ({bc['title']}) | Status: {cd['card_status']}\n"
         f"Planetary Ruling Card ({cd['zodiac_sign']}): {prc['code']} {prc['name']} ({prc['title']})\n"
         f"Karma-Karten: {k1['code']} ({k1['name']}) & {k2['code']} ({k2['name']})\n"
@@ -2165,7 +2460,7 @@ def generate_shem_angels_interpretation(sh_data: dict[str, Any]) -> dict[str, An
     i_txt = (
         f"**Geistesengel (#{i['number']} {i['name']} · {i['hebrew']}):** {i['quality']} ({i['time_window']})"
         if i
-        else "Gib optional deine Geburtsuhrzeit ein, um auch deinen Geistesengel (20-Minuten-Fenster) zu berechnen."
+        else "Optional Geburtsuhrzeit ergänzen, um zusätzlich das 20-Minuten-Fenster (Geistesengel) im System zu bestimmen."
     )
     fallback = (
         f"### 1. Schutzengel (Körper / 5°-Sonnengrad): #{g['number']} {g['name']} ({g['hebrew']})\n"
@@ -2175,7 +2470,7 @@ def generate_shem_angels_interpretation(sh_data: dict[str, Any]) -> dict[str, An
         f"### 3. Geistesengel (20-Minuten-Fenster)\n{i_txt}"
     )
     prompt = (
-        f"Deute diese kabbalistische Trias der 72 Engel (Shem HaMephorash) auf Deutsch (Du-Form).\n\n"
+        f"Deute diese kabbalistische Trias der 72 Engel (Shem HaMephorash) auf Deutsch (sachliche Berater-Meta-Ebene, hypothesenbasiert & ohne Vorhersagen).\n\n"
         f"Schutzengel (Sonne {sh['sun_formatted']}): #{g['number']} {g['name']} ({g['hebrew']}, Chor {g['choir_name']}, Erzengel {g['archangel']}) — {g['quality']}\n"
         f"Herzensengel: #{h['number']} {h['name']} ({h['hebrew']}, Chor {h['choir_name']}) — {h['quality']}\n"
         f"Geistesengel: {i_txt}\n\n"
@@ -2206,7 +2501,7 @@ def generate_dreamspell_interpretation(dr_data: dict[str, Any]) -> dict[str, Any
         f"{dr['moon_date']['label']} · Plasma: **{dr['moon_date']['plasma']}**."
     )
     prompt = (
-        f"Deute diese Dreamspell / 13-Monde-Signatur (José Argüelles) auf Deutsch (Du-Form).\n\n"
+        f"Deute diese Dreamspell / 13-Monde-Signatur (José Argüelles) auf Deutsch (sachliche Berater-Meta-Ebene, hypothesenbasiert & ohne Vorhersagen).\n\n"
         f"Signatur: {sig['full_title']} (Farbe {sig['color']}, Kraft {sig['seal_power']}, Essenz {sig['seal_essence']}, GAP-Portal: {dr['is_gap_portal']})\n"
         f"5er-Orakel: Führung {ora['guide']['seal_name']}, Analog {ora['analog']['seal_name']}, Antipode {ora['antipode']['seal_name']}, Okkult {ora['occult']['seal_name']}\n"
         f"Welle #{ws['number']}: {ws['leader_seal']} | Schloss: {cs['name']} ({cs['theme']}) | 13-Monde: {dr['moon_date']['label']}\n\n"

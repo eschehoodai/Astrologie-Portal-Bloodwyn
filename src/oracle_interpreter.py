@@ -42,7 +42,7 @@ def generate_qimen_interpretation(data: dict[str, Any]) -> dict[str, Any]:
     )
 
     prompt = (
-        f"Deute diese klassische Qi-Men-Dun-Jia-Stundentafel (Chai Bu / Zhuan Pan) strategisch, klar und alltagsnah auf Deutsch (Du-Form).\n\n"
+        f"Deute diese klassische Qi-Men-Dun-Jia-Stundentafel (Chai Bu / Zhuan Pan) strategisch, klar und alltagsnah auf Deutsch (sachliche Berater-Meta-Ebene, ohne Vorhersagen).\n\n"
         f"Frage / Anliegen: {q_txt}\n"
         f"Thema: {qm['topic_label']} | {qm['dun_type']} Ju {qm['ju_number']} | {qm['solar_term']['name_de']} ({qm['yuan']})\n"
         f"Säulen: Jahr {qm['pillars']['year']}, Monat {qm['pillars']['month']}, Tag {qm['pillars']['day']}, Stunde {qm['pillars']['hour']}\n"
@@ -51,7 +51,7 @@ def generate_qimen_interpretation(data: dict[str, Any]) -> dict[str, Any]:
         f"Sache-Palast ({p_hour['direction_de']}): {p_hour['door']['name_de'] if p_hour['door'] else '—'} / {p_hour['star']['name_de']} / {p_hour['deity']['name_de'] if p_hour['deity'] else '—'}\n"
         f"Top-Richtung: {top['direction_de']} ({top['reason']}) | Meiden: {avoid['direction_de']} ({avoid['door']})\n"
         f"Xun Kong (Leerpaläste): {qm['xun_kong']['palaces']} | Yi Ma (Reisepferd): {qm['yi_ma']['direction_de']} | Globale Muster: {patterns_txt}\n\n"
-        f"Gliedere in 3 ### Abschnitte: 1. Großwetterlage & Timing, 2. Dynamik zwischen dir und deinem Anliegen, 3. Konkrete Strategie & Himmelsrichtung."
+        f"Gliedere in 3 ### Abschnitte: 1. System-Einordnung & Zeitlage, 2. Dynamik zwischen Fragesteller:in und Anliegen, 3. Strategische Optionen & Gesprächsfragen."
     )
     return _call_near_ai(
         system_prompt="Du bist Meister:in der chinesischen Zeit-Raum-Strategie Qi Men Dun Jia und übersetzt klassische Symbolik in klare, ethische Handlungsoptionen auf Deutsch.",
@@ -87,7 +87,7 @@ def generate_daliuren_interpretation(data: dict[str, Any]) -> dict[str, Any]:
     )
 
     prompt = (
-        f"Deute dieses klassische Da-Liu-Ren-Orakel (大六壬) präzise und alltagstauglich auf Deutsch (Du-Form).\n\n"
+        f"Deute dieses klassische Da-Liu-Ren-Orakel (大六壬) präzise und alltagstauglich auf Deutsch (sachliche Berater-Meta-Ebene, ohne Vorhersagen).\n\n"
         f"Frage: {q_txt}\n"
         f"Tages- & Stundensäule: {dlr['pillars']['day']} / {dlr['pillars']['hour']} | Monatsgeneral (Yue Jiang): {yj['name_de']} ({yj['branch']})\n"
         f"Zong-Men-Muster: {zm['name_de']} ({zm['summary']}) | Xun Kong: {dlr['xun_kong']}\n"
@@ -143,7 +143,7 @@ def generate_iching_interpretation(data: dict[str, Any]) -> dict[str, Any]:
         else "Keines (stabile Konstellation)"
     )
     prompt = (
-        f"Deute diese I-Ging-Befragung (Buch der Wandlungen) tiefgründig, poetisch und zugleich konkret auf Deutsch (Du-Form).\n\n"
+        f"Deute diese I-Ging-Befragung (Buch der Wandlungen) tiefgründig, poetisch und zugleich konkret auf Deutsch (sachliche Berater-Meta-Ebene, ohne Vorhersagen).\n\n"
         f"Frage: {q_txt} | Methode: {ic['method_label']}\n"
         f"Haupt-Hexagramm: #{prim['number']} {prim['name_de']} ({prim['chinese']}) — {prim['upper_trigram']['name_de']} über {prim['lower_trigram']['name_de']}\n"
         f"Urteil: {prim['judgment']} | Bild: {prim['image']}\n"
@@ -197,11 +197,11 @@ def generate_tarot_lenormand_interpretation(data: dict[str, Any]) -> dict[str, A
         f"### 2. Gesamtbild & Dynamik\n"
         f"{extra_md}{personal_md}\n\n"
         f"### 3. Nächster konkreter Schritt\n"
-        f"Nimm den Impuls von **{cards[-1]['name']}** als Orientierung für deine nächste bewusste Handlung."
+        f"Der Impuls von **{cards[-1]['name']}** bietet einen Reflexionsanker für den nächsten bewussten Schritt."
     )
 
     prompt = (
-        f"Deute diese {deck_label}-Legung ({tl['spread']}) einfühlsam, strukturiert und praxisnah auf Deutsch (Du-Form).\n\n"
+        f"Deute diese {deck_label}-Legung ({tl['spread']}) einfühlsam, strukturiert und praxisnah auf Deutsch (sachliche Berater-Meta-Ebene, ohne Vorhersagen).\n\n"
         f"Frage: {q_txt}\nGezogene Karten:\n{cards_md}\nZusatzinfo: {extra_md}{personal_md}\n\n"
         f"Gliedere in 3 ### Abschnitte: 1. Kernbotschaft der Auslage, 2. Zusammenspiel der Positionen, 3. Konkreter Handlungsimpuls."
     )
@@ -236,7 +236,7 @@ def generate_geomancy_interpretation(data: dict[str, Any]) -> dict[str, Any]:
     )
 
     prompt = (
-        f"Deute dieses klassische geomantische Schildchart (Ilm al-Raml) klar und präzise auf Deutsch (Du-Form).\n\n"
+        f"Deute dieses klassische geomantische Schildchart (Ilm al-Raml) klar und präzise auf Deutsch (sachliche Berater-Meta-Ebene, ohne Vorhersagen).\n\n"
         f"Frage: {q_txt} | Fragehaus: {gm['question_house']} ({gm['question_house_meta']['name']})\n"
         f"Rechter Zeuge: {rw['name_de']} ({rw['latin']}) | Linker Zeuge: {lw['name_de']} ({lw['latin']})\n"
         f"Richter (Judex): {judge['name_de']} ({judge['latin']}, {judge['quality']}, {judge['meaning']})\n"
@@ -264,7 +264,7 @@ def generate_ogham_runes_interpretation(data: dict[str, Any]) -> dict[str, Any]:
     res = og.get("birth_resonance")
     res_md = (
         f"\n\n**Geburts-Resonanz ({res['type']}):** {res['glyph']} **{res['name']}** — {res['meaning']}"
-        + (" *(direkt in deiner Ziehung erschienen!)*" if res["is_drawn"] else "")
+        + (" *(direkt in der Ziehung erschienen)*" if res["is_drawn"] else "")
         if res
         else ""
     )
@@ -278,7 +278,7 @@ def generate_ogham_runes_interpretation(data: dict[str, Any]) -> dict[str, Any]:
     )
 
     prompt = (
-        f"Deute diese {og['tradition_label']}-Ziehung ({og['count']} Zeichen) tiefgründig und alltagsnah auf Deutsch (Du-Form).\n\n"
+        f"Deute diese {og['tradition_label']}-Ziehung ({og['count']} Zeichen) tiefgründig und alltagsnah auf Deutsch (sachliche Berater-Meta-Ebene, ohne Vorhersagen).\n\n"
         f"Frage: {q_txt}\nGezogene Zeichen:\n{drawn_md}{res_md}\n\n"
         f"Gliedere in 3 ### Abschnitte: 1. Botschaft der Zeichen, 2. Roter Faden & Element-Resonanz, 3. Konkreter Impuls für heute."
     )
@@ -317,7 +317,7 @@ def generate_ilm_al_huruf_interpretation(data: dict[str, Any]) -> dict[str, Any]
     )
 
     prompt = (
-        f"Deute diese Sufi Ilm al-Huruf (Abjad-Buchstabenwissenschaft) Analyse respektvoll, tiefgründig und verständlich auf Deutsch (Du-Form).\n\n"
+        f"Deute diese Sufi Ilm al-Huruf (Abjad-Buchstabenwissenschaft) Analyse respektvoll, tiefgründig und verständlich auf Deutsch (sachliche Berater-Meta-Ebene, ohne Vorhersagen).\n\n"
         f"Begriff: {p['input']} -> Arabisch: {p['arabic_script']} | System: {ih['system']}\n"
         f"Abjad Kabir: {p['abjad_kabir']} | Saghir: {p['abjad_saghir']} | Resonanz: {p.get('spiritual_resonance')}\n"
         f"Dominantes Element: {p['dominant_element']} (Temperament: {p['temperament']})\n"

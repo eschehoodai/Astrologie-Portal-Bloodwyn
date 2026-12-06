@@ -47,14 +47,19 @@ window.HimmelsarchivShell = (() => {
     const next = theme === "dark" ? "dark" : "light";
     document.documentElement.dataset.theme = next;
     localStorage.setItem(THEME_KEY, next);
+    const metaTheme = document.getElementById("meta-theme-color");
+    if (metaTheme) metaTheme.setAttribute("content", next === "dark" ? "#0e0c0a" : "#f7f3ec");
     const btn = document.getElementById("dash-theme-toggle");
     if (btn) {
-      btn.title = next === "light" ? "Auf dunkles Sternwarten-Atelier umschalten" : "Auf helles Dashboard umschalten";
+      btn.title = next === "light" ? "Auf Warm Obsidian & Gold (Dunkel) umschalten" : "Auf Pergament & Bronze-Gold (Hell) umschalten";
       btn.innerHTML =
         next === "light"
           ? `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`
           : `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`;
     }
+    try {
+      window.dispatchEvent(new CustomEvent("ha:theme-change", { detail: { theme: next } }));
+    } catch (_) {}
   }
 
   function toggleTheme() {
@@ -642,7 +647,7 @@ window.HimmelsarchivShell = (() => {
           </div>
           <div style="display:flex;justify-content:space-between;padding:0.4rem 0;border-bottom:1px solid var(--dash-border);font-size:0.84rem;">
             <span>Aktives Theme</span>
-            <strong style="font-family:var(--mono);">${getTheme() === "light" ? "Hell (Dashboard)" : "Dunkel (Atelier)"}</strong>
+            <strong style="font-family:var(--mono);">${getTheme() === "light" ? "Pergament & Bronze-Gold (Hell)" : "Warm Obsidian & Gold (Dunkel)"}</strong>
           </div>
           <div style="margin-top:0.75rem;">
             ${dataRows}

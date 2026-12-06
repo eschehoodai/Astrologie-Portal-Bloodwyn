@@ -1,44 +1,44 @@
 "use strict";
 
 const ZODIAC_RING = [
-  { name: "Widder", symbol: "♈\uFE0E", color: "#c76852" },
-  { name: "Stier", symbol: "♉\uFE0E", color: "#6e9678" },
-  { name: "Zwillinge", symbol: "♊\uFE0E", color: "#cfa968" },
-  { name: "Krebs", symbol: "♋\uFE0E", color: "#5d84a6" },
-  { name: "Löwe", symbol: "♌\uFE0E", color: "#c76852" },
-  { name: "Jungfrau", symbol: "♍\uFE0E", color: "#6e9678" },
-  { name: "Waage", symbol: "♎\uFE0E", color: "#cfa968" },
-  { name: "Skorpion", symbol: "♏\uFE0E", color: "#5d84a6" },
-  { name: "Schütze", symbol: "♐\uFE0E", color: "#c76852" },
-  { name: "Steinbock", symbol: "♑\uFE0E", color: "#6e9678" },
-  { name: "Wassermann", symbol: "♒\uFE0E", color: "#cfa968" },
-  { name: "Fische", symbol: "♓\uFE0E", color: "#5d84a6" },
+  { name: "Widder", symbol: "♈\uFE0E", color: "#d97a62" },
+  { name: "Stier", symbol: "♉\uFE0E", color: "#79a885" },
+  { name: "Zwillinge", symbol: "♊\uFE0E", color: "#d4b272" },
+  { name: "Krebs", symbol: "♋\uFE0E", color: "#6e9bbf" },
+  { name: "Löwe", symbol: "♌\uFE0E", color: "#d97a62" },
+  { name: "Jungfrau", symbol: "♍\uFE0E", color: "#79a885" },
+  { name: "Waage", symbol: "♎\uFE0E", color: "#d4b272" },
+  { name: "Skorpion", symbol: "♏\uFE0E", color: "#6e9bbf" },
+  { name: "Schütze", symbol: "♐\uFE0E", color: "#d97a62" },
+  { name: "Steinbock", symbol: "♑\uFE0E", color: "#79a885" },
+  { name: "Wassermann", symbol: "♒\uFE0E", color: "#d4b272" },
+  { name: "Fische", symbol: "♓\uFE0E", color: "#6e9bbf" },
 ];
 
 const ELEMENT_COLORS = {
-  Feuer: "#c76852",
-  Erde: "#6e9678",
-  Luft: "#cfa968",
-  Wasser: "#5d84a6",
+  Feuer: "#d97a62",
+  Erde: "#79a885",
+  Luft: "#d4b272",
+  Wasser: "#6e9bbf",
 };
 
 const ASPECT_COLORS = {
   standard: {
-    conjunction: "#e4c98e",
-    sextile: "#6e9678",
-    square: "#c76852",
-    trine: "#5d84a6",
-    opposition: "#b85449",
+    conjunction: "#e8cc92",
+    sextile: "#79a885",
+    square: "#d97a62",
+    trine: "#6e9bbf",
+    opposition: "#e07868",
     semisextile: "#7ca287",
     semisquare: "#c27a61",
     sesquiquadrate: "#c27a61",
-    quincunx: "#8e78a6",
+    quincunx: "#a68ec2",
   },
   huber: {
-    rot: "#c76852",
-    blau: "#5d84a6",
-    gruen: "#6e9678",
-    gelb: "#c9a86a",
+    rot: "#d97a62",
+    blau: "#6e9bbf",
+    gruen: "#79a885",
+    gelb: "#d4b272",
   },
 };
 
@@ -520,6 +520,50 @@ const lastModuleByWorkspace = {
 };
 
 const PRACTITIONER_STORAGE_KEY = "ha_practitioner_settings";
+function getActivePerspective() {
+  const sel = document.getElementById("practitioner-perspective-select")?.value;
+  if (sel === "client_handout" || sel === "counselor") return sel;
+  try {
+    const saved = JSON.parse(localStorage.getItem(PRACTITIONER_STORAGE_KEY) || "{}");
+    if (saved.perspective === "client_handout" || saved.perspective === "counselor") {
+      return saved.perspective;
+    }
+  } catch {}
+  return "counselor";
+}
+function setActivePerspective(mode, persist = true) {
+  const valid = mode === "client_handout" ? "client_handout" : "counselor";
+  ["practitioner-perspective-select", "western-perspective-select"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el && el.value !== valid) el.value = valid;
+  });
+  const aiTitle = document.getElementById("ai-title");
+  if (aiTitle) {
+    aiTitle.textContent =
+      valid === "client_handout"
+        ? "Klienten-Handout & Reflexionsimpulse"
+        : "Berater-Briefing & System-Synthese";
+  }
+  if (persist) {
+    try {
+      const saved = JSON.parse(localStorage.getItem(PRACTITIONER_STORAGE_KEY) || "{}");
+      saved.perspective = valid;
+      localStorage.setItem(PRACTITIONER_STORAGE_KEY, JSON.stringify(saved));
+    } catch {}
+  }
+}
+function getActiveSessionFocus() {
+  const wVal = document.getElementById("western-session-focus")?.value?.trim();
+  const pVal = document.getElementById("practitioner-session-focus")?.value?.trim();
+  return wVal || pVal || "";
+}
+function setActiveSessionFocus(val) {
+  const clean = String(val || "");
+  ["practitioner-session-focus", "western-session-focus"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el && el.value !== clean) el.value = clean;
+  });
+}
 function getActiveHouseSystem() {
   const sel = document.getElementById("practitioner-house-select")?.value;
   if (sel) return sel;
@@ -748,8 +792,8 @@ function renderRadix(data, opts = {}) {
   const bgGradId = `${svgId}-obsidian-grad`;
   const radGrad = createSvgEl("radialGradient", { id: bgGradId, cx: "50%", cy: "50%", r: "50%" });
   radGrad.appendChild(createSvgEl("stop", { offset: "0%", "stop-color": "#16141b" }));
-  radGrad.appendChild(createSvgEl("stop", { offset: "68%", "stop-color": "#0d0c10" }));
-  radGrad.appendChild(createSvgEl("stop", { offset: "100%", "stop-color": "#08080a" }));
+  radGrad.appendChild(createSvgEl("stop", { offset: "68%", "stop-color": "#14110e" }));
+  radGrad.appendChild(createSvgEl("stop", { offset: "100%", "stop-color": "#0e0c0a" }));
   defs.appendChild(radGrad);
   svg.appendChild(defs);
 
@@ -757,13 +801,13 @@ function renderRadix(data, opts = {}) {
   svg.appendChild(
     createSvgEl("circle", {
       cx, cy, r: rOuter + 12,
-      fill: "none", stroke: "rgba(201, 168, 106, 0.2)", "stroke-width": 0.75,
+      fill: "none", stroke: "rgba(212, 178, 114, 0.2)", "stroke-width": 0.75,
     })
   );
   svg.appendChild(
     createSvgEl("circle", {
       cx, cy, r: rOuter + 5,
-      fill: `url(#${bgGradId})`, stroke: T.brass || "#c9a86a", "stroke-width": 1.25, "stroke-opacity": 0.72,
+      fill: `url(#${bgGradId})`, stroke: T.brass || "#d4b272", "stroke-width": 1.25, "stroke-opacity": 0.72,
     })
   );
 
@@ -779,7 +823,7 @@ function renderRadix(data, opts = {}) {
       createSvgEl("path", {
         d: describeAnnularSector(cx, cy, rOuter, rZodiacInner, startSvg, endSvg),
         fill: sign.color, "fill-opacity": 0.065,
-        stroke: "rgba(201, 168, 106, 0.34)", "stroke-width": 0.9,
+        stroke: "rgba(212, 178, 114, 0.34)", "stroke-width": 0.9,
       })
     );
 
@@ -794,7 +838,7 @@ function renderRadix(data, opts = {}) {
       svg.appendChild(
         createSvgEl("line", {
           x1: p1.x, y1: p1.y, x2: p2.x, y2: p2.y,
-          stroke: isTen ? (T.brassBright || "#e4c98e") : (T.brass || "#c9a86a"),
+          stroke: isTen ? (T.brassBright || "#e8cc92") : (T.brass || "#d4b272"),
           "stroke-opacity": isTen ? 0.65 : isFive ? 0.45 : 0.22,
           "stroke-width": isTen ? 1.05 : isFive ? 0.8 : 0.55,
         })
@@ -805,7 +849,7 @@ function renderRadix(data, opts = {}) {
     const symPos = polarToCartesian(cx, cy, (rOuter + rZodiacInner) / 2 + 2, midSvg);
     const txt = createSvgEl("text", {
       x: symPos.x, y: symPos.y,
-      fill: T.brassBright || "#e4c98e",
+      fill: T.brassBright || "#e8cc92",
       "fill-opacity": 0.9,
       "font-size": 19.5,
       "font-family": '"Segoe UI Symbol", "Apple Symbols", "Noto Sans Symbols", serif',
@@ -819,13 +863,13 @@ function renderRadix(data, opts = {}) {
   svg.appendChild(
     createSvgEl("circle", {
       cx, cy, r: rInner + 4,
-      fill: "none", stroke: "rgba(201, 168, 106, 0.2)", "stroke-width": 0.65,
+      fill: "none", stroke: "rgba(212, 178, 114, 0.2)", "stroke-width": 0.65,
     })
   );
   svg.appendChild(
     createSvgEl("circle", {
       cx, cy, r: rInner,
-      fill: "#0a090d", stroke: "rgba(201, 168, 106, 0.48)", "stroke-width": 1.05,
+      fill: "#0a090d", stroke: "rgba(212, 178, 114, 0.48)", "stroke-width": 1.05,
     })
   );
 
@@ -847,8 +891,8 @@ function renderRadix(data, opts = {}) {
       const p2 = polarToCartesian(cx, cy, rAsp, eclipticToSvgDeg(pb.longitude, acLon));
       const stroke =
         colorMode === "huber"
-          ? ASPECT_COLORS.huber[asp.huber_color] || "#c9a86a"
-          : ASPECT_COLORS.standard[asp.type] || "#9b9284";
+          ? ASPECT_COLORS.huber[asp.huber_color] || "#d4b272"
+          : ASPECT_COLORS.standard[asp.type] || "#8e8374";
       let opacity = Math.max(0.32, Math.min(0.92, 1.0 - ((asp.orb || 0) / Math.max(1, asp.max_orb || 8)) * 0.52));
       let strokeW = asp.orb < 1.2 ? 1.85 : 1.05;
       if (isolatedPlanetKey) {
@@ -902,7 +946,7 @@ function renderRadix(data, opts = {}) {
     svg.appendChild(
       createSvgEl("line", {
         x1: pIn.x, y1: pIn.y, x2: pOut.x, y2: pOut.y,
-        stroke: isMainAxis ? (T.brassBright || "#e4c98e") : "rgba(201, 168, 106, 0.28)",
+        stroke: isMainAxis ? (T.brassBright || "#e8cc92") : "rgba(212, 178, 114, 0.28)",
         "stroke-width": isMainAxis ? 1.6 : 0.85,
         "stroke-dasharray": isMainAxis ? "none" : "3 3",
       })
@@ -911,7 +955,7 @@ function renderRadix(data, opts = {}) {
     if (h.axis) {
       const labelPos = polarToCartesian(cx, cy, rOuter + 24, cuspSvg);
       const axTxt = createSvgEl("text", {
-        x: labelPos.x, y: labelPos.y, fill: T.brassBright || "#e4c98e",
+        x: labelPos.x, y: labelPos.y, fill: T.brassBright || "#e8cc92",
         "font-size": 11.5, "font-weight": 600,
         "font-family": T.fontDisplay || '"Cinzel", serif',
         "letter-spacing": "0.08em",
@@ -926,7 +970,7 @@ function renderRadix(data, opts = {}) {
     const midSvg = eclipticToSvgDeg(midLon, acLon);
     const numPos = polarToCartesian(cx, cy, rInner + 14, midSvg);
     const numTxt = createSvgEl("text", {
-      x: numPos.x, y: numPos.y, fill: "rgba(201, 168, 106, 0.72)",
+      x: numPos.x, y: numPos.y, fill: "rgba(212, 178, 114, 0.72)",
       "font-size": 9.8, "font-family": T.fontDisplay || '"Cinzel", serif',
       "text-anchor": "middle", "dominant-baseline": "central",
     });
@@ -937,16 +981,16 @@ function renderRadix(data, opts = {}) {
   // Zentrale gravierte Plakette über Aspektlinien
   svg.appendChild(
     createSvgEl("circle", {
-      cx, cy, r: 46, fill: "rgba(9, 9, 12, 0.92)", stroke: "rgba(201, 168, 106, 0.45)", "stroke-width": 0.95,
+      cx, cy, r: 46, fill: "rgba(9, 9, 12, 0.92)", stroke: "rgba(212, 178, 114, 0.45)", "stroke-width": 0.95,
     })
   );
   svg.appendChild(
     createSvgEl("circle", {
-      cx, cy, r: 41, fill: "none", stroke: "rgba(201, 168, 106, 0.22)", "stroke-width": 0.6, "stroke-dasharray": "1.5 2.5",
+      cx, cy, r: 41, fill: "none", stroke: "rgba(212, 178, 114, 0.22)", "stroke-width": 0.6, "stroke-dasharray": "1.5 2.5",
     })
   );
   const centerTitle = createSvgEl("text", {
-    x: cx, y: cy - 6, fill: T.ivory || "#f2ece1",
+    x: cx, y: cy - 6, fill: T.ivory || "#f4efe6",
     "font-size": 9.6, "font-weight": 500,
     "font-family": T.fontDisplay || '"Cinzel", serif',
     "letter-spacing": "0.08em",
@@ -956,7 +1000,7 @@ function renderRadix(data, opts = {}) {
   svg.appendChild(centerTitle);
 
   const centerSub = createSvgEl("text", {
-    x: cx, y: cy + 10, fill: T.brass || "#c9a86a",
+    x: cx, y: cy + 10, fill: T.brass || "#d4b272",
     "font-size": 8.8, "font-family": T.fontMono || "var(--mono)",
     "text-anchor": "middle",
   });
@@ -979,7 +1023,7 @@ function renderRadix(data, opts = {}) {
     const pGlyph = polarToCartesian(cx, cy, p.isExtraMarker ? rPlanetRing + 28 : rPlanetRing, dispSvg);
     const pDeg = polarToCartesian(cx, cy, p.isExtraMarker ? rPlanetLabel + 24 : rPlanetLabel, dispSvg);
 
-    const strokeCol = p.color || (p.in_last_sixth ? (T.brassBright || "#e4c98e") : (T.brass || "#c9a86a"));
+    const strokeCol = p.color || (p.in_last_sixth ? (T.brassBright || "#e8cc92") : (T.brass || "#d4b272"));
     svg.appendChild(
       createSvgEl("line", {
         x1: pTickOuter.x, y1: pTickOuter.y, x2: pTickInner.x, y2: pTickInner.y,
@@ -989,7 +1033,7 @@ function renderRadix(data, opts = {}) {
     svg.appendChild(
       createSvgEl("line", {
         x1: pTickInner.x, y1: pTickInner.y, x2: pGlyph.x, y2: pGlyph.y,
-        stroke: "rgba(201, 168, 106, 0.25)", "stroke-width": 0.8,
+        stroke: "rgba(212, 178, 114, 0.25)", "stroke-width": 0.8,
       })
     );
 
@@ -1002,13 +1046,13 @@ function renderRadix(data, opts = {}) {
       createSvgEl("circle", {
         cx: pGlyph.x, cy: pGlyph.y, r: p.isExtraMarker ? 12 : 14,
         fill: isHighlighted ? "#2b2314" : p.in_last_sixth ? "#1f1910" : "#111015",
-        stroke: isHighlighted ? "#f2ece1" : p.is_retrograde ? (T.fire || "#c76852") : strokeCol,
+        stroke: isHighlighted ? "#f4efe6" : p.is_retrograde ? (T.fire || "#d97a62") : strokeCol,
         "stroke-width": isHighlighted ? 2.1 : 1.15,
       })
     );
 
     const glyphTxt = createSvgEl("text", {
-      x: pGlyph.x, y: pGlyph.y, fill: T.ivory || "#f2ece1",
+      x: pGlyph.x, y: pGlyph.y, fill: T.ivory || "#f4efe6",
       "font-size": p.isExtraMarker ? 11 : 14.5,
       "font-family": '"Segoe UI Symbol", "Apple Symbols", "Noto Sans Symbols", serif',
       "text-anchor": "middle", "dominant-baseline": "central",
@@ -1019,7 +1063,7 @@ function renderRadix(data, opts = {}) {
     if (!p.isExtraMarker && p.degree !== undefined) {
       const degLabel = createSvgEl("text", {
         x: pDeg.x, y: pDeg.y,
-        fill: p.is_retrograde ? (T.fire || "#c76852") : (T.muted || "#9b9284"),
+        fill: p.is_retrograde ? (T.fire || "#d97a62") : (T.muted || "#8e8374"),
         "font-size": 9.4, "font-family": T.fontMono || "var(--mono)",
         "text-anchor": "middle", "dominant-baseline": "central",
       });
@@ -1097,7 +1141,7 @@ function renderBiWheelRadix(svgEl, innerChart, outerChart, crossAspects = [], op
         d: describeAnnularSector(cx, cy, rZodiacInner, rZodiacOuter, a1, a2),
         fill: ZODIAC_RING[i].color,
         "fill-opacity": 0.14,
-        stroke: "rgba(201,168,106,0.32)",
+        stroke: "rgba(212, 178, 114,0.32)",
         "stroke-width": 0.9,
       })
     );
@@ -1116,9 +1160,9 @@ function renderBiWheelRadix(svgEl, innerChart, outerChart, crossAspects = [], op
   }
 
   // Konzentrische Ringe (Außenring / Trennring / Innenring / Aspektkreis)
-  svgEl.appendChild(createSvgEl("circle", { cx, cy, r: rZodiacInner, fill: "none", stroke: "#c9a86a", "stroke-width": 1.2, "stroke-opacity": 0.7 }));
+  svgEl.appendChild(createSvgEl("circle", { cx, cy, r: rZodiacInner, fill: "none", stroke: "#d4b272", "stroke-width": 1.2, "stroke-opacity": 0.7 }));
   svgEl.appendChild(createSvgEl("circle", { cx, cy, r: rDivider, fill: "none", stroke: "rgba(111,168,220,0.45)", "stroke-width": 1, "stroke-dasharray": "3 3" }));
-  svgEl.appendChild(createSvgEl("circle", { cx, cy, r: rAspectRing, fill: "rgba(10,10,15,0.7)", stroke: "rgba(201,168,106,0.4)", "stroke-width": 1 }));
+  svgEl.appendChild(createSvgEl("circle", { cx, cy, r: rAspectRing, fill: "rgba(10,10,15,0.7)", stroke: "rgba(212, 178, 114,0.4)", "stroke-width": 1 }));
 
   // Natal-Häuser (Innenring)
   (innerChart.houses || []).forEach((h) => {
@@ -1132,7 +1176,7 @@ function renderBiWheelRadix(svgEl, innerChart, outerChart, crossAspects = [], op
         y1: p1.y,
         x2: p2.x,
         y2: p2.y,
-        stroke: isAxis ? "#e4c98e" : "rgba(201,168,106,0.22)",
+        stroke: isAxis ? "#e8cc92" : "rgba(212, 178, 114,0.22)",
         "stroke-width": isAxis ? 1.5 : 0.8,
       })
     );
@@ -1144,7 +1188,7 @@ function renderBiWheelRadix(svgEl, innerChart, outerChart, crossAspects = [], op
         "text-anchor": "middle",
         "font-size": "11",
         "font-weight": "700",
-        fill: "#e4c98e",
+        fill: "#e8cc92",
       });
       axTxt.textContent = h.axis;
       svgEl.appendChild(axTxt);
@@ -1153,11 +1197,11 @@ function renderBiWheelRadix(svgEl, innerChart, outerChart, crossAspects = [], op
 
   // Kreuzaspekte im Zentrum (top 22 engste)
   const aspectColorMap = {
-    conjunction: "#e4c98e",
+    conjunction: "#e8cc92",
     trine: "#68b588",
     sextile: "#7eb4d9",
-    square: "#d96b5c",
-    opposition: "#d96b5c",
+    square: "#e07868",
+    opposition: "#e07868",
     quincunx: "#b68cd9",
   };
   (crossAspects || []).slice(0, 22).forEach((asp) => {
@@ -1191,7 +1235,7 @@ function renderBiWheelRadix(svgEl, innerChart, outerChart, crossAspects = [], op
     const dispDeg = eclipticToSvgDeg(item.displayLon, acLon);
     const tick1 = polarToCartesian(cx, cy, rAspectRing, trueDeg);
     const tick2 = polarToCartesian(cx, cy, rAspectRing + 7, trueDeg);
-    svgEl.appendChild(createSvgEl("line", { x1: tick1.x, y1: tick1.y, x2: tick2.x, y2: tick2.y, stroke: "#d7b676", "stroke-width": 1.1 }));
+    svgEl.appendChild(createSvgEl("line", { x1: tick1.x, y1: tick1.y, x2: tick2.x, y2: tick2.y, stroke: "#d4b272", "stroke-width": 1.1 }));
 
     const pos = polarToCartesian(cx, cy, rInnerPlanets, dispDeg);
     const g = createSvgEl("g");
@@ -1344,7 +1388,7 @@ function renderWestern(data) {
   const meta = data.metadata;
   const summary = data.structured_summary || {};
 
-  titleEl.textContent = inp.name ? `Horoskop-Zusammenfassung · ${inp.name}` : "Deine Horoskop-Zusammenfassung";
+  titleEl.textContent = inp.name ? `Radix-Briefing · ${inp.name}` : "Radix-Übersicht & Systemfaktoren";
   const dateStr = `${String(inp.day).padStart(2, "0")}.${String(inp.month).padStart(2, "0")}.${inp.year} · ${String(inp.hour).padStart(2, "0")}:${String(inp.minute).padStart(2, "0")} Uhr`;
   const locText = inp.location_label ? `${inp.location_label} · ` : "";
   subEl.textContent = `${locText}${dateStr} (${meta.dst_status}, UTC${meta.utc_offset}) · Haussystem ${data.house_system_name}`;
@@ -1450,24 +1494,14 @@ function renderWestern(data) {
     })
     .join("");
 
-  document.getElementById("big-three-grid").innerHTML = (summary.big_three || [])
-    .map(
-      (item) => `
-      <div class="pillar-card">
-        <div class="pillar-top"><h3>${escapeHtml(item.title)}</h3><span class="pillar-badge">${escapeHtml(item.badge)}</span></div>
-        <div class="pillar-pos">${escapeHtml(item.position)}</div>
-        <p>${escapeHtml(item.text)}</p>
-      </div>
-    `
-    )
-    .join("");
+  renderBigThreeCards(summary);
 
   document.getElementById("elements-bars").innerHTML = (summary.elements || [])
     .map(
       (el) => `
       <div class="el-item" title="${escapeHtml(el.description)}">
         <div class="el-label-row"><strong>${escapeHtml(el.element)}</strong><span class="mono">${el.percent}%</span></div>
-        <div class="el-track"><div class="el-fill" style="width:${el.percent}%;background:${ELEMENT_COLORS[el.element] || "#c9a86a"}"></div></div>
+        <div class="el-track"><div class="el-fill" style="width:${el.percent}%;background:${ELEMENT_COLORS[el.element] || "#d4b272"}"></div></div>
       </div>
     `
     )
@@ -1475,11 +1509,14 @@ function renderWestern(data) {
 
   const highlightsEl = document.getElementById("special-highlights");
   const pills = [];
+  if (summary.weakest_element && summary.weakest_element.percent <= 15 && summary.element_note) {
+    pills.push(`<div class="highlight-pill"><strong>Methodik · Elemente-Balance:</strong> ${escapeHtml(summary.element_note)}</div>`);
+  }
   for (const s of summary.sixth_rule_highlights || []) {
-    pills.push(`<div class="highlight-pill"><strong>Schwellen-Impuls (1/6-Regel):</strong> ${escapeHtml(s.explanation)}</div>`);
+    pills.push(`<div class="highlight-pill"><strong>Methodik · 1/6-Hausregel:</strong> ${escapeHtml(s.explanation)}</div>`);
   }
   for (const r of summary.retrogrades || []) {
-    pills.push(`<div class="highlight-pill retro"><strong>Rückläufigkeit (Innenschau):</strong> ${escapeHtml(r.explanation)}</div>`);
+    pills.push(`<div class="highlight-pill retro"><strong>Methodik · Rückläufigkeit (R):</strong> ${escapeHtml(r.explanation)}</div>`);
   }
   highlightsEl.innerHTML = pills.join("");
   highlightsEl.classList.toggle("hidden", !pills.length);
@@ -1576,7 +1613,27 @@ const AI_DOM = {
   cosmic_compass: { loading: "cc-ai-loading", content: "cc-ai-content", notice: "cc-ai-notice", meta: "cc-ai-meta", btn: "cc-reinterpret-btn" },
 };
 
-async function fetchInterpretation(moduleName, chartData) {
+function renderBigThreeCards(summary) {
+  const grid = document.getElementById("big-three-grid");
+  if (!grid) return;
+  grid.innerHTML = (summary?.big_three || [])
+    .map((item) => {
+      const bodyHtml =
+        item.system_factor && item.polarity
+          ? `<p class="pillar-factor">${escapeHtml(item.system_factor)}</p><p class="pillar-polarity"><strong>Polarität:</strong> ${escapeHtml(item.polarity)}</p>`
+          : `<p>${escapeHtml(item.text || "")}</p>`;
+      return `
+      <div class="pillar-card">
+        <div class="pillar-top"><h3>${escapeHtml(item.title)}</h3><span class="pillar-badge">${escapeHtml(item.badge)}</span></div>
+        <div class="pillar-pos">${escapeHtml(item.position)}</div>
+        ${bodyHtml}
+      </div>
+    `;
+    })
+    .join("");
+}
+
+async function fetchInterpretation(moduleName, chartData, options = {}) {
   const ids = AI_DOM[moduleName];
   if (!ids) return;
   const loadingEl = document.getElementById(ids.loading);
@@ -1584,6 +1641,10 @@ async function fetchInterpretation(moduleName, chartData) {
   const noticeEl = document.getElementById(ids.notice);
   const metaEl = document.getElementById(ids.meta);
   const btnEl = document.getElementById(ids.btn);
+
+  const perspective = options.perspective || getActivePerspective();
+  const sessionFocus =
+    options.sessionFocus !== undefined ? options.sessionFocus : getActiveSessionFocus();
 
   contentEl.innerHTML = "";
   loadingEl.classList.remove("hidden");
@@ -1594,15 +1655,30 @@ async function fetchInterpretation(moduleName, chartData) {
     const res = await fetch("/api/interpret", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ module: moduleName, chart_data: chartData }),
+      body: JSON.stringify({
+        module: moduleName,
+        chart_data: chartData,
+        perspective,
+        session_focus: sessionFocus || null,
+      }),
     });
     const payload = await res.json();
     if (!res.ok) throw new Error(payload.detail || "Auswertung fehlgeschlagen.");
 
+    if (moduleName === "western" && payload.structured_summary) {
+      if (moduleDataCache.western) {
+        moduleDataCache.western.structured_summary = payload.structured_summary;
+      }
+      renderBigThreeCards(payload.structured_summary);
+    }
+
     const ai = payload.ai_interpretation;
     contentEl.innerHTML = renderMarkdownSafe(ai.summary_markdown);
+    const focusSuffix = sessionFocus ? ` · Fokus: „${sessionFocus}“` : "";
     metaEl.textContent =
-      "Deine persönliche Himmelsauswertung auf Basis deiner exakten astronomischen Berechnungsdaten";
+      perspective === "client_handout"
+        ? `Klienten-Handout · Nicht-vorhersagende Impulse & Reflexionsfragen${focusSuffix}`
+        : `Berater-Briefing · System-Einordnung, Polaritäten & Gesprächsfragen${focusSuffix}`;
 
     if (ai.notice) {
       noticeEl.textContent = ai.notice;
@@ -3225,12 +3301,38 @@ window.PortalCosmosBio?.initCosmosBioControls?.({
   try {
     const saved = JSON.parse(localStorage.getItem(PRACTITIONER_STORAGE_KEY) || "{}");
     if (saved.houseSystem) setActiveHouseSystem(saved.houseSystem, false);
-  } catch {}
+    setActivePerspective(saved.perspective || "counselor", false);
+  } catch {
+    setActivePerspective("counselor", false);
+  }
 
   const pracSel = document.getElementById("practitioner-house-select");
   pracSel?.addEventListener("change", () => {
     setActiveHouseSystem(pracSel.value, true);
     for (const k of Object.keys(moduleDataCache)) moduleDataCache[k] = null;
+  });
+
+  ["practitioner-perspective-select", "western-perspective-select"].forEach((id) => {
+    const sel = document.getElementById(id);
+    sel?.addEventListener("change", () => {
+      setActivePerspective(sel.value, true);
+      const cached = moduleDataCache[activeModule];
+      if (cached) {
+        fetchInterpretation(activeModule, cached);
+      }
+    });
+  });
+
+  ["practitioner-session-focus", "western-session-focus"].forEach((id) => {
+    const inpEl = document.getElementById(id);
+    inpEl?.addEventListener("input", () => setActiveSessionFocus(inpEl.value));
+    inpEl?.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        const cached = moduleDataCache[activeModule];
+        if (cached) fetchInterpretation(activeModule, cached);
+      }
+    });
   });
   document.querySelectorAll('input[name="house_system"], input[name="tr_house_system"]').forEach((r) => {
     r.addEventListener("change", () => {
@@ -3282,9 +3384,18 @@ window.PortalClientDesk?.initClientDesk?.({
   },
 });
 
+async function reinterpretModulesWithPerspective(modIds, perspective) {
+  for (const mod of modIds) {
+    if (moduleDataCache[mod]) {
+      await fetchInterpretation(mod, moduleDataCache[mod], { perspective });
+    }
+  }
+}
+
 window.PortalDossierStudio?.initDossierStudio?.({
   getCache: () => moduleDataCache,
   calculateModulesForDossier,
+  reinterpretModulesWithPerspective,
 });
 
 window.HimmelsarchivApp = {

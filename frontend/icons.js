@@ -8,31 +8,67 @@
   "use strict";
 
   const ATELIER_SVG_THEME = {
-    bgDeep: "#09090c",
-    bgInset: "#0d0c11",
-    bgSurface: "#141318",
-    bgNode: "#17151c",
-    bgNodeAccent: "#221c12",
-    brass: "#c9a86a",
-    brassBright: "#e4c98e",
-    brassMuted: "#7f6841",
-    brassHairline: "rgba(201, 168, 106, 0.28)",
-    brassFaint: "rgba(201, 168, 106, 0.14)",
-    brassTick: "rgba(201, 168, 106, 0.45)",
-    ivory: "#f2ece1",
-    muted: "#9b9284",
-    faint: "#686055",
-    fire: "#c76852",
-    earth: "#6e9678",
-    air: "#cfa968",
-    water: "#5d84a6",
-    amethyst: "#8e78a6",
-    crimson: "#b85449",
+    bgDeep: "#0e0c0a",
+    bgInset: "#14110e",
+    bgSurface: "#1a1713",
+    bgNode: "#221e18",
+    bgNodeAccent: "#2b2419",
+    brass: "#d4b272",
+    brassBright: "#e8cc92",
+    brassMuted: "#8c703d",
+    brassHairline: "rgba(212, 178, 114, 0.28)",
+    brassFaint: "rgba(212, 178, 114, 0.14)",
+    brassTick: "rgba(212, 178, 114, 0.45)",
+    ivory: "#f4efe6",
+    muted: "#b5aa9a",
+    faint: "#8e8374",
+    fire: "#d97a62",
+    earth: "#79a885",
+    air: "#d4b272",
+    water: "#6e9bbf",
+    amethyst: "#a68ec2",
+    crimson: "#e07868",
     fontDisplay: '"Cinzel", "Cormorant Garamond", Georgia, serif',
     fontSerif: '"Cormorant Garamond", Georgia, serif',
     fontMono: '"JetBrains Mono", "Cascadia Code", monospace',
     fontSymbol: '"Cormorant Garamond", "Segoe UI Symbol", "Apple Symbols", serif',
   };
+
+  function getAtelierUiTheme() {
+    const isDark = document.documentElement.dataset.theme === "dark";
+    const cs = typeof getComputedStyle === "function" ? getComputedStyle(document.documentElement) : null;
+    const read = (name, fallback) => {
+      if (!cs) return fallback;
+      const v = cs.getPropertyValue(name);
+      return v && v.trim() ? v.trim() : fallback;
+    };
+    return {
+      mode: isDark ? "dark" : "light",
+      canvas: read("--surface-canvas", isDark ? "#0e0c0a" : "#f7f3ec"),
+      surface: read("--surface-card", isDark ? "#1a1713" : "#fcfbf8"),
+      subtle: read("--surface-subtle", isDark ? "#221e18" : "#eae2d4"),
+      text: read("--text-primary", isDark ? "#f4efe6" : "#1e1a15"),
+      muted: read("--text-muted", isDark ? "#b5aa9a" : "#6b6054"),
+      faint: read("--text-faint", isDark ? "#8e8374" : "#786c5f"),
+      accent: read("--accent-primary", isDark ? "#d4b272" : "#855f1f"),
+      accentHover: read("--accent-hover", isDark ? "#e8cc92" : "#6d4d16"),
+      accentSoft: read("--accent-soft", isDark ? "rgba(212, 178, 114, 0.14)" : "#f5ecd9"),
+      border: read("--border-default", isDark ? "rgba(212, 178, 114, 0.19)" : "#dfd5c5"),
+      fire: read("--el-fire", isDark ? "#d97a62" : "#a64d38"),
+      earth: read("--el-earth", isDark ? "#79a885" : "#2f6b48"),
+      air: read("--el-air", isDark ? "#d4b272" : "#855f1f"),
+      water: read("--el-water", isDark ? "#6e9bbf" : "#2e5f7e"),
+      aether: read("--el-aether", isDark ? "#a68ec2" : "#6b4e8a"),
+      success: read("--status-success", isDark ? "#79a885" : "#2f6b48"),
+      warning: read("--status-warning", isDark ? "#e2b96f" : "#945b13"),
+      danger: read("--status-danger", isDark ? "#e07868" : "#a93a32"),
+      info: read("--status-info", isDark ? "#6e9bbf" : "#2e5f7e"),
+    };
+  }
+
+  function getAtelierSvgTheme() {
+    return Object.assign({}, ATELIER_SVG_THEME, { ui: getAtelierUiTheme() });
+  }
 
   // Alle 24x24 Icons im konsistenten Kupferstich-/Messing-Linienstil (stroke-width 1.25)
   const ICON_PATHS = {
@@ -581,7 +617,7 @@
       const y1 = (200 + rOut * Math.sin(rad)).toFixed(2);
       const x2 = (200 + rIn * Math.cos(rad)).toFixed(2);
       const y2 = (200 + rIn * Math.sin(rad)).toFixed(2);
-      ticks += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#c9a86a" stroke-width="${major ? "1.1" : "0.65"}" opacity="${major ? "0.7" : "0.35"}"/>`;
+      ticks += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#d4b272" stroke-width="${major ? "1.1" : "0.65"}" opacity="${major ? "0.7" : "0.35"}"/>`;
     }
     const romans = ["XII", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI"];
     let labels = "";
@@ -589,43 +625,45 @@
       const rad = ((i * 30 - 90) * Math.PI) / 180;
       const x = (200 + 148 * Math.cos(rad)).toFixed(2);
       const y = (200 + 148 * Math.sin(rad)).toFixed(2);
-      labels += `<text x="${x}" y="${y}" fill="#c9a86a" opacity="0.58" font-size="8.5" font-family='"Cinzel", serif' text-anchor="middle" dominant-baseline="central">${romans[i]}</text>`;
+      labels += `<text x="${x}" y="${y}" fill="#d4b272" opacity="0.58" font-size="8.5" font-family='"Cinzel", serif' text-anchor="middle" dominant-baseline="central">${romans[i]}</text>`;
     }
     return `
       <svg class="altar-astrolabe-svg" viewBox="0 0 400 400" fill="none" aria-hidden="true">
         <defs>
           <radialGradient id="altarGlow" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stop-color="#c9a86a" stop-opacity="0.14"/>
-            <stop offset="65%" stop-color="#c9a86a" stop-opacity="0.03"/>
-            <stop offset="100%" stop-color="#08080a" stop-opacity="0"/>
+            <stop offset="0%" stop-color="#d4b272" stop-opacity="0.14"/>
+            <stop offset="65%" stop-color="#d4b272" stop-opacity="0.03"/>
+            <stop offset="100%" stop-color="#0e0c0a" stop-opacity="0"/>
           </radialGradient>
         </defs>
         <circle cx="200" cy="200" r="190" fill="url(#altarGlow)"/>
         <g class="astrolabe-ring-outer">
-          <circle cx="200" cy="200" r="182" stroke="#c9a86a" stroke-width="0.7" opacity="0.32"/>
-          <circle cx="200" cy="200" r="176" stroke="#c9a86a" stroke-width="1" opacity="0.55"/>
-          <circle cx="200" cy="200" r="161" stroke="#c9a86a" stroke-width="0.65" opacity="0.32"/>
+          <circle cx="200" cy="200" r="182" stroke="#d4b272" stroke-width="0.7" opacity="0.32"/>
+          <circle cx="200" cy="200" r="176" stroke="#d4b272" stroke-width="1" opacity="0.55"/>
+          <circle cx="200" cy="200" r="161" stroke="#d4b272" stroke-width="0.65" opacity="0.32"/>
           ${ticks}
           ${labels}
         </g>
         <g class="astrolabe-ring-inner">
-          <circle cx="200" cy="200" r="132" stroke="#c9a86a" stroke-width="0.85" opacity="0.45"/>
-          <circle cx="200" cy="200" r="126" stroke="#c9a86a" stroke-width="0.6" stroke-dasharray="2 4" opacity="0.4"/>
-          <ellipse cx="200" cy="200" rx="132" ry="52" stroke="#e4c98e" stroke-width="0.8" opacity="0.34" transform="rotate(-23.4 200 200)"/>
-          <ellipse cx="200" cy="200" rx="132" ry="52" stroke="#c9a86a" stroke-width="0.65" opacity="0.24" transform="rotate(23.4 200 200)"/>
-          <polygon points="200,88 210,190 312,200 210,210 200,312 190,210 88,200 190,190" stroke="#c9a86a" stroke-width="0.75" opacity="0.38"/>
+          <circle cx="200" cy="200" r="132" stroke="#d4b272" stroke-width="0.85" opacity="0.45"/>
+          <circle cx="200" cy="200" r="126" stroke="#d4b272" stroke-width="0.6" stroke-dasharray="2 4" opacity="0.4"/>
+          <ellipse cx="200" cy="200" rx="132" ry="52" stroke="#e8cc92" stroke-width="0.8" opacity="0.34" transform="rotate(-23.4 200 200)"/>
+          <ellipse cx="200" cy="200" rx="132" ry="52" stroke="#d4b272" stroke-width="0.65" opacity="0.24" transform="rotate(23.4 200 200)"/>
+          <polygon points="200,88 210,190 312,200 210,210 200,312 190,210 88,200 190,190" stroke="#d4b272" stroke-width="0.75" opacity="0.38"/>
         </g>
-        <line x1="200" y1="16" x2="200" y2="384" stroke="#c9a86a" stroke-width="0.55" opacity="0.22"/>
-        <line x1="16" y1="200" x2="384" y2="200" stroke="#c9a86a" stroke-width="0.55" opacity="0.22"/>
-        <circle cx="200" cy="200" r="36" stroke="#c9a86a" stroke-width="0.9" opacity="0.55" fill="#09090c" fill-opacity="0.7"/>
-        <circle cx="200" cy="200" r="28" stroke="#c9a86a" stroke-width="0.55" stroke-dasharray="1.5 2.5" opacity="0.45"/>
-        <circle cx="200" cy="200" r="5" stroke="#e4c98e" stroke-width="1.1" opacity="0.9"/>
-        <circle cx="200" cy="200" r="1.8" fill="#e4c98e"/>
+        <line x1="200" y1="16" x2="200" y2="384" stroke="#d4b272" stroke-width="0.55" opacity="0.22"/>
+        <line x1="16" y1="200" x2="384" y2="200" stroke="#d4b272" stroke-width="0.55" opacity="0.22"/>
+        <circle cx="200" cy="200" r="36" stroke="#d4b272" stroke-width="0.9" opacity="0.55" fill="#0e0c0a" fill-opacity="0.72"/>
+        <circle cx="200" cy="200" r="28" stroke="#d4b272" stroke-width="0.55" stroke-dasharray="1.5 2.5" opacity="0.45"/>
+        <circle cx="200" cy="200" r="5" stroke="#e8cc92" stroke-width="1.1" opacity="0.9"/>
+        <circle cx="200" cy="200" r="1.8" fill="#e8cc92"/>
       </svg>
     `;
   }
 
   window.ATELIER_SVG_THEME = ATELIER_SVG_THEME;
+  window.getAtelierUiTheme = getAtelierUiTheme;
+  window.getAtelierSvgTheme = getAtelierSvgTheme;
   window.ATELIER_ICONS = ICON_PATHS;
   window.getAtelierIcon = getAtelierIcon;
   window.renderBrandSolarSvg = renderBrandSolarSvg;

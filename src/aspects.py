@@ -228,7 +228,7 @@ def detect_aspect_patterns(aspects: list[dict[str, Any]], points_by_key: dict[st
             if apex in (a, b):
                 continue
             if apex in adj["quincunx"][a] and apex in adj["quincunx"][b]:
-                _add("Yod (Finger Gottes)", "gruen", (a, b, apex), apex, "Schicksalhafte Anpassungs- und Bewusstwerdungsfigur.")
+                _add("Yod (Finger Gottes)", "gruen", (a, b, apex), apex, "Anpassungs- und Nachjustierungsfigur (1 Sextil + 2 Quinkunxe zum Fokuspunkt).")
 
     # 5. Lern-Dreieck (Huber: Rot [90/180] + Blau [60/120] + Grün [30/150])
     red_edges = {k: adj["square"][k] | adj["opposition"][k] for k in all_keys}
