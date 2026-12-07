@@ -1325,14 +1325,41 @@ html[data-theme="dark"] .dash-filter-pills .dash-btn-ghost.is-focus-active {
 }
 
 /* Helle Karten, Dropdowns, Tabs & Sub-Komponenten für alle 70 Module im Light-Mode */
+#dash-view-workspace .panel,
+#dash-view-workspace .cosmos-card {
+  border-radius: 16px;
+}
+
 html[data-theme="light"] #dash-view-workspace .panel,
 html[data-theme="light"] #dash-view-workspace .cosmos-card,
-html[data-theme="light"] #dash-view-workspace .big-three-card,
 html[data-theme="light"] .ha-modal-card {
   background: var(--surface-card);
   border-color: var(--dash-border);
   color: var(--dash-text);
   box-shadow: var(--dash-shadow-card);
+}
+
+/* Bereich 7 (Zone 1): Warm-Beige Big-Three-, Elemente- & Highlight-Karten */
+html[data-theme="light"] #dash-view-workspace .big-three-card,
+html[data-theme="light"] #dash-view-workspace .pillar-card,
+html[data-theme="light"] #dash-view-workspace .el-item {
+  background: var(--surface-warm, #f5efe6);
+  border-color: var(--border-warm, #dfd5c5);
+  border-radius: 13px;
+  color: var(--dash-text);
+  box-shadow: none;
+}
+
+#dash-view-workspace .big-three-grid .pillar-top {
+  min-height: 2.35rem;
+  align-items: flex-start;
+}
+
+html[data-theme="light"] #dash-view-workspace .pillar-badge {
+  background: var(--surface-card);
+  border-color: var(--border-accent, #c9a45c);
+  color: var(--accent-text, #745418);
+  border-radius: 999px;
 }
 
 html[data-theme="light"] #dash-view-workspace .pillar-context-bar {
@@ -1783,7 +1810,6 @@ html[data-theme="light"] .gk-pill-shadow { color: var(--status-danger); }
 html[data-theme="light"] .gk-pill-siddhi { color: var(--accent-primary); }
 
 /* Sub-Karten, Listen, Tracks & Modulelemente */
-html[data-theme="light"] #dash-view-workspace .pillar-card,
 html[data-theme="light"] #dash-view-workspace .profi-row-card,
 html[data-theme="light"] #dash-view-workspace .resonance-card,
 html[data-theme="light"] #dash-view-workspace .el-card,
@@ -2099,28 +2125,38 @@ body.presentation-mode .dash-content {
   }
 }
 
-/* Light-Mode Styles für Formular-Einklappleiste & Horoskop-Workbench */
+/* Bereich 7 · 3-Zonen-Workbench & Horoskop-Cockpit (Stitch Variante 1) */
 html[data-theme="light"] #dash-view-workspace .form-collapsed-bar {
-  background: var(--surface-canvas);
-  border-color: var(--border-default);
+  background: var(--surface-warm, #f5efe6);
+  border-color: var(--border-warm, #dfd5c5);
+  border-radius: 12px;
 }
 
 html[data-theme="light"] #dash-view-workspace .western-axes-strip .axis-pill {
-  background: var(--surface-subtle);
-  border-color: var(--border-default);
+  background: var(--surface-warm, #f5efe6);
+  border-color: var(--border-warm, #dfd5c5);
   color: var(--text-secondary);
+  border-radius: 9px;
 }
 
 html[data-theme="light"] #dash-view-workspace .pill-toggle {
-  background: var(--surface-subtle);
-  border-color: var(--border-default);
+  background: var(--surface-warm, #f5efe6);
+  border-color: var(--border-warm, #dfd5c5);
   color: var(--text-secondary);
 }
 
 html[data-theme="light"] #dash-view-workspace .pill-toggle:has(input:checked) {
-  background: var(--accent-soft);
-  border-color: var(--border-accent);
-  color: var(--accent-text);
+  background: var(--accent-soft, #f7efe0);
+  border-color: var(--border-accent, #c9a45c);
+  color: var(--accent-text, #745418);
+}
+
+html[data-theme="light"] #dash-view-workspace .radix-legend {
+  background: var(--surface-warm, #f5efe6);
+  border: 1px solid var(--border-warm, #dfd5c5);
+  border-radius: 12px;
+  padding: 0.62rem 0.9rem;
+  color: var(--text-secondary);
 }
 
 html[data-theme="light"] #dash-view-workspace .inspector-tabs {
@@ -2133,51 +2169,53 @@ html[data-theme="light"] #dash-view-workspace .inspector-tab {
 
 html[data-theme="light"] #dash-view-workspace .inspector-tab:hover {
   color: var(--text-primary);
-  background: var(--surface-subtle);
+  background: var(--surface-warm, #f5efe6);
 }
 
 html[data-theme="light"] #dash-view-workspace .inspector-tab.active {
-  color: var(--dash-accent);
+  color: var(--accent-text, #745418);
   border-bottom-color: var(--dash-accent);
-  background: var(--gold-50);
+  background: var(--gold-50, #faf5ea);
 }
 
 html[data-theme="light"] #dash-view-workspace .inspector-badge {
-  background: var(--surface-hover);
+  background: var(--surface-warm, #f5efe6);
+  border: 1px solid var(--border-warm, #dfd5c5);
   color: var(--text-secondary);
 }
 
 html[data-theme="light"] #dash-view-workspace .inspector-tab.active .inspector-badge {
-  background: var(--dash-accent-soft);
-  color: var(--dash-accent);
+  background: var(--surface-card);
+  border-color: var(--border-accent, #c9a45c);
+  color: var(--accent-text, #745418);
 }
 
-html[data-theme="light"] #dash-view-workspace .pattern-card-interactive {
-  background: var(--surface-canvas);
-  border-color: var(--border-default);
+html[data-theme="light"] #dash-view-workspace .pattern-card-interactive,
+html[data-theme="light"] #dash-view-workspace .guide-card {
+  background: var(--surface-warm, #f5efe6);
+  border-color: var(--border-warm, #dfd5c5);
+  border-radius: 12px;
 }
 
 html[data-theme="light"] #dash-view-workspace .pattern-card-interactive:hover {
-  border-color: var(--border-accent);
-  background: var(--accent-soft);
+  border-color: var(--border-accent, #c9a45c);
+  background: var(--surface-warm-subtle, #ebe3d5);
 }
 
 html[data-theme="light"] #dash-view-workspace .pattern-card-interactive.is-active {
-  background: var(--accent-soft);
+  background: var(--accent-soft, #f7efe0);
   border-color: var(--dash-accent);
 }
 
-html[data-theme="light"] #dash-view-workspace .planet-row-interactive:hover {
-  background: var(--accent-soft);
-}
-
+html[data-theme="light"] #dash-view-workspace .planet-row-interactive:hover,
 html[data-theme="light"] #dash-view-workspace .planet-row-interactive.is-active {
-  background: var(--accent-soft);
+  background: var(--surface-warm, #f5efe6);
 }
 
 html[data-theme="light"] #dash-view-workspace .guide-accordion {
-  background: var(--surface-canvas);
-  border-color: var(--border-default);
+  background: var(--surface-warm, #f5efe6);
+  border-color: var(--border-warm, #dfd5c5);
+  border-radius: 12px;
 }
 
 html[data-theme="light"] #dash-view-workspace .guide-accordion summary {
@@ -2189,7 +2227,107 @@ html[data-theme="light"] #dash-view-workspace .guide-accordion p {
 }
 
 html[data-theme="light"] #dash-view-workspace .house-axis-row {
-  background: var(--gold-50);
+  background: var(--gold-50, #faf5ea);
+}
+
+/* Fix Aspekt-Tabelle: verhindert Überlappung langer Aspekt-Namen (z. B. Anderthalbquadrat) mit Orbis */
+#western-aspects-table th:nth-child(1),
+#western-aspects-table td:nth-child(1) {
+  width: 34%;
+}
+
+#western-aspects-table th:nth-child(2),
+#western-aspects-table td:nth-child(2) {
+  width: 22%;
+}
+
+#western-aspects-table th:nth-child(3),
+#western-aspects-table td:nth-child(3) {
+  width: 22%;
+}
+
+#western-aspects-table th:nth-child(4),
+#western-aspects-table td:nth-child(4) {
+  width: 22%;
+}
+
+.western-inspector .aspect-badge,
+.workbench-inspector .aspect-badge {
+  max-width: 100%;
+  white-space: normal;
+  word-break: normal;
+  overflow-wrap: break-word;
+  line-height: 1.25;
+}
+
+/* Bereich 7 (Zone 3): Berater-Briefing & System-Synthese (.ai-panel) nach Stitch Variante 1 */
+html[data-theme="light"] #dash-view-workspace .ai-panel-header-wrap {
+  padding: 0.85rem 1rem;
+  border-radius: 12px;
+  background: var(--surface-warm, #f5efe6);
+  border: 1px solid var(--border-warm, #dfd5c5);
+  margin-bottom: 1rem;
+}
+
+#dash-view-workspace .ai-header-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+html[data-theme="light"] #dash-view-workspace .ai-header-controls select.compact-input,
+html[data-theme="light"] #dash-view-workspace .ai-header-controls .session-focus-input {
+  height: 34px;
+  border-radius: 999px;
+  background: var(--surface-card);
+  border-color: var(--border-warm, #dfd5c5);
+  padding: 0 0.85rem;
+}
+
+#dash-view-workspace .ai-header-controls select.compact-input {
+  width: auto;
+  min-width: 148px;
+}
+
+#dash-view-workspace .ai-header-controls .session-focus-input {
+  width: auto;
+  min-width: 225px;
+}
+
+html[data-theme="light"] #dash-view-workspace .ai-header-controls .btn-secondary {
+  height: 34px;
+  padding: 0 1rem;
+  border-radius: 999px;
+  background: var(--surface-card);
+  border-color: var(--border-accent, #c9a45c);
+  color: var(--accent-text, #745418);
+  font-weight: 600;
+}
+
+html[data-theme="light"] #dash-view-workspace .ai-header-controls .btn-secondary:hover {
+  background: var(--surface-warm-subtle, #ebe3d5);
+  border-color: var(--dash-accent);
+}
+
+html[data-theme="light"] #dash-view-workspace .ai-section-card {
+  background: #faf7f2;
+  border: 1px solid var(--border-warm, #dfd5c5);
+  border-radius: 13px;
+  padding: 1.05rem 1.35rem;
+  box-shadow: none;
+}
+
+html[data-theme="light"] #dash-view-workspace .ai-section-card h3 {
+  color: var(--accent-text, #745418);
+  border-bottom-color: var(--border-warm, #dfd5c5);
+  padding-bottom: 0.42rem;
+  margin-bottom: 0.6rem;
+}
+
+#dash-view-workspace .ai-section-card p,
+#dash-view-workspace .ai-section-card li {
+  max-width: 78ch;
 }
 
 @media (max-width: 900px) {
@@ -2288,5 +2426,17 @@ html[data-theme="light"] #dash-view-workspace .house-axis-row {
   #dash-view-workspace .segmented-inline {
     flex-wrap: wrap;
     max-width: 100%;
+  }
+  #dash-view-workspace .ai-header-controls {
+    width: 100%;
+  }
+  #dash-view-workspace .ai-header-controls select.compact-input,
+  #dash-view-workspace .ai-header-controls .session-focus-input,
+  #dash-view-workspace .ai-header-controls .btn-secondary {
+    width: 100%;
+    min-width: 0;
+  }
+  #dash-view-workspace .western-elements-box .elements-bars {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
