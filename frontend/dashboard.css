@@ -866,38 +866,66 @@ html[data-theme="dark"] .dash-kpi-icon {
   font-family: var(--mono);
 }
 
-/* Übersicht: Schnell-Eingabe */
+/* Bereich 4 · Übersicht: Schnell-Eingabe (Stitch Variante 1: Warm-Beige Formular-Inlay) */
 .dash-quick-grid {
   display: grid;
-  grid-template-columns: 1.4fr 0.7fr 1.2fr 1.6fr auto;
-  gap: 0.6rem;
+  grid-template-columns: 1.4fr 0.75fr 1.15fr 1.6fr auto;
+  gap: 0.65rem;
   align-items: end;
+  padding: 0.9rem 1rem;
+  border-radius: 13px;
+  background: var(--surface-warm, #f5efe6);
+  border: 1px solid var(--border-warm, #dfd5c5);
+}
+
+html[data-theme="dark"] .dash-quick-grid {
+  background: var(--surface-subtle);
+  border-color: var(--border-default);
 }
 
 .dash-field label {
   display: block;
   font-size: 0.72rem;
   font-weight: 600;
-  color: var(--dash-text-muted);
-  margin-bottom: 0.25rem;
+  color: var(--dash-text-secondary);
+  margin-bottom: 0.28rem;
 }
 
 .dash-field input {
   width: 100%;
-  height: 36px;
-  padding: 0 0.7rem;
+  height: 38px;
+  padding: 0 0.75rem;
   border-radius: 10px;
-  border: 1px solid var(--dash-border);
-  background: var(--dash-surface-subtle);
+  border: 1px solid var(--border-warm, #dfd5c5);
+  background: var(--dash-surface);
   color: var(--dash-text);
   font-family: inherit;
   font-size: 0.84rem;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+html[data-theme="dark"] .dash-field input {
+  border-color: var(--border-default);
+  background: var(--surface-card);
 }
 
 .dash-field input:focus {
   outline: none;
-  border-color: var(--dash-accent);
+  border-color: var(--accent-gold, #c9a45c);
+  box-shadow: 0 0 0 3px var(--accent-ring);
   background: var(--dash-surface);
+}
+
+#ov-quick-form .dash-btn-accent {
+  height: 38px;
+  justify-content: center;
+  border-radius: 10px;
+  padding: 0 1.15rem;
+  transition: background 0.15s ease;
+}
+
+#ov-quick-form .dash-btn-accent:hover {
+  background: var(--dash-accent-hover);
 }
 
 .dash-presets-row {
@@ -905,18 +933,55 @@ html[data-theme="dark"] .dash-kpi-icon {
   align-items: center;
   gap: 0.45rem;
   flex-wrap: wrap;
-  margin-top: 0.85rem;
-  padding-top: 0.85rem;
-  border-top: 1px solid var(--dash-border);
+  margin-top: 0.8rem;
+  padding-top: 0;
+  border-top: none;
 }
 
 .dash-presets-row span {
   font-size: 0.74rem;
   color: var(--dash-text-muted);
   font-weight: 600;
+  margin-right: 0.15rem;
 }
 
-/* 6 Säulen / Bereiche Grid */
+.dash-presets-row .dash-btn-ghost {
+  height: 30px;
+  background: var(--surface-warm, #f5efe6);
+  border-color: var(--border-warm, #dfd5c5);
+  color: var(--dash-text-secondary);
+}
+
+.dash-presets-row .dash-btn-ghost:hover {
+  background: var(--surface-warm-subtle, #ebe3d5);
+  border-color: var(--border-accent, #c9a45c);
+  color: var(--dash-text);
+}
+
+html[data-theme="dark"] .dash-presets-row .dash-btn-ghost {
+  background: var(--dash-surface-subtle);
+  border-color: var(--dash-border);
+}
+
+/* Bereich 4 · 6 Säulen / Bereiche Grid (Stitch Variante 1: Alabaster-Gold Medaillons) */
+#ov-open-catalog {
+  background: var(--dash-surface);
+  color: var(--dash-text);
+  border: 1px solid var(--border-accent, #c9a45c);
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+#ov-open-catalog:hover {
+  background: var(--surface-warm, #f5efe6);
+  border-color: var(--dash-accent);
+}
+
+html[data-theme="dark"] #ov-open-catalog {
+  background: rgba(212, 178, 114, 0.14);
+  color: var(--gold-400, #e8cc92);
+  border-color: rgba(212, 178, 114, 0.36);
+}
+
 .dash-pillars-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -926,33 +991,46 @@ html[data-theme="dark"] .dash-kpi-icon {
 .dash-pillar-card {
   display: flex;
   align-items: flex-start;
-  gap: 0.75rem;
-  padding: 0.9rem 1rem;
+  gap: 0.8rem;
+  padding: 0.95rem 1.05rem;
   border-radius: 14px;
   border: 1px solid var(--dash-border);
   background: var(--dash-surface);
   cursor: pointer;
   text-align: left;
   font-family: inherit;
-  transition: border-color 0.15s ease, transform 0.15s ease;
+  transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
 }
 
 .dash-pillar-card:hover {
-  border-color: var(--dash-accent);
+  border-color: var(--border-accent, #c9a45c);
+  box-shadow: var(--dash-shadow-card);
   transform: translateY(-1px);
 }
 
 .dash-pillar-icon {
-  width: 36px;
-  height: 36px;
+  width: 38px;
+  height: 38px;
   border-radius: 10px;
-  background: var(--stone-850);
-  color: var(--gold-400);
-  border: 1px solid rgba(212, 178, 114, 0.32);
+  background: var(--surface-warm, #f5efe6);
+  color: var(--accent-primary, #8f6b24);
+  border: 1px solid var(--border-warm, #dfd5c5);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.dash-pillar-card:hover .dash-pillar-icon {
+  background: var(--surface-warm-subtle, #ebe3d5);
+  border-color: var(--border-accent, #c9a45c);
+}
+
+html[data-theme="dark"] .dash-pillar-icon {
+  background: rgba(212, 178, 114, 0.14);
+  color: var(--gold-400, #e8cc92);
+  border-color: rgba(212, 178, 114, 0.28);
 }
 
 .dash-pillar-body {
@@ -964,7 +1042,7 @@ html[data-theme="dark"] .dash-kpi-icon {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.4rem;
+  gap: 0.45rem;
 }
 
 .dash-pillar-head strong {
@@ -973,17 +1051,29 @@ html[data-theme="dark"] .dash-kpi-icon {
 }
 
 .dash-pillar-count {
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-family: var(--mono);
-  color: var(--dash-accent);
-  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  background: var(--surface-warm, #f5efe6);
+  color: var(--accent-text, #745418);
+  border: 1px solid var(--border-warm, #dfd5c5);
+  border-radius: 999px;
+  padding: 0.08rem 0.48rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+html[data-theme="dark"] .dash-pillar-count {
+  background: rgba(212, 178, 114, 0.14);
+  color: var(--gold-400, #e8cc92);
+  border-color: rgba(212, 178, 114, 0.26);
 }
 
 .dash-pillar-body p {
-  margin: 0.22rem 0 0;
+  margin: 0.24rem 0 0;
   font-size: 0.76rem;
   color: var(--dash-text-muted);
-  line-height: 1.4;
+  line-height: 1.42;
 }
 
 /* Tabellen-Stil (1:1 API-Keys Look für Klienten-Akten & Katalog) */
