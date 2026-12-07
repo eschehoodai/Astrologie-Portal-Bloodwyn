@@ -1569,19 +1569,29 @@ html[data-theme="dark"] #dash-view-workspace .seg-option input:checked + span {
 
 html[data-theme="light"] #dash-view-workspace input,
 html[data-theme="light"] #dash-view-workspace select,
-html[data-theme="light"] #dash-view-workspace textarea,
-html[data-theme="light"] .ha-modal-card input,
-html[data-theme="light"] .ha-modal-card select,
-html[data-theme="light"] .ha-modal-card textarea {
+html[data-theme="light"] #dash-view-workspace textarea {
   background: var(--surface-canvas);
   color: var(--text-primary);
   border-color: var(--border-strong);
 }
 
+/* Bereich 8 (Variante 2): Warm-Beige Formularfelder in weißen Modal-Karten */
+html[data-theme="light"] .ha-modal-card input:not([type="checkbox"]),
+html[data-theme="light"] .ha-modal-card select,
+html[data-theme="light"] .ha-modal-card textarea {
+  background: var(--surface-warm, #f5efe6);
+  color: var(--text-primary);
+  border-color: var(--border-warm, #dfd5c5);
+  border-radius: 10px;
+}
+
 html[data-theme="light"] #dash-view-workspace .field input:focus,
 html[data-theme="light"] #dash-view-workspace input:focus,
 html[data-theme="light"] #dash-view-workspace select:focus,
-html[data-theme="light"] #dash-view-workspace textarea:focus {
+html[data-theme="light"] #dash-view-workspace textarea:focus,
+html[data-theme="light"] .ha-modal-card input:not([type="checkbox"]):focus,
+html[data-theme="light"] .ha-modal-card select:focus,
+html[data-theme="light"] .ha-modal-card textarea:focus {
   background: var(--surface-card);
   color: var(--text-primary);
   border-color: var(--dash-accent);
@@ -1696,23 +1706,41 @@ html[data-theme="light"] #dash-view-workspace .btn-primary:hover {
   box-shadow: none;
 }
 
+/* Bereich 8 (Variante 2): Burnished-Gold-CTAs & abgerundete Pill-Sekundärbuttons in Modals */
 html[data-theme="light"] .ha-modal-card .btn-primary {
-  background: var(--pill-dark-bg);
-  color: var(--text-on-accent);
-  border-color: var(--pill-dark-bg);
+  background: var(--dash-accent, #8f6b24);
+  color: var(--text-on-accent, #ffffff);
+  border: 1px solid var(--dash-accent, #8f6b24);
+  border-radius: 999px;
+  box-shadow: none;
+  filter: none;
+}
+
+html[data-theme="light"] .ha-modal-card .btn-primary:hover {
+  background: var(--dash-accent-hover, #745418);
+  border-color: var(--dash-accent-hover, #745418);
+  box-shadow: none;
+  filter: none;
 }
 
 html[data-theme="light"] #dash-view-workspace .btn-secondary,
-html[data-theme="light"] #dash-view-workspace .btn-now,
-html[data-theme="light"] .ha-modal-card .btn-secondary {
+html[data-theme="light"] #dash-view-workspace .btn-now {
   background: var(--surface-card);
   color: var(--text-secondary);
   border-color: var(--border-strong);
   border-radius: 9px;
 }
 
+html[data-theme="light"] .ha-modal-card .btn-secondary {
+  background: var(--surface-card);
+  color: var(--text-secondary);
+  border-color: var(--border-strong);
+  border-radius: 999px;
+}
+
 html[data-theme="light"] #dash-view-workspace .btn-now:hover,
-html[data-theme="light"] #dash-view-workspace .btn-secondary:hover {
+html[data-theme="light"] #dash-view-workspace .btn-secondary:hover,
+html[data-theme="light"] .ha-modal-card .btn-secondary:hover {
   background: var(--surface-warm, #f5efe6);
   border-color: var(--border-accent, #c9a45c);
   color: var(--text-primary);
@@ -1879,9 +1907,36 @@ html[data-theme="light"] #dash-view-workspace .profi-tab.active {
   border-color: var(--border-accent);
 }
 
-/* Modals (Klienten-Akte & Dossier-Studio) + Footer */
+/* Modals (Klienten-Akte & Dossier-Studio · Bereich 8 Variante 2) + Footer */
 html[data-theme="light"] .ha-modal-backdrop {
   background: rgba(24, 18, 12, 0.48);
+}
+
+html[data-theme="light"] .ha-modal-card {
+  border-radius: 16px;
+}
+
+html[data-theme="light"] .ha-modal-card.ds-modal-card {
+  border-radius: 18px;
+}
+
+html[data-theme="light"] .ha-modal-header h2,
+html[data-theme="light"] .ds-modal-header h2 {
+  font-family: var(--serif, "Cormorant Garamond", serif);
+  font-size: 1.55rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+}
+
+#client-desk-modal .cd-toolbar {
+  align-items: center;
+  gap: 0.55rem;
+}
+
+#client-desk-modal #cd-search {
+  border-radius: 999px;
+  padding: 0.48rem 0.95rem;
 }
 
 html[data-theme="light"] .cd-item,
@@ -1891,9 +1946,14 @@ html[data-theme="light"] .ds-sec-item {
   background: var(--surface-card);
   border-color: var(--border-default);
   color: var(--text-primary);
+  border-radius: 12px;
 }
 
-/* Light-Mode Styles für das Dossier-Studio Modal */
+html[data-theme="light"] .cd-detail {
+  border-left: 3px solid var(--border-accent, #c9a45c);
+}
+
+/* Light-Mode Styles für das Dossier-Studio Modal (Variante 2 · Weiße Karten + Gold-Akzentlinie) */
 html[data-theme="light"] .ds-modal-card {
   background: var(--surface-card);
   color: var(--text-primary);
@@ -1905,19 +1965,18 @@ html[data-theme="light"] .ds-modal-header {
   border-bottom-color: var(--border-subtle);
 }
 
-html[data-theme="light"] .ds-modal-header h2 {
-  color: var(--text-primary);
-}
-
 html[data-theme="light"] .ds-chapter-badge {
-  background: var(--accent-soft);
-  color: var(--accent-text);
-  border-color: var(--border-accent);
+  background: var(--surface-warm, #f5efe6);
+  color: var(--accent-text, #745418);
+  border-color: var(--border-accent, #c9a45c);
+  border-radius: 999px;
 }
 
 html[data-theme="light"] .ds-section-card {
-  background: var(--surface-canvas);
+  background: var(--surface-card);
   border-color: var(--border-default);
+  border-left: 3px solid var(--border-accent, #c9a45c);
+  border-radius: 14px;
   color: var(--text-primary);
 }
 
@@ -1926,8 +1985,9 @@ html[data-theme="light"] .ds-section-head h4 {
 }
 
 html[data-theme="light"] .ds-step-num {
-  background: var(--accent-soft);
-  color: var(--accent-primary);
+  background: var(--surface-warm, #f5efe6);
+  color: var(--accent-text, #745418);
+  border: 1px solid var(--border-warm, #dfd5c5);
 }
 
 html[data-theme="light"] .ds-field span,
@@ -1935,40 +1995,56 @@ html[data-theme="light"] .ds-field-label {
   color: var(--text-secondary);
 }
 
+/* Variante 2: Perspektiven-Select & Abgleich-Button über volle Breite (keine Abschneidung) */
+.ds-modal-card .ds-field-grid > .ds-field:nth-child(n + 5) {
+  grid-column: 1 / -1;
+}
+
 html[data-theme="light"] .ds-input {
-  background: var(--surface-card);
+  background: var(--surface-warm, #f5efe6);
   color: var(--text-primary);
-  border-color: var(--border-strong);
+  border-color: var(--border-warm, #dfd5c5);
+  border-radius: 10px;
 }
 
 html[data-theme="light"] .ds-input:focus {
+  background: var(--surface-card);
   border-color: var(--dash-accent);
   box-shadow: 0 0 0 2px var(--accent-ring);
 }
 
 html[data-theme="light"] .ds-theme-switcher {
-  background: var(--surface-subtle);
-  border-color: var(--border-default);
+  background: var(--surface-warm, #f5efe6);
+  border-color: var(--border-warm, #dfd5c5);
+  border-radius: 999px;
+  padding: 3px;
 }
 
 html[data-theme="light"] .ds-theme-pill {
   color: var(--text-secondary);
+  border-radius: 999px;
 }
 
 html[data-theme="light"] .ds-theme-pill.active {
-  background: var(--surface-card);
-  color: var(--text-primary);
-  border-color: var(--border-default);
-  box-shadow: 0 1px 3px rgba(36, 28, 18, 0.09);
+  background: var(--dash-accent, #8f6b24);
+  color: var(--text-on-accent, #ffffff);
+  border-color: var(--dash-accent, #8f6b24);
+  box-shadow: none;
+  font-weight: 600;
 }
 
 html[data-theme="light"] .ds-checkbox-row {
   color: var(--text-secondary);
 }
 
+html[data-theme="light"] .ds-sec-item {
+  border-color: var(--border-warm, #dfd5c5);
+  border-radius: 10px;
+}
+
 html[data-theme="light"] .ds-sec-item.ready {
-  border-color: var(--border-accent);
-  background: var(--gold-50);
+  border-color: var(--border-accent, #c9a45c);
+  background: var(--surface-warm, #f5efe6);
 }
 
 html[data-theme="light"] .ds-sec-item.ready .ds-sec-status {
@@ -1979,43 +2055,60 @@ html[data-theme="light"] .ds-btn-ghost {
   background: var(--surface-card);
   color: var(--text-secondary);
   border-color: var(--border-strong);
+  border-radius: 999px;
+}
+
+html[data-theme="light"] #ds-refresh-perspective-btn {
+  border-radius: 10px;
 }
 
 html[data-theme="light"] .ds-btn-ghost:hover {
-  background: var(--surface-subtle);
+  background: var(--surface-warm, #f5efe6);
+  border-color: var(--border-accent, #c9a45c);
   color: var(--text-primary);
 }
 
 html[data-theme="light"] .ds-btn-soft {
-  background: var(--accent-soft);
-  color: var(--accent-text);
-  border-color: var(--border-accent);
+  background: var(--surface-warm, #f5efe6);
+  color: var(--accent-text, #745418);
+  border-color: var(--border-accent, #c9a45c);
+  border-radius: 999px;
 }
 
 html[data-theme="light"] .ds-btn-soft:hover {
-  background: var(--accent-soft-hover);
-  border-color: var(--border-accent);
+  background: var(--surface-sand-hover, #ece2d3);
+  border-color: var(--dash-accent, #8f6b24);
 }
 
 html[data-theme="light"] .ds-btn-primary {
-  background: var(--pill-dark-bg);
-  color: var(--text-on-accent);
-  border-color: var(--pill-dark-bg);
+  background: var(--dash-accent, #8f6b24);
+  color: var(--text-on-accent, #ffffff);
+  border-color: var(--dash-accent, #8f6b24);
+  border-radius: 999px;
+  box-shadow: none;
+}
+
+html[data-theme="light"] .ds-btn-primary:hover {
+  background: var(--dash-accent-hover, #745418);
+  border-color: var(--dash-accent-hover, #745418);
+  filter: none;
 }
 
 html[data-theme="light"] .ds-modal-footer {
-  background: var(--surface-canvas);
+  background: var(--surface-card);
   border-top-color: var(--border-subtle);
 }
 
 html[data-theme="light"] .cd-item.active {
-  background: var(--accent-soft);
-  border-color: var(--border-accent);
+  background: var(--surface-warm, #f5efe6);
+  border-color: var(--border-accent, #c9a45c);
+  border-left: 3px solid var(--dash-accent, #8f6b24);
 }
 
 html[data-theme="light"] .cd-tag {
-  background: var(--accent-soft);
-  color: var(--accent-text);
+  background: var(--surface-warm, #f5efe6);
+  color: var(--accent-text, #745418);
+  border: 1px solid var(--border-warm, #dfd5c5);
 }
 
 html[data-theme="light"] .atelier-footer {
@@ -2101,7 +2194,84 @@ body.presentation-mode .dash-content {
   padding-top: 1rem;
 }
 
+/* Bereich 8: Fixierte Obsidian-Sidebar & bündiger Atelier-Footer auf Desktop (>900px) */
+@media (min-width: 901px) {
+  .dash-app {
+    box-sizing: border-box;
+    width: 100%;
+    padding-left: var(--dash-sidebar-w);
+    transition: padding-left 0.2s ease;
+  }
+  .dash-app.sidebar-collapsed {
+    padding-left: var(--dash-sidebar-collapsed-w);
+  }
+  .dash-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    height: 100vh;
+  }
+  .atelier-footer {
+    margin-left: var(--dash-sidebar-w);
+    transition: margin-left 0.2s ease;
+  }
+  .dash-app.sidebar-collapsed ~ .atelier-footer {
+    margin-left: var(--dash-sidebar-collapsed-w);
+  }
+  body.presentation-mode .dash-app {
+    padding-left: 0 !important;
+  }
+  body.presentation-mode .atelier-footer {
+    margin-left: 0 !important;
+  }
+}
+
+@media (max-width: 960px) {
+  .ds-modal-card .ds-grid {
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+  }
+  .ds-modal-card .ds-controls,
+  .ds-modal-card .ds-preview-col {
+    flex: 0 0 auto;
+    min-height: auto;
+    overflow: visible;
+  }
+}
+
+@media (max-width: 600px) {
+  .ha-modal-card {
+    padding: 0.95rem;
+    border-radius: 14px;
+  }
+  .ds-modal-card .ds-grid {
+    padding: 0.85rem;
+  }
+  .ds-modal-header {
+    padding: 0.85rem 1rem;
+  }
+  .ds-modal-footer {
+    padding: 0.75rem 1rem;
+  }
+  .ds-footer-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+  #client-desk-modal #cd-search {
+    min-width: 0 !important;
+    flex-basis: 100%;
+  }
+}
+
 @media print {
+  .dash-app {
+    padding-left: 0 !important;
+  }
+  .atelier-footer {
+    margin-left: 0 !important;
+  }
   body.printing-dossier .dash-sidebar,
   body.printing-dossier .dash-topbar,
   body.printing-dossier .dash-banner,
