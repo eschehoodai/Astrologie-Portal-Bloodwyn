@@ -2477,9 +2477,31 @@ body.presentation-mode .dash-content {
 /* Master-Detail Grid */
 .dash-clients-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(350px, 0.95fr);
+  grid-template-columns: minmax(0, 1.32fr) minmax(340px, 0.88fr);
   gap: 1.1rem;
   align-items: start;
+}
+
+.dash-clients-list-card .dash-table-wrap {
+  overflow-x: auto;
+}
+
+.dash-clients-list-card .dash-table th,
+.dash-clients-list-card .dash-table td {
+  padding: 0.72rem 0.65rem;
+}
+
+.dash-clients-list-card .dash-row-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.32rem;
+  flex-wrap: nowrap;
+}
+
+.dash-clients-list-card .dash-row-actions .dash-btn-ghost {
+  padding: 0.3rem 0.56rem;
+  font-size: 0.76rem;
+  white-space: nowrap;
 }
 
 .dash-clients-list-card .dash-table tbody tr[data-select-row] {
