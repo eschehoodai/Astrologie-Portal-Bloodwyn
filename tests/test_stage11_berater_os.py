@@ -90,10 +90,12 @@ def test_frontend_berater_os_assets_and_hooks():
         'id="radix-isolation-chip"',
         'id="tr-slow-year-panel"',
         'id="client-desk-modal"',
-        'id="dossier-studio-modal"',
+        'id="dash-view-dossier"',
         'id="save-to-client-desk-btn"',
         "/static/client_desk.js",
+        "/static/dossier_blocks.js",
         "/static/dossier_studio.js",
+        "/static/dossier_studio.css",
     ):
         assert marker in idx.text
 

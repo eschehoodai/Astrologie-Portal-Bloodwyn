@@ -29,6 +29,7 @@ def test_dashboard_shell_assets_and_markers():
         'id="dash-view-clients"',
         'id="dash-view-catalog"',
         'id="dash-view-diagnostics"',
+        'id="dash-view-dossier"',
         'id="dash-view-workspace"',
         "/static/dashboard.css",
         "/static/dashboard_shell.js",

@@ -293,6 +293,7 @@ def test_cross_pillar_modules_respect_counselor_policy_and_focus(monkeypatch) ->
 def test_frontend_exposes_counselor_controls_and_removes_end_customer_headers() -> None:
     with TestClient(app) as client:
         html = client.get("/").text
+        dossier_js = client.get("/static/dossier_studio.js").text
         for marker in (
             'id="practitioner-perspective-select"',
             'id="practitioner-session-focus"',
@@ -302,13 +303,17 @@ def test_frontend_exposes_counselor_controls_and_removes_end_customer_headers() 
             'id="western-session-date"',
             'id="western-session-focus"',
             'Herrscher (Zielhaus)',
-            'id="ds-perspective-select"',
-            'id="ds-refresh-perspective-btn"',
             "Berater-Briefing &amp; System-Synthese",
             "Radix-Übersicht &amp; Systemfaktoren",
             "Radix-Grafik (Horoskop-Rad)",
         ):
             assert marker in html, f"Erwarteter Berater-Marker fehlt in index.html: {marker}"
+
+        for ds_marker in (
+            'id="ds-perspective-select"',
+            'id="ds-refresh-perspective-btn"',
+        ):
+            assert ds_marker in dossier_js, f"Erwarteter Dossier-Marker fehlt in dossier_studio.js: {ds_marker}"
 
         for removed in (
             "Deine Horoskop-Zusammenfassung",

@@ -632,6 +632,7 @@ function setActiveHouseSystem(code, persist = true) {
 }
 let searchTimer = null;
 const moduleDataCache = Object.fromEntries(ACTIVE_MODULE_IDS.map((id) => [id, null]));
+const interpretationCache = {};
 let isolatedPlanetKey = null;
 let highlightedPatternKeys = null;
 let activeWesternInspectorTab = "aspects";
@@ -1837,11 +1838,13 @@ function resetAiPanelToPending(moduleName) {
 function invalidateModuleData(modName) {
   if (modName) {
     moduleDataCache[modName] = null;
+    delete interpretationCache[modName];
     resetAiPanelToPending(modName);
     return;
   }
   for (const k of Object.keys(moduleDataCache)) {
     moduleDataCache[k] = null;
+    delete interpretationCache[k];
     resetAiPanelToPending(k);
   }
 }
@@ -1916,6 +1919,14 @@ async function fetchInterpretation(moduleName, chartData, options = {}) {
 
     const ai = payload.ai_interpretation;
     contentEl.innerHTML = renderMarkdownSafe(ai.summary_markdown);
+    interpretationCache[moduleName] = {
+      markdown: ai.summary_markdown || "",
+      html: contentEl.innerHTML,
+      perspective,
+      counselorDepth,
+      sessionFocus: sessionFocus || "",
+      updatedAt: new Date().toISOString(),
+    };
     interpretationReady[moduleName] = true;
     if (gateEl) gateEl.classList.add("hidden");
     if (btnEl) btnEl.classList.remove("hidden");
@@ -3705,8 +3716,38 @@ async function reinterpretModulesWithPerspective(modIds, perspective) {
   }
 }
 
+function getActiveBirthContextForDossier() {
+  const day = document.getElementById("day-input")?.value || "";
+  const month = document.getElementById("month-input")?.value || "";
+  const year = document.getElementById("year-input")?.value || "";
+  const unknownTime = Boolean(document.getElementById("birth-time-unknown")?.checked);
+  const hour = document.getElementById("hour-input")?.value || "12";
+  const min = document.getElementById("minute-input")?.value || "00";
+  const loc = document.getElementById("location-search")?.value.trim() || "";
+  const clientName = document.getElementById("name-input")?.value.trim() || "";
+  const birthLine =
+    day && month && year
+      ? `${String(day).padStart(2, "0")}.${String(month).padStart(2, "0")}.${year} · ${
+          unknownTime
+            ? "Geburtszeit unbekannt (12:00-Referenz)"
+            : `${String(hour).padStart(2, "0")}:${String(min).padStart(2, "0")} Uhr`
+        }${loc ? ` · ${loc}` : ""}`
+      : "Aktuelles Beratungs-Datum";
+  return {
+    clientName: clientName || "Klient:in",
+    birthLine,
+    hasDate: Boolean(day && month && year),
+    sessionFocus: getActiveSessionFocus(),
+    perspective: getActivePerspective(),
+  };
+}
+
 window.PortalDossierStudio?.initDossierStudio?.({
   getCache: () => moduleDataCache,
+  getInterpretationCache: () => interpretationCache,
+  getAllModules: () => MODULES,
+  getActiveBirthContext: getActiveBirthContextForDossier,
+  renderMarkdownSafe,
   calculateModulesForDossier,
   reinterpretModulesWithPerspective,
 });

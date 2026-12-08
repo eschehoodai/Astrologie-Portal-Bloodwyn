@@ -95,6 +95,13 @@ from src.interpreter import (
 from backend.oracle_routes import oracle_router
 from backend.holistic_routes import holistic_router
 from backend.cosmos_bio_routes import cosmos_bio_router
+from backend.dossier_pdf import (
+    PdfEngineUnavailableError,
+    close_pdf_engine,
+    get_pdf_capabilities,
+    render_dossier_html_to_pdf,
+    sanitize_pdf_filename,
+)
 from src.oracle_interpreter import ORACLE_INTERPRET_DISPATCH
 from src.holistic_interpreter import HOLISTIC_INTERPRET_DISPATCH
 from src.cosmos_bio_interpreter import COSMOS_BIO_INTERPRET_DISPATCH
@@ -171,6 +178,7 @@ async def lifespan(_app: FastAPI):
     ensure_ephemeris_files(BACKEND_EPHE_DIR)
     ensure_aux_ephemeris_files(BACKEND_EPHE_DIR)
     yield
+    await close_pdf_engine()
 
 
 app = FastAPI(
@@ -1955,3 +1963,54 @@ def interpret_endpoint(req: InterpretRequest) -> dict[str, Any]:
             }
 
     raise HTTPException(status_code=422, detail=f"Unbekanntes Modul: '{req.module}'")
+
+
+class DossierPdfRequest(BaseModel):
+    html: str = Field(..., min_length=1, max_length=4_000_000)
+    theme: str = Field(default="parchment", max_length=32)
+    font_scale: str = Field(default="normal", max_length=24)
+    page_margins: str = Field(default="normal", max_length=24)
+    title: str = Field(default="Persönliches Astrologie-Dossier", max_length=160)
+    practice_name: str = Field(default="Himmelsarchiv", max_length=160)
+    practice_contact: str = Field(default="", max_length=160)
+    filename: str = Field(default="Dossier.pdf", max_length=160)
+    show_page_numbers: bool = Field(default=True)
+    show_running_header: bool = Field(default=True)
+
+
+@app.get("/api/dossier/pdf-capabilities")
+def dossier_pdf_capabilities() -> dict[str, Any]:
+    return get_pdf_capabilities()
+
+
+@app.post("/api/dossier/pdf")
+async def dossier_pdf_export(req: DossierPdfRequest) -> Response:
+    if not req.html.strip():
+        raise HTTPException(status_code=422, detail="Dossier-Inhalt ist leer.")
+    filename = sanitize_pdf_filename(req.filename)
+    try:
+        pdf_bytes = await render_dossier_html_to_pdf(
+            body_html=req.html,
+            title=req.title,
+            theme=req.theme,
+            practice_name=req.practice_name,
+            practice_contact=req.practice_contact,
+            page_margins=req.page_margins,
+            show_page_numbers=req.show_page_numbers,
+            show_running_header=req.show_running_header,
+        )
+    except PdfEngineUnavailableError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"PDF-Erzeugung fehlgeschlagen: {exc}") from exc
+
+    return Response(
+        content=pdf_bytes,
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": f'attachment; filename="{filename}"',
+            "Cache-Control": "no-store",
+        },
+    )

@@ -9,7 +9,8 @@ window.PortalClientDesk = (() => {
   const DB_NAME = "himmelsarchiv_clients_v1";
   const STORE_NAME = "clients";
   const META_STORE = "vault_meta";
-  const DB_VERSION = 2;
+  const DOSSIER_STORE = "dossier_drafts";
+  const DB_VERSION = 3;
   const FILE_HANDLE_KEY = "vault_file_handle";
   const SYNC_META_KEY = "vault_sync_meta";
 
@@ -61,6 +62,11 @@ window.PortalClientDesk = (() => {
         }
         if (!db.objectStoreNames.contains(META_STORE)) {
           db.createObjectStore(META_STORE, { keyPath: "key" });
+        }
+        if (!db.objectStoreNames.contains(DOSSIER_STORE)) {
+          const dStore = db.createObjectStore(DOSSIER_STORE, { keyPath: "id" });
+          dStore.createIndex("clientId", "clientId", { unique: false });
+          dStore.createIndex("updatedAt", "updatedAt", { unique: false });
         }
       };
       req.onsuccess = () => resolve(req.result);
@@ -1041,6 +1047,60 @@ window.PortalClientDesk = (() => {
       .catch(() => {});
   }
 
+  async function listDossierDrafts(clientId = null) {
+    const db = await openDb();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(DOSSIER_STORE, "readonly");
+      const store = tx.objectStore(DOSSIER_STORE);
+      const req = clientId ? store.index("clientId").getAll(clientId) : store.getAll();
+      req.onsuccess = () => {
+        const rows = (req.result || []).sort((a, b) =>
+          String(b.updatedAt || "").localeCompare(String(a.updatedAt || ""))
+        );
+        resolve(rows);
+      };
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function getDossierDraft(id) {
+    if (!id) return null;
+    const db = await openDb();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(DOSSIER_STORE, "readonly");
+      const req = tx.objectStore(DOSSIER_STORE).get(id);
+      req.onsuccess = () => resolve(req.result || null);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function saveDossierDraft(doc) {
+    if (!doc || !doc.id) throw new Error("Ungültiger Dossier-Entwurf.");
+    const db = await openDb();
+    const record = {
+      ...doc,
+      clientId: doc.clientId || null,
+      updatedAt: new Date().toISOString(),
+    };
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(DOSSIER_STORE, "readwrite");
+      tx.objectStore(DOSSIER_STORE).put(record);
+      tx.oncomplete = () => resolve(record);
+      tx.onerror = () => reject(tx.error);
+    });
+  }
+
+  async function deleteDossierDraft(id) {
+    if (!id) return;
+    const db = await openDb();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(DOSSIER_STORE, "readwrite");
+      tx.objectStore(DOSSIER_STORE).delete(id);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  }
+
   return {
     initClientDesk,
     setHooks,
@@ -1064,5 +1124,9 @@ window.PortalClientDesk = (() => {
     reconnectVaultFile,
     disconnectVaultFile,
     toggleDrawer,
+    listDossierDrafts,
+    getDossierDraft,
+    saveDossierDraft,
+    deleteDossierDraft,
   };
 })();

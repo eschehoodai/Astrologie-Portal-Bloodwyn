@@ -20,6 +20,7 @@
   <link rel="stylesheet" href="/static/tokens.css?v=20" />
   <link rel="stylesheet" href="/static/style.css?v=20" />
   <link rel="stylesheet" href="/static/dashboard.css?v=20" />
+  <link rel="stylesheet" href="/static/dossier_studio.css?v=21" />
 </head>
 <body>
   <div class="celestial-atmosphere" aria-hidden="true"></div>
@@ -174,6 +175,7 @@
         <section id="dash-view-clients" class="hidden"></section>
         <section id="dash-view-catalog" class="hidden"></section>
         <section id="dash-view-diagnostics" class="hidden"></section>
+        <section id="dash-view-dossier" class="hidden" aria-label="Dossier-Studio"></section>
 
         <section id="dash-view-workspace" class="hidden">
           <header class="app-header">
@@ -5550,119 +5552,7 @@
     </div>
   </div>
 
-  <!-- BAUSTEIN 3: MULTI-MODUL-DOSSIER-STUDIO MODAL -->
-  <div id="dossier-studio-modal" class="ha-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="ds-modal-title">
-    <div class="ha-modal-card ds-modal-card">
-      <div class="ha-modal-header ds-modal-header">
-        <div>
-          <div class="ds-header-title-row">
-            <h2 id="ds-modal-title">Dossier-Studio (Klienten-PDF)</h2>
-            <span id="ds-chapter-badge" class="ds-chapter-badge">Deckblatt</span>
-          </div>
-          <p class="muted">Stelle berechnete Module als gebrandetes A4-Dossier zusammen — 100 % lokal druck- &amp; speicherbar.</p>
-        </div>
-        <button type="button" id="ds-close-btn" class="ds-btn-ghost">Schließen</button>
-      </div>
-
-      <div class="ds-grid">
-        <div class="ds-controls">
-          <section class="ds-section-card">
-            <div class="ds-section-head">
-              <span class="ds-step-num">1</span>
-              <h4>Deckblatt &amp; Praxis-Branding</h4>
-            </div>
-            <div class="ds-field-grid">
-              <label class="ds-field">
-                <span>Dossier-Titel</span>
-                <input id="ds-title-input" type="text" class="ds-input" value="Persönliches Astrologie-Dossier" />
-              </label>
-              <label class="ds-field">
-                <span>Ausgabe-Typ</span>
-                <select id="ds-edition-select" class="ds-input">
-                  <option value="Erstberatung">Erstberatung</option>
-                  <option value="Jahresvorschau (12 Monate)">Jahresvorschau (12 Monate)</option>
-                  <option value="Partner-Dossier">Partner-Dossier</option>
-                  <option value="Geschenk-Ausgabe">Geschenk-Ausgabe</option>
-                </select>
-              </label>
-              <label class="ds-field">
-                <span>Praxisname</span>
-                <input id="ds-practice-name" type="text" class="ds-input" placeholder="z. B. Praxis Sternblick" />
-              </label>
-              <label class="ds-field">
-                <span>Kontakt / Website</span>
-                <input id="ds-practice-contact" type="text" class="ds-input" placeholder="z. B. beratung@praxis.de" />
-              </label>
-              <label class="ds-field">
-                <span>Text-Perspektive im PDF</span>
-                <select id="ds-perspective-select" class="ds-input">
-                  <option value="client_handout" selected>Klienten-Handout (ohne Vorhersagen)</option>
-                  <option value="counselor">Internes Berater-Briefing</option>
-                </select>
-              </label>
-              <div class="ds-field" style="justify-content:flex-end;">
-                <span>Texte abgleichen</span>
-                <button type="button" id="ds-refresh-perspective-btn" class="ds-btn-ghost">Kapitel-Texte in Perspektive laden</button>
-              </div>
-            </div>
-
-            <div class="ds-theme-row">
-              <span class="ds-field-label">PDF-Design-Stil</span>
-              <div id="ds-theme-switcher" class="ds-theme-switcher" role="radiogroup" aria-label="PDF-Design-Stil">
-                <button type="button" class="ds-theme-pill active" data-ds-theme="parchment" aria-pressed="true">Pergament</button>
-                <button type="button" class="ds-theme-pill" data-ds-theme="modern" aria-pressed="false">Modernes Weiß</button>
-                <button type="button" class="ds-theme-pill" data-ds-theme="editorial" aria-pressed="false">Editorial</button>
-              </div>
-            </div>
-
-            <label class="ds-checkbox-row">
-              <input id="ds-solidar-badge" type="checkbox" />
-              <span>Solidar-Praxis-Badge („Zugang für alle · kostenfrei bereitgestellt“)</span>
-            </label>
-          </section>
-
-          <section class="ds-section-card">
-            <div class="ds-section-head">
-              <span class="ds-step-num">2</span>
-              <h4>Module für die Klienten-Mappe</h4>
-            </div>
-            <div id="ds-sections-list" class="ds-sections-list"></div>
-            <div class="ds-section-actions">
-              <button type="button" id="ds-autocalc-btn" class="ds-btn-soft">Basis-Module (Radix, Transite, Solar) nachberechnen</button>
-            </div>
-          </section>
-
-          <section class="ds-section-card">
-            <div class="ds-section-head">
-              <span class="ds-step-num">3</span>
-              <h4>Persönliche Berater-Einleitung</h4>
-            </div>
-            <textarea id="ds-intro-note" rows="4" class="ds-input ds-textarea" placeholder="Persönliche Zusammenfassung oder Schwerpunktthemen für deine Klient:innen..."></textarea>
-            <div class="ds-section-actions">
-              <button type="button" id="ds-copy-ai-btn" class="ds-btn-soft">Aus aktiver Auswertung übernehmen</button>
-            </div>
-          </section>
-        </div>
-
-        <div class="ds-preview-col">
-          <div class="ds-preview-bar">
-            <span>Echtzeit-A4-Vorschau</span>
-            <span id="ds-preview-theme-label" class="ds-preview-meta">Stil: Pergament</span>
-          </div>
-          <div id="ds-preview-box" class="ds-preview-box" data-ds-theme="parchment"></div>
-        </div>
-      </div>
-
-      <div class="ds-modal-footer">
-        <div id="ds-inline-notice" class="ds-inline-notice" aria-live="polite">Änderungen erscheinen automatisch in der Vorschau.</div>
-        <div class="ds-footer-actions">
-          <button type="button" id="ds-refresh-preview-btn" class="ds-btn-ghost">Vorschau neu laden</button>
-          <button type="button" id="ds-print-btn" class="ds-btn-primary">A4-Dossier drucken / als PDF speichern</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
+  <!-- BAUSTEIN 3: DRUCK-MOUNT (FALLBACK FÜR BROWSER-DRUCK) -->
   <div id="dossier-print-mount" class="dossier-print-mount"></div>
 
   <footer class="atelier-footer">
@@ -5678,9 +5568,10 @@
   <script src="/static/oracles.js?v=18"></script>
   <script src="/static/holistic.js?v=18"></script>
   <script src="/static/cosmos_bio.js?v=18"></script>
-  <script src="/static/client_desk.js?v=18"></script>
-  <script src="/static/dossier_studio.js?v=18"></script>
-  <script src="/static/app.js?v=19"></script>
-  <script src="/static/dashboard_shell.js?v=18"></script>
+  <script src="/static/client_desk.js?v=21"></script>
+  <script src="/static/dossier_blocks.js?v=21"></script>
+  <script src="/static/dossier_studio.js?v=21"></script>
+  <script src="/static/app.js?v=21"></script>
+  <script src="/static/dashboard_shell.js?v=21"></script>
 </body>
 </html>

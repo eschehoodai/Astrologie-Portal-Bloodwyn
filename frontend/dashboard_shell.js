@@ -161,6 +161,8 @@ window.HimmelsarchivShell = (() => {
       trail = ["Module & Systeme"];
     } else if (currentRoute === "diagnostics") {
       trail = ["System-Diagnose"];
+    } else if (currentRoute === "dossier") {
+      trail = ["Dossier-Studio (Klienten-PDF)"];
     } else if (currentRoute === "workspace") {
       const wsId = app?.getActiveWorkspace?.() || "cultures";
       const mod = app?.getActiveModuleMeta?.();
@@ -754,7 +756,7 @@ window.HimmelsarchivShell = (() => {
         const found = list.find((x) => x.id === btn.dataset.dossierClient);
         if (found) {
           window.PortalClientDesk?.applyClientToForm?.(found, false);
-          window.PortalDossierStudio?.toggleStudio?.(true);
+          navigate("dossier");
         }
       });
     });
@@ -1165,7 +1167,7 @@ window.HimmelsarchivShell = (() => {
 
       panel.querySelector("#ce-dossier-btn")?.addEventListener("click", () => {
         window.PortalClientDesk?.applyClientToForm?.(current, false);
-        window.PortalDossierStudio?.toggleStudio?.(true);
+        navigate("dossier");
       });
 
       panel.querySelector("#ce-delete-btn")?.addEventListener("click", async () => {
@@ -1559,7 +1561,7 @@ window.HimmelsarchivShell = (() => {
 
   function navigate(route) {
     currentRoute = route;
-    const views = ["overview", "clients", "catalog", "workspace", "diagnostics"];
+    const views = ["overview", "clients", "catalog", "workspace", "diagnostics", "dossier"];
     for (const v of views) {
       const el = document.getElementById(`dash-view-${v}`);
       if (el) el.classList.toggle("hidden", v !== route);
@@ -1573,6 +1575,7 @@ window.HimmelsarchivShell = (() => {
     if (route === "clients") renderClientsView();
     if (route === "catalog") renderCatalogView();
     if (route === "diagnostics") renderDiagnosticsView();
+    if (route === "dossier") window.PortalDossierStudio?.onRouteEnter?.();
   }
 
   function openWorkspace(wsId) {
@@ -1591,7 +1594,7 @@ window.HimmelsarchivShell = (() => {
         const route = btn.dataset.route;
         const ws = btn.dataset.workspace;
         if (route === "dossier") {
-          window.PortalDossierStudio?.toggleStudio?.(true);
+          navigate("dossier");
           return;
         }
         if (route === "workspace" && ws) {
@@ -1677,7 +1680,7 @@ window.HimmelsarchivShell = (() => {
     });
     document.getElementById("dash-menu-dossier")?.addEventListener("click", () => {
       profMenu?.classList.add("hidden");
-      window.PortalDossierStudio?.toggleStudio?.(true);
+      navigate("dossier");
     });
     document.getElementById("dash-menu-theme")?.addEventListener("click", () => {
       profMenu?.classList.add("hidden");
