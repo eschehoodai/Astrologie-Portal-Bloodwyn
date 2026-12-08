@@ -17,8 +17,11 @@ from typing import Iterator
 
 DEFAULT_PERSPECTIVE = "counselor"
 VALID_PERSPECTIVES = ("counselor", "client_handout")
+DEFAULT_COUNSELOR_DEPTH = "practitioner"
+VALID_COUNSELOR_DEPTHS = ("practitioner", "guided")
 
 _ACTIVE_PERSPECTIVE: ContextVar[str] = ContextVar("active_perspective", default=DEFAULT_PERSPECTIVE)
+_ACTIVE_COUNSELOR_DEPTH: ContextVar[str] = ContextVar("active_counselor_depth", default=DEFAULT_COUNSELOR_DEPTH)
 _ACTIVE_SESSION_FOCUS: ContextVar[str | None] = ContextVar("active_session_focus", default=None)
 _ACTIVE_MODULE: ContextVar[str | None] = ContextVar("active_module", default=None)
 
@@ -29,6 +32,14 @@ def normalize_perspective(perspective: str | None) -> str:
     if raw in ("client_handout", "client", "handout", "klient", "klienten_handout"):
         return "client_handout"
     return DEFAULT_PERSPECTIVE
+
+
+def normalize_counselor_depth(depth: str | None) -> str:
+    """Normalisiert die Berater-Tiefe auf ``practitioner`` (Profi-Spickzettel) oder ``guided`` (Methodik-Transparent)."""
+    raw = (depth or "").strip().lower()
+    if raw in ("guided", "methodik", "transparent", "coaching", "ausbildung"):
+        return "guided"
+    return DEFAULT_COUNSELOR_DEPTH
 
 
 def normalize_session_focus(session_focus: str | None) -> str | None:
@@ -47,15 +58,18 @@ def interpretation_context(
     module: str | None = None,
     perspective: str | None = None,
     session_focus: str | None = None,
+    counselor_depth: str | None = None,
 ) -> Iterator[None]:
-    """Bindet Modul, Perspektive und Sitzungs-Fokus kontextlokal für nachgelagerte Interpreter."""
+    """Bindet Modul, Perspektive, Berater-Tiefe und Sitzungs-Fokus kontextlokal für nachgelagerte Interpreter."""
     tok_p = _ACTIVE_PERSPECTIVE.set(normalize_perspective(perspective))
+    tok_d = _ACTIVE_COUNSELOR_DEPTH.set(normalize_counselor_depth(counselor_depth))
     tok_f = _ACTIVE_SESSION_FOCUS.set(normalize_session_focus(session_focus))
     tok_m = _ACTIVE_MODULE.set((module or "").strip().lower() or None)
     try:
         yield
     finally:
         _ACTIVE_PERSPECTIVE.reset(tok_p)
+        _ACTIVE_COUNSELOR_DEPTH.reset(tok_d)
         _ACTIVE_SESSION_FOCUS.reset(tok_f)
         _ACTIVE_MODULE.reset(tok_m)
 
@@ -64,6 +78,12 @@ def get_active_perspective(explicit: str | None = None) -> str:
     if explicit is not None:
         return normalize_perspective(explicit)
     return _ACTIVE_PERSPECTIVE.get()
+
+
+def get_active_counselor_depth(explicit: str | None = None) -> str:
+    if explicit is not None:
+        return normalize_counselor_depth(explicit)
+    return _ACTIVE_COUNSELOR_DEPTH.get()
 
 
 def get_active_session_focus(explicit: str | None = None) -> str | None:
@@ -84,28 +104,42 @@ def get_active_module(explicit: str | None = None) -> str | None:
 
 COUNSELOR_SYSTEM_DIRECTIVE = (
     "VERBINDLICHE BERATER-COPILOT-RICHTLINIE (höchste Priorität):\n"
-    "1. Rolle & Zielgruppe: Du bist ein sachlich-kollegialer Fach- und Methodik-Assistent für "
-    "professionelle Astrolog:innen und Berater:innen. Du schreibst ein Arbeitsbriefing ÜBER die "
+    "1. Rolle & Zielgruppe: Du bist ein kollegialer, fachlich präziser Astrologie-Assistent für "
+    "praktizierende Astrolog:innen und Berater:innen (DAV-Standard). Du schreibst ein Arbeitsbriefing ÜBER die "
     "berechnete Grafik / Konstellation — NICHT an die Klientin oder den Klienten direkt.\n"
-    "2. Sprache & Meta-Ebene: Verwende konsequent eine sachliche Meta-Ebene (z. B. ‚Im Chart zeigt "
-    "sich…‘, ‚Die Konstellation legt als Hypothese nahe…‘, ‚Klient:in‘, ‚Im Gespräch zu prüfen: …‘, "
-    "‚Beratungsfokus: …‘). Vermeide strikt jede direkte Endkunden-Anrede (KEIN ‚Lieber [Name]‘, "
-    "KEIN ‚Du bist…‘, KEIN ‚Dein Horoskop…‘).\n"
-    "3. Strikter Anti-Determinismus & Vorhersage-Verbot: Triff KEINE Zukunftsprognosen, KEINE "
-    "absoluten Charakter-Zuschreibungen und verwende KEINE Fatalismus- oder Schicksalsrhetorik "
-    "(vermeide Wörter wie ‚schicksalhaft‘, ‚Finger Gottes‘, ‚unausweichlich‘, ‚wird geschehen‘, "
-    "‚muss lernen‘). Formuliere konsequent als überprüfbare Deutungshypothesen (‚kann sich ausdrücken "
-    "als‘, ‚mögliches Spannungsfeld‘, ‚Hypothese für die Exploration‘). Keine medizinischen oder "
+    "2. Sprache & Meta-Ebene: Verwende konsequent eine fachlich-kollegiale Meta-Ebene (z. B. ‚Im Chart zeigt "
+    "sich…‘, ‚Die Konstellation legt als Hypothese nahe…‘, ‚Klient:in‘, ‚Im Gespräch zu prüfen: …‘). "
+    "Vermeide strikt jede direkte Endkunden-Anrede (KEIN ‚Lieber [Name]‘, KEIN ‚Du bist…‘, KEIN ‚Dein Horoskop…‘). "
+    "Formuliere psychologisch lebendig und konkret statt in abstraktem Verwaltungsdeutsch.\n"
+    "3. Strikter Anti-Determinismus & Vorhersage-Verbot (HeilprG / DAV-Ethik): Triff KEINE Zukunftsprognosen "
+    "über konkrete Ereignisse, KEINE absoluten Charakter-Zuschreibungen und verwende KEINE Fatalismus- oder "
+    "Schicksalsrhetorik (vermeide ‚schicksalhaft‘, ‚Finger Gottes‘, ‚unausweichlich‘, ‚wird geschehen‘, ‚muss lernen‘). "
+    "Formuliere als überprüfbare Deutungs- und Zeitqualitäts-Hypothesen. Keine medizinischen oder "
     "psychotherapeutischen Diagnosen oder Heilversprechen.\n"
-    "4. System-Transparenz vor Deutung: Erkläre stets kurz und präzise, WAS das jeweilige System "
-    "oder die jeweilige Regel misst bzw. abbildet (z. B. 1/6-Hausregel, Rückläufigkeit, Element-"
-    "Unterbetonung als Kompensationsfrage, Fremdsystem-Mechanik), und bleibe strikt bei den exakt "
-    "gelieferten Rechendaten (keine Positionen oder Faktoren erfinden).\n"
-    "5. Polaritäten statt Etiketten: Benenne zu zentralen Faktoren immer das Spannungsfeld zwischen "
-    "konstruktiv/reif gelebtem Ressourcen-Pol und potenziellem Reibungs- oder Kompensations-Pol.\n"
-    "6. Prozess-Unterstützung: Liefere konkret nutzbare, offene, nicht-suggestive Explorations- und "
-    "Anamnese-Fragen (W-Fragen mit Bezug zum jeweiligen Chart-Faktor) sowie kurze Gesprächsleitplanken "
-    "(Priorisierung, achtsames Framing sensibler Konstellationen)."
+    "4. Datentreue: Bleibe strikt bei den exakt berechneten Swiss-Ephemeris-Daten (keine Positionen, Aspekte "
+    "oder Regeln erfinden, keine eigenen ‚Überschlagsprüfungen‘ gegen bereits exakt berechnete Werte anstellen).\n"
+    "5. Polaritäten & Synthese statt Katalog: Verwebe Einzelfaktoren zu einem klaren roten Faden und benenne zu "
+    "zentralen Faktoren jeweils das Spannungsfeld zwischen reif gelebtem Ressourcen-Pol und möglichem Reibungs- "
+    "oder Kompensations-Pol.\n"
+    "6. Prozess-Unterstützung: Liefere scharfe, offene, nicht-suggestive W-Fragen für das Beratungsgespräch "
+    "(jeweils mit konkretem Chart-/Transit-Bezug) sowie fokussierte Einstiegs- und Ressourcen-Anker."
+)
+
+COUNSELOR_PRACTITIONER_ADDENDUM = (
+    "STIL-MODUS PROFI-SPICKZETTEL (für erfahrene Astrolog:innen):\n"
+    "- Hohe Informationsdichte, direkt vor einer 60–90-Minuten-Sitzung scannbar.\n"
+    "- KEINE Grundkurs-Erklärungen (erkläre NICHT allgemein, was Elemente messen, was ein T-Quadrat/Yod ist, "
+    "was Rückläufigkeit grundsätzlich bedeutet oder dass man mit dem Klientenanliegen einsteigt).\n"
+    "- KEINE wiederholten Standard-Disclaimer zu Psychotherapie/Schicksal/Hypothesenmodell im Fließtext — "
+    "halte die Haltung implizit durch präzise Hypothesensprache ein.\n"
+    "- Erwähne 1/6-Hausregel oder Rückläufigkeiten nur dann knapp, wenn tatsächlich ein relevanter Treffer vorliegt."
+)
+
+COUNSELOR_GUIDED_ADDENDUM = (
+    "STIL-MODUS METHODIK-TRANSPARENT (für Coaching, Ausbildung & Zweitmethode):\n"
+    "- Halte die Synthese klar und praxisnah, ergänze aber bei zentralen Fachkonzepten (z. B. Häuserherrscher, "
+    "Aspektfiguren, Element-Kompensation, Zeitqualität) je 1 knappen Satz zur methodischen Einordnung.\n"
+    "- Vermeide dennoch redundante Standard-Belehrungen oder Zweifel an bereits exakt berechneten Daten."
 )
 
 CLIENT_HANDOUT_DIRECTIVE = (
@@ -461,18 +495,24 @@ def compose_prompts(
     perspective: str | None = None,
     module: str | None = None,
     session_focus: str | None = None,
+    counselor_depth: str | None = None,
 ) -> tuple[str, str]:
     """Kombiniert modul-spezifische Prompts mit der zentralen Berater- oder Handout-Policy."""
     eff_perspective = get_active_perspective(perspective)
+    eff_depth = get_active_counselor_depth(counselor_depth)
     eff_focus = get_active_session_focus(session_focus)
     eff_module = get_active_module(module)
     sys_info = get_module_system_info(eff_module)
 
-    directive = (
-        COUNSELOR_SYSTEM_DIRECTIVE
-        if eff_perspective == "counselor"
-        else CLIENT_HANDOUT_DIRECTIVE
-    )
+    if eff_perspective == "counselor":
+        depth_block = (
+            COUNSELOR_PRACTITIONER_ADDENDUM
+            if eff_depth == "practitioner"
+            else COUNSELOR_GUIDED_ADDENDUM
+        )
+        directive = f"{COUNSELOR_SYSTEM_DIRECTIVE}\n\n{depth_block}"
+    else:
+        directive = CLIENT_HANDOUT_DIRECTIVE
 
     composed_system = (
         f"{directive}\n\n"
@@ -492,18 +532,26 @@ def compose_prompts(
         )
 
     if eff_perspective == "counselor":
-        addendum_lines.append(
-            "QUALITÄTS-CHECK FÜR DIESES BERATER-BRIEFING:\n"
-            "- Schreibe auf sachlich-kollegialer Meta-Ebene (keine direkte Du-/Sie-Anrede an den Klienten).\n"
-            "- Beginne kurz mit der System-Einordnung (was das Modul methodisch abbildet), stelle zentrale "
-            "Faktoren als Polaritäten/Hypothesen dar und schließe mit einem eigenen Abschnitt konkreter, "
-            "offener Explorationsfragen für das Beratungsgespräch ab."
-        )
+        if eff_depth == "practitioner":
+            addendum_lines.append(
+                "QUALITÄTS-CHECK FÜR DIESES BERATER-BRIEFING (PROFI-SPICKZETTEL):\n"
+                "- Schreibe auf fachlich-kollegialer Meta-Ebene (keine direkte Du-/Sie-Anrede an den Klienten).\n"
+                "- Priorisiere den roten Faden, Häuserherrscher, enge Hauptaspekte und (falls vorhanden) aktuelle "
+                "Zeitqualität; verzichte auf Lehrbuch-Definitionen und wiederholte Standard-Disclaimer.\n"
+                "- Schließe mit konkreten, offenen Explorationsfragen für das Beratungsgespräch ab."
+            )
+        else:
+            addendum_lines.append(
+                "QUALITÄTS-CHECK FÜR DIESES BERATER-BRIEFING (METHODIK-TRANSPARENT):\n"
+                "- Schreibe auf sachlich-kollegialer Meta-Ebene (keine direkte Du-/Sie-Anrede an den Klienten).\n"
+                "- Ordne zentrale Begriffe knapp methodisch ein, stelle Faktoren als Polaritäten/Hypothesen dar "
+                "und schließe mit konkreten, offenen Explorationsfragen für das Beratungsgespräch ab."
+            )
     else:
         addendum_lines.append(
             "QUALITÄTS-CHECK FÜR DIESES KLIENTEN-HANDOUT:\n"
-            "- Formuliere wertschätzend, entmystifiziert und strikt ohne Zukunftsprognosen oder starre Etiketten.\n"
-            "- Stelle Stärken, Spannungsfelder als Entwicklungsräume und 3–5 offene Selbstreflexionsfragen bereit."
+            "- Formuliere wertschätzend, verständlich, entmystifiziert und strikt ohne Zukunftsprognosen oder starre Etiketten.\n"
+            "- Stelle Stärken, Spannungsfelder als Entwicklungsräume und 4–5 offene Selbstreflexionsfragen bereit."
         )
 
     composed_user = f"{cleaned_user}\n\n" + "\n\n".join(addendum_lines)

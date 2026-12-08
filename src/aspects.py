@@ -36,7 +36,32 @@ ASPECT_SPECS: tuple[AspectSpec, ...] = (
 ASPECT_BY_KEY: dict[str, AspectSpec] = {spec.key: spec for spec in ASPECT_SPECS}
 
 LUMINARIES = {"sun", "moon"}
+ANGLES = {"ac", "mc", "dc", "ic"}
 PERSONAL_PLANETS = {"mercury", "venus", "mars"}
+SOCIAL_PLANETS = {"jupiter", "saturn"}
+TRANSPERSONAL_PLANETS = {"uranus", "neptune", "pluto"}
+AUXILIARY_POINTS = {"true_node", "south_node", "chiron", "lilith", "pholus"}
+CORE_PATTERN_KEYS = LUMINARIES | PERSONAL_PLANETS | SOCIAL_PLANETS | TRANSPERSONAL_PLANETS
+
+ANGLE_ORBS: dict[str, float] = {
+    "conjunction": 5.0,
+    "opposition": 5.0,
+    "square": 4.5,
+    "trine": 4.5,
+    "sextile": 3.5,
+}
+
+ASPECT_PRIORITY_BASE: dict[str, float] = {
+    "conjunction": 54.0,
+    "opposition": 50.0,
+    "square": 48.0,
+    "trine": 42.0,
+    "sextile": 38.0,
+    "quincunx": 18.0,
+    "semisquare": 14.0,
+    "sesquiquadrate": 14.0,
+    "semisextile": 10.0,
+}
 
 # Basis-Orben je Profil und Aspekt
 ORB_PROFILES: dict[str, dict[str, float]] = {
@@ -123,18 +148,76 @@ ORB_PROFILES: dict[str, dict[str, float]] = {
 
 
 def _effective_orb(profile: str, aspect_key: str, key_a: str, key_b: str) -> float | None:
+    if key_a in ANGLES and key_b in ANGLES:
+        return None
+    if key_a in ANGLES or key_b in ANGLES:
+        base_angle = ANGLE_ORBS.get(aspect_key)
+        if base_angle is None:
+            return None
+        lum_bonus = 1.0 if (key_a in LUMINARIES or key_b in LUMINARIES) and aspect_key in ("conjunction", "opposition") else 0.0
+        return base_angle + lum_bonus
+
     table = ORB_PROFILES.get(profile, ORB_PROFILES["western"])
     base = table.get(aspect_key)
     if base is None:
         return None
     if profile == "uranian":
         return base
+    if key_a in AUXILIARY_POINTS or key_b in AUXILIARY_POINTS:
+        if aspect_key not in ("conjunction", "opposition", "square", "trine", "sextile", "quincunx"):
+            return None
+        strict_aux = key_a in ("pholus", "lilith") or key_b in ("pholus", "lilith")
+        aux_cap = 2.0 if strict_aux else 3.5
+        return min(base, aux_cap)
+
     bonus = 0.0
     if key_a in LUMINARIES or key_b in LUMINARIES:
         bonus = 1.0 if aspect_key in ("conjunction", "opposition", "trine", "square") else 0.5
     elif key_a not in PERSONAL_PLANETS and key_b not in PERSONAL_PLANETS and profile == "huber":
         bonus = -1.0
     return max(0.5, base + bonus)
+
+
+def _body_weight(key: str) -> float:
+    if key in LUMINARIES:
+        return 16.0
+    if key in ANGLES:
+        return 14.0
+    if key in PERSONAL_PLANETS:
+        return 11.0
+    if key in SOCIAL_PLANETS:
+        return 7.5
+    if key in TRANSPERSONAL_PLANETS:
+        return 4.0
+    return 1.5
+
+
+def _aspect_priority_score(
+    spec: AspectSpec,
+    orb: float,
+    max_orb: float,
+    key_a: str,
+    key_b: str,
+    is_applying: bool,
+) -> float:
+    base = ASPECT_PRIORITY_BASE.get(spec.key, 12.0)
+    body_score = _body_weight(key_a) + _body_weight(key_b)
+    tightness = max(0.0, 1.0 - (orb / max(max_orb, 0.1))) * 18.0
+    applying_bonus = 2.0 if is_applying else 0.0
+
+    penalty = 0.0
+    if key_a in TRANSPERSONAL_PLANETS and key_b in TRANSPERSONAL_PLANETS:
+        penalty += 16.0
+    if key_a in AUXILIARY_POINTS and key_b in AUXILIARY_POINTS:
+        penalty += 22.0
+    elif key_a in ("pholus", "lilith") or key_b in ("pholus", "lilith"):
+        penalty += 15.0
+    elif key_a in AUXILIARY_POINTS or key_b in AUXILIARY_POINTS:
+        penalty += 9.0
+    if (key_a in AUXILIARY_POINTS or key_b in AUXILIARY_POINTS) and not spec.is_major:
+        penalty += 6.0
+
+    return round(base + body_score + tightness + applying_bonus - penalty, 2)
 
 
 def _motion_state(lon_a: float, speed_a: float, lon_b: float, speed_b: float, target_angle: float) -> str:
@@ -146,12 +229,32 @@ def _motion_state(lon_a: float, speed_a: float, lon_b: float, speed_b: float, ta
     return "applying" if orb_next < orb_now else "separating"
 
 
-def detect_aspect_patterns(aspects: list[dict[str, Any]], points_by_key: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:
-    """Erkennt astrologische Aspektfiguren über Graphensuche (dedupliziert)."""
+def detect_aspect_patterns(
+    aspects: list[dict[str, Any]],
+    points_by_key: dict[str, dict[str, Any]],
+    *,
+    core_only: bool = True,
+) -> list[dict[str, Any]]:
+    """Erkennt astrologische Aspektfiguren über Graphensuche (dedupliziert).
+
+    Bei ``core_only=True`` (Standard) werden Figuren nur aus den 10 Hauptplaneten
+    (Sonne bis Pluto) gebildet, um Figuren-Inflation durch Chiron/Lilith/Pholus
+    zu vermeiden.
+    """
+    present_core = [k for k in points_by_key if k in CORE_PATTERN_KEYS]
+    if core_only and len(present_core) >= 3:
+        allowed_keys = set(present_core)
+        scope = "core"
+    else:
+        allowed_keys = {k for k in points_by_key if k not in ANGLES}
+        scope = "extended"
+
     adj: dict[str, dict[str, set[str]]] = defaultdict(lambda: defaultdict(set))
     for asp in aspects:
         a = asp["planet_a_key"]
         b = asp["planet_b_key"]
+        if a not in allowed_keys or b not in allowed_keys:
+            continue
         t = asp["type"]
         adj[t][a].add(b)
         adj[t][b].add(a)
@@ -169,7 +272,9 @@ def detect_aspect_patterns(aspects: list[dict[str, Any]], points_by_key: dict[st
             {
                 "type": ptype,
                 "huber_color": color,
+                "scope": scope,
                 "planets": list(nodes),
+                "planet_keys": list(nodes),
                 "planet_names": names,
                 "apex": apex,
                 "apex_name": points_by_key[apex]["name"] if apex and apex in points_by_key else None,
@@ -177,7 +282,7 @@ def detect_aspect_patterns(aspects: list[dict[str, Any]], points_by_key: dict[st
             }
         )
 
-    all_keys = sorted(points_by_key.keys())
+    all_keys = sorted(allowed_keys)
 
     # 1. Großes Trigon (3x Trigon) & Drache (Kite)
     grand_trines: list[tuple[str, str, str]] = []
@@ -248,8 +353,9 @@ def calculate_aspects(
     points: list[dict[str, Any]],
     profile: str = "western",
     include_minor: bool = True,
+    core_patterns_only: bool = True,
 ) -> dict[str, Any]:
-    """Berechnet Aspekte, Applikation/Separation, Huber-Farben und Aspektfiguren."""
+    """Berechnet Aspekte, Applikation/Separation, Prioritäts-Score, Huber-Farben und Aspektfiguren."""
     profile_key = profile if profile in ORB_PROFILES else "western"
     points_by_key = {p["key"]: p for p in points if "key" in p and "longitude" in p}
 
@@ -282,7 +388,16 @@ def calculate_aspects(
             continue
 
         orb, spec, max_orb = best_match
-        motion = _motion_state(lon_a, speed_a, lon_b, speed_b, spec.angle)
+        involves_angle = key_a in ANGLES or key_b in ANGLES
+        if involves_angle:
+            motion = "static"
+        else:
+            motion = _motion_state(lon_a, speed_a, lon_b, speed_b, spec.angle)
+        is_applying = motion in ("applying", "exact")
+        priority_score = _aspect_priority_score(spec, orb, max_orb, key_a, key_b, is_applying)
+        is_generational = key_a in TRANSPERSONAL_PLANETS and key_b in TRANSPERSONAL_PLANETS
+        is_core_pair = (key_a in (CORE_PATTERN_KEYS | ANGLES)) and (key_b in (CORE_PATTERN_KEYS | ANGLES))
+
         found.append(
             {
                 "planet_a_key": key_a,
@@ -299,15 +414,19 @@ def calculate_aspects(
                 "orb": round(orb, 3),
                 "max_orb": round(max_orb, 2),
                 "is_major": spec.is_major,
+                "involves_angle": involves_angle,
+                "is_generational": is_generational,
+                "is_core_pair": is_core_pair,
+                "priority_score": priority_score,
                 "huber_color": spec.huber_color,
                 "motion": motion,
-                "is_applying": motion in ("applying", "exact"),
+                "is_applying": is_applying,
                 "nature": spec.nature,
             }
         )
 
-    found.sort(key=lambda item: item["orb"])
-    patterns = detect_aspect_patterns(found, points_by_key)
+    found.sort(key=lambda item: (-item["priority_score"], item["orb"]))
+    patterns = detect_aspect_patterns(found, points_by_key, core_only=core_patterns_only)
 
     counts_by_type: dict[str, int] = defaultdict(int)
     counts_by_color: dict[str, int] = {"rot": 0, "blau": 0, "gruen": 0, "gelb": 0}

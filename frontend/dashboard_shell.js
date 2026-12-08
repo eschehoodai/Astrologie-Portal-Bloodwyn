@@ -25,6 +25,45 @@ window.HimmelsarchivShell = (() => {
   let catalogFilterWs = "all";
   let catalogQuery = "";
   let clientsQuery = "";
+  let clientsPanelMode = "auto"; // "auto" | "create" | "edit" | "empty"
+  let selectedClientId = null;
+  let deleteConfirmId = null;
+  let clientFormGeoTimer = null;
+  let dashToastTimer = null;
+
+  function showDashToast(message, tone = "success") {
+    let el = document.getElementById("dash-toast");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "dash-toast";
+      el.className = "dash-toast";
+      el.setAttribute("role", "status");
+      el.setAttribute("aria-live", "polite");
+      document.body.appendChild(el);
+    }
+    el.textContent = message;
+    el.className = `dash-toast is-${tone} is-visible`;
+    clearTimeout(dashToastTimer);
+    dashToastTimer = setTimeout(() => {
+      el.classList.remove("is-visible");
+    }, 3400);
+  }
+
+  function formatSyncTimestamp(isoStr) {
+    if (!isoStr) return "";
+    try {
+      const d = new Date(isoStr);
+      const now = new Date();
+      const sameDay =
+        d.getDate() === now.getDate() &&
+        d.getMonth() === now.getMonth() &&
+        d.getFullYear() === now.getFullYear();
+      const time = d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+      return sameDay ? `heute, ${time} Uhr` : `${d.toLocaleDateString("de-DE")} · ${time}`;
+    } catch {
+      return "";
+    }
+  }
 
   function esc(str) {
     return String(str ?? "")
@@ -256,6 +295,9 @@ window.HimmelsarchivShell = (() => {
     const houseSys = app?.getActiveHouseSystem?.() || "P";
     const birth = getActiveBirthSummary();
     const clients = await refreshClientsBadge();
+    const draft = window.PortalClientDesk?.readCurrentFormDraft?.();
+    const isSavedClient = Boolean(draft?.matchedClient);
+    const canSaveActive = Boolean(draft?.isMeaningful && !isSavedClient);
 
     const epheReady = healthData && Object.keys(healthData.ephemeris_files || {}).length > 0;
     const houseLabels = { P: "Placidus (P)", K: "Koch (K)", W: "Ganzzeichen (W)", B: "Alcabitius (B)", R: "Regiomontanus (R)" };
@@ -274,6 +316,14 @@ window.HimmelsarchivShell = (() => {
       </button>`;
     }).join("");
 
+    const clientStatusHtml = canSaveActive
+      ? `<div class="dash-kpi-action-row">
+          <button type="button" class="dash-inline-action" id="ov-save-active-client">+ Als Klienten-Akte speichern</button>
+        </div>`
+      : isSavedClient
+        ? `<div class="dash-kpi-action-row"><span class="dash-saved-chip">In Klienten-Akten gespeichert ✓</span></div>`
+        : "";
+
     mount.innerHTML = `
       <div class="dash-page-head">
         <h1>Übersicht</h1>
@@ -290,6 +340,7 @@ window.HimmelsarchivShell = (() => {
           </div>
           <div class="dash-kpi-value">${esc(birth.name)}</div>
           <div class="dash-kpi-sub">${esc(birth.dateStr)}${birth.timeStr ? " · " + esc(birth.timeStr) : ""} · ${esc(birth.loc)}</div>
+          ${clientStatusHtml}
         </div>
         <div class="dash-kpi-card">
           <div class="dash-kpi-head">
@@ -343,6 +394,12 @@ window.HimmelsarchivShell = (() => {
           </div>
           <button type="submit" class="dash-btn-accent">Berechnen &amp; öffnen</button>
         </form>
+        <div class="dash-quick-save-row">
+          <label class="dash-check-label" for="ov-save-as-client">
+            <input id="ov-save-as-client" type="checkbox" />
+            <span>Geburtsdaten beim Berechnen direkt als Klienten-Akte speichern</span>
+          </label>
+        </div>
         <div class="dash-presets-row">
           <span>Archiv-Beispiele:</span>
           <button type="button" class="dash-btn-ghost" data-ov-preset="curie">Marie Curie · Warschau 1867</button>
@@ -377,6 +434,20 @@ window.HimmelsarchivShell = (() => {
     mount.querySelector("#ov-open-catalog")?.addEventListener("click", () => navigate("catalog"));
     mount.querySelector("#ov-open-workspace")?.addEventListener("click", () => navigate("workspace"));
 
+    mount.querySelector("#ov-save-active-client")?.addEventListener("click", async () => {
+      try {
+        const saved = await window.PortalClientDesk?.saveCurrentFormAsClient?.({ updateExisting: true });
+        if (saved) {
+          selectedClientId = saved.id;
+          clientsPanelMode = "edit";
+          showDashToast(`Klienten-Akte „${saved.displayName}“ gespeichert ✓`);
+          renderOverviewView();
+        }
+      } catch (err) {
+        showDashToast(err?.message || "Speichern fehlgeschlagen.", "warn");
+      }
+    });
+
     mount.querySelectorAll("[data-ov-preset]").forEach((btn) => {
       btn.addEventListener("click", async () => {
         navigate("workspace");
@@ -390,6 +461,7 @@ window.HimmelsarchivShell = (() => {
       const dateVal = mount.querySelector("#ov-date")?.value || "";
       const timeVal = mount.querySelector("#ov-time")?.value || "";
       const locVal = mount.querySelector("#ov-location")?.value.trim() || "";
+      const shouldSave = Boolean(mount.querySelector("#ov-save-as-client")?.checked);
 
       if (nameVal) document.getElementById("name-input").value = nameVal;
       if (dateVal && dateVal.includes("-")) {
@@ -410,131 +482,942 @@ window.HimmelsarchivShell = (() => {
         document.getElementById("lat-input").value = "";
         document.getElementById("lon-input").value = "";
       }
+
+      if (shouldSave) {
+        try {
+          const saved = await window.PortalClientDesk?.saveCurrentFormAsClient?.({ updateExisting: true });
+          if (saved) {
+            selectedClientId = saved.id;
+            clientsPanelMode = "edit";
+            showDashToast(`Klienten-Akte „${saved.displayName}“ gespeichert ✓`);
+          }
+        } catch (err) {
+          showDashToast(err?.message || "Akte konnte nicht gespeichert werden.", "warn");
+        }
+      }
+
       navigate("workspace");
       await getAppApi()?.recalculateActive?.();
     });
+  }
+
+  /* --------------------------------------------------------------------------
+   * KLIENTEN-AKTEN 2.0: MASTER-DETAIL + LOKALER PRAXIS-TRESOR
+   * -------------------------------------------------------------------------- */
+  function buildVaultBarHtml(vault) {
+    const unsavedBadge =
+      vault.unsavedCount > 0
+        ? `<span class="dash-vault-pill is-warn">${vault.unsavedCount} ungesicherte Änderung${vault.unsavedCount === 1 ? "" : "en"}</span>`
+        : "";
+    const syncedStr = vault.lastSyncedAt ? formatSyncTimestamp(vault.lastSyncedAt) : "";
+
+    if (vault.state === "connected") {
+      return `
+        <div class="dash-vault-bar is-connected">
+          <div class="dash-vault-info">
+            <span class="dash-vault-dot is-connected" aria-hidden="true"></span>
+            <div>
+              <div class="dash-vault-title">
+                <strong>Lokaler Praxis-Tresor aktiv:</strong>
+                <code>${esc(vault.fileName || "himmelsarchiv-klienten-archiv.json")}</code>
+                <span class="dash-vault-pill is-ok">Auto-Sync ✓</span>
+              </div>
+              <div class="dash-vault-sub">
+                Jede Änderung wird automatisch auf deine Festplatte geschrieben — geschützt selbst bei gelöschtem Browser.
+                ${syncedStr ? `Zuletzt gesichert: ${esc(syncedStr)}.` : ""}
+              </div>
+            </div>
+          </div>
+          <div class="dash-vault-actions">
+            <button type="button" class="dash-btn-ghost" id="dash-vault-open">Datei wechseln</button>
+            <button type="button" class="dash-btn-ghost" id="dash-vault-disconnect">Trennen</button>
+            <button type="button" class="dash-btn-ghost" id="dash-clients-backup">JSON-Export</button>
+            <button type="button" class="dash-btn-ghost" id="dash-clients-import-btn">Import</button>
+          </div>
+        </div>`;
+    }
+
+    if (vault.state === "needs-permission" || vault.state === "sync-error") {
+      const isErr = vault.state === "sync-error";
+      return `
+        <div class="dash-vault-bar is-amber">
+          <div class="dash-vault-info">
+            <span class="dash-vault-dot is-amber" aria-hidden="true"></span>
+            <div>
+              <div class="dash-vault-title">
+                <strong>${isErr ? "Archivdatei-Sync pausiert" : "Archivdatei wiederverbinden"}:</strong>
+                <code>${esc(vault.fileName || "Archivdatei")}</code>
+                ${unsavedBadge}
+              </div>
+              <div class="dash-vault-sub">
+                ${
+                  isErr
+                    ? esc(vault.lastError || "Die Datei konnte nicht geschrieben werden. Bitte neu verbinden oder ein JSON-Backup sichern.")
+                    : "Nach einem Browser-Neustart genügt 1 Klick, damit alle Änderungen wieder automatisch in deine lokale Datei geschrieben werden."
+                }
+              </div>
+            </div>
+          </div>
+          <div class="dash-vault-actions">
+            <button type="button" class="dash-btn-accent" id="dash-vault-reconnect">Auto-Sync aktivieren</button>
+            <button type="button" class="dash-btn-ghost" id="dash-vault-open">Andere Datei</button>
+            <button type="button" class="dash-btn-ghost" id="dash-clients-backup">JSON-Backup</button>
+            <button type="button" class="dash-btn-ghost" id="dash-clients-import-btn">Import</button>
+          </div>
+        </div>`;
+    }
+
+    if (vault.state === "unsupported") {
+      return `
+        <div class="dash-vault-bar is-neutral">
+          <div class="dash-vault-info">
+            <span class="dash-vault-dot is-neutral" aria-hidden="true"></span>
+            <div>
+              <div class="dash-vault-title">
+                <strong>Lokaler Browser-Speicher</strong>
+                ${vault.persistentStorage ? '<span class="dash-vault-pill is-ok">Persistenz aktiv</span>' : ""}
+                ${unsavedBadge}
+              </div>
+              <div class="dash-vault-sub">
+                Dieser Browser unterstützt keinen automatischen Ordner-Sync (Chrome/Edge empfohlen). Sichere deine Akten regelmäßig per 1-Klick-JSON-Backup auf deiner Festplatte.${syncedStr ? ` Letztes Backup: ${esc(syncedStr)}.` : ""}
+              </div>
+            </div>
+          </div>
+          <div class="dash-vault-actions">
+            <button type="button" class="dash-btn-accent" id="dash-clients-backup">JSON-Backup sichern</button>
+            <button type="button" class="dash-btn-ghost" id="dash-clients-import-btn">JSON importieren</button>
+          </div>
+        </div>`;
+    }
+
+    // browser-only (Chrome/Edge, noch keine Archivdatei verbunden)
+    return `
+      <div class="dash-vault-bar is-neutral">
+        <div class="dash-vault-info">
+          <span class="dash-vault-dot is-amber" aria-hidden="true"></span>
+          <div>
+            <div class="dash-vault-title">
+              <strong>Schutz gegen Browser-Löschen einrichten</strong>
+              ${unsavedBadge}
+            </div>
+            <div class="dash-vault-sub">
+              Aktuell liegen deine Akten nur im Browser (IndexedDB). Verbinde einmalig eine lokale Datei (z. B. in <em>Dokumente</em> oder OneDrive/iCloud) — dann wird jede Änderung automatisch dort mitgespeichert.
+            </div>
+          </div>
+        </div>
+        <div class="dash-vault-actions">
+          <button type="button" class="dash-btn-accent" id="dash-vault-create">Archivdatei erstellen</button>
+          <button type="button" class="dash-btn-ghost" id="dash-vault-open">Vorhandene Datei öffnen</button>
+          <button type="button" class="dash-btn-ghost" id="dash-clients-backup">JSON-Backup</button>
+          <button type="button" class="dash-btn-ghost" id="dash-clients-import-btn">Import</button>
+        </div>
+      </div>`;
+  }
+
+  function buildSessionBridgeHtml() {
+    const draft = window.PortalClientDesk?.readCurrentFormDraft?.();
+    if (!draft || !draft.isMeaningful || draft.matchedClient) return "";
+    const b = draft.record?.birth || {};
+    const dateStr = `${String(b.day).padStart(2, "0")}.${String(b.month).padStart(2, "0")}.${b.year}`;
+    const timeStr = b.birthTimeUnknown
+      ? "Zeit unbekannt"
+      : `${String(b.hour ?? 12).padStart(2, "0")}:${String(b.minute ?? 0).padStart(2, "0")} Uhr`;
+    return `
+      <div class="dash-session-bridge" id="dash-session-bridge">
+        <div class="dash-session-bridge-text">
+          <span class="dash-bridge-tag">Aktive Sitzung</span>
+          <div>
+            <strong>${esc(draft.rawName || "Unbenannte Sitzung")}</strong>
+            <span> · ${esc(dateStr)} · ${esc(timeStr)}${b.location ? ` · ${esc(b.location)}` : ""} — noch nicht als Klienten-Akte gespeichert.</span>
+          </div>
+        </div>
+        <div class="dash-session-bridge-actions">
+          <button type="button" class="dash-btn-ghost" id="dash-bridge-prefill">Im Formular prüfen</button>
+          <button type="button" class="dash-btn-primary" id="dash-bridge-save-now">Als Klienten-Akte speichern</button>
+        </div>
+      </div>`;
+  }
+
+  function buildClientRowsHtml(clients) {
+    const q = clientsQuery.trim().toLowerCase();
+    const filtered = q
+      ? clients.filter((c) => {
+          const hay = `${c.displayName || ""} ${c.birth?.location || ""} ${(c.tags || []).join(" ")} ${c.intakeQuestion || ""}`.toLowerCase();
+          return hay.includes(q);
+        })
+      : clients;
+    const activeId = window.PortalClientDesk?.getActiveClient?.()?.id || null;
+
+    if (!filtered.length) {
+      return `<tr><td colspan="4" class="dash-empty-cell">
+        ${
+          clients.length
+            ? "Keine Klienten-Akte entspricht deiner Suche."
+            : "Noch keine Klienten-Akten gespeichert. Lege rechts direkt deine erste Akte an oder übernimm die aktive Sitzung."
+        }
+      </td></tr>`;
+    }
+
+    return filtered
+      .map((c) => {
+        const b = c.birth || {};
+        const dateStr =
+          b.day && b.month && b.year
+            ? `${String(b.day).padStart(2, "0")}.${String(b.month).padStart(2, "0")}.${b.year}`
+            : "—";
+        const timeStr = b.birthTimeUnknown
+          ? "Zeit unbek."
+          : `${String(b.hour ?? 12).padStart(2, "0")}:${String(b.minute ?? 0).padStart(2, "0")}`;
+        const initials = (c.displayName || "KL")
+          .split(/\s+/)
+          .filter(Boolean)
+          .slice(0, 2)
+          .map((w) => w[0].toUpperCase())
+          .join("");
+        const updated = c.updatedAt ? new Date(c.updatedAt).toLocaleDateString("de-DE") : "Lokal";
+        const isAct = c.id === activeId;
+        const isSelected = clientsPanelMode === "edit" && c.id === selectedClientId;
+        const noteCount = (c.sessions || []).length;
+        return `<tr class="${isSelected ? "is-selected" : ""}" data-select-row="${esc(c.id)}">
+          <td>
+            <div class="dash-row-identity">
+              <span class="dash-row-badge">${esc(initials)}</span>
+              <div>
+                <div class="dash-row-name">
+                  ${esc(c.displayName)}
+                  ${isAct ? '<span class="dash-nav-badge">Aktiv</span>' : ""}
+                </div>
+                <div class="dash-row-meta">${esc(dateStr)} · ${esc(timeStr)} · ${esc(b.location || "Ohne Ort")}</div>
+              </div>
+            </div>
+          </td>
+          <td>
+            <div style="font-family:var(--mono);font-size:0.78rem;font-weight:600;">${esc((c.tags || ["Erstberatung"]).slice(0, 2).join(", "))}</div>
+            <div class="dash-row-meta">Rodden ${esc(b.roddenRating || "A")}${noteCount ? ` · ${noteCount} Notiz${noteCount === 1 ? "" : "en"}` : ""}</div>
+          </td>
+          <td style="color:var(--dash-amber);font-weight:600;white-space:nowrap;">${esc(updated)}</td>
+          <td>
+            <div class="dash-row-actions">
+              <button type="button" class="dash-btn-ghost" data-load-client="${esc(c.id)}">Laden</button>
+              <button type="button" class="dash-btn-ghost" data-edit-client="${esc(c.id)}">Akte</button>
+              <button type="button" class="dash-btn-ghost" data-dossier-client="${esc(c.id)}">Dossier</button>
+            </div>
+          </td>
+        </tr>`;
+      })
+      .join("");
+  }
+
+  function bindClientTableEvents(mount) {
+    mount.querySelectorAll("tr[data-select-row]").forEach((row) => {
+      row.addEventListener("click", (e) => {
+        if (e.target.closest("button")) return;
+        selectedClientId = row.dataset.selectRow;
+        clientsPanelMode = "edit";
+        deleteConfirmId = null;
+        renderClientEditorPanel(mount);
+        mount.querySelectorAll("tr[data-select-row]").forEach((r) => {
+          r.classList.toggle("is-selected", r.dataset.selectRow === selectedClientId);
+        });
+      });
+    });
+
+    mount.querySelectorAll("[data-load-client]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const list = (await window.PortalClientDesk?.listClients?.()) || [];
+        const found = list.find((x) => x.id === btn.dataset.loadClient);
+        if (found) {
+          selectedClientId = found.id;
+          clientsPanelMode = "edit";
+          window.PortalClientDesk?.applyClientToForm?.(found, true);
+          showDashToast(`Klient „${found.displayName}“ geladen & berechnet ✓`);
+          navigate("workspace");
+        }
+      });
+    });
+
+    mount.querySelectorAll("[data-edit-client]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        selectedClientId = btn.dataset.editClient;
+        clientsPanelMode = "edit";
+        deleteConfirmId = null;
+        renderClientEditorPanel(mount);
+        mount.querySelectorAll("tr[data-select-row]").forEach((r) => {
+          r.classList.toggle("is-selected", r.dataset.selectRow === selectedClientId);
+        });
+      });
+    });
+
+    mount.querySelectorAll("[data-dossier-client]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const list = (await window.PortalClientDesk?.listClients?.()) || [];
+        const found = list.find((x) => x.id === btn.dataset.dossierClient);
+        if (found) {
+          window.PortalClientDesk?.applyClientToForm?.(found, false);
+          window.PortalDossierStudio?.toggleStudio?.(true);
+        }
+      });
+    });
+  }
+
+  function renderClientEditorPanel(mount, prefillRecord = null) {
+    const panel = mount?.querySelector("#dash-client-editor-panel");
+    if (!panel) return;
+    const clients = window.PortalClientDesk?.getCachedClients?.() || [];
+    const current =
+      clientsPanelMode === "edit" && selectedClientId
+        ? clients.find((c) => c.id === selectedClientId) || null
+        : null;
+
+    if (clientsPanelMode === "edit" && !current) {
+      clientsPanelMode = clients.length ? "empty" : "create";
+    }
+
+    if (clientsPanelMode === "empty") {
+      const draft = window.PortalClientDesk?.readCurrentFormDraft?.();
+      panel.innerHTML = `
+        <div class="dash-client-empty-state">
+          <h3>Klienten-Akte öffnen oder anlegen</h3>
+          <p>Wähle links eine bestehende Akte aus, um Geburtsdaten, Rodden-Rating und Sitzungsnotizen zu bearbeiten — oder lege direkt eine neue Akte an.</p>
+          <div class="dash-panel-actions">
+            <button type="button" class="dash-btn-primary" id="ce-start-create">+ Neue Klienten-Akte</button>
+            ${
+              draft?.isMeaningful && !draft.matchedClient
+                ? `<button type="button" class="dash-btn-ghost" id="ce-quick-from-session">Aktive Sitzung (${esc(draft.rawName || "Formular")}) übernehmen</button>`
+                : ""
+            }
+          </div>
+        </div>`;
+      panel.querySelector("#ce-start-create")?.addEventListener("click", () => {
+        clientsPanelMode = "create";
+        renderClientEditorPanel(mount);
+      });
+      panel.querySelector("#ce-quick-from-session")?.addEventListener("click", () => {
+        const d = window.PortalClientDesk?.readCurrentFormDraft?.();
+        clientsPanelMode = "create";
+        renderClientEditorPanel(mount, d?.record || null);
+      });
+      return;
+    }
+
+    const isCreate = clientsPanelMode === "create";
+    const src = isCreate ? prefillRecord || {} : current;
+    const b = src.birth || {};
+    const pad = (n) => String(n).padStart(2, "0");
+    const dateVal =
+      b.year && b.month && b.day ? `${String(b.year).padStart(4, "0")}-${pad(b.month)}-${pad(b.day)}` : "";
+    const timeVal =
+      !b.birthTimeUnknown && b.hour !== undefined && b.minute !== undefined
+        ? `${pad(b.hour)}:${pad(b.minute)}`
+        : b.birthTimeUnknown
+          ? ""
+          : "12:00";
+    const rel = src.relations?.[0] || {};
+    const relDateVal =
+      rel.year && rel.month && rel.day ? `${String(rel.year).padStart(4, "0")}-${pad(rel.month)}-${pad(rel.day)}` : "";
+    const relTimeVal =
+      rel.hour !== undefined && rel.minute !== undefined ? `${pad(rel.hour)}:${pad(rel.minute)}` : "12:00";
+    const sessions = !isCreate ? (current.sessions || []).slice().reverse() : [];
+    const showStandesamt =
+      !isCreate && (b.birthTimeUnknown || b.roddenRating === "X" || b.roddenRating === "DD");
+    const draft = window.PortalClientDesk?.readCurrentFormDraft?.();
+    const isDeleteArmed = !isCreate && deleteConfirmId === current.id;
+
+    panel.innerHTML = `
+      <div class="dash-panel-head">
+        <div>
+          <h3>${isCreate ? "Neue Klienten-Akte" : esc(current.displayName)}</h3>
+          <span>${isCreate ? "Direkt anlegen & lokal sichern" : "Geburtsdaten, Schwerpunkt & Sitzungsnotizen"}</span>
+        </div>
+        <div class="dash-panel-head-actions">
+          ${
+            isCreate && draft?.isMeaningful
+              ? `<button type="button" class="dash-btn-ghost" id="ce-prefill-session">Aus Sitzung füllen</button>`
+              : ""
+          }
+          ${
+            !isCreate
+              ? `<button type="button" class="dash-btn-ghost" id="ce-load-btn">Laden &amp; berechnen</button>
+                 <button type="button" class="dash-btn-ghost" id="ce-dossier-btn">Dossier</button>
+                 <button type="button" class="dash-btn-danger ${isDeleteArmed ? "is-armed" : ""}" id="ce-delete-btn">${isDeleteArmed ? "Wirklich löschen?" : "Löschen"}</button>`
+              : ""
+          }
+        </div>
+      </div>
+
+      <form id="dash-client-form" class="dash-client-form" novalidate>
+        <div class="dash-form-grid">
+          <div class="dash-field dash-span-2">
+            <label for="ce-name">Name des Klienten *</label>
+            <input id="ce-name" type="text" required placeholder="z. B. Anna Schneider" value="${esc(src.displayName || "")}" />
+          </div>
+          <div class="dash-field">
+            <label for="ce-date">Geburtsdatum *</label>
+            <input id="ce-date" type="date" required value="${esc(dateVal)}" />
+          </div>
+          <div class="dash-field">
+            <label for="ce-time">Geburtszeit</label>
+            <input id="ce-time" type="time" value="${esc(timeVal)}" ${b.birthTimeUnknown ? "disabled" : ""} />
+          </div>
+          <div class="dash-field dash-span-2">
+            <label class="dash-check-label" for="ce-time-unknown">
+              <input id="ce-time-unknown" type="checkbox" ${b.birthTimeUnknown ? "checked" : ""} />
+              <span>Geburtszeit unbekannt (setzt Rodden-Rating auf X · Sonnen-Chart)</span>
+            </label>
+          </div>
+          <div class="dash-field dash-span-2 dash-geo-field">
+            <label for="ce-location">Geburtsort (Ortssuche)</label>
+            <input id="ce-location" type="text" autocomplete="off" placeholder="z. B. Berlin, Deutschland" value="${esc(b.location || "")}" />
+            <input id="ce-lat" type="hidden" value="${esc(b.lat || "")}" />
+            <input id="ce-lon" type="hidden" value="${esc(b.lon || "")}" />
+            <input id="ce-tz" type="hidden" value="${esc(b.tz || "Europe/Berlin")}" />
+            <ul id="ce-geo-results" class="dash-geo-dropdown hidden" role="listbox"></ul>
+          </div>
+          <div class="dash-field">
+            <label for="ce-rodden">Rodden-Rating</label>
+            <select id="ce-rodden">
+              <option value="AA" ${b.roddenRating === "AA" ? "selected" : ""}>AA · Geburtsurkunde / Standesamt</option>
+              <option value="A" ${!b.roddenRating || b.roddenRating === "A" ? "selected" : ""}>A · Verlässliche Angabe</option>
+              <option value="B" ${b.roddenRating === "B" ? "selected" : ""}>B · Ca.-Zeit / Erinnerung</option>
+              <option value="C" ${b.roddenRating === "C" ? "selected" : ""}>C · Schätzung ohne Quelle</option>
+              <option value="DD" ${b.roddenRating === "DD" ? "selected" : ""}>DD · Widersprüchliche Angaben</option>
+              <option value="X" ${b.roddenRating === "X" || b.birthTimeUnknown ? "selected" : ""}>X · Geburtszeit unbekannt</option>
+            </select>
+          </div>
+          <div class="dash-field">
+            <label for="ce-tags">Schwerpunkt / Tags</label>
+            <input id="ce-tags" type="text" placeholder="Erstberatung, Beruf, Partnerschaft" value="${esc((src.tags || (isCreate ? ["Erstberatung"] : [])).join(", "))}" />
+          </div>
+          <div class="dash-field dash-span-2">
+            <label for="ce-intake">Kernanliegen / Fokusfrage</label>
+            <input id="ce-intake" type="text" placeholder="z. B. Berufliche Neuorientierung, Jahresvorschau..." value="${esc(src.intakeQuestion || "")}" />
+          </div>
+        </div>
+
+        <details class="dash-rel-details" ${rel.name || relDateVal ? "open" : ""}>
+          <summary>Bezugsperson / Partner (optional, für Synastrie &amp; Partner-Module)</summary>
+          <div class="dash-form-grid" style="margin-top:0.65rem;">
+            <div class="dash-field dash-span-2">
+              <label for="ce-rel-name">Name Bezugsperson</label>
+              <input id="ce-rel-name" type="text" placeholder="z. B. Partner:in" value="${esc(rel.name || "")}" />
+            </div>
+            <div class="dash-field">
+              <label for="ce-rel-date">Geburtsdatum</label>
+              <input id="ce-rel-date" type="date" value="${esc(relDateVal)}" />
+            </div>
+            <div class="dash-field">
+              <label for="ce-rel-time">Uhrzeit</label>
+              <input id="ce-rel-time" type="time" value="${esc(relTimeVal)}" />
+            </div>
+            <div class="dash-field dash-span-2">
+              <label for="ce-rel-location">Geburtsort</label>
+              <input id="ce-rel-location" type="text" placeholder="z. B. München, Deutschland" value="${esc(rel.location || "")}" />
+            </div>
+          </div>
+        </details>
+
+        <div id="ce-form-error" class="dash-form-error hidden"></div>
+
+        <div class="dash-panel-actions">
+          <button type="submit" class="dash-btn-primary" id="ce-save-btn">${isCreate ? "Klienten-Akte speichern" : "Änderungen speichern"}</button>
+          <button type="button" class="dash-btn-accent" id="ce-save-and-calc-btn">Speichern &amp; berechnen</button>
+          ${showStandesamt ? `<button type="button" class="dash-btn-ghost" id="ce-standesamt-btn">Standesamt-Vorlage kopieren</button>` : ""}
+        </div>
+      </form>
+
+      ${
+        !isCreate
+          ? `<div class="dash-notes-section">
+              <div class="dash-notes-head">
+                <h4>Sitzungsnotizen (${sessions.length})</h4>
+                <span>Chronologisch mit Datumsstempel</span>
+              </div>
+              <div class="dash-note-composer">
+                <input id="ce-note-title" type="text" placeholder="Titel (z. B. Erstberatung / Folgegespräch)" />
+                <textarea id="ce-note-body" rows="2" placeholder="Zentrale Erkenntnisse, Themen, Vereinbarungen..."></textarea>
+                <div>
+                  <button type="button" class="dash-btn-ghost" id="ce-add-note-btn">+ Notiz mit Datumsstempel speichern</button>
+                </div>
+              </div>
+              <div class="dash-notes-list">
+                ${
+                  sessions.length
+                    ? sessions
+                        .map(
+                          (s) => `
+                      <div class="dash-note-card">
+                        <div class="dash-note-card-head">
+                          <strong>${esc(s.title)}</strong>
+                          <div class="dash-note-card-meta">
+                            <span>${esc(s.dateIso)}</span>
+                            <button type="button" class="dash-note-del" data-del-note="${esc(s.id)}" title="Notiz entfernen">&times;</button>
+                          </div>
+                        </div>
+                        <p>${esc(s.notes)}</p>
+                      </div>`
+                        )
+                        .join("")
+                    : `<div class="dash-notes-empty">Noch keine Sitzungsnotizen für diese Akte hinterlegt.</div>`
+                }
+              </div>
+            </div>`
+          : ""
+      }
+    `;
+
+    // Geburtszeit unbekannt Toggle
+    const unkEl = panel.querySelector("#ce-time-unknown");
+    const timeEl = panel.querySelector("#ce-time");
+    const roddenEl = panel.querySelector("#ce-rodden");
+    unkEl?.addEventListener("change", () => {
+      if (timeEl) timeEl.disabled = unkEl.checked;
+      if (unkEl.checked && roddenEl) roddenEl.value = "X";
+    });
+
+    // Live-Ortssuche (/api/geocode)
+    const locInput = panel.querySelector("#ce-location");
+    const geoList = panel.querySelector("#ce-geo-results");
+    const latEl = panel.querySelector("#ce-lat");
+    const lonEl = panel.querySelector("#ce-lon");
+    const tzEl = panel.querySelector("#ce-tz");
+
+    locInput?.addEventListener("input", () => {
+      if (latEl) latEl.value = "";
+      if (lonEl) lonEl.value = "";
+      clearTimeout(clientFormGeoTimer);
+      const q = locInput.value.trim();
+      if (q.length < 2) {
+        geoList?.classList.add("hidden");
+        return;
+      }
+      clientFormGeoTimer = setTimeout(async () => {
+        try {
+          const res = await fetch(`/api/geocode?q=${encodeURIComponent(q)}`);
+          if (!res.ok) return;
+          const data = await res.json();
+          const items = data?.results || [];
+          if (!items.length || !geoList) {
+            geoList?.classList.add("hidden");
+            return;
+          }
+          geoList.innerHTML = items
+            .slice(0, 6)
+            .map(
+              (item, idx) =>
+                `<li role="option" data-geo-idx="${idx}">${esc(item.label || item.name || q)}</li>`
+            )
+            .join("");
+          geoList.classList.remove("hidden");
+          geoList.querySelectorAll("li").forEach((li) => {
+            li.addEventListener("click", () => {
+              const pick = items[Number(li.dataset.geoIdx)];
+              if (!pick) return;
+              locInput.value = pick.label || pick.name || q;
+              if (latEl) latEl.value = String(pick.latitude ?? "");
+              if (lonEl) lonEl.value = String(pick.longitude ?? "");
+              if (tzEl) tzEl.value = pick.timezone || "Europe/Berlin";
+              geoList.classList.add("hidden");
+            });
+          });
+        } catch {}
+      }, 280);
+    });
+
+    locInput?.addEventListener("blur", () => {
+      setTimeout(() => geoList?.classList.add("hidden"), 180);
+    });
+
+    // Vorbefüllen aus aktiver Sitzung
+    panel.querySelector("#ce-prefill-session")?.addEventListener("click", () => {
+      const d = window.PortalClientDesk?.readCurrentFormDraft?.();
+      renderClientEditorPanel(mount, d?.record || null);
+    });
+
+    // Formular auslesen & speichern
+    async function persistEditorForm({ loadAndCalc = false } = {}) {
+      const errBox = panel.querySelector("#ce-form-error");
+      const name = panel.querySelector("#ce-name")?.value.trim() || "";
+      const dateStr = panel.querySelector("#ce-date")?.value || "";
+      const timeStr = panel.querySelector("#ce-time")?.value || "";
+      const unknownTime = Boolean(panel.querySelector("#ce-time-unknown")?.checked);
+      const location = panel.querySelector("#ce-location")?.value.trim() || "";
+      const lat = panel.querySelector("#ce-lat")?.value || "";
+      const lon = panel.querySelector("#ce-lon")?.value || "";
+      const tz = panel.querySelector("#ce-tz")?.value || "Europe/Berlin";
+      const rodden = panel.querySelector("#ce-rodden")?.value || "A";
+      const tags = panel.querySelector("#ce-tags")?.value || "";
+      const intakeQuestion = panel.querySelector("#ce-intake")?.value.trim() || "";
+
+      if (!name) {
+        if (errBox) {
+          errBox.textContent = "Bitte gib einen Namen für die Klienten-Akte ein.";
+          errBox.classList.remove("hidden");
+        }
+        panel.querySelector("#ce-name")?.focus();
+        return;
+      }
+      if (!dateStr || !dateStr.includes("-")) {
+        if (errBox) {
+          errBox.textContent = "Bitte gib ein vollständiges Geburtsdatum ein.";
+          errBox.classList.remove("hidden");
+        }
+        panel.querySelector("#ce-date")?.focus();
+        return;
+      }
+      errBox?.classList.add("hidden");
+
+      const [yy, mm, dd] = dateStr.split("-").map(Number);
+      let hh = 12;
+      let min = 0;
+      if (!unknownTime && timeStr && timeStr.includes(":")) {
+        [hh, min] = timeStr.split(":").map(Number);
+      }
+
+      const relName = panel.querySelector("#ce-rel-name")?.value.trim() || "";
+      const relDate = panel.querySelector("#ce-rel-date")?.value || "";
+      const relTime = panel.querySelector("#ce-rel-time")?.value || "12:00";
+      const relLoc = panel.querySelector("#ce-rel-location")?.value.trim() || "";
+      let relations = !isCreate && current?.relations ? [...current.relations] : [];
+      if (relDate && relDate.includes("-")) {
+        const [ry, rm, rd] = relDate.split("-").map(Number);
+        const [rh, rmin] = (relTime.includes(":") ? relTime : "12:00").split(":").map(Number);
+        relations[0] = {
+          ...(relations[0] || {}),
+          name: relName || "Bezugsperson",
+          role: "Partner / Bezugsperson",
+          day: rd,
+          month: rm,
+          year: ry,
+          hour: rh,
+          minute: rmin,
+          location: relLoc,
+        };
+      } else if (!relName && !relLoc) {
+        relations = [];
+      }
+
+      const saveBtn = panel.querySelector("#ce-save-btn");
+      if (saveBtn) saveBtn.disabled = true;
+
+      try {
+        const saved = await window.PortalClientDesk?.saveClient?.({
+          ...(isCreate ? {} : current),
+          displayName: name,
+          birth: {
+            day: dd,
+            month: mm,
+            year: yy,
+            hour: hh,
+            minute: min,
+            birthTimeUnknown: unknownTime,
+            roddenRating: unknownTime ? "X" : rodden,
+            location,
+            lat,
+            lon,
+            tz,
+          },
+          tags,
+          intakeQuestion,
+          relations,
+        });
+
+        if (saved) {
+          selectedClientId = saved.id;
+          clientsPanelMode = "edit";
+          deleteConfirmId = null;
+          const vStatus = window.PortalClientDesk?.getVaultStatus?.();
+          const syncHint = vStatus?.state === "connected" ? " & in Archivdatei gesichert" : "";
+          showDashToast(`Klienten-Akte „${saved.displayName}“ gespeichert${syncHint} ✓`);
+
+          if (loadAndCalc) {
+            window.PortalClientDesk?.applyClientToForm?.(saved, true);
+            navigate("workspace");
+          } else {
+            renderClientsView();
+          }
+        }
+      } catch (err) {
+        if (errBox) {
+          errBox.textContent = err?.message || "Akte konnte nicht gespeichert werden.";
+          errBox.classList.remove("hidden");
+        }
+      } finally {
+        if (saveBtn) saveBtn.disabled = false;
+      }
+    }
+
+    panel.querySelector("#dash-client-form")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      persistEditorForm({ loadAndCalc: false });
+    });
+
+    panel.querySelector("#ce-save-and-calc-btn")?.addEventListener("click", () => {
+      persistEditorForm({ loadAndCalc: true });
+    });
+
+    // Aktionen für bestehende Akte
+    if (!isCreate && current) {
+      panel.querySelector("#ce-load-btn")?.addEventListener("click", () => {
+        window.PortalClientDesk?.applyClientToForm?.(current, true);
+        showDashToast(`Klient „${current.displayName}“ geladen & berechnet ✓`);
+        navigate("workspace");
+      });
+
+      panel.querySelector("#ce-dossier-btn")?.addEventListener("click", () => {
+        window.PortalClientDesk?.applyClientToForm?.(current, false);
+        window.PortalDossierStudio?.toggleStudio?.(true);
+      });
+
+      panel.querySelector("#ce-delete-btn")?.addEventListener("click", async () => {
+        if (deleteConfirmId !== current.id) {
+          deleteConfirmId = current.id;
+          renderClientEditorPanel(mount);
+          return;
+        }
+        const delName = current.displayName;
+        await window.PortalClientDesk?.deleteClient?.(current.id);
+        deleteConfirmId = null;
+        selectedClientId = null;
+        clientsPanelMode = "auto";
+        showDashToast(`Klienten-Akte „${delName}“ gelöscht.`);
+        renderClientsView();
+      });
+
+      panel.querySelector("#ce-standesamt-btn")?.addEventListener("click", async (e) => {
+        const birthStr = `${pad(b.day)}.${pad(b.month)}.${b.year}`;
+        const tpl =
+          `Betreff: Antrag auf Auskunft aus dem Geburtenregister (Geburtsuhrzeit)\n\n` +
+          `Sehr geehrte Damen und Herren,\n\n` +
+          `ich bitte um eine schriftliche Auskunft über die im Geburtenregister eingetragene exakte Geburtsuhrzeit für:\n` +
+          `Name: ${current.displayName}\nGeburtsdatum: ${birthStr}\nGeburtsort: ${b.location || "[Geburtsort]"}\n\n` +
+          `Eine Ausweiskopie liegt bei. Vielen Dank für Ihre Mühe!\n\nMit freundlichen Grüßen`;
+        try {
+          await navigator.clipboard.writeText(tpl);
+          e.currentTarget.textContent = "Vorlage kopiert ✓";
+          setTimeout(() => {
+            e.currentTarget.textContent = "Standesamt-Vorlage kopieren";
+          }, 1800);
+        } catch {}
+      });
+
+      panel.querySelector("#ce-add-note-btn")?.addEventListener("click", async () => {
+        const titleEl = panel.querySelector("#ce-note-title");
+        const bodyEl = panel.querySelector("#ce-note-body");
+        if (!bodyEl?.value.trim()) {
+          bodyEl?.focus();
+          return;
+        }
+        await window.PortalClientDesk?.addSessionNote?.(current.id, {
+          title: titleEl?.value,
+          notes: bodyEl?.value,
+        });
+        showDashToast("Sitzungsnotiz gespeichert ✓");
+        renderClientsView();
+      });
+
+      panel.querySelectorAll("[data-del-note]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          await window.PortalClientDesk?.deleteSessionNote?.(current.id, btn.dataset.delNote);
+          showDashToast("Notiz entfernt.");
+          renderClientsView();
+        });
+      });
+    }
+
+    if (isCreate && !prefillRecord) {
+      setTimeout(() => panel.querySelector("#ce-name")?.focus(), 20);
+    }
   }
 
   async function renderClientsView() {
     const mount = document.getElementById("dash-view-clients");
     if (!mount) return;
     const clients = await refreshClientsBadge();
-    const q = clientsQuery.trim().toLowerCase();
-    const filtered = q
-      ? clients.filter((c) => {
-          const hay = `${c.displayName || ""} ${c.birth?.location || ""} ${(c.tags || []).join(" ")}`.toLowerCase();
-          return hay.includes(q);
-        })
-      : clients;
-    const activeId = window.PortalClientDesk?.getActiveClient?.()?.id || null;
+    const vault = window.PortalClientDesk?.getVaultStatus?.() || { state: "browser-only", unsavedCount: 0 };
 
-    const rowsHtml = filtered.length
-      ? filtered
-          .map((c) => {
-            const b = c.birth || {};
-            const dateStr = b.day && b.month && b.year ? `${String(b.day).padStart(2, "0")}.${String(b.month).padStart(2, "0")}.${b.year}` : "—";
-            const timeStr = b.unknownTime ? "unbekannt" : `${String(b.hour ?? 12).padStart(2, "0")}:${String(b.minute ?? 0).padStart(2, "0")}`;
-            const initials = (c.displayName || "KL")
-              .split(/\s+/)
-              .filter(Boolean)
-              .slice(0, 2)
-              .map((w) => w[0].toUpperCase())
-              .join("");
-            const updated = c.updatedAt ? new Date(c.updatedAt).toLocaleDateString("de-DE") : "Lokal";
-            const isAct = c.id === activeId;
-            return `<tr>
-              <td>
-                <div class="dash-row-identity">
-                  <span class="dash-row-badge">${esc(initials)}</span>
-                  <div>
-                    <div class="dash-row-name">${esc(c.displayName)} ${isAct ? '<span class="dash-nav-badge">Aktiv</span>' : ""}</div>
-                    <div class="dash-row-meta">${esc(dateStr)} · ${esc(timeStr)} · ${esc(b.location || "Ohne Ort")}</div>
-                  </div>
-                </div>
-              </td>
-              <td>
-                <div style="font-family:var(--mono);font-size:0.8rem;font-weight:600;">${esc((c.tags || ["Beratung"]).slice(0, 2).join(", "))}</div>
-                <div class="dash-row-meta">Rodden ${esc(b.roddenRating || "A")}</div>
-              </td>
-              <td style="color:var(--dash-amber);font-weight:600;">${esc(updated)}</td>
-              <td>
-                <div class="dash-row-actions">
-                  <button type="button" class="dash-btn-ghost" data-load-client="${esc(c.id)}">Laden</button>
-                  <button type="button" class="dash-btn-ghost" data-edit-client="${esc(c.id)}">Akte</button>
-                  <button type="button" class="dash-btn-ghost" data-dossier-client="${esc(c.id)}">Dossier</button>
-                </div>
-              </td>
-            </tr>`;
-          })
-          .join("")
-      : `<tr><td colspan="4" style="text-align:center;padding:2rem;color:var(--dash-text-muted);">
-          Noch keine passenden Klienten-Akten gespeichert. Klicke oben auf <strong>„+ Neue Klienten-Akte“</strong> oder nutze die Schnell-Eingabe in der Übersicht.
-        </td></tr>`;
+    // Sinnvoller Startzustand für das rechte Panel
+    if (clientsPanelMode === "auto") {
+      if (!clients.length) {
+        clientsPanelMode = "create";
+        selectedClientId = null;
+      } else {
+        const activeId = window.PortalClientDesk?.getActiveClient?.()?.id;
+        selectedClientId = activeId && clients.some((c) => c.id === activeId) ? activeId : clients[0].id;
+        clientsPanelMode = "edit";
+      }
+    } else if (clientsPanelMode === "edit" && (!selectedClientId || !clients.some((c) => c.id === selectedClientId))) {
+      if (clients.length) {
+        selectedClientId = clients[0].id;
+      } else {
+        clientsPanelMode = "create";
+        selectedClientId = null;
+      }
+    }
+
+    const subtitle =
+      vault.state === "connected"
+        ? `${clients.length} Klienten-Akte(n) · Automatisch synchronisiert mit ${vault.fileName}`
+        : `Verwalte deine ${clients.length} DSGVO-lokale(n) Klienten-Akte(n) direkt auf deinem Gerät`;
 
     mount.innerHTML = `
       <div class="dash-page-head">
         <h1>Klienten-Akten</h1>
-        <p>Verwalte deine ${clients.length} DSGVO-lokale(n) Klienten-Akte(n) direkt in diesem Browser (IndexedDB)</p>
+        <p>${esc(subtitle)}</p>
       </div>
-      <div class="dash-card">
-        <div class="dash-card-header">
-          <div class="dash-card-title-group">
-            <h2>Klienten-Akten</h2>
-            <span>Sortiert nach letzter Bearbeitung</span>
+
+      ${buildVaultBarHtml(vault)}
+      ${buildSessionBridgeHtml()}
+
+      <div class="dash-clients-layout">
+        <div class="dash-card dash-clients-list-card">
+          <div class="dash-card-header">
+            <div class="dash-card-title-group">
+              <h2>Gespeicherte Akten (${clients.length})</h2>
+              <span>Sortiert nach letzter Bearbeitung</span>
+            </div>
+            <div class="dash-card-tools">
+              <input id="dash-clients-search" type="search" class="dash-search-input" placeholder="Klienten suchen..." value="${esc(clientsQuery)}" />
+              <button type="button" class="dash-btn-primary" id="dash-clients-new">+ Neue Klienten-Akte</button>
+            </div>
           </div>
-          <div class="dash-card-tools">
-            <input id="dash-clients-search" type="search" class="dash-search-input" placeholder="Klienten suchen..." value="${esc(clientsQuery)}" />
-            <button type="button" class="dash-btn-ghost" id="dash-clients-backup">JSON-Backup</button>
-            <button type="button" class="dash-btn-primary" id="dash-clients-new">+ Neue Klienten-Akte</button>
+          <div class="dash-table-wrap">
+            <table class="dash-table">
+              <thead>
+                <tr>
+                  <th>Klient &amp; Geburtsdaten</th>
+                  <th>Schwerpunkt / Rodden</th>
+                  <th>Aktualisiert</th>
+                  <th style="text-align:right;">Aktionen</th>
+                </tr>
+              </thead>
+              <tbody id="dash-clients-tbody">${buildClientRowsHtml(clients)}</tbody>
+            </table>
           </div>
         </div>
-        <div class="dash-table-wrap">
-          <table class="dash-table">
-            <thead>
-              <tr>
-                <th>Klient &amp; Geburtsdaten</th>
-                <th>Schwerpunkt / Rodden</th>
-                <th>Zuletzt aktualisiert</th>
-                <th style="text-align:right;">Aktionen</th>
-              </tr>
-            </thead>
-            <tbody>${rowsHtml}</tbody>
-          </table>
-        </div>
+
+        <div class="dash-card dash-client-panel" id="dash-client-editor-panel"></div>
       </div>
+
+      <input id="dash-clients-import-file" type="file" accept=".json" class="hidden" />
     `;
 
+    bindClientTableEvents(mount);
+    renderClientEditorPanel(mount);
+
+    // Live-Suche ohne Fokusverlust (nur <tbody> neu rendern!)
     const searchEl = mount.querySelector("#dash-clients-search");
     searchEl?.addEventListener("input", (e) => {
       clientsQuery = e.target.value;
+      const tbody = mount.querySelector("#dash-clients-tbody");
+      if (tbody) {
+        const latest = window.PortalClientDesk?.getCachedClients?.() || [];
+        tbody.innerHTML = buildClientRowsHtml(latest);
+        bindClientTableEvents(mount);
+      }
+    });
+
+    // + Neue Klienten-Akte öffnet direkt das Formular rechts
+    mount.querySelector("#dash-clients-new")?.addEventListener("click", () => {
+      clientsPanelMode = "create";
+      deleteConfirmId = null;
+      mount.querySelectorAll("tr[data-select-row]").forEach((r) => r.classList.remove("is-selected"));
+      renderClientEditorPanel(mount);
+      mount.querySelector("#dash-client-editor-panel")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+
+    // Sitzungs-Brücke
+    mount.querySelector("#dash-bridge-save-now")?.addEventListener("click", async () => {
+      try {
+        const saved = await window.PortalClientDesk?.saveCurrentFormAsClient?.({ updateExisting: true });
+        if (saved) {
+          selectedClientId = saved.id;
+          clientsPanelMode = "edit";
+          showDashToast(`Klienten-Akte „${saved.displayName}“ gespeichert ✓`);
+          renderClientsView();
+        }
+      } catch (err) {
+        showDashToast(err?.message || "Speichern fehlgeschlagen.", "warn");
+      }
+    });
+    mount.querySelector("#dash-bridge-prefill")?.addEventListener("click", () => {
+      const d = window.PortalClientDesk?.readCurrentFormDraft?.();
+      clientsPanelMode = "create";
+      renderClientEditorPanel(mount, d?.record || null);
+      mount.querySelector("#dash-client-editor-panel")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+
+    // Praxis-Tresor Aktionen
+    mount.querySelector("#dash-vault-create")?.addEventListener("click", async () => {
+      try {
+        const res = await window.PortalClientDesk?.createVaultFile?.();
+        if (res) {
+          showDashToast(`Archivdatei „${res.fileName}“ erstellt & synchronisiert ✓`);
+          renderClientsView();
+        }
+      } catch (err) {
+        if (err?.name !== "AbortError") {
+          showDashToast(err?.message || "Archivdatei konnte nicht erstellt werden.", "warn");
+        }
+      }
+    });
+
+    mount.querySelector("#dash-vault-open")?.addEventListener("click", async () => {
+      try {
+        const res = await window.PortalClientDesk?.openVaultFile?.();
+        if (res) {
+          showDashToast(
+            `Verbunden mit „${res.fileName}“ · ${res.total} Akte(n) geladen (${res.imported} neu, ${res.updated} aktualisiert) ✓`
+          );
+          clientsPanelMode = "auto";
+          renderClientsView();
+        }
+      } catch (err) {
+        if (err?.name !== "AbortError") {
+          showDashToast(err?.message || "Archivdatei konnte nicht geöffnet werden.", "warn");
+        }
+      }
+    });
+
+    mount.querySelector("#dash-vault-reconnect")?.addEventListener("click", async () => {
+      try {
+        const res = await window.PortalClientDesk?.reconnectVaultFile?.();
+        if (res) {
+          showDashToast(`Auto-Sync für „${res.fileName}“ wieder aktiv ✓`);
+          renderClientsView();
+        }
+      } catch (err) {
+        if (err?.name !== "AbortError") {
+          showDashToast(err?.message || "Wiederverbinden fehlgeschlagen.", "warn");
+        }
+      }
+    });
+
+    mount.querySelector("#dash-vault-disconnect")?.addEventListener("click", async () => {
+      await window.PortalClientDesk?.disconnectVaultFile?.();
+      showDashToast("Dateiverknüpfung getrennt (deine Datei bleibt auf der Festplatte erhalten).");
       renderClientsView();
     });
-    mount.querySelector("#dash-clients-new")?.addEventListener("click", () => {
-      window.PortalClientDesk?.toggleDrawer?.(true);
+
+    mount.querySelector("#dash-clients-backup")?.addEventListener("click", async () => {
+      const res = await window.PortalClientDesk?.exportJsonBackup?.();
+      showDashToast(`JSON-Backup mit ${res?.count ?? 0} Akte(n) heruntergeladen ✓`);
+      renderClientsView();
     });
-    mount.querySelector("#dash-clients-backup")?.addEventListener("click", () => {
-      document.getElementById("cd-export-json-btn")?.click();
-    });
-    mount.querySelectorAll("[data-load-client]").forEach((btn) => {
-      btn.addEventListener("click", async () => {
-        const list = await window.PortalClientDesk?.listClients?.();
-        const found = list?.find((x) => x.id === btn.dataset.loadClient);
-        if (found) {
-          window.PortalClientDesk?.applyClientToForm?.(found);
-          navigate("workspace");
-        }
-      });
-    });
-    mount.querySelectorAll("[data-edit-client]").forEach((btn) => {
-      btn.addEventListener("click", () => window.PortalClientDesk?.toggleDrawer?.(true));
-    });
-    mount.querySelectorAll("[data-dossier-client]").forEach((btn) => {
-      btn.addEventListener("click", async () => {
-        const list = await window.PortalClientDesk?.listClients?.();
-        const found = list?.find((x) => x.id === btn.dataset.dossierClient);
-        if (found) window.PortalClientDesk?.applyClientToForm?.(found);
-        window.PortalDossierStudio?.toggleStudio?.(true);
-      });
+
+    const importInput = mount.querySelector("#dash-clients-import-file");
+    mount.querySelector("#dash-clients-import-btn")?.addEventListener("click", () => importInput?.click());
+    importInput?.addEventListener("change", async () => {
+      const file = importInput.files?.[0];
+      if (!file) return;
+      try {
+        const res = await window.PortalClientDesk?.importJsonFile?.(file);
+        showDashToast(`Import abgeschlossen: ${res.imported} neu, ${res.updated} aktualisiert (${res.total} gesamt) ✓`);
+        clientsPanelMode = "auto";
+        renderClientsView();
+      } catch (err) {
+        showDashToast(err?.message || "JSON-Import fehlgeschlagen.", "warn");
+      }
+      importInput.value = "";
     });
   }
 
@@ -733,7 +1616,30 @@ window.HimmelsarchivShell = (() => {
       updateBannerVisibility();
     });
     document.getElementById("dash-banner-backup")?.addEventListener("click", () => {
-      document.getElementById("cd-export-json-btn")?.click();
+      navigate("clients");
+    });
+
+    window.PortalClientDesk?.setHooks?.({
+      onOpenClientsView: () => navigate("clients"),
+    });
+
+    document.getElementById("save-to-client-desk-btn")?.addEventListener("click", async (e) => {
+      const btn = e.currentTarget;
+      try {
+        const saved = await window.PortalClientDesk?.saveCurrentFormAsClient?.({ updateExisting: true });
+        if (saved) {
+          selectedClientId = saved.id;
+          clientsPanelMode = "edit";
+          showDashToast(`Klienten-Akte „${saved.displayName}“ gespeichert ✓`);
+          const orig = btn.textContent;
+          btn.textContent = "Akte gespeichert ✓";
+          setTimeout(() => {
+            btn.textContent = orig;
+          }, 1800);
+        }
+      } catch (err) {
+        showDashToast(err?.message || "Bitte zuerst Geburtsdaten eingeben.", "warn");
+      }
     });
 
     document.getElementById("dash-top-focus")?.addEventListener("click", () => {
@@ -776,6 +1682,19 @@ window.HimmelsarchivShell = (() => {
     document.getElementById("dash-menu-theme")?.addEventListener("click", () => {
       profMenu?.classList.add("hidden");
       toggleTheme();
+    });
+
+    window.addEventListener("ha:clientschange", () => {
+      refreshClientsBadge();
+      updateSidebarSessionWidget();
+      if (currentRoute === "overview") renderOverviewView();
+      if (currentRoute === "clients") {
+        const view = document.getElementById("dash-view-clients");
+        const activeEl = document.activeElement;
+        if (!activeEl || !view?.contains(activeEl)) {
+          renderClientsView();
+        }
+      }
     });
 
     window.addEventListener("ha:statechange", () => {

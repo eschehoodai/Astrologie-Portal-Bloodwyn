@@ -17,9 +17,9 @@
   </script>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%230e0c0a' stroke='%23d4b272' stroke-width='2'/%3E%3Ccircle cx='32' cy='32' r='16' fill='none' stroke='%23d4b272' stroke-width='1.5'/%3E%3Ccircle cx='32' cy='32' r='4' fill='%23e8cc92'/%3E%3Cpath d='M32 6v10M32 48v10M6 32h10M48 32h10' stroke='%23d4b272' stroke-width='1.5'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="/static/assets/fonts/fonts.css" />
-  <link rel="stylesheet" href="/static/tokens.css?v=19" />
-  <link rel="stylesheet" href="/static/style.css?v=19" />
-  <link rel="stylesheet" href="/static/dashboard.css?v=19" />
+  <link rel="stylesheet" href="/static/tokens.css?v=20" />
+  <link rel="stylesheet" href="/static/style.css?v=20" />
+  <link rel="stylesheet" href="/static/dashboard.css?v=20" />
 </head>
 <body>
   <div class="celestial-atmosphere" aria-hidden="true"></div>
@@ -162,10 +162,10 @@
         <div id="dash-banner" class="dash-banner">
           <div class="dash-banner-left">
             <span aria-hidden="true">&#9432;</span>
-            <span><strong>DSGVO-lokal:</strong> Alle Klienten-Akten, Geburtsdaten &amp; Notizen bleiben ausschließlich in diesem Browser gespeichert.</span>
+            <span><strong>DSGVO-lokal:</strong> Alle Klienten-Akten bleiben auf deinem Gerät. Verbinde unter <em>Klienten-Akten</em> eine lokale Archivdatei für automatischen Schutz gegen Browser-Löschen.</span>
           </div>
           <div class="dash-banner-actions">
-            <button type="button" id="dash-banner-backup" class="dash-banner-link">Backup</button>
+            <button type="button" id="dash-banner-backup" class="dash-banner-link">Tresor &amp; Backup</button>
             <button type="button" id="dash-banner-dismiss" class="dash-banner-cta">Verstanden</button>
           </div>
         </div>
@@ -332,9 +332,12 @@
             </div>
             <ul id="location-results" class="suggestions hidden" role="listbox"></ul>
           </div>
-          <div class="field submit-field">
+          <div class="field submit-field" style="display:flex;gap:0.5rem;align-items:flex-end;flex-wrap:wrap;">
             <button id="submit-btn" type="submit" class="btn-primary">
               Berechnen &amp; auswerten
+            </button>
+            <button id="save-to-client-desk-btn" type="button" class="btn-secondary" title="Aktuelle Geburtsdaten als lokale Klienten-Akte speichern">
+              Als Akte speichern
             </button>
           </div>
         </div>
@@ -1495,7 +1498,7 @@
               </div>
               <div class="table-scroll inspector-table-scroll">
                 <table id="houses-table">
-                  <thead><tr><th>Haus</th><th>Zeichen &amp; Spitze</th><th>Thema / Lebensbereich</th></tr></thead>
+                  <thead><tr><th>Haus</th><th>Zeichen &amp; Spitze</th><th>Herrscher (Zielhaus)</th><th>Thema / Lebensbereich</th></tr></thead>
                   <tbody></tbody>
                 </table>
               </div>
@@ -1556,6 +1559,21 @@
               <option value="counselor" selected>Berater-Briefing</option>
               <option value="client_handout">Klienten-Handout</option>
             </select>
+            <select id="western-depth-select" class="compact-input" aria-label="Briefing-Tiefe wählen" title="Profi-Spickzettel (kompakt, ohne Grundkurs-Erklärungen) oder Methodik-Transparent (Coaching/Ausbildung)">
+              <option value="practitioner" selected>Profi-Spickzettel</option>
+              <option value="guided">Methodik-Transparent</option>
+            </select>
+            <label class="check-item pill-toggle" title="Aktuelle Langsamläufer-Transite &amp; biografische Schwellen (z. B. Saturn-Return) einbeziehen">
+              <input id="western-include-transits" type="checkbox" checked />
+              <span>Zeitqualität</span>
+            </label>
+            <input
+              id="western-session-date"
+              type="date"
+              class="compact-input"
+              aria-label="Sitzungsdatum für Zeitqualität"
+              title="Sitzungsdatum für Zeitqualität &amp; Lebensschwellen (Standard: heute)"
+            />
             <input
               id="western-session-focus"
               type="text"
@@ -5662,7 +5680,7 @@
   <script src="/static/cosmos_bio.js?v=18"></script>
   <script src="/static/client_desk.js?v=18"></script>
   <script src="/static/dossier_studio.js?v=18"></script>
-  <script src="/static/app.js?v=18"></script>
+  <script src="/static/app.js?v=19"></script>
   <script src="/static/dashboard_shell.js?v=18"></script>
 </body>
 </html>

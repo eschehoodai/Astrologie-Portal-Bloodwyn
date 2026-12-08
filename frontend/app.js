@@ -544,6 +544,10 @@ function setActivePerspective(mode, persist = true) {
         ? "Klienten-Handout & Reflexionsimpulse"
         : "Berater-Briefing & System-Synthese";
   }
+  const depthSel = document.getElementById("western-depth-select");
+  if (depthSel) {
+    depthSel.classList.toggle("hidden", valid === "client_handout");
+  }
   if (persist) {
     try {
       const saved = JSON.parse(localStorage.getItem(PRACTITIONER_STORAGE_KEY) || "{}");
@@ -551,6 +555,38 @@ function setActivePerspective(mode, persist = true) {
       localStorage.setItem(PRACTITIONER_STORAGE_KEY, JSON.stringify(saved));
     } catch {}
   }
+}
+function getActiveCounselorDepth() {
+  const sel = document.getElementById("western-depth-select")?.value;
+  if (sel === "practitioner" || sel === "guided") return sel;
+  try {
+    const saved = JSON.parse(localStorage.getItem(PRACTITIONER_STORAGE_KEY) || "{}");
+    if (saved.counselorDepth === "practitioner" || saved.counselorDepth === "guided") {
+      return saved.counselorDepth;
+    }
+  } catch {}
+  return "practitioner";
+}
+function setActiveCounselorDepth(depth, persist = true) {
+  const valid = depth === "guided" ? "guided" : "practitioner";
+  const el = document.getElementById("western-depth-select");
+  if (el && el.value !== valid) el.value = valid;
+  if (persist) {
+    try {
+      const saved = JSON.parse(localStorage.getItem(PRACTITIONER_STORAGE_KEY) || "{}");
+      saved.counselorDepth = valid;
+      localStorage.setItem(PRACTITIONER_STORAGE_KEY, JSON.stringify(saved));
+    } catch {}
+  }
+}
+function getWesternIncludeTransits() {
+  const cb = document.getElementById("western-include-transits");
+  return cb ? Boolean(cb.checked) : true;
+}
+function getWesternSessionDate() {
+  const inp = document.getElementById("western-session-date");
+  const val = inp?.value?.trim();
+  return val || null;
 }
 function getActiveSessionFocus() {
   const wVal = document.getElementById("western-session-focus")?.value?.trim();
@@ -1480,14 +1516,26 @@ function renderWestern(data) {
     });
   });
 
+  const houseRulersByNum = Object.fromEntries(
+    ((data.rulerships && data.rulerships.houses) || []).map((hr) => [hr.house, hr])
+  );
   document.getElementById("house-sys-badge").textContent = data.house_system_name;
   document.querySelector("#houses-table tbody").innerHTML = data.houses
     .map((h) => {
       const axisBadge = h.axis ? `<span class="axis-tag">${escapeHtml(h.axis)}</span>` : "";
+      const hr = houseRulersByNum[h.house];
+      let rulerCell = "—";
+      if (hr) {
+        const modStr = `${escapeHtml(hr.modern.symbol || "")} ${escapeHtml(hr.modern.name)} (H${hr.modern.house})`;
+        rulerCell = hr.has_dual_ruler
+          ? `${modStr}<div class="muted" style="font-size:0.74rem;">klass. ${escapeHtml(hr.traditional.symbol || "")} ${escapeHtml(hr.traditional.name)} (H${hr.traditional.house})</div>`
+          : modStr;
+      }
       return `
         <tr${h.axis ? ' class="house-axis-row"' : ""}>
           <td><strong>Haus ${h.house}</strong>${axisBadge}</td>
           <td><div>${escapeHtml(h.sign_symbol)} ${escapeHtml(h.sign)}</div><div class="mono muted" style="font-size:0.77rem;">${escapeHtml(h.dms)}</div></td>
+          <td style="font-size:0.8rem;">${rulerCell}</td>
           <td style="font-size:0.8rem;color:var(--text-body);">${escapeHtml(houseDescs[h.house] || "")}</td>
         </tr>
       `;
@@ -1509,14 +1557,37 @@ function renderWestern(data) {
 
   const highlightsEl = document.getElementById("special-highlights");
   const pills = [];
+  const rulerships = data.rulerships || summary.rulerships || {};
+  const metrics = data.structure_metrics || summary.structure_metrics || {};
+  const sensitivity = data.time_sensitivity || summary.time_sensitivity || {};
+
+  if (rulerships.chart_ruler) {
+    pills.push(`<div class="highlight-pill"><strong>Horoskopherrscher (AC):</strong> ${escapeHtml(rulerships.chart_ruler.summary)}</div>`);
+  }
+  if (rulerships.mc_ruler) {
+    pills.push(`<div class="highlight-pill"><strong>Berufungsherrscher (MC):</strong> ${escapeHtml(rulerships.mc_ruler.summary)}</div>`);
+  }
+  if (metrics.modalities?.length) {
+    const modTxt = metrics.modalities.map((m) => `${m.modality} ${m.percent}%`).join(" · ");
+    pills.push(`<div class="highlight-pill"><strong>Kreuze / Modalitäten:</strong> ${escapeHtml(modTxt)}</div>`);
+  }
+  if (metrics.lunation_phase?.summary) {
+    pills.push(`<div class="highlight-pill"><strong>Lunationsphase:</strong> ${escapeHtml(metrics.lunation_phase.summary)}</div>`);
+  }
+  if (metrics.lunar_nodes_axis?.summary) {
+    pills.push(`<div class="highlight-pill"><strong>Mondknoten-Achse:</strong> ${escapeHtml(metrics.lunar_nodes_axis.summary)}</div>`);
+  }
+  if (sensitivity.summary) {
+    pills.push(`<div class="highlight-pill${sensitivity.is_sensitive ? " retro" : ""}"><strong>Zeit-Sensitivität (±${sensitivity.delta_minutes || 10} Min.):</strong> ${escapeHtml(sensitivity.summary)}</div>`);
+  }
   if (summary.weakest_element && summary.weakest_element.percent <= 15 && summary.element_note) {
-    pills.push(`<div class="highlight-pill"><strong>Methodik · Elemente-Balance:</strong> ${escapeHtml(summary.element_note)}</div>`);
+    pills.push(`<div class="highlight-pill"><strong>Elemente-Balance:</strong> ${escapeHtml(summary.element_note)}</div>`);
   }
   for (const s of summary.sixth_rule_highlights || []) {
-    pills.push(`<div class="highlight-pill"><strong>Methodik · 1/6-Hausregel:</strong> ${escapeHtml(s.explanation)}</div>`);
+    pills.push(`<div class="highlight-pill"><strong>1/6-Hausregel:</strong> ${escapeHtml(s.explanation)}</div>`);
   }
-  for (const r of summary.retrogrades || []) {
-    pills.push(`<div class="highlight-pill retro"><strong>Methodik · Rückläufigkeit (R):</strong> ${escapeHtml(r.explanation)}</div>`);
+  for (const r of summary.personal_retrogrades || []) {
+    pills.push(`<div class="highlight-pill retro"><strong>Rückläufigkeit (R):</strong> ${escapeHtml(r.explanation)}</div>`);
   }
   highlightsEl.innerHTML = pills.join("");
   highlightsEl.classList.toggle("hidden", !pills.length);
@@ -1633,6 +1704,148 @@ function renderBigThreeCards(summary) {
     .join("");
 }
 
+const interpretationAbortControllers = {};
+const interpretationRequestSeq = {};
+const interpretationReady = {};
+const aiTriggerGates = {};
+const defaultAiMetaText = {};
+
+function buildAiTriggerSubtitle(moduleName) {
+  const perspective = getActivePerspective();
+  const depth = getActiveCounselorDepth();
+  const focus = getActiveSessionFocus();
+  const parts = [];
+  if (perspective === "client_handout") {
+    parts.push("Klienten-Handout");
+  } else {
+    parts.push(
+      `Berater-Briefing (${depth === "guided" ? "Methodik-Transparent" : "Profi-Spickzettel"})`
+    );
+  }
+  if (moduleName === "western" && getWesternIncludeTransits()) {
+    const dt = getWesternSessionDate();
+    parts.push(dt ? `Zeitqualität ${dt}` : "inkl. Zeitqualität");
+  }
+  if (focus) {
+    parts.push(`Fokus: „${focus}“`);
+  }
+  return `${parts.join(" · ")} · Wird erst nach deinem Klick erstellt.`;
+}
+
+function updateAiTriggerGateContext(moduleName) {
+  const gate = aiTriggerGates[moduleName];
+  if (!gate) return;
+  const subEl = gate.querySelector(".ai-trigger-sub");
+  if (subEl) subEl.textContent = buildAiTriggerSubtitle(moduleName);
+}
+
+function syncAllAiTriggerGates() {
+  for (const mod of Object.keys(aiTriggerGates)) {
+    updateAiTriggerGateContext(mod);
+  }
+}
+
+function ensureAiTriggerGate(moduleName) {
+  if (aiTriggerGates[moduleName]) return aiTriggerGates[moduleName];
+  const ids = AI_DOM[moduleName];
+  if (!ids) return null;
+  const contentEl = document.getElementById(ids.content);
+  const metaEl = document.getElementById(ids.meta);
+  const btnEl = document.getElementById(ids.btn);
+  if (!contentEl || !contentEl.parentElement) return null;
+
+  if (!(moduleName in defaultAiMetaText) && metaEl) {
+    defaultAiMetaText[moduleName] = metaEl.textContent || "";
+  }
+
+  const gate = document.createElement("div");
+  gate.className = "ai-trigger-gate";
+  gate.dataset.aiGateFor = moduleName;
+  gate.innerHTML = `
+    <div class="ai-trigger-badge" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2.5L14.2 9.2L21 11.5L14.2 13.8L12 20.5L9.8 13.8L3 11.5L9.8 9.2L12 2.5Z"/>
+        <path d="M19 3.5V6.5M17.5 5H20.5"/>
+      </svg>
+    </div>
+    <div class="ai-trigger-copy">
+      <p class="ai-trigger-title">KI-Auswertung bereit zur Freigabe</p>
+      <p class="ai-trigger-sub"></p>
+    </div>
+    <button type="button" class="ai-trigger-btn">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 3L14 9L20 11L14 13L12 19L10 13L4 11L10 9L12 3Z"/>
+      </svg>
+      <span class="ai-trigger-btn-label">KI-Auswertung jetzt starten</span>
+    </button>
+  `;
+
+  const triggerBtn = gate.querySelector(".ai-trigger-btn");
+  triggerBtn?.addEventListener("click", () => {
+    if (moduleDataCache[moduleName]) {
+      fetchInterpretation(moduleName, moduleDataCache[moduleName]);
+    }
+  });
+
+  contentEl.parentElement.insertBefore(gate, contentEl);
+  aiTriggerGates[moduleName] = gate;
+  updateAiTriggerGateContext(moduleName);
+  btnEl?.classList.add("hidden");
+  return gate;
+}
+
+function resetAiPanelToPending(moduleName) {
+  const ids = AI_DOM[moduleName];
+  if (!ids) return;
+  if (interpretationAbortControllers[moduleName]) {
+    try {
+      interpretationAbortControllers[moduleName].abort();
+    } catch {}
+    delete interpretationAbortControllers[moduleName];
+  }
+  interpretationRequestSeq[moduleName] = (interpretationRequestSeq[moduleName] || 0) + 1;
+  interpretationReady[moduleName] = false;
+
+  const loadingEl = document.getElementById(ids.loading);
+  const contentEl = document.getElementById(ids.content);
+  const noticeEl = document.getElementById(ids.notice);
+  const metaEl = document.getElementById(ids.meta);
+  const btnEl = document.getElementById(ids.btn);
+  const gate = ensureAiTriggerGate(moduleName);
+
+  if (contentEl) contentEl.innerHTML = "";
+  if (loadingEl) loadingEl.classList.add("hidden");
+  if (noticeEl) {
+    noticeEl.textContent = "";
+    noticeEl.classList.add("hidden");
+  }
+  if (metaEl && moduleName in defaultAiMetaText) {
+    metaEl.textContent = defaultAiMetaText[moduleName];
+  }
+  if (btnEl) {
+    btnEl.disabled = false;
+    btnEl.classList.add("hidden");
+  }
+  if (gate) {
+    const labelEl = gate.querySelector(".ai-trigger-btn-label");
+    if (labelEl) labelEl.textContent = "KI-Auswertung jetzt starten";
+    updateAiTriggerGateContext(moduleName);
+    gate.classList.remove("hidden");
+  }
+}
+
+function invalidateModuleData(modName) {
+  if (modName) {
+    moduleDataCache[modName] = null;
+    resetAiPanelToPending(modName);
+    return;
+  }
+  for (const k of Object.keys(moduleDataCache)) {
+    moduleDataCache[k] = null;
+    resetAiPanelToPending(k);
+  }
+}
+
 async function fetchInterpretation(moduleName, chartData, options = {}) {
   const ids = AI_DOM[moduleName];
   if (!ids) return;
@@ -1641,28 +1854,57 @@ async function fetchInterpretation(moduleName, chartData, options = {}) {
   const noticeEl = document.getElementById(ids.notice);
   const metaEl = document.getElementById(ids.meta);
   const btnEl = document.getElementById(ids.btn);
+  const gateEl = ensureAiTriggerGate(moduleName);
 
   const perspective = options.perspective || getActivePerspective();
+  const counselorDepth = options.counselorDepth || getActiveCounselorDepth();
   const sessionFocus =
     options.sessionFocus !== undefined ? options.sessionFocus : getActiveSessionFocus();
+  const includeCurrentTransits =
+    options.includeCurrentTransits !== undefined
+      ? options.includeCurrentTransits
+      : getWesternIncludeTransits();
+  const sessionDate =
+    options.sessionDate !== undefined ? options.sessionDate : getWesternSessionDate();
 
+  if (interpretationAbortControllers[moduleName]) {
+    try {
+      interpretationAbortControllers[moduleName].abort();
+    } catch {}
+  }
+  const controller = new AbortController();
+  interpretationAbortControllers[moduleName] = controller;
+  const requestSeq = (interpretationRequestSeq[moduleName] || 0) + 1;
+  interpretationRequestSeq[moduleName] = requestSeq;
+
+  interpretationReady[moduleName] = false;
+  if (gateEl) gateEl.classList.add("hidden");
   contentEl.innerHTML = "";
   loadingEl.classList.remove("hidden");
   noticeEl.classList.add("hidden");
-  btnEl.disabled = true;
+  noticeEl.textContent = "";
+  if (btnEl) {
+    btnEl.classList.remove("hidden");
+    btnEl.disabled = true;
+  }
 
   try {
     const res = await fetch("/api/interpret", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
+      signal: controller.signal,
       body: JSON.stringify({
         module: moduleName,
         chart_data: chartData,
         perspective,
+        counselor_depth: counselorDepth,
         session_focus: sessionFocus || null,
+        include_current_transits: includeCurrentTransits,
+        session_date: sessionDate,
       }),
     });
     const payload = await res.json();
+    if (interpretationRequestSeq[moduleName] !== requestSeq) return;
     if (!res.ok) throw new Error(payload.detail || "Auswertung fehlgeschlagen.");
 
     if (moduleName === "western" && payload.structured_summary) {
@@ -1674,22 +1916,49 @@ async function fetchInterpretation(moduleName, chartData, options = {}) {
 
     const ai = payload.ai_interpretation;
     contentEl.innerHTML = renderMarkdownSafe(ai.summary_markdown);
+    interpretationReady[moduleName] = true;
+    if (gateEl) gateEl.classList.add("hidden");
+    if (btnEl) btnEl.classList.remove("hidden");
     const focusSuffix = sessionFocus ? ` · Fokus: „${sessionFocus}“` : "";
+    const depthLabel = counselorDepth === "guided" ? "Methodik-Transparent" : "Profi-Spickzettel";
+    const dateSuffix =
+      moduleName === "western" && includeCurrentTransits && payload.time_quality?.session_date
+        ? ` · Stichtag ${payload.time_quality.session_date}`
+        : "";
     metaEl.textContent =
       perspective === "client_handout"
-        ? `Klienten-Handout · Nicht-vorhersagende Impulse & Reflexionsfragen${focusSuffix}`
-        : `Berater-Briefing · System-Einordnung, Polaritäten & Gesprächsfragen${focusSuffix}`;
+        ? `Klienten-Handout · Nicht-vorhersagende Impulse & Reflexionsfragen${dateSuffix}${focusSuffix}`
+        : `Berater-Briefing (${depthLabel}) · Roter Faden, Herrscher, Zeitqualität & Leitfragen${dateSuffix}${focusSuffix}`;
 
     if (ai.notice) {
       noticeEl.textContent = ai.notice;
       noticeEl.classList.remove("hidden");
+    } else {
+      noticeEl.textContent = "";
+      noticeEl.classList.add("hidden");
     }
   } catch (err) {
+    if (err?.name === "AbortError" || interpretationRequestSeq[moduleName] !== requestSeq) {
+      return;
+    }
+    interpretationReady[moduleName] = false;
     noticeEl.textContent = err.message;
     noticeEl.classList.remove("hidden");
+    if (gateEl) {
+      const labelEl = gateEl.querySelector(".ai-trigger-btn-label");
+      if (labelEl) labelEl.textContent = "KI-Auswertung erneut versuchen";
+      updateAiTriggerGateContext(moduleName);
+      gateEl.classList.remove("hidden");
+    }
+    if (btnEl) btnEl.classList.add("hidden");
   } finally {
-    loadingEl.classList.add("hidden");
-    btnEl.disabled = false;
+    if (interpretationRequestSeq[moduleName] === requestSeq) {
+      if (interpretationAbortControllers[moduleName] === controller) {
+        delete interpretationAbortControllers[moduleName];
+      }
+      loadingEl.classList.add("hidden");
+      if (btnEl) btnEl.disabled = false;
+    }
   }
 }
 
@@ -2859,7 +3128,10 @@ async function calculateAndRender(evt) {
       !isCosmosNoBirth
     ) {
       for (const k of Object.keys(moduleDataCache)) {
-        if (k !== activeModule) moduleDataCache[k] = null;
+        if (k !== activeModule) {
+          moduleDataCache[k] = null;
+          resetAiPanelToPending(k);
+        }
       }
     }
     moduleDataCache[activeModule] = payload;
@@ -2939,9 +3211,9 @@ async function calculateAndRender(evt) {
     renderDispatch[activeModule]?.(payload);
 
     isFormManualExpanded = false;
+    resetAiPanelToPending(activeModule);
     updateViewVisibility();
     window.dispatchEvent(new CustomEvent("ha:statechange"));
-    fetchInterpretation(activeModule, payload);
   } catch (err) {
     errorBox.textContent = err.message;
     errorBox.classList.remove("hidden");
@@ -2976,6 +3248,7 @@ async function loadMundaneStates() {
 form.addEventListener("submit", calculateAndRender);
 
 for (const [mod, ids] of Object.entries(AI_DOM)) {
+  ensureAiTriggerGate(mod);
   document.getElementById(ids.btn)?.addEventListener("click", () => {
     if (moduleDataCache[mod]) {
       fetchInterpretation(mod, moduleDataCache[mod]);
@@ -3063,6 +3336,7 @@ document.querySelectorAll(".preset-chip[data-preset]").forEach((btn) => {
     latInput.value = preset.lat;
     lonInput.value = preset.lon;
     tzInput.value = preset.tz;
+    invalidateModuleData();
     calculateAndRender();
   });
 });
@@ -3147,7 +3421,7 @@ if (window.PortalOracles) {
     const d = new Date();
     if (trDate) trDate.value = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
     if (trTime) trTime.value = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
-    moduleDataCache.transits = null;
+    invalidateModuleData("transits");
   });
 
   const prDate = document.getElementById("pr-target-date");
@@ -3163,7 +3437,7 @@ if (window.PortalOracles) {
   if (elStart && !elStart.value) elStart.value = nowDate;
   document.getElementById("el-use-natal")?.addEventListener("change", () => {
     updateFormModeUI();
-    moduleDataCache.electional = null;
+    invalidateModuleData("electional");
   });
 
   document.getElementById("syn-demo-btn")?.addEventListener("click", () => {
@@ -3177,7 +3451,7 @@ if (window.PortalOracles) {
     document.getElementById("syn-b-lat").value = "48.2082";
     document.getElementById("syn-b-lon").value = "16.3738";
     document.getElementById("syn-b-tz").value = "Europe/Vienna";
-    moduleDataCache.synastry = null;
+    invalidateModuleData("synastry");
   });
 
   function setupMiniGeocoder(inputId, resultsId, latId, lonId, tzId, clearId) {
@@ -3302,22 +3576,58 @@ window.PortalCosmosBio?.initCosmosBioControls?.({
     const saved = JSON.parse(localStorage.getItem(PRACTITIONER_STORAGE_KEY) || "{}");
     if (saved.houseSystem) setActiveHouseSystem(saved.houseSystem, false);
     setActivePerspective(saved.perspective || "counselor", false);
+    setActiveCounselorDepth(saved.counselorDepth || "practitioner", false);
   } catch {
     setActivePerspective("counselor", false);
+    setActiveCounselorDepth("practitioner", false);
   }
+
+  const sessionDateInput = document.getElementById("western-session-date");
+  if (sessionDateInput && !sessionDateInput.value) {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, "0");
+    const d = String(now.getDate()).padStart(2, "0");
+    sessionDateInput.value = `${y}-${m}-${d}`;
+  }
+
+  syncAllAiTriggerGates();
+
+  document.getElementById("western-depth-select")?.addEventListener("change", (e) => {
+    setActiveCounselorDepth(e.target.value, true);
+    syncAllAiTriggerGates();
+    if (moduleDataCache.western && interpretationReady.western && getActivePerspective() === "counselor") {
+      fetchInterpretation("western", moduleDataCache.western);
+    }
+  });
+  document.getElementById("western-include-transits")?.addEventListener("change", () => {
+    const dtInp = document.getElementById("western-session-date");
+    if (dtInp) dtInp.disabled = !getWesternIncludeTransits();
+    updateAiTriggerGateContext("western");
+    if (moduleDataCache.western && interpretationReady.western) {
+      fetchInterpretation("western", moduleDataCache.western);
+    }
+  });
+  sessionDateInput?.addEventListener("change", () => {
+    updateAiTriggerGateContext("western");
+    if (moduleDataCache.western && interpretationReady.western && getWesternIncludeTransits()) {
+      fetchInterpretation("western", moduleDataCache.western);
+    }
+  });
 
   const pracSel = document.getElementById("practitioner-house-select");
   pracSel?.addEventListener("change", () => {
     setActiveHouseSystem(pracSel.value, true);
-    for (const k of Object.keys(moduleDataCache)) moduleDataCache[k] = null;
+    invalidateModuleData();
   });
 
   ["practitioner-perspective-select", "western-perspective-select"].forEach((id) => {
     const sel = document.getElementById(id);
     sel?.addEventListener("change", () => {
       setActivePerspective(sel.value, true);
+      syncAllAiTriggerGates();
       const cached = moduleDataCache[activeModule];
-      if (cached) {
+      if (cached && interpretationReady[activeModule]) {
         fetchInterpretation(activeModule, cached);
       }
     });
@@ -3325,7 +3635,10 @@ window.PortalCosmosBio?.initCosmosBioControls?.({
 
   ["practitioner-session-focus", "western-session-focus"].forEach((id) => {
     const inpEl = document.getElementById(id);
-    inpEl?.addEventListener("input", () => setActiveSessionFocus(inpEl.value));
+    inpEl?.addEventListener("input", () => {
+      setActiveSessionFocus(inpEl.value);
+      syncAllAiTriggerGates();
+    });
     inpEl?.addEventListener("keydown", (e) => {
       if (e.key === "Enter") {
         e.preventDefault();
@@ -3358,7 +3671,7 @@ window.PortalCosmosBio?.initCosmosBioControls?.({
 
 document.getElementById("birth-time-unknown")?.addEventListener("change", () => {
   updateFormModeUI();
-  for (const k of Object.keys(moduleDataCache)) moduleDataCache[k] = null;
+  invalidateModuleData();
 });
 
 // Sicherstellen, dass kein veralteter Focus-Mode aus früherem localStorage stehen bleibt
@@ -3379,7 +3692,7 @@ async function calculateModulesForDossier(modIds) {
 window.PortalClientDesk?.initClientDesk?.({
   setHouseSystem: (code) => setActiveHouseSystem(code, true),
   onLoadClient: () => {
-    for (const k of Object.keys(moduleDataCache)) moduleDataCache[k] = null;
+    invalidateModuleData();
     calculateAndRender();
   },
 });
@@ -3424,6 +3737,7 @@ window.HimmelsarchivApp = {
     latInput.value = preset.lat;
     lonInput.value = preset.lon;
     tzInput.value = preset.tz;
+    invalidateModuleData();
     return calculateAndRender();
   },
 };

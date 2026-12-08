@@ -10,10 +10,17 @@ from backend.app import app
 from src.counselor_policy import (
     compose_prompts,
     enrich_fallback_markdown,
+    normalize_counselor_depth,
     normalize_perspective,
     sanitize_legacy_user_prompt,
 )
-from src.interpreter import HOUSE_THEMES, SIGN_THEMES, build_structured_summary
+from src.interpreter import (
+    HOUSE_THEMES,
+    SIGN_THEMES,
+    _format_chart_prompt,
+    build_structured_summary,
+    compute_life_cycle_context,
+)
 
 
 SAMPLE_BIRTH = {
@@ -80,6 +87,15 @@ def test_counselor_policy_prompt_composition_and_sanitization() -> None:
     assert normalize_perspective("unknown") == "counselor"
     assert normalize_perspective("client_handout") == "client_handout"
 
+    assert normalize_counselor_depth(None) == "practitioner"
+    assert normalize_counselor_depth("guided") == "guided"
+    assert normalize_counselor_depth("invalid") == "practitioner"
+
+    sys_p, _ = compose_prompts("Rolle", "Prompt", perspective="counselor", counselor_depth="practitioner")
+    sys_g, _ = compose_prompts("Rolle", "Prompt", perspective="counselor", counselor_depth="guided")
+    assert "PROFI-SPICKZETTEL" in sys_p
+    assert "METHODIK-TRANSPARENT" in sys_g
+
 
 def test_enrich_fallback_adds_system_context_focus_and_questions() -> None:
     md = enrich_fallback_markdown(
@@ -117,34 +133,57 @@ def test_western_structured_summary_and_dual_interpret_api(monkeypatch) -> None:
         for s in summary["sixth_rule_highlights"]:
             assert "1/6-Hausregel" in s["explanation"]
 
-        # Standard-Berater-Briefing inkl. optionalem Sitzungs-Fokus
+        # Standard-Berater-Briefing inkl. optionalem Sitzungs-Fokus & Sitzungsdatum
         res_c = client.post(
             "/api/interpret",
             json={
                 "module": "western",
                 "chart_data": chart,
                 "session_focus": "Erstgespräch: Abgrenzung & Berufung",
+                "session_date": "2026-06-15",
             },
         )
         assert res_c.status_code == 200
         body_c = res_c.json()
         assert body_c["perspective"] == "counselor"
+        assert body_c["counselor_depth"] == "practitioner"
         assert body_c["session_focus"] == "Erstgespräch: Abgrenzung & Berufung"
+        assert body_c["time_quality"]["session_date"] == "2026-06-15"
         md_c = body_c["ai_interpretation"]["summary_markdown"]
-        assert "### 1. System-Überblick & Struktur-Signatur" in md_c
-        assert "### 4. Explorations- & Gesprächsfragen für die Sitzung" in md_c
-        assert "### 5. Beratungsfokus & Prozess-Leitplanken" in md_c
+        assert "### 1. Roter Faden & Struktur-Signatur (Auf einen Blick)" in md_c
+        assert "### 2. Achsen, Häuserherrscher & Lebensbereichs-Verknüpfungen" in md_c
+        assert "### 3. Kerndynamiken, Hauptaspekte & Aspektmuster" in md_c
+        assert "### 4. Aktuelle Zeitqualität & Lebensschwelle („Warum gerade jetzt?“)" in md_c
+        assert "### 5. Sitzungs-Leitfaden & Explorationsfragen" in md_c
+        assert "Saturn-Wiederkehr" in md_c
         assert "Erstgespräch: Abgrenzung & Berufung" in md_c
         assert "Lieber David" not in md_c
         assert "Deine drei Hauptsäulen" not in md_c
 
-        # Optionaler Klienten-Handout-Modus
+        # Optionaler Methodik-Transparent-Modus
+        res_g = client.post(
+            "/api/interpret",
+            json={
+                "module": "western",
+                "chart_data": chart,
+                "counselor_depth": "guided",
+                "include_current_transits": False,
+            },
+        )
+        assert res_g.status_code == 200
+        body_g = res_g.json()
+        assert body_g["counselor_depth"] == "guided"
+        assert body_g["time_quality"] is None
+        assert "System-Einordnung" in body_g["ai_interpretation"]["summary_markdown"]
+
+        # Optionaler Klienten-Handout-Modus (harmonisierte 4 Überschriften)
         res_h = client.post(
             "/api/interpret",
             json={
                 "module": "western",
                 "chart_data": chart,
                 "perspective": "client_handout",
+                "session_date": "2026-06-15",
             },
         )
         assert res_h.status_code == 200
@@ -152,8 +191,72 @@ def test_western_structured_summary_and_dual_interpret_api(monkeypatch) -> None:
         assert body_h["perspective"] == "client_handout"
         assert body_h["structured_summary"]["perspective"] == "client_handout"
         md_h = body_h["ai_interpretation"]["summary_markdown"]
-        assert "### 4. Einladung zur Selbstreflexion" in md_h
+        assert "### 1. Ihr roter Faden & Grundstruktur im Überblick" in md_h
+        assert "### 2. Zentrale Lebensthemen, Achsen & innere Polaritäten" in md_h
+        assert "### 3. Aktuelle Zeitqualität & Entwicklungsräume" in md_h
+        assert "### 4. Offene Reflexionsfragen für den Alltag" in md_h
         assert "ohne Vorhersage" in md_h
+
+
+def test_german_practitioner_radix_rulerships_aspect_priority_and_lifecycle() -> None:
+    """Prüft Häuserherrscher, Aspekt-Priorisierung, bereinigte Kernfiguren & Saturn-Return am Referenz-Chart."""
+    with TestClient(app) as client:
+        calc = client.post("/api/calculate", json=SAMPLE_BIRTH)
+        assert calc.status_code == 200
+        chart = calc.json()
+
+        # 1. Häuser- & Achsenherrscher (AC Wassermann, MC Schütze, DC Löwe)
+        rul = chart["rulerships"]
+        assert rul["chart_ruler"]["sign"] == "Wassermann"
+        assert rul["chart_ruler"]["modern"]["key"] == "uranus"
+        assert rul["chart_ruler"]["traditional"]["key"] == "saturn"
+        assert rul["chart_ruler"]["has_dual_ruler"] is True
+        assert rul["mc_ruler"]["sign"] == "Schütze"
+        assert rul["mc_ruler"]["modern"]["key"] == "jupiter"
+        assert rul["dc_ruler"]["sign"] == "Löwe"
+        assert rul["dc_ruler"]["modern"]["key"] == "sun"
+        assert rul["sun_dispositor"]["modern"]["key"] == "neptune"
+        assert rul["sun_dispositor"]["traditional"]["key"] == "jupiter"
+
+        # 2. Strukturmetriken (Kreuze, Hemisphären, Quadranten, Lunationsphase, Knoten-Achse, Zeit-Sensitivität)
+        sm = chart["structure_metrics"]
+        assert len(sm["modalities"]) == 3
+        assert sum(m["count"] for m in sm["modalities"]) == 11
+        assert sm["lunation_phase"]["name"] == "Vollmond-Phase"
+        assert "Südknoten" in sm["lunar_nodes_axis"]["summary"]
+        assert "Nordknoten" in sm["lunar_nodes_axis"]["summary"]
+        assert chart["time_sensitivity"]["delta_minutes"] == 10
+        assert chart["time_sensitivity"]["summary"]
+
+        # 3. Aspekt-Priorisierung: Hauptaspekte (z. B. Sonne ☌ Mars, Mond ☍ Saturn) VOR Halbquadraten & Generationsaspekten
+        aspects = chart["aspects"]
+        top5 = aspects[:5]
+        assert all(a["is_major"] for a in top5), f"Nebenaspekt in Top 5: {top5}"
+        assert all(not a["is_generational"] for a in top5), f"Generationsaspekt in Top 5: {top5}"
+        # Mindestens ein AC/MC-Aspekt berechnet
+        assert any(a["involves_angle"] for a in aspects)
+
+        # 4. Bereinigte Kern-Aspektfiguren: Keine Pholus/Lilith/Chiron-Inflation
+        forbidden_aux = {"pholus", "lilith", "chiron", "true_node"}
+        for pt in chart["aspect_patterns"]:
+            assert not (set(pt["planets"]) & forbidden_aux), f"Zusatzfaktor in Kern-Aspektfigur: {pt}"
+
+        # 5. Prompt-Prüfung: Mondknoten NICHT als [rückläufig], exakter 1/6-Regel-Status & neue 5 Überschriften
+        summary = chart["structured_summary"]
+        prompt = _format_chart_prompt(chart, summary, perspective="counselor", counselor_depth="practitioner")
+        assert "Wahrer Mondknoten" in prompt
+        assert not re.search(r"Wahrer Mondknoten:[^\n]*\[rückläufig\]", prompt)
+        assert "Horoskopherrscher (AC / H1)" in prompt
+        assert "Kreuze / Modalitäten:" in prompt
+        assert "Geburtszeit-Sensitivität" in prompt
+        assert "### 1. Roter Faden & Struktur-Signatur (Auf einen Blick)" in prompt
+        assert "### 2. Achsen, Häuserherrscher & Lebensbereichs-Verknüpfungen" in prompt
+        assert "### 4. Aktuelle Zeitqualität & Lebensschwelle („Warum gerade jetzt?“)" in prompt
+
+        # 6. Lebenszyklus-Check: Jahrgang 1996 im Jahr 2026 -> 1. Saturn-Return aktiv
+        lc = compute_life_cycle_context(1996, 3, 6, session_date="2026-03-06")
+        assert lc is not None
+        assert any("Saturn-Wiederkehr" in c["label"] for c in lc["active_cycles"])
 
 
 def test_cross_pillar_modules_respect_counselor_policy_and_focus(monkeypatch) -> None:
@@ -194,7 +297,11 @@ def test_frontend_exposes_counselor_controls_and_removes_end_customer_headers() 
             'id="practitioner-perspective-select"',
             'id="practitioner-session-focus"',
             'id="western-perspective-select"',
+            'id="western-depth-select"',
+            'id="western-include-transits"',
+            'id="western-session-date"',
             'id="western-session-focus"',
+            'Herrscher (Zielhaus)',
             'id="ds-perspective-select"',
             'id="ds-refresh-perspective-btn"',
             "Berater-Briefing &amp; System-Synthese",

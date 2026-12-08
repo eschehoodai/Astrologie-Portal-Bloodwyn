@@ -220,12 +220,36 @@ window.PortalDossierStudio = (() => {
           .slice(0, 14)
           .map((p) => `<tr><td>${esc(p.symbol)} ${esc(p.name)}</td><td>${esc(p.formatted)}</td><td>${payload.birth_time_unknown ? "—" : `Haus ${p.interpretation_house}`}</td></tr>`)
           .join("");
+        const rulerships = payload.rulerships || {};
+        const metrics = payload.structure_metrics || {};
+        const sensitivity = payload.time_sensitivity || {};
+        const rulerRows = [
+          ["Horoskopherrscher (AC / H1)", rulerships.chart_ruler?.summary],
+          ["Berufungsherrscher (MC / H10)", rulerships.mc_ruler?.summary],
+          ["Begegnungsherrscher (DC / H7)", rulerships.dc_ruler?.summary],
+          ["Herkunftsherrscher (IC / H4)", rulerships.ic_ruler?.summary],
+          ["Sonnen-Dispositor", rulerships.sun_dispositor?.summary],
+          ["Mond-Dispositor", rulerships.moon_dispositor?.summary],
+          [
+            "Kreuze / Modalitäten",
+            metrics.modalities?.length
+              ? metrics.modalities.map((m) => `${m.modality} ${m.percent} %`).join(" · ")
+              : null,
+          ],
+          ["Lunationsphase", metrics.lunation_phase?.summary],
+          ["Mondknoten-Achse", metrics.lunar_nodes_axis?.summary],
+          ["Geburtszeit-Sensitivität", sensitivity.summary],
+        ]
+          .filter(([, val]) => Boolean(val))
+          .map(([label, val]) => `<tr><td><strong>${esc(label)}</strong></td><td>${esc(val)}</td></tr>`)
+          .join("");
         html += `
           <div class="ds-print-chapter">
             <div class="ds-chapter-head"><h2>Geburtshoroskop (Radix) · ${esc(payload.house_system_name)}</h2></div>
             ${payload.moon_day_span ? `<p class="ds-warn-box">${esc(payload.moon_day_span.span_text)}</p>` : ""}
             <div class="ds-print-radix-wrap">${svgMarkup}</div>
             <table><thead><tr><th>Gestirn</th><th>Ekliptik-Position</th><th>Haus</th></tr></thead><tbody>${planetsRows}</tbody></table>
+            ${rulerRows ? `<h3>Struktur-Signatur &amp; Häuserherrscher</h3><table><thead><tr><th>Faktor</th><th>Berechnung / Brücke</th></tr></thead><tbody>${rulerRows}</tbody></table>` : ""}
             ${aiText ? `<div class="ds-print-ai">${aiText}</div>` : ""}
           </div>`;
       } else if (modId === "transits") {

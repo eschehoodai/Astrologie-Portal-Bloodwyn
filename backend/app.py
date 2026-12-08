@@ -24,6 +24,7 @@ from src.calculator import (
 from src.celtic import CELTIC_PATH, calculate_celtic
 from src.counselor_policy import (
     interpretation_context,
+    normalize_counselor_depth,
     normalize_perspective,
     normalize_session_focus,
 )
@@ -385,7 +386,10 @@ class InterpretRequest(BaseModel):
     module: str = Field(default="western")
     chart_data: dict[str, Any]
     perspective: Literal["counselor", "client_handout"] = Field(default="counselor")
+    counselor_depth: Literal["practitioner", "guided"] = Field(default="practitioner")
     session_focus: str | None = Field(default=None, max_length=280)
+    include_current_transits: bool = Field(default=True)
+    session_date: str | None = Field(default=None, max_length=20)
 
 
 class TransitsRequest(BaseBirthRequest):
@@ -656,6 +660,10 @@ def calculate_endpoint(req: CalculateRequest) -> dict[str, Any]:
         "angles": chart["angles"],
         "houses": chart["houses"],
         "planets": chart["planets"],
+        "rulerships": chart.get("rulerships", {}),
+        "intercepted_signs": chart.get("intercepted_signs", []),
+        "structure_metrics": chart.get("structure_metrics", {}),
+        "time_sensitivity": chart.get("time_sensitivity", {}),
         "aspects": chart.get("aspects", []),
         "aspect_patterns": chart.get("aspect_patterns", []),
         "aspect_summary": chart.get("aspect_summary", {}),
@@ -1847,12 +1855,14 @@ def interpret_endpoint(req: InterpretRequest) -> dict[str, Any]:
     module = req.module.strip().lower()
     chart_data = req.chart_data
     perspective = normalize_perspective(req.perspective)
+    counselor_depth = normalize_counselor_depth(req.counselor_depth)
     session_focus = normalize_session_focus(req.session_focus)
 
     with interpretation_context(
         module=module,
         perspective=perspective,
         session_focus=session_focus,
+        counselor_depth=counselor_depth,
     ):
         if module == "western":
             if "planets" not in chart_data or "houses" not in chart_data or "angles" not in chart_data:
@@ -1867,12 +1877,17 @@ def interpret_endpoint(req: InterpretRequest) -> dict[str, Any]:
                 structured=structured,
                 perspective=perspective,
                 session_focus=session_focus,
+                counselor_depth=counselor_depth,
+                include_current_transits=bool(req.include_current_transits),
+                session_date=req.session_date,
             )
             return {
                 "structured_summary": structured,
                 "ai_interpretation": ai_result,
                 "perspective": perspective,
+                "counselor_depth": counselor_depth,
                 "session_focus": session_focus,
+                "time_quality": ai_result.get("time_quality"),
             }
 
         dispatch = {

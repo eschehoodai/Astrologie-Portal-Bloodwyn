@@ -91,7 +91,30 @@ def test_frontend_berater_os_assets_and_hooks():
         'id="tr-slow-year-panel"',
         'id="client-desk-modal"',
         'id="dossier-studio-modal"',
+        'id="save-to-client-desk-btn"',
         "/static/client_desk.js",
         "/static/dossier_studio.js",
     ):
         assert marker in idx.text
+
+    cd_js = client.get("/static/client_desk.js")
+    assert cd_js.status_code == 200
+    for fn_marker in (
+        "createVaultFile",
+        "openVaultFile",
+        "reconnectVaultFile",
+        "saveClient",
+        "saveCurrentFormAsClient",
+        "addSessionNote",
+    ):
+        assert fn_marker in cd_js.text
+
+    shell_js = client.get("/static/dashboard_shell.js")
+    assert shell_js.status_code == 200
+    for ui_marker in (
+        "dash-vault-bar",
+        "dash-session-bridge",
+        "dash-client-editor-panel",
+        "ov-save-as-client",
+    ):
+        assert ui_marker in shell_js.text

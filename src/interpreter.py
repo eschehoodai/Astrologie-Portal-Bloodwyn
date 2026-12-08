@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+from datetime import date, datetime, timezone
+import json
+import logging
 import os
 from typing import Any
 
@@ -10,14 +13,20 @@ import requests
 from src.counselor_policy import (
     compose_prompts,
     enrich_fallback_markdown,
+    get_active_counselor_depth,
     get_active_module,
     get_active_perspective,
     get_active_session_focus,
     get_module_system_info,
 )
 
+logger = logging.getLogger(__name__)
+
 DEFAULT_NEAR_AI_BASE_URL = "https://cloud-api.near.ai/v1"
 DEFAULT_NEAR_AI_MODEL = "openai/gpt-4.1-mini"
+DEFAULT_NEAR_AI_MAX_TOKENS = 16384
+DEFAULT_NEAR_AI_TIMEOUT = 90
+MIN_PARTIAL_CONTENT_CHARS = 200
 
 SIGN_THEMES: dict[str, dict[str, str]] = {
     "Widder": {
@@ -322,12 +331,15 @@ def build_structured_summary(
         f"im Spannungsfeld „{mc_theme.get('polarity', '')}“."
     )
 
+    personal_retro_keys = {"mercury", "venus", "mars", "jupiter", "saturn"}
     retrogrades = [
         {
+            "key": p["key"],
             "name": p["name"],
             "symbol": p["symbol"],
             "sign": p["sign"],
             "house": p["interpretation_house"],
+            "tier": "personal" if p["key"] in personal_retro_keys else "outer",
             "explanation": (
                 f"{p['name']} (R) in {p['sign']} (H{p['interpretation_house']} · "
                 f"{PLANET_ROLES.get(p['key'], p['name'])}): Rückläufigkeit verweist systemisch häufig "
@@ -337,6 +349,8 @@ def build_structured_summary(
         for p in planets
         if p["is_retrograde"] and p["key"] != "true_node"
     ]
+    personal_retrogrades = [r for r in retrogrades if r["tier"] == "personal"]
+    outer_retrogrades = [r for r in retrogrades if r["tier"] == "outer"]
 
     sixth_highlights = [
         {
@@ -371,23 +385,212 @@ def build_structured_summary(
         "dominant_element": dominant,
         "weakest_element": weakest,
         "retrogrades": retrogrades,
+        "personal_retrogrades": personal_retrogrades,
+        "outer_retrogrades": outer_retrogrades,
         "sixth_rule_highlights": sixth_highlights,
+        "rulerships": chart_data.get("rulerships"),
+        "structure_metrics": chart_data.get("structure_metrics"),
+        "time_sensitivity": chart_data.get("time_sensitivity"),
+        "intercepted_signs": chart_data.get("intercepted_signs", []),
         "planet_descriptions": planet_descriptions,
         "house_descriptions": house_descriptions,
     }
+
+
+def _env_positive_int(
+    name: str,
+    default: int,
+    *,
+    minimum: int = 1,
+    maximum: int = 128000,
+) -> int:
+    raw = os.getenv(name, "").strip()
+    if not raw:
+        return default
+    try:
+        value = int(raw)
+    except ValueError:
+        return default
+    return max(minimum, min(maximum, value))
+
+
+def _env_bool(name: str, default: bool) -> bool:
+    raw = os.getenv(name, "").strip().lower()
+    if not raw:
+        return default
+    if raw in ("1", "true", "yes", "on"):
+        return True
+    if raw in ("0", "false", "no", "off"):
+        return False
+    return default
+
+
+def _extract_text_value(raw: Any) -> str:
+    """Extrahiert sichtbaren Text aus String- oder Multi-Part-Content-Strukturen (ohne Thinking-Blöcke)."""
+    if isinstance(raw, str):
+        return raw
+    if isinstance(raw, list):
+        parts: list[str] = []
+        for item in raw:
+            if isinstance(item, str):
+                parts.append(item)
+            elif isinstance(item, dict):
+                block_type = item.get("type")
+                if block_type in (None, "text", "output_text"):
+                    text_val = item.get("text")
+                    if isinstance(text_val, str):
+                        parts.append(text_val)
+        return "".join(parts)
+    return ""
+
+
+def _parse_json_chat_response(
+    payload: dict[str, Any],
+    fallback_model: str,
+) -> tuple[str, str | None, str, dict[str, Any] | None]:
+    choices = payload.get("choices") or []
+    if not choices:
+        raise ValueError("Antwort ohne choices von NEAR AI Cloud.")
+    choice = choices[0]
+    message = choice.get("message") or {}
+    content = _extract_text_value(message.get("content")).strip()
+    finish_reason = choice.get("finish_reason")
+    resolved_model = payload.get("model") or fallback_model
+    usage = payload.get("usage") if isinstance(payload.get("usage"), dict) else None
+    return content, finish_reason, resolved_model, usage
+
+
+def _parse_sse_chat_response(
+    resp: requests.Response,
+    fallback_model: str,
+) -> tuple[str, str | None, str, dict[str, Any] | None]:
+    content_parts: list[str] = []
+    finish_reason: str | None = None
+    resolved_model = fallback_model
+    usage: dict[str, Any] | None = None
+
+    for raw_line in resp.iter_lines(decode_unicode=False):
+        if not raw_line:
+            continue
+        if isinstance(raw_line, bytes):
+            line = raw_line.decode("utf-8", errors="replace").strip()
+        else:
+            line = str(raw_line).strip()
+        if not line.startswith("data:"):
+            continue
+        data_str = line[5:].strip()
+        if data_str == "[DONE]":
+            break
+        try:
+            event = json.loads(data_str)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(event.get("model"), str) and event["model"]:
+            resolved_model = event["model"]
+        if isinstance(event.get("usage"), dict):
+            usage = event["usage"]
+        choices = event.get("choices") or []
+        if not choices:
+            continue
+        choice = choices[0]
+        if choice.get("finish_reason"):
+            finish_reason = choice["finish_reason"]
+        delta = choice.get("delta") or {}
+        delta_text = _extract_text_value(delta.get("content"))
+        if delta_text:
+            content_parts.append(delta_text)
+
+    return "".join(content_parts).strip(), finish_reason, resolved_model, usage
+
+
+def _post_near_ai_completion(
+    url: str,
+    headers: dict[str, str],
+    body: dict[str, Any],
+    timeout_seconds: int,
+    use_stream: bool,
+) -> tuple[str, str | None, str, dict[str, Any] | None]:
+    timeout_arg: tuple[int, int] | int = (
+        (min(15, timeout_seconds), timeout_seconds) if use_stream else timeout_seconds
+    )
+    with requests.post(
+        url,
+        headers=headers,
+        json=body,
+        timeout=timeout_arg,
+        stream=use_stream,
+    ) as resp:
+        resp.raise_for_status()
+        content_type = (
+            resp.headers.get("content-type")
+            or resp.headers.get("Content-Type")
+            or ""
+        ).lower()
+        if "text/event-stream" in content_type:
+            return _parse_sse_chat_response(resp, body["model"])
+        return _parse_json_chat_response(resp.json(), body["model"])
+
+
+def _execute_near_ai_request(
+    url: str,
+    headers: dict[str, str],
+    body: dict[str, Any],
+    timeout_seconds: int,
+    use_stream: bool,
+) -> tuple[str, str | None, str, dict[str, Any] | None]:
+    attempt_body = dict(body)
+    try:
+        return _post_near_ai_completion(url, headers, attempt_body, timeout_seconds, use_stream)
+    except requests.HTTPError as exc:
+        resp = exc.response
+        if resp is None or resp.status_code != 400:
+            raise
+        err_text = (resp.text or "").lower()
+        stripped: list[str] = []
+        if "reasoning_effort" in attempt_body and ("reasoning_effort" in err_text or "extra inputs" in err_text):
+            attempt_body.pop("reasoning_effort", None)
+            stripped.append("reasoning_effort")
+        if "temperature" in attempt_body and ("temperature" in err_text or "unsupported" in err_text):
+            attempt_body.pop("temperature", None)
+            stripped.append("temperature")
+        if not stripped:
+            raise
+        logger.warning(
+            "NEAR AI Cloud HTTP 400 für optionale Parameter (%s) – Wiederholung ohne diese Parameter.",
+            ", ".join(stripped),
+        )
+        return _post_near_ai_completion(url, headers, attempt_body, timeout_seconds, use_stream)
+
+
+def _classify_fallback_reason(exc: Exception) -> str:
+    if isinstance(exc, requests.Timeout):
+        return "timeout"
+    if isinstance(exc, requests.HTTPError):
+        code = exc.response.status_code if exc.response is not None else None
+        return f"http_{code}" if code else "http_error"
+    if isinstance(exc, requests.RequestException):
+        return "network_error"
+    msg = str(exc).lower()
+    if "leer" in msg:
+        return "empty_content"
+    if "token-limit" in msg or "abgeschnitten" in msg:
+        return "truncated_short"
+    return type(exc).__name__.lower()
 
 
 def _call_near_ai(
     system_prompt: str,
     user_prompt: str,
     fallback_text: str,
-    timeout: int = 45,
+    timeout: int | None = None,
     *,
     perspective: str | None = None,
     module: str | None = None,
     session_focus: str | None = None,
+    counselor_depth: str | None = None,
 ) -> dict[str, Any]:
     eff_perspective = get_active_perspective(perspective)
+    eff_depth = get_active_counselor_depth(counselor_depth)
     eff_focus = get_active_session_focus(session_focus)
     eff_module = get_active_module(module)
 
@@ -397,6 +600,7 @@ def _call_near_ai(
         perspective=eff_perspective,
         module=eff_module,
         session_focus=eff_focus,
+        counselor_depth=eff_depth,
     )
     enriched_fallback = enrich_fallback_markdown(
         fallback_text,
@@ -408,6 +612,19 @@ def _call_near_ai(
     api_key = os.getenv("NEAR_AI_API_KEY", "").strip()
     base_url = os.getenv("NEAR_AI_BASE_URL", DEFAULT_NEAR_AI_BASE_URL).rstrip("/")
     model = os.getenv("NEAR_AI_MODEL", DEFAULT_NEAR_AI_MODEL).strip() or DEFAULT_NEAR_AI_MODEL
+    max_tokens = _env_positive_int(
+        "NEAR_AI_MAX_TOKENS",
+        DEFAULT_NEAR_AI_MAX_TOKENS,
+        minimum=512,
+        maximum=64000,
+    )
+    eff_timeout = (
+        timeout
+        if timeout is not None
+        else _env_positive_int("NEAR_AI_TIMEOUT", DEFAULT_NEAR_AI_TIMEOUT, minimum=10, maximum=300)
+    )
+    use_stream = _env_bool("NEAR_AI_STREAM", True)
+    reasoning_effort = os.getenv("NEAR_AI_REASONING_EFFORT", "").strip()
 
     fallback_notice = (
         "Regelbasierte Berater-Grundauswertung aktiv (ohne externe KI-Synthese)."
@@ -421,56 +638,295 @@ def _call_near_ai(
             "provider": "Regelbasierte Engine",
             "model": None,
             "perspective": eff_perspective,
+            "counselor_depth": eff_depth,
             "session_focus": eff_focus,
             "summary_markdown": enriched_fallback,
             "notice": fallback_notice,
+            "fallback_reason": "missing_api_key",
         }
 
+    url = f"{base_url}/chat/completions"
+    headers = {
+        "Content-Type": "application/json",
+        "Authorization": f"Bearer {api_key}",
+    }
+    request_body: dict[str, Any] = {
+        "model": model,
+        "messages": [
+            {"role": "system", "content": composed_system},
+            {"role": "user", "content": composed_user},
+        ],
+        "temperature": 0.45 if eff_perspective == "counselor" else 0.55,
+        "max_tokens": max_tokens,
+    }
+    if use_stream:
+        request_body["stream"] = True
+    if reasoning_effort:
+        request_body["reasoning_effort"] = reasoning_effort
+
     try:
-        resp = requests.post(
-            f"{base_url}/chat/completions",
-            headers={
-                "Content-Type": "application/json",
-                "Authorization": f"Bearer {api_key}",
-            },
-            json={
-                "model": model,
-                "messages": [
-                    {"role": "system", "content": composed_system},
-                    {"role": "user", "content": composed_user},
-                ],
-                "temperature": 0.45 if eff_perspective == "counselor" else 0.55,
-                "max_tokens": 3500,
-            },
-            timeout=timeout,
+        content, finish_reason, resolved_model, usage = _execute_near_ai_request(
+            url, headers, request_body, eff_timeout, use_stream
         )
-        resp.raise_for_status()
-        payload = resp.json()
-        choice = payload["choices"][0]
-        content = (choice["message"].get("content") or "").strip()
+
+        # Falls ein Reasoning-Modell das gesamte Ausgabebudget vor dem sichtbaren Text aufbraucht:
+        # ein gezielter Retry mit erweitertem max_tokens-Budget.
+        if not content and finish_reason == "length" and max_tokens < 32768:
+            retry_max_tokens = min(max_tokens * 2, 32768)
+            logger.warning(
+                "NEAR AI Cloud lieferte leeren Inhalt bei finish_reason='length' (model=%s, max_tokens=%d) – "
+                "einmaliger Retry mit max_tokens=%d.",
+                model,
+                max_tokens,
+                retry_max_tokens,
+            )
+            retry_body = {**request_body, "max_tokens": retry_max_tokens}
+            content, finish_reason, resolved_model, usage = _execute_near_ai_request(
+                url, headers, retry_body, eff_timeout, use_stream
+            )
+
         if not content:
             raise ValueError("Leere Antwort von NEAR AI Cloud.")
-        if choice.get("finish_reason") == "length":
-            raise ValueError("Antwort wegen Token-Limit abgeschnitten.")
-        return {
+
+        notice: str | None = None
+        truncated = finish_reason == "length"
+        if truncated:
+            if len(content) < MIN_PARTIAL_CONTENT_CHARS:
+                raise ValueError("Antwort wegen Token-Limit zu früh abgeschnitten.")
+            logger.warning(
+                "NEAR AI Cloud Antwort erreichte Ausgabelimit (model=%s, module=%s, chars=%d) – "
+                "sichtbarer Inhalt wird beibehalten.",
+                resolved_model,
+                eff_module,
+                len(content),
+            )
+            notice = (
+                "Hinweis: Die Synthese erreichte das Ausgabelimit und wurde am Ende gekürzt – "
+                "bei Bedarf erneut auswerten."
+            )
+
+        result: dict[str, Any] = {
             "used_ai": True,
             "provider": "NEAR AI Cloud",
-            "model": payload.get("model", model),
+            "model": resolved_model,
             "perspective": eff_perspective,
+            "counselor_depth": eff_depth,
             "session_focus": eff_focus,
             "summary_markdown": content,
-            "notice": None,
+            "notice": notice,
+            "finish_reason": finish_reason,
+            "truncated": truncated,
         }
-    except Exception:
+        if usage is not None:
+            result["usage"] = usage
+        return result
+    except Exception as exc:
+        reason = _classify_fallback_reason(exc)
+        logger.warning(
+            "NEAR AI Cloud Fallback aktiv (reason=%s, model=%s, module=%s, perspective=%s): %s",
+            reason,
+            model,
+            eff_module,
+            eff_perspective,
+            exc,
+        )
         return {
             "used_ai": False,
             "provider": "Regelbasierte Engine (Fallback)",
             "model": model,
             "perspective": eff_perspective,
+            "counselor_depth": eff_depth,
             "session_focus": eff_focus,
             "summary_markdown": enriched_fallback,
             "notice": fallback_notice,
+            "fallback_reason": reason,
         }
+
+
+LIFE_CYCLE_MILESTONES: tuple[tuple[str, float, float, str], ...] = (
+    ("Saturn-Quadrat (1. Reifeprüfung)", 7.3, 1.0, "Erste Abgrenzung & äußere Strukturierung"),
+    ("Mondknoten-Opposition (1. Kursprüfung)", 9.3, 0.8, "Neuausrichtung zwischen Herkunft & eigenem Weg"),
+    ("Jupiter-Wiederkehr (1. Sinnzyklus)", 11.9, 0.8, "Horizont-Erweiterung & neue Lernfelder"),
+    ("Saturn-Opposition (1. Halbschwelle)", 14.7, 1.0, "Gegenüber-Prüfung, Autorität & Eigenverantwortung"),
+    ("Mondknoten-Wiederkehr (1. Zyklus)", 18.6, 1.0, "Wichtige Weichenstellung in der eigenen Richtung"),
+    ("Uranus-Quadrat (1. Aufbruch)", 21.0, 1.2, "Ablösung, Eigenständigkeit & Ausbruch aus engen Mustern"),
+    ("Saturn-Quadrat (Aufbau-Prüfung)", 22.1, 1.0, "Realitätsprüfung von Zielen & ersten Strukturen"),
+    ("Jupiter-Wiederkehr (2. Sinnzyklus)", 23.7, 0.8, "Ausweitung beruflicher & persönlicher Perspektiven"),
+    ("Mondknoten-Opposition (2. Kursprüfung)", 27.9, 0.8, "Prüfung eingeschlagener Lebenswege"),
+    ("1. Saturn-Wiederkehr (Saturn-Return)", 29.5, 1.5, "Zentrale Erwachsenenschwelle: Verantwortung, Echtheit & tragfähige Struktur"),
+    ("Jupiter-Wiederkehr (3. Sinnzyklus)", 35.6, 0.9, "Neuer Wachstums- und Sinnzyklus"),
+    ("Saturn-Quadrat (Konsolidierung)", 36.8, 1.0, "Nachjustierung beruflicher & familiärer Tragfähigkeit"),
+    ("Mondknoten-Wiederkehr (2. Zyklus)", 37.2, 1.0, "Neujustierung der persönlichen Entwicklungsachse"),
+    ("Uranus-Opposition (Lebensmitte-Schwelle)", 41.8, 1.8, "Authentizitäts-Check, Befreiung von überholten Rollen"),
+    ("Saturn-Opposition (2. Halbschwelle)", 44.2, 1.1, "Bilanzierung der in den 30ern aufgebauten Strukturen"),
+    ("Jupiter-Wiederkehr (4. Sinnzyklus)", 47.4, 0.9, "Sinn-Erweiterung & neue Gestaltungsspielräume"),
+    ("Chiron-Wiederkehr (~50 Jahre)", 50.2, 1.5, "Integration von Verletzlichkeit, Lebenserfahrung & Mentoring-Reife"),
+    ("Saturn-Quadrat (Reife-Bilanz)", 51.6, 1.0, "Fokussierung auf Wesentliches & Ressourcen-Haushalt"),
+    ("Mondknoten-Wiederkehr (3. Zyklus)", 55.8, 1.0, "Reife Neuausrichtung auf wesentliche Lebenswerte"),
+    ("2. Saturn-Wiederkehr (2. Saturn-Return)", 59.0, 1.6, "Übergang in eine neue Lebensphase: Essenz, Würde & bewusste Übergabe"),
+    ("Uranus-Quadrat (Später Aufbruch)", 63.0, 1.4, "Befreiung von äußeren Pflichten & neue Lebendigkeit"),
+    ("Jupiter-Wiederkehr (6. Sinnzyklus)", 71.2, 1.0, "Weisheits- und Sinn-Erweiterung"),
+)
+
+
+def _parse_session_date(session_date: str | None) -> date:
+    if session_date:
+        raw = str(session_date).strip()[:10]
+        try:
+            return date.fromisoformat(raw)
+        except ValueError:
+            pass
+    return date.today()
+
+
+def compute_life_cycle_context(
+    birth_year: int,
+    birth_month: int,
+    birth_day: int,
+    session_date: str | None = None,
+) -> dict[str, Any] | None:
+    """Ermittelt Alter und aktive/nahestehende biografische Schwellenzyklen zum Sitzungsdatum."""
+    try:
+        birth_d = date(int(birth_year), int(birth_month), int(birth_day))
+    except (TypeError, ValueError):
+        return None
+    ref_d = _parse_session_date(session_date)
+    age_days = (ref_d - birth_d).days
+    if age_days < 0:
+        return None
+    age_years = round(age_days / 365.2425, 1)
+
+    active: list[dict[str, Any]] = []
+    upcoming: list[dict[str, Any]] = []
+    for label, target_age, half_win, theme in LIFE_CYCLE_MILESTONES:
+        diff = round(age_years - target_age, 1)
+        if abs(diff) <= half_win:
+            active.append(
+                {
+                    "label": label,
+                    "target_age": target_age,
+                    "delta_years": diff,
+                    "theme": theme,
+                }
+            )
+        elif -3.0 <= diff < -half_win:
+            upcoming.append(
+                {
+                    "label": label,
+                    "target_age": target_age,
+                    "delta_years": diff,
+                    "theme": theme,
+                }
+            )
+
+    if active:
+        summary = f"Alter {age_years:.1f} J. ({ref_d.isoformat()}) · Aktive Schwelle(n): " + "; ".join(
+            f"{c['label']} ({c['theme']})" for c in active[:2]
+        )
+    elif upcoming:
+        nxt = upcoming[0]
+        summary = (
+            f"Alter {age_years:.1f} J. ({ref_d.isoformat()}) · Nächste Schwelle im Vorlauf: "
+            f"{nxt['label']} (ca. Alter {nxt['target_age']} J.)"
+        )
+    else:
+        summary = f"Alter {age_years:.1f} J. ({ref_d.isoformat()}) · Keine klassische Großzyklus-Schwelle im unmittelbaren ±1,5-J.-Fenster."
+
+    return {
+        "reference_date": ref_d.isoformat(),
+        "age_years": age_years,
+        "active_cycles": active,
+        "upcoming_cycles": upcoming[:2],
+        "summary": summary,
+    }
+
+
+def compute_briefing_time_quality(
+    chart_data: dict[str, Any],
+    session_date: str | None = None,
+) -> dict[str, Any] | None:
+    """Berechnet kompakten Zeitqualitäts-Kontext (Lebensschwellen + Top-Langsamläufer-Transite) fürs Briefing."""
+    inp = chart_data.get("input", {})
+    meta = chart_data.get("metadata", {})
+    ref_d = _parse_session_date(session_date)
+
+    life_cycle: dict[str, Any] | None = None
+    if all(inp.get(k) is not None for k in ("year", "month", "day")):
+        life_cycle = compute_life_cycle_context(
+            int(inp["year"]),
+            int(inp["month"]),
+            int(inp["day"]),
+            session_date=ref_d.isoformat(),
+        )
+
+    natal_jd = meta.get("jd_ut")
+    lat = meta.get("latitude", inp.get("latitude"))
+    lon = meta.get("longitude", inp.get("longitude"))
+    hsys = chart_data.get("house_system", "P")
+
+    slow_transits: list[dict[str, Any]] = []
+    slow_houses: list[dict[str, Any]] = []
+    if natal_jd is not None and lat is not None and lon is not None:
+        try:
+            import swisseph as swe
+            from src.transits import calculate_transits
+
+            transit_jd = swe.julday(ref_d.year, ref_d.month, ref_d.day, 12.0)
+            if transit_jd >= float(natal_jd):
+                tr = calculate_transits(
+                    natal_jd_ut=float(natal_jd),
+                    natal_lat=float(lat),
+                    natal_lon=float(lon),
+                    transit_jd_ut=transit_jd,
+                    house_system=hsys,
+                    timeline_days=7,
+                    include_yearly_slow=False,
+                )
+                slow_keys = {"jupiter", "saturn", "uranus", "neptune", "pluto"}
+                core_inner = {"sun", "moon", "mercury", "venus", "mars", "jupiter", "saturn", "ac", "mc"}
+                for a in tr.get("cross_aspects", []):
+                    if a["outer_key"] in slow_keys and a["inner_key"] in core_inner and float(a["orb"]) <= 3.0:
+                        slow_transits.append(
+                            {
+                                "outer_name": a["outer_name"],
+                                "outer_symbol": a["outer_symbol"],
+                                "aspect_name": a["name"],
+                                "aspect_symbol": a["symbol"],
+                                "inner_name": a["inner_name"],
+                                "inner_symbol": a["inner_symbol"],
+                                "orb": a["orb"],
+                                "motion": a["motion"],
+                                "summary": (
+                                    f"Transit-{a['outer_name']} {a['symbol']} Radix-{a['inner_name']} "
+                                    f"({a['name']}, Orbis {a['orb']}°, {a['motion']})"
+                                ),
+                            }
+                        )
+                slow_transits = slow_transits[:6]
+                for th in tr.get("transit_planets_in_natal_houses", []):
+                    if th["key"] in slow_keys:
+                        slow_houses.append(
+                            {
+                                "key": th["key"],
+                                "name": th["name"],
+                                "symbol": th["symbol"],
+                                "sign": th["sign"],
+                                "natal_house": th["natal_house"],
+                                "theme": th.get("natal_house_theme", ""),
+                            }
+                        )
+        except Exception as exc:
+            logger.debug("Kompakter Transit-Kontext im Western-Briefing übersprungen: %s", exc)
+
+    if not life_cycle and not slow_transits and not slow_houses:
+        return None
+
+    return {
+        "session_date": ref_d.isoformat(),
+        "life_cycle": life_cycle,
+        "slow_transits": slow_transits,
+        "slow_houses": slow_houses,
+    }
 
 
 def _build_fallback_narrative(
@@ -478,22 +934,37 @@ def _build_fallback_narrative(
     structured: dict[str, Any],
     perspective: str = "counselor",
     session_focus: str | None = None,
+    counselor_depth: str = "practitioner",
+    time_quality: dict[str, Any] | None = None,
 ) -> str:
     eff_perspective = get_active_perspective(perspective)
+    eff_depth = get_active_counselor_depth(counselor_depth)
     eff_focus = get_active_session_focus(session_focus)
     sys_info = get_module_system_info("western")
     planets_by_key = {p["key"]: p for p in chart_data.get("planets", [])}
     dom = structured["dominant_element"]
     weak = structured["weakest_element"]
-    top_aspects = chart_data.get("aspects", [])[:6]
+    rulerships = chart_data.get("rulerships") or structured.get("rulerships") or {}
+    metrics = chart_data.get("structure_metrics") or structured.get("structure_metrics") or {}
+    sensitivity = chart_data.get("time_sensitivity") or structured.get("time_sensitivity") or {}
+    all_aspects = chart_data.get("aspects", [])
+    major_aspects = [a for a in all_aspects if a.get("is_major", True) and not a.get("is_generational")][:8]
+    if not major_aspects:
+        major_aspects = all_aspects[:6]
     patterns = chart_data.get("aspect_patterns", [])
 
-    # Gebündelte Explorationsfragen aus konkreten Chart-Faktoren ableiten
+    # Gebündelte Explorationsfragen aus konkreten Chart- & Transit-Faktoren ableiten
     questions: list[str] = []
     if eff_focus:
         questions.append(
-            f"**Anliegen-Abgleich („{eff_focus}“):** Welche der berechneten Chart-Achsen resonieren "
+            f"**Anliegen-Abgleich („{eff_focus}“):** Welche der zentralen Chart-Achsen resonieren "
             "aus Sicht der Klientin / des Klienten unmittelbar mit diesem aktuellen Thema?"
+        )
+    ac_ruler = rulerships.get("chart_ruler")
+    if ac_ruler:
+        questions.append(
+            f"**Horoskopherrscher ({ac_ruler['summary']}):** In welchen Lebenssituationen zeigt sich "
+            "die Brücke zwischen eigenem Auftreten (Haus 1) und dem Zielhaus des AC-Herrschers besonders deutlich?"
         )
     for key, label in (("sun", "Sonne"), ("moon", "Mond")):
         p = planets_by_key.get(key)
@@ -501,156 +972,292 @@ def _build_fallback_narrative(
             inq = SIGN_THEMES.get(p["sign"], {}).get("inquiry")
             if inq:
                 questions.append(f"**{label} in {p['sign']} (H{p['interpretation_house']}):** {inq}")
-    ac_sign = chart_data.get("angles", {}).get("AC", {}).get("sign")
-    if ac_sign and SIGN_THEMES.get(ac_sign, {}).get("inquiry"):
-        questions.append(f"**Aszendent in {ac_sign} (H1):** {SIGN_THEMES[ac_sign]['inquiry']}")
     if weak["percent"] <= 15:
         questions.append(
             f"**Element-Unterbetonung ({weak['element']} {weak['percent']} %):** Wie wird das Themenfeld "
-            f"{weak['element']} ({weak['description']}) im Alltag erlebt — eher als bewusster Ruhepol, "
-            "über gezielte Kompensation oder über das Umfeld?"
+            f"{weak['element']} ({weak['description']}) im Alltag erlebt — eher als ruhiger Gegenpol "
+            "oder über bewusste Kompensation?"
         )
-    if structured.get("retrogrades"):
-        r_names = ", ".join(r["name"] for r in structured["retrogrades"][:3])
+    if time_quality and time_quality.get("life_cycle", {}).get("active_cycles"):
+        cyc = time_quality["life_cycle"]["active_cycles"][0]
         questions.append(
-            f"**Rückläufige Faktoren ({r_names}):** Bei welchen Themen zeigt sich eher ein verinnerlichter, "
-            "zeitversetzter oder eigenwilliger Entwicklungsrhythmus?"
+            f"**Aktuelle Lebensschwelle ({cyc['label']}):** Welche Themen rund um {cyc['theme']} "
+            "drängen sich aktuell besonders in den Vordergrund?"
         )
-    if patterns:
-        p_types = ", ".join(dict.fromkeys(pt["type"] for pt in patterns[:2]))
+    elif time_quality and time_quality.get("slow_transits"):
+        tr0 = time_quality["slow_transits"][0]
         questions.append(
-            f"**Aspektfiguren ({p_types}):** In welchen Lebensphasen wurde das Zusammenspiel dieser "
-            "beteiligten Faktoren als produktive Spannung bzw. als Nachjustierung erlebt?"
+            f"**Aktuelle Zeitqualität ({tr0['summary']}):** Wo zeigt sich derzeit ein Impuls zu "
+            "Veränderung, Klärung oder Neuordnung?"
+        )
+    if structured.get("personal_retrogrades"):
+        r_names = ", ".join(r["name"] for r in structured["personal_retrogrades"][:3])
+        questions.append(
+            f"**Rückläufige persönliche Planeten ({r_names}):** Bei welchen Themen zeigt sich eher ein "
+            "verinnerlichter oder zeitversetzter Verarbeitungsrhythmus?"
         )
 
     if eff_perspective == "client_handout":
         lines = [
-            f"> **System-Hinweis:** {sys_info['system_logic']}",
+            f"> **Hinweis zur Einordnung:** Dieses Begleitheft fasst symbolische Impulse aus dem Geburtshoroskop zusammen — "
+            "als Einladung zur Selbstreflexion und strikt ohne Vorhersage- oder Bewertungsanspruch.",
             "",
-            "### 1. Grundstruktur & Schwerpunkte im Überblick",
+            "### 1. Ihr roter Faden & Grundstruktur im Überblick",
             f"- **Elemente-Gewichtung:** Schwerpunkt in **{dom['element']}** ({dom['percent']} % · {dom['description']}); "
             f"ruhiger besetzt ist **{weak['element']}** ({weak['percent']} %).",
-            f"- **Berufung & Ausrichtung (MC):** {structured['mc_summary']}",
-            "",
-            "### 2. Zentrale Themenfelder & Polaritäten",
         ]
+        if metrics.get("dominant_modality"):
+            dm = metrics["dominant_modality"]
+            lines.append(f"- **Qualität / Grundrhythmus:** Schwerpunkt im **{dm['modality']}-Kreuz** ({dm['percent']} %).")
+        if metrics.get("lunation_phase"):
+            lines.append(f"- **Geburts-Mondphase:** {metrics['lunation_phase']['summary']}.")
+        lines.append(f"- **Ausrichtung & Berufung (MC):** {structured['mc_summary']}")
+
+        lines.append("\n### 2. Zentrale Lebensthemen, Achsen & innere Polaritäten")
         for pillar in structured["big_three"]:
             lines.append(f"- **{pillar['title']} ({pillar['badge']}):** {pillar['text']}")
-        lines.append("\n### 3. Weitere prägende Faktoren")
-        for key in ("mercury", "venus", "mars", "jupiter", "saturn"):
-            desc = structured["planet_descriptions"].get(key)
-            p = planets_by_key.get(key)
-            if p and desc:
-                lines.append(f"- **{p['symbol']} {p['name']} ({p['sign']}, H{p['interpretation_house']}):** {desc}")
-        lines.append("\n### 4. Einladung zur Selbstreflexion")
+        if ac_ruler:
+            lines.append(f"- **Lebensbereichs-Brücke (AC-Herrscher):** {ac_ruler['summary']}.")
+        mc_ruler = rulerships.get("mc_ruler")
+        if mc_ruler:
+            lines.append(f"- **Berufungs-Brücke (MC-Herrscher):** {mc_ruler['summary']}.")
+        for asp in major_aspects[:4]:
+            lines.append(
+                f"- **{asp['planet_a']} {asp['symbol']} {asp['planet_b']} ({asp['name']}):** "
+                "ein zentrales inneres Wechselspiel aus Potenzial und Lernfeld."
+            )
+
+        lines.append("\n### 3. Aktuelle Zeitqualität & Entwicklungsräume")
+        if time_quality and time_quality.get("life_cycle"):
+            lines.append(f"- **Aktuelle Lebensphase ({time_quality['session_date']}):** {time_quality['life_cycle']['summary']}")
+        if time_quality and time_quality.get("slow_transits"):
+            for tr_item in time_quality["slow_transits"][:3]:
+                lines.append(f"- **Zeitimpuls:** {tr_item['summary']} — als offener Entwicklungsraum ohne Ereignisprognose.")
+        if metrics.get("lunar_nodes_axis"):
+            lines.append(f"- **Entwicklungsachse (Mondknoten):** {metrics['lunar_nodes_axis']['summary']}.")
+        lines.append(
+            f"- **Ressourcen-Anker:** Die gut verankerte **{dom['element']}-Qualität** ({dom['percent']} %) "
+            "bietet im Alltag einen verlässlichen Rückhalt."
+        )
+
+        lines.append("\n### 4. Offene Reflexionsfragen für den Alltag")
         lines.append("*Diese Fragen dienen als offener Impulsraum ohne Vorhersage- oder Bewertungsanspruch.*")
-        for idx, q in enumerate(questions[:6], 1):
+        for idx, q in enumerate(questions[:5], 1):
             lines.append(f"{idx}. {q}")
         return "\n".join(lines)
 
-    # Standard: Berater-Briefing (5-Säulen-Struktur)
-    lines = [
-        f"> **System-Einordnung ({sys_info['label']}):** {sys_info['system_logic']}",
-    ]
+    # Standard: Berater-Briefing (neue, praxisorientierte 5-Abschnitte-Struktur)
+    lines: list[str] = []
+    if eff_depth == "guided":
+        lines.append(f"> **System-Einordnung ({sys_info['label']}):** {sys_info['system_logic']}")
     if eff_focus:
-        lines.append(f"\n> **Sitzungs-Fokus:** „{eff_focus}“")
+        lines.append(f"> **Sitzungs-Fokus:** „{eff_focus}“")
+
+    sun_p = planets_by_key.get("sun")
+    moon_p = planets_by_key.get("moon")
+    ac_info = chart_data.get("angles", {}).get("AC", {})
+    lead_parts = []
+    if sun_p and moon_p:
+        lead_parts.append(
+            f"Das Chart verbindet Sonne in {sun_p['sign']} (H{sun_p['interpretation_house']}) "
+            f"mit Mond in {moon_p['sign']} (H{moon_p['interpretation_house']}) und AC {ac_info.get('sign', '')}."
+        )
+    if ac_ruler:
+        lead_parts.append(f"Horoskopherrscher-Achse: {ac_ruler['summary']}.")
+    if major_aspects:
+        top_a = major_aspects[0]
+        lead_parts.append(
+            f"Stärkster Hauptaspekt: {top_a['planet_a']} {top_a['symbol']} {top_a['planet_b']} "
+            f"({top_a['name']}, Orbis {top_a['orb']}°)."
+        )
 
     lines.extend(
         [
-            "\n### 1. System-Überblick & Struktur-Signatur",
+            "\n### 1. Roter Faden & Struktur-Signatur (Auf einen Blick)",
+            "- **Kernsynthese (Hypothese):** " + " ".join(lead_parts),
             f"- **Elemente-Bilanz:** {structured.get('element_note', '')}",
-            f"- **MC-Achse (Öffentliche Ausrichtung):** {structured['mc_summary']}",
         ]
     )
+    if metrics.get("modalities"):
+        mod_str = ", ".join(f"{m['modality']} {m['percent']} %" for m in metrics["modalities"])
+        lines.append(f"- **Kreuze / Modalitäten:** {mod_str}.")
+    if metrics.get("hemispheres"):
+        hm = metrics["hemispheres"]
+        dq = metrics.get("dominant_quadrant", {})
+        lines.append(
+            f"- **Hemisphären & Quadranten:** {hm['east_west_summary']} · {hm['south_north_summary']} · "
+            f"Schwerpunkt {dq.get('label', '—')} ({dq.get('count', 0)} Planeten)."
+        )
+    if metrics.get("lunation_phase"):
+        lines.append(f"- **Lunationsphase:** {metrics['lunation_phase']['summary']}.")
+    if sensitivity.get("summary"):
+        lines.append(f"- **Geburtszeit-Sensitivität (±{sensitivity.get('delta_minutes', 10)} Min.):** {sensitivity['summary']}")
     if structured["sixth_rule_highlights"]:
         for item in structured["sixth_rule_highlights"]:
             lines.append(f"- **1/6-Hausregel ({item['symbol']} {item['name']}):** {item['explanation']}")
-    if structured["retrogrades"]:
-        for item in structured["retrogrades"]:
+    if structured.get("personal_retrogrades"):
+        for item in structured["personal_retrogrades"]:
             lines.append(f"- **Rückläufigkeit ({item['symbol']} {item['name']}):** {item['explanation']}")
 
-    lines.append("\n### 2. Kerndynamiken & Polaritäten (Sonne · Mond · AC · Persönliche Planeten)")
+    lines.append("\n### 2. Achsen, Häuserherrscher & Lebensbereichs-Verknüpfungen")
+    for key_label, rkey in (
+        ("Horoskopherrscher (AC / H1)", "chart_ruler"),
+        ("Berufungsherrscher (MC / H10)", "mc_ruler"),
+        ("Begegnungsherrscher (DC / H7)", "dc_ruler"),
+        ("Herkunftsherrscher (IC / H4)", "ic_ruler"),
+    ):
+        r_obj = rulerships.get(rkey)
+        if r_obj:
+            lines.append(f"- **{key_label}:** {r_obj['summary']}")
+    for d_label, dkey in (("Sonnen-Dispositor", "sun_dispositor"), ("Mond-Dispositor", "moon_dispositor")):
+        d_obj = rulerships.get(dkey)
+        if d_obj:
+            lines.append(f"- **{d_label}:** {d_obj['summary']}")
+    if rulerships.get("intercepted_signs"):
+        inc_txt = "; ".join(i["summary"] for i in rulerships["intercepted_signs"])
+        lines.append(f"- **Abgefangene Zeichen:** {inc_txt}.")
+    if rulerships.get("mutual_receptions"):
+        rec_txt = "; ".join(r["label"] for r in rulerships["mutual_receptions"])
+        lines.append(f"- **Gegenseitige Rezeptionen:** {rec_txt}.")
+    if not rulerships:
+        lines.append(f"- **MC-Achse:** {structured['mc_summary']}")
+
+    lines.append("\n### 3. Kerndynamiken, Hauptaspekte & Aspektmuster")
     for pillar in structured["big_three"]:
         lines.append(f"- **{pillar['title']} ({pillar['badge']}):** {pillar['text']}")
-    for key in ("mercury", "venus", "mars", "jupiter", "saturn"):
-        desc = structured["planet_descriptions"].get(key)
-        p = planets_by_key.get(key)
-        if p and desc:
-            lines.append(f"- **{p['symbol']} {p['name']} ({p['sign']}, H{p['interpretation_house']}):** {desc}")
-
-    lines.append("\n### 3. Methodische Besonderheiten, Hauptaspekte & Aspektfiguren")
-    if top_aspects:
-        for asp in top_aspects:
-            lines.append(
-                f"- **{asp['planet_a']} {asp['symbol']} {asp['planet_b']}** "
-                f"({asp['name']}, Orbis {asp['orb']}°, {asp['motion']}) — als Spannungs- oder Resonanzachse im Gespräch abgleichen."
-            )
+    for asp in major_aspects[:6]:
+        lines.append(
+            f"- **{asp['planet_a']} {asp['symbol']} {asp['planet_b']}** "
+            f"({asp['name']}, Orbis {asp['orb']}°, {asp['motion']}) — als zentrale Polarität im Gespräch prüfen."
+        )
     if patterns:
-        for pt in patterns:
+        for pt in patterns[:4]:
+            ptype = pt["type"].replace("Yod (Finger Gottes)", "Yod-Figur (1 Sextil + 2 Quinkunxe)")
             lines.append(
-                f"- **Aspektfigur {pt['type']} ({', '.join(pt['planet_names'])}):** {pt['description']} "
-                "— systemisch als wiederkehrende Integrations- oder Nachjustierungsdynamik ohne Schicksals-Rhetorik rahmen."
+                f"- **Kern-Aspektfigur {ptype} ({', '.join(pt['planet_names'])}):** {pt['description']}"
             )
-    if not top_aspects and not patterns:
-        lines.append("- Keine engen Hauptaspekte oder geschlossenen Aspektfiguren im gewählten Orbis.")
+    if metrics.get("lunar_nodes_axis"):
+        lines.append(f"- **Mondknoten-Achse:** {metrics['lunar_nodes_axis']['summary']}.")
 
-    lines.append("\n### 4. Explorations- & Gesprächsfragen für die Sitzung")
+    lines.append("\n### 4. Aktuelle Zeitqualität & Lebensschwelle („Warum gerade jetzt?“)")
+    if time_quality:
+        lc = time_quality.get("life_cycle")
+        if lc:
+            lines.append(f"- **Biografische Schwelle ({time_quality['session_date']}):** {lc['summary']}")
+        if time_quality.get("slow_transits"):
+            for tr_item in time_quality["slow_transits"][:5]:
+                lines.append(f"- **{tr_item['summary']}** — als aktuelle Zeitqualitäts-Hypothese im Gespräch abgleichen.")
+        else:
+            lines.append("- Aktuell keine engen Langsamläufer-Hauptaspekte (≤ 3°) zu persönlichen Planeten/Achsen.")
+    else:
+        lines.append("- Zeitqualität optional deaktiviert oder kein Referenzdatum übergeben.")
+
+    lines.append("\n### 5. Sitzungs-Leitfaden & Explorationsfragen")
     for idx, q in enumerate(questions[:6], 1):
         lines.append(f"{idx}. {q}")
-
-    lines.append("\n### 5. Beratungsfokus & Prozess-Leitplanken")
     lines.append(
-        "- **Einstieg & Priorisierung:** Mit dem konkreten Anliegen der Klientin / des Klienten starten und "
-        "zuerst die stärksten Strukturmarker (Big Three, Häuser-Ballungen, enge Orben < 2°) als Hypothesen prüfen."
-    )
-    lines.append(
-        "- **Achtsames Framing:** Sensible Faktoren (z. B. Chiron, Lilith, Saturn-Spannungen, Haus 8/12, Yod/T-Quadrat) "
-        "entdramatisiert als Lern-, Abgrenzungs- oder Integrationsräume formulieren — niemals deterministisch."
-    )
-    lines.append(
-        f"- **Ressourcen-Anker:** Das stark besetzte Element **{dom['element']}** ({dom['percent']} %) sowie "
-        "harmonische Aspekte als bereits verfügbare Kompetenzen im Gespräch sichtbar machen."
+        f"- **Ressourcen-Anker:** Betontes Element **{dom['element']}** ({dom['percent']} %) sowie harmonische "
+        "Hauptaspekte gezielt als bereits verfügbare Kompetenzen im Gespräch stärken."
     )
     return "\n".join(lines)
 
 
 def _format_aspects_block(aspects: list[dict[str, Any]], patterns: list[dict[str, Any]], limit: int = 12) -> str:
-    asp_lines = [
-        f"- {a['planet_a']} {a['symbol']} {a['planet_b']} ({a['name']}, Orbis {a['orb']}°, {a['motion']})"
-        for a in aspects[:limit]
+    """Formatiert priorisierte Hauptaspekte (Kernplaneten & AC/MC), bereinigte Kern-Figuren & Zusatzfaktoren."""
+    major_core = [
+        a for a in aspects
+        if a.get("is_major", True) and not a.get("is_generational") and a.get("is_core_pair", True)
     ]
+    aux_aspects = [
+        a for a in aspects
+        if a.get("is_major", True) and not a.get("is_core_pair", True) and not a.get("is_generational")
+    ]
+    generational = [a for a in aspects if a.get("is_generational")]
+    minor_core = [
+        a for a in aspects
+        if not a.get("is_major", True) and not a.get("is_generational") and a.get("is_core_pair", True)
+    ]
+
+    lines: list[str] = ["Priorisierte Hauptaspekte (Kernplaneten & AC/MC, nach Relevanz & Exaktheit sortiert):"]
+    if major_core:
+        for a in major_core[:limit]:
+            tag = " [Achsen-Aspekt]" if a.get("involves_angle") else ""
+            lines.append(
+                f"- {a['planet_a']} {a['symbol']} {a['planet_b']} ({a['name']}, Orbis {a['orb']}°, {a['motion']}){tag}"
+            )
+    else:
+        lines.append("- Keine Hauptaspekte im Orbis")
+
+    if aux_aspects:
+        lines.append("\nEnge Hauptaspekte zu sensiblen Zusatzfaktoren (Chiron, Lilith, Pholus, Mondknoten):")
+        for a in aux_aspects[:5]:
+            lines.append(
+                f"- {a['planet_a']} {a['symbol']} {a['planet_b']} ({a['name']}, Orbis {a['orb']}°, {a['motion']})"
+            )
+
+    if minor_core:
+        lines.append("\nErgänzende enge Nebenaspekte (nachrangig, nur zur Feindifferenzierung):")
+        for a in minor_core[:4]:
+            lines.append(
+                f"- {a['planet_a']} {a['symbol']} {a['planet_b']} ({a['name']}, Orbis {a['orb']}°, {a['motion']})"
+            )
+
+    if generational:
+        gen_str = ", ".join(f"{a['planet_a']} {a['symbol']} {a['planet_b']} ({a['orb']}°)" for a in generational[:4])
+        lines.append(f"\nGenerationsaspekte (überpersönlicher Hintergrund, geringere Einzelgewichtung): {gen_str}")
+
     pat_lines = []
-    for pt in patterns:
+    for pt in patterns[:6]:
         ptype = pt["type"].replace("Yod (Finger Gottes)", "Yod-Figur (1 Sextil + 2 Quinkunxe)")
-        pat_lines.append(f"- {ptype}: {', '.join(pt['planet_names'])} ({pt['description']})")
-    out = "\n".join(asp_lines) if asp_lines else "- Keine Hauptaspekte im Orbis"
+        apex_note = f", Apex: {pt['apex_name']}" if pt.get("apex_name") else ""
+        pat_lines.append(f"- {ptype}: {', '.join(pt['planet_names'])}{apex_note} ({pt['description']})")
     if pat_lines:
-        out += "\nAspektfiguren:\n" + "\n".join(pat_lines)
-    return out
+        lines.append("\nBereinigte Kern-Aspektfiguren (10 Hauptplaneten):\n" + "\n".join(pat_lines))
+    else:
+        lines.append("\nBereinigte Kern-Aspektfiguren (10 Hauptplaneten): keine geschlossenen Kernfiguren.")
+
+    return "\n".join(lines)
 
 
 def _format_chart_prompt(
     chart_data: dict[str, Any],
     structured: dict[str, Any],
     perspective: str = "counselor",
+    counselor_depth: str = "practitioner",
+    time_quality: dict[str, Any] | None = None,
 ) -> str:
     eff_perspective = get_active_perspective(perspective)
+    eff_depth = get_active_counselor_depth(counselor_depth)
     inp = chart_data.get("input", {})
     meta = chart_data.get("metadata", {})
     angles = chart_data["angles"]
+    rulerships = chart_data.get("rulerships") or {}
+    metrics = chart_data.get("structure_metrics") or {}
+    sensitivity = chart_data.get("time_sensitivity") or {}
 
     planet_lines = []
+    sixth_hits = []
+    personal_retro = []
+    outer_retro = []
+    personal_keys = {"mercury", "venus", "mars", "jupiter", "saturn"}
     for p in chart_data["planets"]:
-        retro = " [rückläufig]" if p["is_retrograde"] else ""
+        # Wahrer Mondknoten ist astronomisch fast immer rückläufig -> nicht als Auffälligkeit markieren!
+        is_retro = bool(p["is_retrograde"]) and p["key"] != "true_node"
+        retro = " [rückläufig]" if is_retro else ""
+        if is_retro:
+            if p["key"] in personal_keys:
+                personal_retro.append(f"{p['name']} ({p['sign']}, H{p['interpretation_house']})")
+            else:
+                outer_retro.append(f"{p['name']} ({p['sign']}, H{p['interpretation_house']})")
         if p["in_last_sixth"]:
             pct = p["house_fraction"] * 100
-            sixth = (
-                f" [1/6-Regel: geometrisch Haus {p['geometric_house']} ({pct:.1f}%) "
-                f"-> Deutungshaus {p['interpretation_house']}]"
+            sixth_note = (
+                f" [1/6-Regel: geometrisch H{p['geometric_house']} ({pct:.1f}%) -> Deutungshaus H{p['interpretation_house']}]"
             )
+            sixth_hits.append(f"{p['name']} (H{p['geometric_house']} {pct:.1f}% → H{p['interpretation_house']})")
         else:
-            sixth = f" [Haus {p['interpretation_house']}]"
-        planet_lines.append(f"- {p['name']}: {p['formatted']}{retro}{sixth}")
+            sixth_note = f" [Haus {p['interpretation_house']}]"
+        planet_lines.append(f"- {p['name']}: {p['formatted']}{retro}{sixth_note}")
 
     house_lines = [
         f"- Haus {h['house']}" + (f" ({h['axis']})" if h.get("axis") else "") + f": {h['formatted']}"
@@ -658,6 +1265,88 @@ def _format_chart_prompt(
     ]
 
     el_str = ", ".join(f"{e['element']} {e['percent']}%" for e in structured["elements"])
+    mod_str = (
+        ", ".join(f"{m['modality']} {m['percent']}%" for m in metrics.get("modalities", []))
+        if metrics.get("modalities")
+        else "nicht berechnet"
+    )
+    hemi = metrics.get("hemispheres") or {}
+    quads = metrics.get("quadrants") or {}
+    quad_str = ", ".join(f"{k}: {v['count']}" for k, v in quads.items()) if quads else "nicht berechnet"
+    lunation_str = (metrics.get("lunation_phase") or {}).get("summary", "nicht berechnet")
+    nodes_str = (metrics.get("lunar_nodes_axis") or {}).get("summary", "nicht berechnet")
+    sens_str = sensitivity.get("summary", "nicht geprüft")
+
+    sixth_status = (
+        "Treffer: " + "; ".join(sixth_hits)
+        if sixth_hits
+        else "KEINE Planeten im letzten Haussechstel – alle Hauszuordnungen sind rechnerisch exakt und stabil (keine eigene Überschlagsprüfung anstellen!)."
+    )
+    retro_status = (
+        f"Persönliche/soziale Planeten rückläufig: {', '.join(personal_retro) if personal_retro else 'keine'}; "
+        f"Transpersonale/Zentauren rückläufig (geringere Einzelgewichtung): {', '.join(outer_retro) if outer_retro else 'keine'} "
+        "(Hinweis: Mondknoten ist astronomisch regulär rückläufig und kein Sondermerkmal)."
+    )
+
+    hsys_name = chart_data.get("house_system_name", "Placidus")
+    hsys_code = chart_data.get("house_system", "P")
+    hsys_note = (
+        f"{hsys_name} (Methodischer Hinweis: {hsys_name} ist primär klassisch/stundenastrologisch; in der deutschen psychologischen Praxis sind Placidus oder Koch üblich — kurz und sachlich einordnen, ohne die Daten in Frage zu stellen.)"
+        if hsys_code in ("R", "B")
+        else hsys_name
+    )
+
+    # Häuserherrscher-Block
+    ruler_lines: list[str] = []
+    if rulerships:
+        for label, rk in (
+            ("Horoskopherrscher (AC / H1)", "chart_ruler"),
+            ("Berufungsherrscher (MC / H10)", "mc_ruler"),
+            ("Begegnungsherrscher (DC / H7)", "dc_ruler"),
+            ("Herkunftsherrscher (IC / H4)", "ic_ruler"),
+        ):
+            ro = rulerships.get(rk)
+            if ro:
+                ruler_lines.append(f"- {label}: {ro['summary']}")
+        if rulerships.get("sun_dispositor"):
+            ruler_lines.append(f"- Sonnen-Dispositor: {rulerships['sun_dispositor']['summary']}")
+        if rulerships.get("moon_dispositor"):
+            ruler_lines.append(f"- Mond-Dispositor: {rulerships['moon_dispositor']['summary']}")
+        other_houses = [hr["summary"] for hr in rulerships.get("houses", []) if hr["house"] not in (1, 4, 7, 10)]
+        if other_houses:
+            ruler_lines.append("- Weitere Häuserherrscher: " + " | ".join(other_houses))
+        if rulerships.get("intercepted_signs"):
+            ruler_lines.append(
+                "- Abgefangene Zeichen: " + "; ".join(i["summary"] for i in rulerships["intercepted_signs"])
+            )
+        else:
+            ruler_lines.append("- Abgefangene Zeichen: keine")
+        if rulerships.get("mutual_receptions"):
+            ruler_lines.append(
+                "- Gegenseitige Rezeptionen: " + "; ".join(r["label"] for r in rulerships["mutual_receptions"])
+            )
+    rulers_block = "\n".join(ruler_lines) if ruler_lines else "- Keine Herrscherdaten übergeben."
+
+    # Zeitqualitäts-Block
+    tq_lines: list[str] = []
+    if time_quality:
+        tq_lines.append(f"- Sitzungs-/Referenzdatum: {time_quality['session_date']}")
+        if time_quality.get("life_cycle"):
+            lc = time_quality["life_cycle"]
+            tq_lines.append(f"- Biografische Schwelle: {lc['summary']}")
+        if time_quality.get("slow_transits"):
+            tq_lines.append("- Aktive Langsamläufer-Transite (Orbis ≤ 3° auf persönliche Planeten/Achsen):")
+            for t in time_quality["slow_transits"]:
+                tq_lines.append(f"  * {t['summary']}")
+        else:
+            tq_lines.append("- Aktive Langsamläufer-Transite (≤ 3°): aktuell keine exakten Hauptaspekte zu persönlichen Faktoren.")
+        if time_quality.get("slow_houses"):
+            sh = ", ".join(f"{s['name']} in Radix-H{s['natal_house']} ({s['sign']})" for s in time_quality["slow_houses"])
+            tq_lines.append(f"- Langsamläufer-Hausdurchgänge: {sh}")
+    else:
+        tq_lines.append("- Keine aktuelle Zeitqualität angefordert (nur statisches Radix auswerten).")
+    tq_block = "\n".join(tq_lines)
+
     coord_text = f"{meta.get('latitude')}, {meta.get('longitude')}"
     loc_display = inp.get("location_label") or coord_text
     chart_title = inp.get("name") or "Klienten-Radix"
@@ -666,88 +1355,140 @@ def _format_chart_prompt(
     aspects_block = _format_aspects_block(chart_data.get("aspects", []), chart_data.get("aspect_patterns", []))
 
     data_block = (
-        f"Rahmendaten (exakt berechnet):\n"
+        f"Rahmendaten & Struktur-Signatur (exakt berechnet via Swiss Ephemeris):\n"
         f"- Akte / Bezeichnung: {chart_title}\n"
         f"- Geburts-/Ereigniszeit lokal: {meta.get('local_iso', '')} ({meta.get('dst_status', '')})\n"
         f"- Ort: {loc_display}\n"
-        f"- Haussystem: {chart_data.get('house_system_name', 'Placidus')}\n"
+        f"- Haussystem: {hsys_note}\n"
         f"- Hauptachsen: AC {angles['AC']['formatted']}, MC {angles['MC']['formatted']}, "
         f"DC {angles['DC']['formatted']}, IC {angles['IC']['formatted']}\n"
-        f"- Elemente-Verteilung: {el_str}\n"
-        f"- Elemente-Hinweis: {structured.get('element_note', '')}\n\n"
+        f"- Elemente-Verteilung: {el_str} ({structured.get('element_note', '')})\n"
+        f"- Kreuze / Modalitäten: {mod_str}\n"
+        f"- Hemisphären: {hemi.get('east_west_summary', '—')} | {hemi.get('south_north_summary', '—')}\n"
+        f"- Quadranten: {quad_str}\n"
+        f"- Lunationsphase (Sonne–Mond): {lunation_str}\n"
+        f"- Mondknoten-Achse: {nodes_str}\n"
+        f"- Geburtszeit-Sensitivität (±10 Min.): {sens_str}\n"
+        f"- 1/6-Hausregel (exakt berechnet): {sixth_status}\n"
+        f"- Rückläufigkeiten (differenziert): {retro_status}\n\n"
+        f"Achsen-, Häuserherrscher & Dispositoren:\n{rulers_block}\n\n"
         f"Planetenpositionen (exakt berechnet):\n{planets_block}\n\n"
         f"Häuserspitzen:\n{houses_block}\n\n"
-        f"Wichtigste Aspekte & Figuren:\n{aspects_block}\n\n"
+        f"{aspects_block}\n\n"
+        f"Aktuelle Zeitqualität & Lebensschwelle:\n{tq_block}\n\n"
     )
 
     if eff_perspective == "client_handout":
         return (
-            "Erstelle ein wertschätzendes, klar strukturiertes Klienten-Handout (Begleitheft zur Nachbereitung) "
-            "auf Deutsch — strikt ohne Vorhersagen, ohne Schicksalsrhetorik und ohne starre Zuschreibungen.\n\n"
+            "Erstelle ein wertschätzendes, klar strukturiertes, gut verständliches Klienten-Handout "
+            "(Begleitheft zur Nachbereitung) auf Deutsch — strikt ohne Ereignis-Vorhersagen, ohne "
+            "Schicksalsrhetorik und ohne trockenen Fachjargon.\n\n"
             f"{data_block}"
             "Gliedere das Handout klar in genau diese 4 Markdown-Abschnitte (mit ### Überschriften):\n"
-            "### 1. Überblick & Grundstruktur des Horoskops\n"
-            "### 2. Zentrale Themenfelder & Polaritäten (Sonne, Mond, AC & Hauptaspekte)\n"
-            "### 3. Entwicklungsräume & Ressourcen-Anker\n"
-            "### 4. Offene Reflexionsfragen für den Alltag\n\n"
-            "Wichtige Regeln: Erfinde KEINE anderen Zeichen- oder Hauspositionen als oben angegeben. "
-            "Erkläre methodische Besonderheiten (z. B. 1/6-Hausregel, Rückläufigkeit) kurz und bodenständig."
+            "### 1. Ihr roter Faden & Grundstruktur im Überblick\n"
+            "   (Prägnantes Kernmotiv in 2–3 Sätzen, Elemente & Qualitäten, Geburts-Mondphase.)\n"
+            "### 2. Zentrale Lebensthemen, Achsen & innere Polaritäten\n"
+            "   (Sonne, Mond, AC, wichtigste Lebensbereichs-Brücken über die Achsenherrscher und engste "
+            "Hauptaspekte jeweils als Stärke ↔ Lernfeld.)\n"
+            "### 3. Aktuelle Zeitqualität & Entwicklungsräume\n"
+            "   (Aktuelle Lebensphase / laufende Langsamläufer-Impulse als offene Einladung ohne Vorhersage, "
+            "Mondknoten-Entwicklungsrichtung sowie 3 konkrete Ressourcen-Anker.)\n"
+            "### 4. Offene Reflexionsfragen für den Alltag\n"
+            "   (4–5 einladende, offene Selbstreflexionsfragen.)\n\n"
+            "Wichtige Regeln: Erfinde KEINE anderen Positionen oder Aspekte als oben angegeben. "
+            "Erwähne die 1/6-Hausregel nur, wenn es tatsächlich einen Treffer gibt."
         )
 
+    depth_instruction = (
+        "Schreibe als prägnanten, hochdichten **Profi-Spickzettel** für erfahrene deutsche Astrolog:innen: "
+        "lebendige, psychologisch präzise Fachsprache, KEINE Grundkurs-Definitionen (nicht erklären, was "
+        "Elemente, Häuser, T-Quadrate oder Rückläufigkeit grundsätzlich sind), KEINE wiederholten "
+        "Standard-Disclaimer zu Therapie/Schicksal/Gesprächseinstieg."
+        if eff_depth == "practitioner"
+        else "Schreibe als methodisch transparentes Berater-Briefing (auch für Coaches/Ausbildung gut nutzbar): "
+        "klare Synthese mit je 1 knapper methodischer Einordnung bei zentralen Fachkonzepten, ohne redundante "
+        "Standard-Belehrungen."
+    )
+
     return (
-        "Erstelle ein professionelles, system-erklärendes Berater-Briefing auf Deutsch (sachlich-kollegiale "
-        "Meta-Ebene, KEINE direkte Endkunden-Ansprache, KEINE Vorhersagen).\n\n"
+        "Erstelle ein praxisreifes deutsches Berater-Briefing (fachlich-kollegiale Meta-Ebene, "
+        "KEINE direkte Endkunden-Ansprache, KEINE Ereignis-Prognosen).\n"
+        f"{depth_instruction}\n\n"
         f"{data_block}"
         "Gliedere das Berater-Briefing klar in genau diese 5 Markdown-Abschnitte (mit ### Überschriften):\n"
-        "### 1. System-Überblick & Struktur-Signatur\n"
-        "   (Rechnerische Dominanzen, Elemente-Balance inkl. Kompensations-Hypothese bei Unterbetonung, "
-        "Häuser-Ballungen, Hauptachsen, 1/6-Hausregel und Rückläufigkeiten methodisch einordnen.)\n"
-        "### 2. Kerndynamiken & Polaritäten (Sonne · Mond · AC · Hauptaspekte)\n"
-        "   (Zusammenspiel als überprüfbare Hypothesen: jeweils Ressourcen-Pol vs. möglicher Reibungs- oder "
-        "Kompensations-Pol statt Charakter-Etiketten.)\n"
-        "### 3. Methodische Besonderheiten & Aspektfiguren\n"
-        "   (Systemische Erklärung von Figuren wie T-Quadrat, Yod, Lern-Dreiecken sowie sensiblen Faktoren "
-        "wie Chiron/Lilith/Pholus — entdramatisiert, ohne ‚Schicksals‘- oder ‚Finger-Gottes‘-Rhetorik.)\n"
-        "### 4. Explorations- & Gesprächsfragen für die Sitzung\n"
-        "   (5–6 konkrete, offene, nicht-suggestive W-Fragen für das Beratungsgespräch, jeweils mit kurzem "
-        "Hinweis auf den zugehörigen Chart-Faktor.)\n"
-        "### 5. Beratungsfokus & Prozess-Leitplanken\n"
-        "   (Priorisierung für die Sitzung, sinnvoller Einstieg, behutsames Framing sensibler Themen und "
-        "mögliche Ressourcen-Anker.)\n\n"
-        "Wichtige Regeln: Erfinde KEINE anderen Zeichen- oder Hauspositionen als oben angegeben. "
-        "Keine Briefanrede an den Klienten, keine Prognosen, kein Fatalismus."
+        "### 1. Roter Faden & Struktur-Signatur (Auf einen Blick)\n"
+        "   (Beginne mit einer scharfen 3–4-Satz-Kernsynthese des gesamten Charts — die zentrale psychologische "
+        "Grundspannung auf einen Blick! Danach kompakt: Elemente + Kreuze, Hemisphären/Quadranten, Lunationsphase, "
+        "Geburtszeit-Sensitivität; 1/6-Regel und persönliche Rückläufigkeiten nur erwähnen, falls tatsächlich relevant.)\n"
+        "### 2. Achsen, Häuserherrscher & Lebensbereichs-Verknüpfungen\n"
+        "   (Horoskopherrscher AC, MC-, DC-, IC-Herrscher inkl. modern/klassisch, Sonnen-/Mond-Dispositor, "
+        "die 3–4 aussagekräftigsten ‚Herrscher von Haus X in Haus Y‘-Dynamiken sowie ggf. abgefangene Zeichen/Rezeptionen.)\n"
+        "### 3. Kerndynamiken, Hauptaspekte & Aspektmuster\n"
+        "   (Sonne, Mond, AC und die priorisierten Hauptaspekte inkl. AC/MC als konkrete psychologische Polaritäten "
+        "[Ressourcen-Pol ↔ Reibungs-/Kompensations-Pol]; bereinigte Kern-Aspektfiguren, Mondknoten-Achse Süd → Nord "
+        "sowie sensible Zusatzfaktoren Chiron/Lilith/Pholus nur kurz und entdramatisiert.)\n"
+        "### 4. Aktuelle Zeitqualität & Lebensschwelle („Warum gerade jetzt?“)\n"
+        "   (Biografische Schwelle zum Sitzungsdatum — z. B. Saturn-Return, Uranus-Opposition — und die Top-Langsamläufer-Transite "
+        "als streng nicht-deterministische Zeitqualitäts-Hypothesen im Zusammenspiel mit dem Radix.)\n"
+        "### 5. Sitzungs-Leitfaden & Explorationsfragen\n"
+        "   (5–6 scharfe, offene, nicht-suggestive W-Fragen jeweils mit konkretem Chart-/Transit-Bezug, plus "
+        "Top-3-Einstiegsanker für 60–90 Min. und 3 konkrete Ressourcen-Anker.)\n\n"
+        "Wichtige Regeln: Erfinde KEINE anderen Positionen, Herrscher oder Aspekte als oben angegeben. "
+        "Stelle keine eigene Überschlagsprüfung gegen exakt berechnete Daten an. Keine Briefanrede, keine Prognosen."
     )
 
 
 def generate_ai_interpretation(
     chart_data: dict[str, Any],
     structured: dict[str, Any] | None = None,
-    timeout: int = 45,
+    timeout: int | None = None,
     *,
     perspective: str | None = None,
     session_focus: str | None = None,
+    counselor_depth: str | None = None,
+    include_current_transits: bool = True,
+    session_date: str | None = None,
+    time_quality: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     eff_perspective = get_active_perspective(perspective)
+    eff_depth = get_active_counselor_depth(counselor_depth)
     eff_focus = get_active_session_focus(session_focus)
     if structured is None or structured.get("perspective") != eff_perspective:
         structured = build_structured_summary(chart_data, perspective=eff_perspective)
-    return _call_near_ai(
+
+    eff_time_quality = time_quality
+    if eff_time_quality is None and include_current_transits:
+        eff_time_quality = compute_briefing_time_quality(chart_data, session_date=session_date)
+
+    res = _call_near_ai(
         system_prompt=(
-            "Du übersetzt astronomisch exakt berechnete westliche Radixdaten (Swiss Ephemeris) "
-            "in ein methodisch klares, hypothesenbasiertes Beratungs-Briefing auf Deutsch."
+            "Du übersetzt astronomisch exakt berechnete westliche Radix- und Zeitqualitätsdaten (Swiss Ephemeris) "
+            "in ein praxisnahes, hypothesenbasiertes Beratungs-Briefing nach deutschem DAV-Standard."
         ),
-        user_prompt=_format_chart_prompt(chart_data, structured, perspective=eff_perspective),
+        user_prompt=_format_chart_prompt(
+            chart_data,
+            structured,
+            perspective=eff_perspective,
+            counselor_depth=eff_depth,
+            time_quality=eff_time_quality,
+        ),
         fallback_text=_build_fallback_narrative(
             chart_data,
             structured,
             perspective=eff_perspective,
             session_focus=eff_focus,
+            counselor_depth=eff_depth,
+            time_quality=eff_time_quality,
         ),
         timeout=timeout,
         perspective=eff_perspective,
         module="western",
         session_focus=eff_focus,
+        counselor_depth=eff_depth,
     )
+    if eff_time_quality is not None:
+        res["time_quality"] = eff_time_quality
+    return res
 
 
 def generate_traditional_interpretation(trad_data: dict[str, Any]) -> dict[str, Any]:
